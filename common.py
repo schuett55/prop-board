@@ -6,7 +6,7 @@ from cryptography.hazmat.primitives import hashes
 KEY=os.environ.get('PROPLINE_KEY','').strip();PASS=os.environ.get('BOARD_PASS','').strip();API=os.environ.get('PROPLINE_BASE','https://api.prop-line.com/v1')
 if not KEY:sys.exit('Add the PROPLINE_KEY secret first (Settings, Secrets and variables, Actions).')
 if len(PASS)<12:sys.exit('BOARD_PASS must be at least 12 characters. Three or four random words works well.')
-ITER=600000;LEFT=[None]  # LEFT: requests left today, as PropLine reports it
+ITER=600000;LEFT=[None,None]  # requests left today and when that resets, as PropLine reports them
 BOOKS='underdog,pinnacle,fanduel,draftkings,betmgm,betrivers,fanatics,bovada,betonlineag,novig'
 SP={'basketball_nba':'nba','football_nfl':'nfl'}
 def kdf(salt,it):return PBKDF2HMAC(hashes.SHA256(),32,salt,it).derive(PASS.encode())
@@ -18,7 +18,7 @@ def api(path,ok404=False,**q):
   url=API+path+('?'+urllib.parse.urlencode(q) if q else '')
   for n in range(4):
     try:
-      r=urllib.request.urlopen(urllib.request.Request(url,headers={'X-API-Key':KEY,'Accept-Encoding':'gzip','User-Agent':'prop-board/1.0'}),timeout=120);b=r.read();q_=r.headers.get('X-Daily-Remaining');LEFT[0]=int(q_) if q_ and q_.isdigit() else LEFT[0]
+      r=urllib.request.urlopen(urllib.request.Request(url,headers={'X-API-Key':KEY,'Accept-Encoding':'gzip','User-Agent':'prop-board/1.0'}),timeout=120);b=r.read();q_=r.headers.get('X-Daily-Remaining');LEFT[0]=int(q_) if q_ and q_.isdigit() else LEFT[0];LEFT[1]=r.headers.get('X-Daily-Reset') or LEFT[1]
       return json.loads(gzip.decompress(b) if r.headers.get('Content-Encoding')=='gzip' else b)
     except urllib.error.HTTPError as e:
       if e.code==404 and ok404:return None

@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 from common import BOOKS,SP,LEFT,api,lock
 MK={'nfl':'player_pass_attempts,player_pass_completions,player_pass_yds,player_pass_interceptions,player_pass_tds,player_rush_attempts,player_rush_yds,player_rush_reception_yds,player_receptions,player_reception_yds,player_kicking_points,player_field_goals_made,player_tackles_assists',
 'nba':'player_points,player_rebounds,player_assists,player_threes,player_steals,player_blocks,player_turnovers,player_points_rebounds_assists,player_points_rebounds,player_points_assists,player_rebounds_assists'}
+STAT={'nfl':dict(player_pass_attempts='passing_attempts',player_pass_completions='passing_completions',player_pass_yds='passing_yards',player_pass_interceptions='interceptions',player_pass_tds='passing_tds',player_rush_attempts='rushing_attempts',player_rush_yds='rushing_yards',player_rush_reception_yds='rush_reception_yds',player_receptions='receptions',player_reception_yds='receiving_yards',player_kicking_points='kicking_points',player_field_goals_made='field_goals_made',player_tackles_assists='tackles_assists'),'nba':{m:m[7:] for m in MK['nba'].split(',')}}
 KEYOF={v:k for k,v in SP.items()};LAST={'nfl':270,'nba':210}     # minutes after the start when a game is surely over
 HALF={'nfl':(65,130),'nba':(45,95)}                             # minutes after the start when halftime can happen
 SOON=75*60;STOP=time.time()+float(os.environ.get('LIVE_HOURS','5.4'))*3600;TICK=float(os.environ.get('LIVE_TICK','20'));OUT=os.environ.get('LIVE_OUT','/tmp/live')
@@ -31,6 +32,16 @@ def trim(d):  # keep only what the page compares: live over and under prices at 
     cur=b;ms=[dict(key=m['key'],outcomes=[{k:o[k] for k in('name','description','point','price','payout_multiplier','player_team') if o.get(k) is not None} for o in m['outcomes'] if ok(o) and (m['key'],o['point']) in has]) for m in M(b)]
     B.append(dict(key=b['key'],last_update=b['last_update'],pregame_only=bool(b.get('pregame_only')),markets=[m for m in ms if m['outcomes']]))
   return B
+def sofar(g):  # what each player has right now, {name|market: number}. None when the stats are not in
+  d=api(f"/sports/{KEYOF[g['s']]}/events/{g['id']}/stats",ok404=True)
+  if not isinstance(d,dict) or not d.get('stats'):return None
+  T={(key(x['player_name']),x['stat_type']):x['stat_value'] for x in d['stats']};who={a for a,b in T}
+  return {f'{p}|{m}':T.get((p,t),0) for p in who for m,t in STAT[g['s']].items() if (p,t) in T}
+def pace(on,G,left,now):  # seconds between pulls: 4 to 15 minutes, spread so the day's free requests last. None: halftime only
+  if left is None:return 240 if len(on)<3 else 480 if len(on)<6 else 900
+  ct=datetime.now(ZoneInfo('America/Chicago'));spare=left-35*max(0,22-ct.hour);end=max(g['t']+LAST[g['s']]*40 for g in G.values())  # games really end near two thirds of LAST
+  w=(2*len(on)+len({g['s'] for g in on}))*max(1800,min(end,now+9*3600)-now)/max(spare,.1)
+  return None if spare<=0 or w>1500 else min(900,max(240,w))
 def key(x):  # same as pk() on the page
   x=re.sub(r' \([A-Z]+\)$','',x or '');x=unicodedata.normalize('NFKD',x).encode('ascii','ignore').decode().lower();return re.sub('[^a-z]','',re.sub(r' (jr|sr|ii|iii|iv|v)\.?$','',x))
 def good(B):  # sides that beat a fair price in this pull. The page trusts one only if it was also here in the pull before.
@@ -52,7 +63,7 @@ def good(B):  # sides that beat a fair price in this pull. The page trusts one o
   return out
 def publish(L):
   shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT);now=stamp(time.time())
-  json.dump(dict(lock(json.dumps(dict(at=now,games=L),separators=(',',':')).encode()),at=now),open(OUT+'/live.json','w'))
+  json.dump(dict(lock(json.dumps(dict(at=now,games=L),separators=(',',':')).encode()),at=now,stats=sum(bool(g['lines'] and g['lines'].get('has')) for g in L)),open(OUT+'/live.json','w'))
   url=os.environ.get('LIVE_PUSH')
   if not url:return
   g=lambda *a:subprocess.run(['git','-C',OUT,'-c','user.name=board','-c','user.email=board@users.noreply.github.com',*a],check=True,capture_output=True,timeout=90)
@@ -69,24 +80,24 @@ def main():
       time.sleep(min(nxt+60,600) if TICK>1 else TICK);continue
     left=LEFT[0]
     if left is not None and left<40:print('Low on free requests, stopping for now.');break
-    ct=datetime.now(ZoneInfo('America/Chicago'));reserve=35*max(0,22-ct.hour);tight=left is not None and left<reserve;change=False
+    wait=pace(on,G,left,now);change=False
     inhalf=lambda g:HALF[g['s']][0]*60<now-g['t']<HALF[g['s']][1]*60
     for sp in {g['s'] for g in on}:
-      if now-seen.get(sp,0)<(110 if any(g['s']==sp and inhalf(g) for g in on) else 570):continue
+      if now-seen.get(sp,0)<(110 if any(g['s']==sp and inhalf(g) for g in on) else (wait or 900)-15):continue
       seen[sp]=now
       for x in api(f'/sports/{KEYOF[sp]}/scores',ok404=True,days_from=1) or []:
         i=str(x.get('id'))
         if i not in G:continue
-        s=dict(st=x.get('status') or '',per=str(x.get('period') or ''),a=x.get('away_score'),h=x.get('home_score'))
+        s=dict(st=x.get('status') or '',per=str(x.get('period') or ''),ck=str(x.get('clock') or ''),a=x.get('away_score'),h=x.get('home_score'))
         if s!=state.get(i):state[i]=s;change=True
         if s['st']=='final':over.add(i)
-    on=[g for g in on if g['id'] not in over];wait=240 if len(on)<3 else 480 if len(on)<6 else 900
+    on=[g for g in on if g['id'] not in over]
     for g in on:
-      s=state.get(g['id'],{});half='halftime' in s.get('per','').lower();gap=110 if half else 180 if not state and inhalf(g) else None if tight else wait
+      s=state.get(g['id'],{});half='halftime' in s.get('per','').lower();gap=110 if half else 180 if not state and inhalf(g) else wait
       if gap is None or now-pulled.get(g['id'],0)<gap:continue
       pulled[g['id']]=now;d=api(f"/sports/{KEYOF[g['s']]}/events/{g['id']}/odds",ok404=True,markets=MK[g['s']],bookmakers=BOOKS)
-      if d and d.get('bookmakers'):B=trim(d);was=lines.get(g['id']);lines[g['id']]=dict(at=stamp(time.time()),bookmakers=B,good=good(B),prev=was['good'] if was else []);change=True;pulls+=1
-    if change:publish([dict(s=g['s'],id=g['id'],n=g['n'],a=g['a'],h=g['h'],t=stamp(g['t']),st=state.get(g['id'],{}),half='halftime' in state.get(g['id'],{}).get('per','').lower(),every=round((110 if 'halftime' in state.get(g['id'],{}).get('per','').lower() else wait)/60),lines=lines.get(g['id'])) for g in on])
+      if d and d.get('bookmakers'):B=trim(d);was=lines.get(g['id']);lines[g['id']]=dict(at=stamp(time.time()),bookmakers=B,good=good(B),prev=was['good'] if was else [],has=sofar(g));change=True;pulls+=1
+    if change:publish([dict(s=g['s'],id=g['id'],n=g['n'],a=g['a'],h=g['h'],t=stamp(g['t']),st=state.get(g['id'],{}),half='halftime' in state.get(g['id'],{}).get('per','').lower(),every=round((110 if 'halftime' in state.get(g['id'],{}).get('per','').lower() else wait or 900)/60),lines=lines.get(g['id'])) for g in on])
     time.sleep(TICK)
   print('Done. Line pulls:',pulls,'| games seen:',len(pulled))
 if __name__=='__main__':main()

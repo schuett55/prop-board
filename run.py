@@ -2,7 +2,7 @@
 import os,sys,json,time,io,zipfile,shutil,subprocess,hashlib
 from datetime import datetime,timedelta,timezone
 from zoneinfo import ZoneInfo
-from common import BOOKS,SP,api,lock,unlock
+from common import BOOKS,SP,LEFT,api,lock,unlock
 HERE=os.path.dirname(os.path.abspath(__file__));STATE=os.path.join(HERE,'history','history.json')
 MK={'basketball_nba':'player_points,player_rebounds,player_assists,player_threes,player_steals,player_blocks,player_turnovers,player_points_rebounds_assists,player_points_rebounds,player_points_assists,player_rebounds_assists,player_blocks_steals',
 'football_nfl':'player_pass_attempts,player_pass_completions,player_pass_yds,player_pass_interceptions,player_pass_tds,player_longest_completion,player_rush_attempts,player_rush_yds,player_rush_longest,player_rush_reception_yds,player_receptions,player_reception_targets,player_reception_yds,player_reception_longest,player_kicking_points,player_field_goals_made,player_extra_points_made,player_tackles_assists,player_solo_tackles,player_assists'}
@@ -51,4 +51,4 @@ with zipfile.ZipFile(b,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
   for f in sorted(os.listdir(W+'/log')):z.write(f'{W}/log/{f}','log/'+f)
 os.makedirs(os.path.dirname(STATE),exist_ok=True);json.dump(lock(b.getvalue()),open(STATE,'w'))
 S=os.path.join(HERE,'site');shutil.rmtree(S,ignore_errors=True);os.makedirs(S);[shutil.copy(os.path.join(HERE,f),S) for f in('index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png')];page=open(S+'/index.html').read();ver=hashlib.sha256(page.encode()).hexdigest()[:12];open(S+'/index.html','w').write(page.replace("VER='PAGEVER'",f"VER='{ver}'"));json.dump(dict(lock(data),ver=ver),open(S+'/board.json','w'))
-print('Board built with',len(files),'games.')
+print('Board built with',len(files),'games. Requests left today:',LEFT[0],'resets',LEFT[1])
