@@ -198,7 +198,7 @@ def bumps(sp,tm,date,outs):
 # Tested Dec 2026 on NFL 2021-26 and NBA 2022-27 box scores with harder stand-in lines: no reasons went over 38-39%, one 42-43%, two 46-48%, three 51-52%, alike in both halves.
 # Real sportsbooks price some of this in already, so the page shows the books' chance, never a bonus for reasons. The Record tab tracks it.
 SW={'nfl':[],'nba':[]};SWNO={'player_pass_tds','player_pass_interceptions','player_extra_points_made','player_assists','player_solo_tackles','player_turnovers'}
-def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW):
+def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
   if sp=='nfl':SWX=SWNO|{'player_tackles_assists'}
   else:SWX=SWNO-{'player_assists'}
   main=lambda mk:max(TB[mk],key=lambda z:(TMN[mk][z],len(TB[mk][z])),default=None) if mk in TB else None
@@ -211,7 +211,8 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW):
     if len(D)<6 or not gp or gp[4] or gp[0]>=(2 if sp=='nba' else 1) or gp[1]>=3:continue  # needs a real, recent run of games
     lab=LAB[sp][mk]
     if (gn.get('wind') or 0)>=15 and re.search('Pass|Compl|completion|Receiv|recepti',lab,re.I):continue
-    V=[S.get(z,0) for z in D];L=V[-10:];use=[P[z][2] if sp=='nba' else P[z][2][0] for z in D];best=None
+    V=[S.get(z,0) for z in D];L=V[-10:];use=[P[z][2] if sp=='nba' else P[z][2][0] for z in D];best=None;mins=st.mean(use[-10:]);gap_=abs(fav(H));wind=gn.get('wind') or 0;wet=re.search(r'(\d+)% chance of rain or snow',gn.get('x') or '')
+    if sp=='nba' and gap_>=12 and mins>=28:continue  # likely blowout, starters may sit
     for pt,b in v.items():
       if len(b)<3:continue
       f=st.median(b.values())
@@ -230,7 +231,14 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW):
       if b10 and a>=1.1*b10:why.append(f"Playing more lately: {round(a)}{' minutes' if sp=='nba' else '% of snaps'}, up from {round(b10)}")
       if sp=='nfl' and mk in('player_rush_attempts','player_rush_yds','player_anytime_td') and pos=='RB' and fav(tm)>=4:why.append(f'{tm} is favored by {fav(tm):g}, which usually means more runs')
       if sp=='nfl' and fav(tm)<=-4 and mk in('player_pass_attempts','player_pass_yds','player_pass_completions','player_receptions','player_reception_yds','player_reception_targets'):why.append(f'{tm} is a {-fav(tm):g}-point underdog, so expect more passing')
-      if len(why)<2:continue
+      bu=BU.get((pid,mk));gone=[i['p'] for i in inj if i['t']==tm and i['s']=='out']
+      if bu and gone and bu[0]>=.8 and bu[1]>=.08*bu[0] and sum(bu)>=.9*pt:why.append(f"More work with {' and '.join(gone[:2])} out: usually {bu[0]:.1f}, now about {sum(bu):.1f}")
+      own=len(why)-sum('favored by' in w or 'underdog' in w or 'expected to score' in w for w in why)  # reasons about the player, not only the game
+      if sp=='nfl' and pos=='RB' and mk in('player_rush_attempts','player_rush_yds') and (wind>=12 or wet):why.append(f'{round(wind)} mph wind, so expect more runs' if wind>=12 else f'{wet[1]}% chance of rain or snow, so expect more runs')
+      if sp=='nfl' and tot and tot>=49.5 and mk in('player_pass_yds','player_pass_completions','player_pass_attempts','player_receptions','player_reception_yds','player_reception_targets'):why.append(f'High-scoring game expected, {tot:g} points')
+      if sp=='nba' and hs is not None and gap_<=4.5 and mins>=28:why.append('Close game expected, so he should play his full minutes')
+      if sp=='nba' and tot and tot>=236 and mk in('player_points','player_threes','player_points_rebounds_assists','player_points_rebounds','player_points_assists'):why.append(f'High-scoring game expected, {tot:g} points')
+      if len(why)<2 or not own:continue
       c=dict(p=FULL.get((sp,pid),k),pid=pid,t=tm,o=op,m=lab,mk=mk,l=pt,s='o',f=round(f,3),n=len(b),g=g,d=date,why=why,x=om or round(TPAY/f,2),ud=int(bool(om)),**({'say':'Anytime TD'} if td else {}))
       sc_=(len(why),bool(om),h/len(L)-f);
       if best is None or sc_>best[0]:best=(sc_,c)
@@ -349,7 +357,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     r['v']=[int(v) for v in V];r['gi']=glist(sp,[(z,P[z][0],P[z][1]) for z in D]);r['gp']=gaps(sp,pid,tm,D,date)
     if k in skip:r['z']=1
     rows[sp].append(r)
-  SW[sp]+=swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs|skip,gn,NEW)
+  SW[sp]+=swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs|skip,gn,NEW,BU,inj)
 best={}
 for sp in rows:
   for r in rows[sp]:
