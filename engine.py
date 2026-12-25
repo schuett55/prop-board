@@ -309,13 +309,15 @@ f=lambda r,s:r['f'] if s=='o' else 1-r['f'];mu=lambda r,s:(r['om'] if s=='o' els
 def sc(r):
   h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;return f(r,'o')*mu(r,'o')/BE+.04*(h-.5)
 def windy(r,G):return G[r['g']]['w']>=15 and r['l']>7.5 and bool(re.search('Pass|Compl|completion|Receiv|reception',r['m']))
+def tied(a,b):  # a passer with his own team's catcher: Underdog cut this by 30% in the owner's Dec 25, 2026 test
+  P,C=re.compile('pass (y|a|t)|completion',re.I),re.compile('recepti|receiving|targets',re.I);return a['t']==b['t'] and a['g']==b['g'] and bool(P.search(a['m']) and C.search(b['m']) or P.search(b['m']) and C.search(a['m']))
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None)
   pool=sorted((r for r in rows[sp] if r['d']==day and r['n']>=3 and r['om'] and not r.get('q') and not r.get('z') and not windy(r,G)),key=lambda r:-sc(r));ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
   for z in(3,4,5):
     cap=max(2 if z>3 else 1,-(-z//ng));L=[]
     for r in pool:
-      if len(L)<z and all(q['p']!=r['p'] for q in L) and not (r.get('tm') and any(q.get('tm') and q['g']==r['g'] for q in L)) and sum(q['g']==r['g'] for q in L)<cap and sum(q['m']==r['m'] for q in L)<2:L.append(r)
+      if len(L)<z and all(q['p']!=r['p'] for q in L) and not (r.get('tm') and any(q.get('tm') and q['g']==r['g'] for q in L)) and not any(tied(q,r) for q in L) and sum(q['g']==r['g'] for q in L)<cap and sum(q['m']==r['m'] for q in L)<2:L.append(r)
     if len(L)<z:continue
     pr=1;pay=BASE[z]
     for r in L:pr*=r['f'];pay*=r['om']
