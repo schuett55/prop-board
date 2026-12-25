@@ -32,7 +32,7 @@ TEAM={'h2h':'Moneyline','spreads':'Spread','totals':'Game total','h2h@q1':'1Q wi
 for sp_ in LAB:LAB[sp_].update(TEAM)
 ONEWAY=lambda b:.875 if b=='betmgm' else .92  # "2+ catches" prices have no under. Checked Dec 2026 on about 1,400 lines that had both: fair chance ran about 92% of the raw price, 87.5% at BetMGM.
 TPAY=.49    # Underdog does not send team prices to PropLine. Its player picks run about .49 / fair chance, so team payouts are estimated that way.
-GS={};PER=set()  # (sport,team,date,'' or q1 or h1)->(points for,against); teams whose quarter-by-quarter stats are in
+OPP={};GS={};PER=set()  # (sport,team,date,'' or q1 or h1)->(points for,against); teams whose quarter-by-quarter stats are in
 DEFM={'player_tackles_assists','player_solo_tackles','player_assists'};KICK={'player_kicking_points','player_field_goals_made','player_extra_points_made'}
 def ranks(sp,m,tab):  # tab: DataFrame pos,opp,date,v
   ng=collections.Counter(t for s,t,d in DONE if s==sp)
@@ -60,7 +60,7 @@ def nba_periods(b):  # plays, cut to the 1st quarter and 1st half; whole-game su
   for q,hi in(('',99),('q1',1),('h1',2)):
     x=p[p.period_number<=hi]
     for g in x.groupby(['game_id','home_team_abbrev','away_team_abbrev'])[['home_score','away_score']].max().itertuples():
-      gid,h,a=g.Index;d=day[gid];GS[('nba',h,d,q)]=(int(g.home_score),int(g.away_score));GS[('nba',a,d,q)]=(int(g.away_score),int(g.home_score));PER.update({('nba',h,d),('nba',a,d)})
+      gid,h,a=g.Index;d=day[gid];GS[('nba',h,d,q)]=(int(g.home_score),int(g.away_score));GS[('nba',a,d,q)]=(int(g.away_score),int(g.home_score));PER.update({('nba',h,d),('nba',a,d)});OPP[('nba',h,d)]=(a,1);OPP[('nba',a,d)]=(h,0)
     if not q:continue
     s=x[x.scoring_play==True];V=collections.defaultdict(lambda:collections.defaultdict(float))
     def add(m,df,c,v):
@@ -75,7 +75,7 @@ def load_nfl():
   p=get(f'{NF}pbp/play_by_play_{NFLY}.parquet',f'pbp{NFLY}.parquet');p['d']=p.game_date.astype(str).str[:10]
   for q,hi in(('',99),('q1',1),('h1',2)):
     for g in p[p.qtr<=hi].groupby(['home_team','away_team','d'])[['total_home_score','total_away_score']].max().itertuples():
-      h,a,d=g.Index;GS[('nfl',h,d,q)]=(int(g.total_home_score),int(g.total_away_score));GS[('nfl',a,d,q)]=(int(g.total_away_score),int(g.total_home_score));PER.update({('nfl',h,d),('nfl',a,d)})
+      h,a,d=g.Index;GS[('nfl',h,d,q)]=(int(g.total_home_score),int(g.total_away_score));GS[('nfl',a,d,q)]=(int(g.total_away_score),int(g.total_home_score));PER.update({('nfl',h,d),('nfl',a,d)});OPP[('nfl',h,d)]=(a,1);OPP[('nfl',a,d)]=(h,0)
   p=p[(p.two_point_attempt!=1)].copy()
   s=get(f'{NF}snap_counts/snap_counts_{NFLY}.parquet',f'snap{NFLY}.parquet');ro=get(f'{NF}rosters/roster_{NFLY}.parquet',f'ros{NFLY}.parquet')
   gm=p.drop_duplicates('game_id').set_index('game_id')[['d','home_team','away_team']]
@@ -120,6 +120,16 @@ for sp_,fn in(('nba',load_nba),('nfl',load_nfl)):
     try:TM[sp_]=fn()
     except Exception as e:print('WARNING: no',sp_,'box scores this run:',repr(e)[:200])
 OD=[d for d in OD if sp_of(d) in TM]
+SEEN={(sp_,v[3],d) for (sp_,_),P in PLAY.items() for d,v in P.items() if v[3]}  # games whose player list is in, so a missing player really sat out
+GL={'nfl':[],'nba':[]};GI={}  # game labels for the page, stored once per set of games: [month/day, opponent, home]
+def glist(sp,G):
+  k=(sp,tuple(G))
+  if k not in GI:GI[k]=len(GL[sp]);GL[sp].append([[f'{int(d[5:7])}/{int(d[8:])}',o or '',1 if h is None else int(h)] for d,o,h in G])
+  return GI[k]
+def gaps(sp,pid,tm,D,date):  # [team games missed since he last played, missed in the team's last 10, last game played]
+  T=sorted(d for a,t,d in SEEN if a==sp and t==tm and d<date);P=PLAY.get((sp,pid),{})
+  if not T or not D:return None
+  mv=P[D[-1]][3] not in(tm,None);n10=T[-10:];return [0 if mv else sum(d>D[-1] for d in T),0 if any(P[d][3] not in(tm,None) for d in D[-10:]) else sum(d not in D for d in n10),f'{int(D[-1][5:7])}/{int(D[-1][8:])}',len(n10),int(mv)]
 def played(sp,pid,m):
   P=PLAY.get((sp,pid),{});i=1 if m in DEFM else 0
   return {d:v for d,v in P.items() if ('@' not in m or (sp,v[3],d) in PER) and (sp=='nba' or m in KICK or v[2][i]>0 or d in STAT.get((sp,m,pid),{}))}
@@ -128,6 +138,7 @@ def actual(sp,pid,m,team,date):
   if m in TEAM:
     s=GS.get((sp,team,date,m.partition('@')[2]));return '' if s is None else str(float(tres(m,s)))
   if (sp,team,date) not in DONE or ('@' in m and (sp,team,date) not in PER):return ''
+  if (sp,team,date) not in SEEN:return ''
   if date not in played(sp,pid,m):return 'void'
   return str(STAT.get((sp,m,pid),{}).get(date,0.0))
 # --- grade
@@ -237,11 +248,11 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     kind,_,q=mk.partition('@');pt=max(v,key=lambda z:(TMN[mk][z],len(v[z])));fh=st.median(v[pt].values());n=len(v[pt]);wh=' the '+PNM[q] if q else ''
     for me,op,F,hm in([(H,A,fh,1)] if kind=='totals' else [(H,A,fh,1),(A,H,1-fh,0)]):
       if not me:continue
-      l=pt if kind=='totals' else 0 if kind=='h2h' else -pt if hm else pt;V=[tres(kind,GS[(sp,me,z,q)]) for z in sorted(d_ for s_,t_,d_ in PER if (s_,t_)==(sp,me))]
+      l=pt if kind=='totals' else 0 if kind=='h2h' else -pt if hm else pt;TD=sorted(d_ for s_,t_,d_ in PER if (s_,t_)==(sp,me));V=[tres(kind,GS[(sp,me,z,q)]) for z in TD]
       if kind=='totals':say=dict(o=f'Over {pt} total points',u=f'Under {pt} total points')
       else:say=dict(o='To win'+wh if kind=='h2h' else f'{-l:+g} spread' if l else 'Pick, even spread')
       full=d['home_team' if hm else 'away_team'].split()[-1]
-      rows[sp].append(dict(g=g,p=games[sp][-1]['n'] if kind=='totals' else full,t=me,o=op,pos='',m=TEAM[mk],l=l,f=round(F,3),n=n,om=round(TPAY/F,2),um=round(TPAY/(1-F),2) if kind=='totals' else None,lg=[int(z) for z in V[-10:]],sn=[],rk=None,av=round(st.mean(V),1) if V else None,se=[sum(z>l for z in V),len(V)],ha=[0,0],vs=[],hm=hm,pid=me,mk=mk,d=date,tm=1,say=say))
+      rows[sp].append(dict(g=g,p=games[sp][-1]['n'] if kind=='totals' else full,t=me,o=op,pos='',m=TEAM[mk],l=l,f=round(F,3),n=n,om=round(TPAY/F,2),um=round(TPAY/(1-F),2) if kind=='totals' else None,lg=[int(z) for z in V[-10:]],sn=[],rk=None,av=round(st.mean(V),1) if V else None,se=[sum(z>l for z in V),len(V)],ha=[0,0],vs=[],hm=hm,pid=me,mk=mk,d=date,tm=1,say=say,v=[int(z) for z in V],gi=glist(sp,[(z,*OPP[(sp,me,z)]) for z in TD])))
   # teammates with a real line today who missed half or more of the recent games: new, or just back
   FAM={'player_rush_attempts':('rush',5),'player_rush_yds':('rush',20),'player_reception_yds':('rec',20),'player_points':('all',8)};NEW=collections.defaultdict(set)
   for (pl,m,pt) in U:
@@ -276,6 +287,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       r['bu']=[round(bu[0],1),round(sum(bu),1)];nc=NEW[(tm,'all' if sp=='nba' else 'rush' if 'rush' in m else 'rec')]-{pl}
       if nc:r['nc']=sorted(nc)[:2]
     if k in qs:r['q']=1
+    r['v']=[int(v) for v in V];r['gi']=glist(sp,[(z,P[z][0],P[z][1]) for z in D]);r['gp']=gaps(sp,pid,tm,D,date)
     if k in skip:r['z']=1
     rows[sp].append(r)
 best={}
@@ -356,7 +368,7 @@ def record(sp):
   return dict(n=len(X),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1]),edges=[['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
    sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),1),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in D if s['size']==z]]],
    slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(S,key=lambda s:(s['date'],s['size']),reverse=True)[:12]])
-DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],fits=FITS[sp],rec=record(sp)) for sp in rows})
+DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],fits=FITS[sp],rec=record(sp)) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
 json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'))
 cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','pos','res'];by=collections.defaultdict(list)
