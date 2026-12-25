@@ -12,7 +12,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));STATE=os.path.join(HERE,'history
 BOOKS='underdog,pinnacle,fanduel,draftkings,betmgm,betrivers,fanatics,bovada,betonlineag,novig'
 MK={'basketball_nba':'player_points,player_rebounds,player_assists,player_threes,player_steals,player_blocks,player_turnovers,player_points_rebounds_assists,player_points_rebounds,player_points_assists,player_rebounds_assists,player_blocks_steals',
 'football_nfl':'player_pass_attempts,player_pass_completions,player_pass_yds,player_pass_interceptions,player_pass_tds,player_longest_completion,player_rush_attempts,player_rush_yds,player_rush_longest,player_rush_reception_yds,player_receptions,player_reception_targets,player_reception_yds,player_reception_longest,player_kicking_points,player_field_goals_made,player_extra_points_made,player_tackles_assists,player_solo_tackles,player_assists'}
-LIVE_KEY=False  # True puts the PropLine key inside the passcode-locked board so a phone can pull live lines. Owner said yes on Dec 25, 2026; turn on only after the phone's connection test passes.
+LIVEMK={'nfl':'player_pass_attempts,player_pass_completions,player_pass_yds,player_pass_interceptions,player_pass_tds,player_rush_attempts,player_rush_yds,player_rush_reception_yds,player_receptions,player_reception_yds,player_kicking_points,player_field_goals_made,player_tackles_assists','nba':MK['basketball_nba']}
 PERIODS=('q1','h1')  # 1st quarter and 1st half
 MK={k:v+',h2h,spreads,totals' for k,v in MK.items()}
 SP={'basketball_nba':'nba','football_nfl':'nfl'}
@@ -73,7 +73,17 @@ json.dump(notes,open(W+'/notes.json','w'))
 r=subprocess.run([sys.executable,os.path.join(HERE,'engine.py'),W]+files)
 if r.returncode:sys.exit('The math step failed, so the board was left as it was.')
 data=json.loads(open(W+'/data.js').read()[len('window.BOARD='):-1]);data['live']=notes['live']
-if LIVE_KEY:data['lk']=KEY
+data['lines']={}
+for g in notes['live']:  # games under way: one request each, trimmed to what the Live now view compares
+  if datetime.fromisoformat(g['t'].replace('Z','+00:00'))>datetime.now(timezone.utc):continue
+  sport=next(k for k,v in SP.items() if v==g['s']);d=api(f"/sports/{sport}/events/{g['id']}/odds",markets=LIVEMK[g['s']],bookmakers=BOOKS)
+  if not d:continue
+  B=[]
+  for b in d.get('bookmakers') or []:
+    M=[dict(key=m['key'],outcomes=[{k:o.get(k) for k in('name','description','point','price','payout_multiplier','player_team') if o.get(k) is not None} for o in m['outcomes'] if o['name'] in('Over','Under') and o.get('point') is not None]) for m in b['markets'] if not m.get('suspended_at') and not m.get('period')]
+    B.append(dict(key=b['key'],last_update=b['last_update'],pregame_only=b.get('pregame_only') or False,markets=[m for m in M if m['outcomes']]))
+  data['lines'][g['id']]=dict(at=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),bookmakers=B)
+print('live games:',len(data['lines']))
 data=json.dumps(data,separators=(',',':')).encode()
 b=io.BytesIO()
 with zipfile.ZipFile(b,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
