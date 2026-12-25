@@ -403,7 +403,7 @@ for sp in rows:
   for z in(3,4,5):
     cap=max(2 if z>3 else 1,-(-z//ng));L=[]
     for r in pool:
-      if len(L)<z and all(q['p']!=r['p'] for q in L) and not (r.get('tm') and any(q.get('tm') and q['g']==r['g'] for q in L)) and not any(tied(q,r) for q in L) and sum(q['g']==r['g'] for q in L)<cap and sum(q['m']==r['m'] for q in L)<2:L.append(r)
+      if len(L)<z and all(q['p']!=r['p'] for q in L) and not (r.get('tm') and any(q.get('tm') and q['g']==r['g'] for q in L)) and not any(tied(q,r) for q in L) and not (len(L)==z-1 and len({q['t'] for q in L+[r]})<2) and sum(q['g']==r['g'] for q in L)<cap and sum(q['m']==r['m'] for q in L)<2:L.append(r)
     if len(L)<z:continue
     pr=1;pay=BASE[z]
     for r in L:pr*=r['f'];pay*=r['om']
@@ -466,7 +466,8 @@ def rec(R):
   R=list(R);return [len(R),round(100*sum(a for a,b in R)/len(R)),round(100*sum(b for a,b in R)/len(R))] if R else [0,0,0]
 def record(sp):
   Z=[(r,float(r['res'])>float(r['line']),float(r['fair'])) for r in LOG if r['sport']==sp and r['res'] not in('','void') and float(r['res'])!=float(r['line'])]
-  X=[z for z in Z if '@' not in z[0]['market'] and z[0]['market'] not in TEAM];bm=collections.defaultdict(list);xm=collections.defaultdict(list)
+  # touchdowns hit far less than half, so they stay out of the angles
+  X=[z for z in Z if '@' not in z[0]['market'] and z[0]['market'] not in TEAM and z[0]['market']!='player_anytime_td'];TDS=[(w,q) for r,w,q in Z if r['market']=='player_anytime_td'];bm=collections.defaultdict(list);xm=collections.defaultdict(list)
   for r,w,q in X:bm[LAB[sp][r['market']]].append((w,q))
   for r,w,q in Z:
     if r['market'] in TEAM or '@' in r['market']:xm[(r['market'] in TEAM,LAB[sp][r['market']])].append((w,q))
@@ -480,8 +481,8 @@ def record(sp):
   mv=lambda s:rec((w,q) for r,w,q in X if (float(r['line'])-float(r['line0']))*s>0);top=30 if sp=='nba' else 32
   S=[s for s in SL if s['sport']==sp];D=[s for s in S if s['res']]
   SW9=[s for s in D if s['size']>=9];sl=list({(s['date'],l['pid'],l['mk'],l['l']):(l['r']=='won',l['f']) for s in SW9 for l in s['legs'] if l.get('r') in('won','lost')}.values())  # a leg counts once even when it is in all three
-  return dict(n=len(X),swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1]),edges=[['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
-   sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),1),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in D if s['size']==z]]],
+  return dict(n=len(X),swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1])+([['Anytime TD']+rec(TDS)] if TDS else []),edges=[['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
+   sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in D if s['size']==z]]],
    slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(S,key=lambda s:(s['date'],s['size']),reverse=True)[:18]])
 DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],rec=record(sp)) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')

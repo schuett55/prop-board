@@ -22,6 +22,7 @@ On each phone, open the link, type the passcode once, then add the page to the H
 
 - Fresh lines right now: Actions, Refresh board, Run workflow. The GitHub phone app can do this too.
 - Timed runs can start late, or now and then be skipped. The top of the board shows when its lines were pulled.
+- Live now follows games by itself. Nobody needs to sign in to GitHub for it.
 - Results are graded once the free box scores post, usually the next morning.
 
 ## Good to know

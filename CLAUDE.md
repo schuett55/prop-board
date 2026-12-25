@@ -12,7 +12,7 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free tools onl
 - `index.html`: the whole page. Unlocks board.json in the browser with the passcode.
 
 ## Rules that matter
-- Fair chance = median no-vig price across sportsbooks. Value = fair x Underdog multiplier / 0.5373. Best slips need 3+ books, one pick per player, spread across games, no questionable players, no passing, receiving or kicking overs in weather that hurts them (see weather() and badwx() in engine.py; tiny lines excepted).
+- Fair chance = median no-vig price across sportsbooks. Value = fair x Underdog multiplier / 0.5373. Best slips need 3+ books, players from two teams (Underdog rejects one-team slips), one pick per player, spread across games, no questionable players, no passing, receiving or kicking overs in weather that hurts them (see weather() and badwx() in engine.py; tiny lines excepted).
 - Quarter and half player lines (market key plus @q1 or @h1) and team bets live only in the Team/1Q tab. They can enter Best slips under the same 3+ books rule, with one team bet per game. The Record tab grades them in their own tables, so they never mix into the full-game angles.
 - "2+ catches" style prices have no under, so quarter and half chances take .92 of the raw price (.875 at BetMGM). Measured Dec 2026 on about 1,400 lines that had both.
 - PropLine does not send Underdog's team prices. Team payouts are estimated as .49 / fair chance, so a team bet always scores a little under fair and cannot win a spot on a guessed price. If real prices show up, use them.
