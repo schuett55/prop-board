@@ -8,6 +8,7 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free tools onl
 - `common.py`: PropLine calls and the passcode lock, shared by `run.py` and `live.py`.
 - `.github/workflows/live.yml`: starts hourly 10:43 AM to 10:43 PM Central, stays up while games are on, and leaves if none are close. A running watcher keeps its old code, so after changing live.py cancel it and start it again.
 - `engine.py`: box scores (nflverse, SportsDataverse), fair chances, injury bump, best slips, grading, record.
+- Phones cache the page for about 10 minutes. run.py stamps the published page (PAGEVER) and board.json with the same version, and an older page refetches itself once. Leave PAGEVER as is in index.html.
 - `index.html`: the whole page. Unlocks board.json in the browser with the passcode.
 
 ## Rules that matter

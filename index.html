@@ -192,10 +192,11 @@ async function getlive(force){if(lbusy||Date.now()-lf<(force?15e3:6e4))return;lb
  lbusy=0;if(r===null)lnote='Could not check for new lines. Check your signal.';else{lnote='';if(r&&r.at!=LJ?.at)try{const d=await unlock(PW,r);LJ={...d,at:r.at}}catch(e){lnote='Could not open the live lines. Reload the app.'}}
  if(S.v=='live')liveview()}
 function liveview(){getlive();const G=(LJ?.games||[]).filter(g=>g.s==S.sp&&Date.now()-Date.parse(LJ.at)<36e5).sort((a,b)=>b.half-a.half),sel=G.some(g=>g.id==S.lg)?S.lg:G[0]?.id;$('lg').innerHTML=G.map(g=>`<option value="${esc(g.id)}" ${g.id==sel?'selected':''}>${esc(g.n)}${g.half?' (halftime)':''}</option>`).join('')||'<option value="">No games on right now</option>';
- const g=G.find(x=>x.id==sel),D=g&&g.lines,none=t=>{LV=null;$('lr').innerHTML='';$('lm').textContent=lnote||t};if(!g)return none(lbusy&&!LJ?'Getting live lines...':'Live lines show up a few minutes after a game starts.');
+ const g=G.find(x=>x.id==sel),D=g&&g.lines,none=t=>{LV=null;$('when').textContent='No live lines yet';$('lr').innerHTML='';$('lm').textContent=lnote||t};if(!g)return none(lbusy&&!LJ?'Getting live lines...':'Live lines show up a few minutes after a game starts.');
  if(!D)return none('Waiting for the first lines from this game.');
  if(!LV||LV.id!=g.id||LV.at!=D.at){const same=LV&&LV.id==g.id,x=liveRows(D,g.s,Date.parse(D.at)),n0=LL.length;if(!x.ua)return none('Underdog has no live lines up for this game right now.');LL=same?LL.map(y=>({d:x.rows.find(r=>r.k==y.d.k),s:y.s})).filter(y=>y.d&&mu(y.d,y.s)):[];x.rows.forEach(r=>r.held=['o','u'].filter(s=>(D.prev||[]).includes(r.k+'|'+s)));LV={...x,id:g.id,n:g.n,at:D.at,moved:same&&LL.length<n0}}
  const age=Math.round((Date.now()-LV.ua)/6e4),R=LV.rows.map(d=>({d,s:lside(d)})).filter(x=>x.s).sort((a,b)=>val(b.d,b.s)-val(a.d,a.s)),ok3=R.filter(x=>val(x.d,x.s)>=1&&!jump(x)).length,nj=R.filter(jump).length,L=LL.length?LL:livebest(3),mine=!!LL.length,w=L.length?worth(L,0,boost()):null,p=odds(L).p;
+ $('when').textContent='Live as of '+new Date(LV.ua).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
  const sc=g.st&&g.st.a!=null?`${esc(g.a)} ${g.st.a}, ${esc(g.h)} ${g.st.h}${g.half?', halftime':''}`:esc(LV.n);
  $('lm').innerHTML=`<b>${sc}</b><br>Underdog's lines are from ${age<1?'less than a minute':age+' minute'+(age>1?'s':'')} ago.${age>=(g.half?5:g.every+4)?' <b class="no">That is old for a live game, so check the number in Underdog.</b>':''}<br><span class="sub">Updates by itself about every ${g.every} minutes.${lnote?' '+lnote:''}</span>${LV.moved?'<br><b class="no">A line in your slip moved or came down, so it was taken out.</b>':''}<br>${ok3?`<b class="hot">${ok3} ${ok3>1?'lines beat':'line beats'} a fair price and held for two checks.</b>`:'<b>No solid bargains right now.</b>'}${nj?`<br><span class="sub">${nj} just popped up. Often that means one side is behind, so wait for the next check.</span>`:''}`;
  $('lr').innerHTML=(L.length?`<h3>${mine?'Your live slip':'Closest live 3'}</h3><p class="sub">${L.length>1?`1 in ${Math.round(1/p)}, ${w.full.toFixed(1)}x, worth about ${c100(w.W)} per $1${boost()?' with your boost':''}. Underdog may lower the payout for one game.`:'Add at least one more leg.'}${new Set(L.map(x=>x.d.t)).size<2?' Needs two teams.':''}${L.some(jump)?' <b class="no">One of these prices just popped up and may not be real yet.</b>':''}</p>${L.map(x=>`<div class="old"><b>${esc(x.d.p)}</b><span>${nm(x)}, ${pc(f(x.d,x.s))}</span></div>`).join('')}`:'')
@@ -250,7 +251,7 @@ setInterval(()=>{if(S.v=='live'&&!document.hidden){if(Date.now()-lf>118e3)getliv
 draw(1);
 }
 const gate=document.getElementById('gate'),msg=document.getElementById('gm'),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let box,PW='';
+const VER='PAGEVER';let box,PW='';
 async function unlock(pass,b_=box){const box=b_;const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(box.salt),iterations:box.iter,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(box.iv)},k,b64(box.data))))}
@@ -258,6 +259,8 @@ async function openB(pass){let d;try{d=await unlock(pass)}catch(e){return false}
  try{localStorage.setItem('propboard-pass',pass)}catch(e){}PW=pass;gate.remove();document.getElementById('app').hidden=false;start(d);return true}
 const born=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-born>15*6e4&&document.querySelector('[data-v=live]')?.hidden!==false)location.reload()});
 (async()=>{try{const r=await fetch('board.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;box=await r.json()}catch(e){msg.textContent='The board has not been built yet. Try again in a few minutes.';return}
+ // The phone can hold an old copy of this page for about 10 minutes. The board says which version it was built with, so fetch the new page once and restart.
+ try{if(box.ver&&VER.length==12&&box.ver!=VER&&sessionStorage.getItem('pbver')!=box.ver){sessionStorage.setItem('pbver',box.ver);await fetch(location.href,{cache:'reload'});location.reload();return}}catch(e){}
  let p='';try{p=localStorage.getItem('propboard-pass')||''}catch(e){}
  if(p&&await openB(p))return;document.getElementById('gf').hidden=false;msg.textContent=''})();
 document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefault();msg.textContent='Opening...';if(!await openB(document.getElementById('gp').value.trim()))msg.textContent='That passcode did not work. Check capital letters and spaces, then try again.'});
