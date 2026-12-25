@@ -68,13 +68,14 @@ summary::-webkit-details-marker{display:none}summary b{font-size:17px}summary sp
 table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--mut);font-size:14px;text-align:right;padding:6px 0 6px 10px}td{border-top:1px solid var(--line);padding:9px 0 9px 10px;text-align:right}th:first-child,td:first-child{text-align:left;padding-left:0}
 .old{border-top:1px solid var(--line);padding:10px 0;font-size:15px}.old span{display:block;color:var(--mut)}
 .empty{background:var(--soft);border-radius:8px;padding:14px;margin:12px 0}
-.bet{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 14px}.bet label{font-weight:600}.amt{display:flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:6px;padding:0 10px;min-height:44px}.amt input{width:64px;border:0;background:none;font-size:16px;min-height:40px;outline:0}.amt:focus-within{outline:3px solid var(--flag);outline-offset:2px}
+.bet{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 14px}.bet label{font-weight:600}.amt{display:flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:6px;padding:0 10px;min-height:44px}.bet .amt input{width:52px}#fx{max-width:none;margin-bottom:10px}#bp,#vd{margin:0 0 8px;font-size:16px}#bp{font-weight:600}#vd{color:var(--mut);margin-bottom:14px}.amt input{border:0;background:none;font-size:16px;min-height:40px;outline:0}.amt:focus-within{outline:3px solid var(--flag);outline-offset:2px}
 #fl .fit{border-top:1px solid var(--line);padding:12px 0}#fl p{margin:3px 0;font-size:16px}#fl span{color:var(--mut);font-size:15px}#fl button{margin-top:8px}#es{background:var(--soft);margin:12px 0}#es button{flex:1;padding:0 8px}#es [aria-pressed=true]{background:var(--top);color:#fff}#em{display:block;width:100%;margin:14px 0}
 </style>
 <main class="wrap">
 <div data-v="picks"><section id="slip" aria-label="Best slip"><div class="bar"><h2 id="st">Best slip</h2><div class="seg" id="sz" role="group" aria-label="Number of legs"></div></div>
 <div class="big" aria-live="polite"><div><div class="num" id="od"></div><small>chance to hit</small></div><div><div class="num" id="pa"></div><small id="pn"></small></div></div>
-<div class="bet"><label for="bt">Your bet</label><span class="amt">$<input id="bt" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="0"></span><b id="bp" role="status"></b></div>
+<div class="bet"><label for="bt">Your bet</label><span class="amt">$<input id="bt" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="0"></span><label for="bo">Boost</label><span class="amt"><input id="bo" type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="0">%</span></div>
+<div class="two" id="fx" role="group" aria-label="Entry type"></div><p id="bp" role="status"></p><p id="vd"></p>
 <div id="legs"></div><div id="plus"></div>
 <div class="foot"><label><input type="checkbox" id="ov">Overs only</label><button class="ghost go" id="sh">Send slip</button><button class="ghost" id="rs">Reset to best</button><span id="ws"></span></div></section><section id="ft"><h2>Legs that fit</h2><p class="sub">Same-team pairs that hit together more often than separate legs. Underdog usually lowers the payout for these, so check the payout in the app before you enter.</p><div id="fl"></div></section><section><h2>Games</h2><ul id="gl"></ul></section></div>
 <div data-v="injuries"><section><h2>Injury bump</h2><p class="sub">Who picks up the extra work when a regular sits. "Usual" is his recent average. "Now" is the estimate for today.</p><div id="ij"></div></section></div>
@@ -88,6 +89,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 <p>It skips started games, questionable players and passing overs in 15+ mph wind. One pick per player and one team bet per game, spread across games.</p>
 <p>1st quarter and 1st half chances can use prices like "2+ catches", with the usual sportsbook cut taken off. Team payouts are estimates because Underdog's are not in the feed. That keeps team bets just below a fair price, so they mostly fill in when player lines are thin.</p>
 <p>The injury bump was built on past seasons and checked on games it had not seen. NBA players with the biggest bumps scored about 3 more points than usual. It was not tested against betting lines, so it does not change the picks. The Record tab will show whether it beats them.</p>
+<p>Flex still pays something if one leg misses. A boost raises only the profit, and Underdog pays that extra as bonus cash you have to play through, so treat it as worth a little less than shown. Enter the boost only if the app says your entry qualifies.</p>
 <p>"Worth" is what $1 returns on average. Under $1.00 the house has the edge, which is true of most slips. The payout in the app is final.</p>
 <p>Odds from PropLine. Box scores, snaps and matchups from nflverse, ESPN and SportsDataverse. Adults only, small stakes.</p></section></main></div>
 <script>
@@ -119,17 +121,31 @@ function best(size,L=[]){L=[...L];for(const x of pool()){if(L.length>=size)break
 function cur(){const o=S.own[S.sp];if(!o)return best(S.sz);return o.map(([i,s])=>({d:all[i],s})).filter(x=>x.d)}
 const put=L=>{S.own[S.sp]=L.map(x=>[x.d.id,x.s])},low=m=>m.toLowerCase().replace(/^1[qh]/,z=>z.toUpperCase()),nm=x=>x.d.say?x.d.say[x.s]:`${x.s=='o'?'Over':'Under'} ${x.d.l} ${low(x.d.m)}`,early=d=>!!(d.pd||d.tm);
 const form=(d,s)=>{const k=d.lg.length,h=d.lg.filter(x=>s=='o'?x>d.l:x<d.l).length;return k?`${h} of last ${k}`:'no recent games'};
-const bet=()=>{const x=parseFloat(S.bt);return x>0?x:0},usd=x=>'$'+x.toFixed(2).replace('.00','').replace(/\B(?=(\d{3})+(?!\d))/g,',');
-function slip(){const L=cur(),k=L.length,{p,hit}=odds(L),b=(BASE[k]||0)*L.reduce((a,x)=>a*mu(x.d,x.s),1);
+const bet=()=>{const x=parseFloat(S.bt);return x>0?x:0},boost=()=>{const x=parseFloat(S.bo);return x>0?Math.min(x,500)/100:0},usd=x=>'$'+x.toFixed(2).replace('.00','').replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const FLEX={3:[3.25,1.09],4:[6,1.4],5:[10,2.5]};
+// What an entry is worth per $1. A boost adds its % of the profit. On a Flex miss, legs over 1x add nothing and legs under 1x still cut it.
+function worth(L,fx,bo){const k=L.length,{p,hit}=odds(L),m=L.map(x=>mu(x.d,x.s)),T=fx?FLEX[k]:[BASE[k]||0];if(!k||!T||!T[0])return null;
+ const full=T[0]*m.reduce((a,x)=>a*x,1),win=x=>x+Math.max(0,x-1)*bo;let miss=0,W=0,G=p*Math.max(0,full-1),pm=0;
+ if(fx)L.forEach((_,j)=>{const q=Math.max(0,odds(L.filter((_,i)=>i!=j)).p-p),y=T[1]*m.reduce((a,x,i)=>i==j?a:a*Math.min(1,x),1);pm+=q;W+=q*win(y);G+=q*Math.max(0,y-1);miss+=y*q});
+ const rest=W;W+=p*win(full);return{full,miss:pm?miss/pm:0,p,pm,hit,W,W0:W-G*bo,G,need:((1-rest)/p+bo)/(1+bo),win}}
+const c100=x=>Math.round(x*100)+'¢';
+function slip(){const L=cur(),k=L.length,bo=boost(),st=worth(L,0,bo),fl=worth(L,1,bo),fx=!!(S.fx&&fl),e=fx?fl:st,p=odds(L).p,hit=e&&e.hit;
  $('sz').innerHTML=[3,4,5].map(z=>`<button data-z="${z}" aria-pressed="${!S.own[S.sp]&&S.sz==z}">${z} legs</button>`).join('');
- $('st').textContent=S.own[S.sp]?'Your slip':'Best '+S.sz;$('od').textContent=k?'1 in '+Math.round(1/p):'None yet';$('pa').textContent=b?(hit?'≤ ':'')+b.toFixed(1)+'x':'--';
- $('pn').textContent=b?hit?'before Underdog lowers it':'payout, no boost':'2 to 5 legs needed';$('ws').textContent=b?(hit?`Skip it if the app pays under ${up(1/p)}x`:`Worth about ${Math.round(p*b*100)}¢ per $1`)+(new Set(L.map(x=>x.d.t)).size<2?'. Needs two teams':'')+(L.some(x=>x.d.tm)?'. Team payouts are estimates, so check the app':''):'';
- $('bp').textContent=!b?'':bet()?`${hit?'Pays up to':'Pays about'} ${usd(bet()*b)} total`:'Type an amount to see the payout';
+ $('st').textContent=S.own[S.sp]?'Your slip':'Best '+S.sz;$('od').textContent=k?'1 in '+Math.round(1/p):'None yet';$('pa').textContent=e?(hit?'≤ ':'')+e.full.toFixed(2).replace(/0$/,'')+'x':'--';
+ $('pn').textContent=e?hit?'before Underdog lowers it':'payout, no boost':'2 to 5 legs needed';$('ws').textContent='';
+ $('fx').innerHTML=st?[['','Standard',st],['1','Flex',fl]].map(([v,t,w])=>`<button data-fx="${v}" aria-pressed="${fx==!!v}" ${w?'':'disabled'}>${t}<small>${w?`worth ${hit?'up to ':''}${c100(w.W)} per $1`:'needs 3 legs'}</small></button>`).join(''):'';
+ const b=bet(),bon=x=>Math.max(0,x-1)*bo*b,pay=x=>usd(x*b+bon(x)),up2=hit?'up to':'about';
+ $('bp').textContent=!e?'':!b?'Type your bet to see the payout':fx?`All ${k} hit: ${up2} ${pay(e.full)}. Miss one: about ${pay(e.miss)}.`:`Pays ${up2} ${pay(e.full)} total${bo?`, ${usd(bon(e.full))} of it bonus cash`:''}`;
+ let v='';if(e){if(hit)v=`Two legs fit together, so Underdog may pay less. Skip it if the app shows under ${up(e.need)}x${bo?' before the boost':''}${fx?' for all legs hitting':''}.`;
+  else if(e.W>=1)v=`Better than even on paper${bo?' with that boost':''}.`;else if(bo)v=`Still short of even with that boost. It takes about ${Math.ceil((1-e.W0)/e.G*100)}%.`;else v=`The house has the edge. A profit boost of about ${Math.ceil((1-e.W0)/e.G*100)}% would make it even.`;
+  if(bo){let t=null;for(const z of [3,4,5]){const B=best(z);if(B.length<z)continue;for(const y of [0,1]){const w=worth(B,y,bo);if(w&&!w.hit&&!B.some(x=>x.d.tm)&&(!t||w.W>t.W))t={W:w.W,z,y}}}if(t)v+=` Best use of the boost now: Best ${t.z}, ${t.y?'Flex':'Standard'}, worth about ${c100(t.W)} per $1.`}
+  if(new Set(L.map(x=>x.d.t)).size<2)v+=' Needs two teams.';if(L.some(x=>x.d.tm))v+=' Team payouts are estimates, so check the app.'}
+ $('vd').textContent=v;
  $('legs').innerHTML=L.map((x,i)=>`<div class="leg"><b>${esc(x.d.p)}</b><span>${nm(x)}<br>${pc(f(x.d,x.s))} chance, ${form(x.d,x.s)}${x.d.nc?', '+x.d.nc.map(esc).join(' and ')+' could cut in':x.d.bu?', bigger role today':''}${gap(x.d)?`<br><em class="no" style="font-style:normal">Careful: ${gap(x.d)}</em>`:''}${live(x.d)?', <em class="no">started</em>':''}${x.d.lg.length?`<i class="dots" role="img" aria-label="${form(x.d,x.s)}">${x.d.lg.map(v=>`<i class="${(x.s=='o'?v>x.d.l:v<x.d.l)?'h':''}"></i>`).join('')}</i>`:''}</span><div><button data-w="${i}" aria-label="Swap ${esc(x.d.p)}">Swap</button><button data-r="${i}" aria-label="Remove ${esc(x.d.p)}">✕</button></div></div>`).join('')||'<p class="empty">No open lines for this sport right now. New ones land with the next refresh.</p>';
  const a=k<5&&pool().find(x=>fits(L,x,k+1));$('plus').innerHTML=a?`<div class="leg add"><small>One to add</small><b>${esc(a.d.p)}</b><span>${nm(a)}, ${pc(f(a.d,a.s))}</span><div style="grid-row:2/4"><button data-a="${esc(a.d.id)}" data-s="${a.s}">Add</button></div></div>`:''}
 function trio(z){const a={d:z.a,s:'o'},b={d:z.b,s:'o'},P=pool().filter(x=>x.s=='o'&&!x.d.tm),c=P.find(x=>x.d.g!=z.a.g)||P.find(x=>x.d.g==z.a.g&&x.d.t!=z.a.t);return c?[a,b,c]:null}
 function fitlist(){const g={},C=FT[S.sp].filter(z=>!live(z.a)&&z.a.d==day()).map(z=>({z,v:both(z.a.f,z.b.f,z.k)*z.a.om*z.b.om})).sort((a,b)=>b.v-a.v).filter(x=>!g[x.z.a.g]&&(g[x.z.a.g]=1)).map(x=>({...x,L:trio(x.z)})).filter(x=>x.L).slice(0,3);$('ft').hidden=!C.length;
- $('fl').innerHTML=C.map(({z,L})=>{const need=1/odds(L).p,b=BASE[3]*L.reduce((a,x)=>a*x.d.om,1);return `<div class="fit">${L.map((x,i)=>`<p><b>${esc(x.d.p)}</b> ${nm(x)}${i==2?' <span>(separate leg)</span>':''}</p>`).join('')}<p><span>The pair hits about ${pc(both(z.a.f,z.b.f,z.k))} of the time, or ${pc(z.a.f*z.b.f)} if the legs had nothing to do with each other.</span></p><p>${need<b?`<b>Skip it if the app pays under ${up(need)}x.</b> <span>Full price is ${b.toFixed(1)}x${bet()?`, or ${usd(bet()*b)} on ${usd(bet())}`:''}.</span>`:`<b>Not a good price today.</b> <span>It needs ${up(need)}x and full price is ${b.toFixed(1)}x.</span>`}</p><button class="ghost" data-fit="${L.map(x=>esc(x.d.id)).join('~~')}">Use this slip</button></div>`}).join('')}
+ $('fl').innerHTML=C.map(({z,L})=>{const bo=boost(),need=(1/odds(L).p+bo)/(1+bo),b=BASE[3]*L.reduce((a,x)=>a*x.d.om,1);return `<div class="fit">${L.map((x,i)=>`<p><b>${esc(x.d.p)}</b> ${nm(x)}${i==2?' <span>(separate leg)</span>':''}</p>`).join('')}<p><span>The pair hits about ${pc(both(z.a.f,z.b.f,z.k))} of the time, or ${pc(z.a.f*z.b.f)} if the legs had nothing to do with each other.</span></p><p>${need<b?`<b>Skip it if the app pays under ${up(need)}x${bo?' before your boost':''}.</b> <span>Full price is ${b.toFixed(1)}x${bet()?`, or ${usd(bet()*b)} on ${usd(bet())}`:''}.</span>`:`<b>Not a good price today.</b> <span>It needs ${up(need)}x and full price is ${b.toFixed(1)}x.</span>`}</p><button class="ghost" data-fit="${L.map(x=>esc(x.d.id)).join('~~')}">Use this slip</button></div>`}).join('')}
 const bs=d=>S.ov||val(d,'o')>=val(d,'u')?'o':'u';
 function chart(d){const w=[5,10,0].includes(S.w)?S.w:10,G=DATA[d.id.split('|')[1]].gl[d.gi],V=w?d.v.slice(-w):d.v,g=w?G.slice(-w):G,mx=Math.max(d.l*1.3,...V,1),k=V.filter(x=>x>d.l).length,av=V.reduce((a,x)=>a+x,0)/V.length;
  return `<div class="seg" role="group" aria-label="Games shown">${[[5,'Last 5'],[10,'Last 10'],[0,'Season']].map(z=>`<button data-win="${z[0]}" aria-pressed="${w==z[0]}">${z[1]}</button>`).join('')}</div>
@@ -174,10 +190,11 @@ function draw(full){document.body.className=S.sp;document.querySelector('meta[na
  if(full){const D=DATA[S.sp];$('gl').innerHTML=D.games.map(g=>`<li><b>${g.n}</b>, ${Date.now()>=Date.parse(g.t)?'started':tm(g.t)}<br><span>${esc([g.x,...['out','q'].map(k=>{const z=(g.inj||[]).filter(i=>i.s==k).map(i=>i.p);return z.length?(k=='q'?'Questionable: ':'Regulars out: ')+z.join(', ').replace(/[.]$/,'')+'.':''})].filter(Boolean).join(' '))}</span></li>`).join('')||'<li>No games on the board.</li>';$('mk').innerHTML='<option value="">All bet types</option>'+[...new Set(D.rows.filter(d=>!early(d)).map(d=>d.m))].sort().map(m=>`<option>${m}</option>`).join('');}
  slip();if(S.v=='picks')fitlist();if(S.v=='lines')list();if(S.v=='early')quarters();if(S.v=='trends')trends();if(S.v=='injuries')injuries();if(S.v=='record')record();keep()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset;let L=cur();
- if(b.id=='sh'){if(!L.length)return;const pr=odds(L).p,txt=`${S.sp.toUpperCase()} slip, ${L.length} legs (about 1 in ${Math.round(1/pr)}, ${$('pa').textContent})\n`+L.map(x=>`- ${x.d.p} ${nm(x)}`).join('\n');
+ if(b.id=='sh'){if(!L.length)return;const pr=odds(L).p,txt=`${S.sp.toUpperCase()} slip, ${L.length} legs${S.fx&&FLEX[L.length]?', Flex':''} (about 1 in ${Math.round(1/pr)}, ${$('pa').textContent})\n`+L.map(x=>`- ${x.d.p} ${nm(x)}`).join('\n');
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else navigator.clipboard?.writeText(txt).then(()=>{$('ws').textContent='Slip copied.'}).catch(()=>{});return}
  if(b.id=='rl')return location.reload();
  if(t.sp){S.sp=t.sp;n=20;$('q').value='';return draw(1)}
+ if('fx' in t){S.fx=!!t.fx;slip();return keep()}
  if(t.win){S.w=+t.win;document.querySelectorAll('details[open] .chart').forEach(c=>{c.innerHTML=chart(all[c.dataset.c]);slide(c)});document.querySelectorAll('details:not([open]) .chart').forEach(c=>c.innerHTML=chart(all[c.dataset.c]));return keep()}
  if(t.fit){put(t.fit.split('~~').map(i=>({d:all[i],s:'o'})));draw();scrollTo(0,0);return}
  if(t.e){S.e=t.e;n=20;return draw()}
@@ -190,6 +207,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id=='mo'||b.id=='em')n+=20;else return;draw()});
 document.addEventListener('toggle',e=>{if(e.target.open)slide(e.target)},true);
 $('bt').value=S.bt||'';$('bt').addEventListener('input',e=>{const v=e.target.value.replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1');if(v!=e.target.value)e.target.value=v;S.bt=v;slip();fitlist();keep()});
+$('bo').value=S.bo||'';$('bo').addEventListener('input',e=>{const v=e.target.value.replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1');if(v!=e.target.value)e.target.value=v;S.bo=v;slip();fitlist();keep()});
 $('ov').addEventListener('change',e=>{S.ov=e.target.checked;draw()});for(const i of['q','mk','so'])$(i).addEventListener('input',()=>{n=20;list()});
 draw(1);
 }
