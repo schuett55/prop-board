@@ -20,6 +20,8 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free tools onl
 - The Record tab counts every pair, not just the ones shown.
 - Player history is this season only and counts games he played. Each bar shows date and opponent (@ means away), with a Last 5, Last 10 and Season switch that changes only the view; picks still use the last 10. "Careful" notes flag missed games (last 2+ NBA or 1+ NFL, or 3+ of the team's last 10) and new teams. They are warnings and do not remove a pick.
 - Slip worth on the Picks tab covers Standard, Flex and a boost the owner types in. From Underdog's help pages, Dec 2026: a boost token adds its % of the profit (winnings minus entry) as bonus cash. Flex pays 3.25/1.09, 6/1.4 and 10/2.5 for 3, 4 and 5 legs. On a Flex miss, legs over 1x add nothing. Check these pages again if payouts look off. The Record tab still tracks Standard with no boost.
+- The Game picker (all tabs but Record) limits everything to one game. A one-game slip skips the spread-across-games rule, must use both teams, and will not pair a QB's pass yards with his own RB's rush yards. It is not the graded Best slip.
+- Started games are hidden. Dec 2026 check at a halftime: PropLine had live lines from Underdog (full-game player lines only) and the sportsbooks (also 2nd half team lines), so a live view is possible but not built.
 - The slip rules exist twice, in `engine.py` (graded slips) and `index.html` (what is shown). Change both together.
 - Never edit or drop graded results, and never delete the `history` branch.
 - Test a new rule on past games first when the data exists. Keep it only if it beats what the books expected over 500+ graded lines. Change one rule at a time.

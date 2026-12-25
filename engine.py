@@ -325,8 +325,8 @@ for sp in rows:
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
 # --- legs that fit: pairs on one team that hit together more than their separate chances say
 # Tested Dec 2026 on NFL 2021-26 and NBA 2022-27 box scores with stand-in lines, two halves checked apart. Each strength is the lower half's result.
-FIT={'nfl':[('player_pass_yds',{'QB'},'player_reception_yds',{'WR','TE'},1,.22),('player_pass_yds',{'QB'},'player_reception_yds',{'WR','TE'},3,.18),('player_pass_completions',{'QB'},'player_receptions',{'WR','TE'},1,.21),('player_rush_attempts',{'RB'},'player_kicking_points',{'K'},1,.09),('player_pass_yds',{'QB'},'player_receptions',{'RB'},9,.08),('player_pass_yds',{'QB'},'player_kicking_points',{'K'},1,.07)],
-'nba':[('player_assists',None,'player_points',None,2,.067),('player_assists',None,'player_threes',None,3,.051)]}  # market, positions, partner market, positions, partner's rank on the team by line, strength
+FIT={'nfl':[('player_pass_yds',{'QB'},'player_reception_yds',{'WR','TE'},1,.22),('player_pass_yds',{'QB'},'player_reception_yds',{'WR','TE'},3,.18),('player_pass_completions',{'QB'},'player_receptions',{'WR','TE'},1,.21),('player_rush_attempts',{'RB'},'player_kicking_points',{'K'},1,.09),('player_pass_yds',{'QB'},'player_receptions',{'RB'},9,.08),('player_pass_yds',{'QB'},'player_kicking_points',{'K'},1,.07),('player_pass_yds',{'QB'},'player_rush_yds',{'RB'},1,-.08)],
+'nba':[('player_assists',None,'player_points',None,2,.067),('player_assists',None,'player_threes',None,3,.051)]}  # below 0 = hit together less. market, positions, partner market, positions, partner's rank on the team by line, strength
 def fit(sp,R):  # yields (row, partner, strength)
   by=collections.defaultdict(dict)
   for r in R:by[(r['g'],r['t'],r['mk'])].setdefault(r['pid'],r)
@@ -360,7 +360,7 @@ def record(sp):
   FR=[]
   for dt in {r['date'] for r,w,q in X}:
     Q=[dict(g=r['game'],t=r['team'],mk=r['market'],pid=r['pid'],pos=r.get('pos') or '',l=float(r['line']),w=w,f=q) for r,w,q in X if r['date']==dt and float(r['books'] or 0)>=3]
-    FR+=[(x['w'] and y['w'],both(x['f'],y['f'],k),x['f']*y['f']) for x,y,k in fit(sp,Q)]
+    FR+=[(x['w'] and y['w'],both(x['f'],y['f'],k),x['f']*y['f']) for x,y,k in fit(sp,Q) if k>0]
   fr=[len(FR)]+[round(100*sum(z[i] for z in FR)/len(FR)) for i in(0,1,2)] if FR else [0,0,0,0]
   hh=lambda lo,hi:rec((w,q) for r,w,q in X if r['hit10']!='' and lo<=float(r['hit10'])<=hi);rk=lambda c:rec((w,q) for r,w,q in X if r['rank']!='' and c(int(float(r['rank']))))
   mv=lambda s:rec((w,q) for r,w,q in X if (float(r['line'])-float(r['line0']))*s>0);top=30 if sp=='nba' else 32
