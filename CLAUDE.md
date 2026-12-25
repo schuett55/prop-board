@@ -7,6 +7,7 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free tools onl
 - `run.py`: pulls odds, injuries and weather from PropLine (free plan: 1,000 requests a day; quarter, half and team lines ride in the same request, so keep it to one odds request per game), runs the engine, encrypts the results into `site/board.json` and the history into the `history` branch.
 - `common.py`: PropLine calls and the passcode lock, shared by `run.py` and `live.py`.
 - `.github/workflows/live.yml`: starts hourly 10:43 AM to 10:43 PM Central, stays up while games are on, and leaves if none are close. A running watcher keeps its old code, so after changing live.py cancel it and start it again.
+- `alerts.py`, `sw.js`, `.github/workflows/alerts.yml`: phone alerts (web push, iOS 16.4+, Home Screen app only). The app's Phone alerts section makes a code per phone, locked with the passcode; the owner saves each as a secret, ALERT_PHONE_1 to 4. The sending key is locked in the `alerts` branch (do not delete it, or every phone must sign up again); its public half is ALERTPUB in index.html. Test phone alert sends one test. sw.js must never cache pages.
 - `engine.py`: box scores (nflverse, SportsDataverse), fair chances, injury bump, best slips, grading, record.
 - Phones cache the page for about 10 minutes. run.py stamps the published page (PAGEVER) and board.json with the same version, and an older page refetches itself once. Leave PAGEVER as is in index.html.
 - `index.html`: the whole page. Unlocks board.json in the browser with the passcode.

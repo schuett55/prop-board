@@ -1,0 +1,37 @@
+"""Phone alerts. Each phone's code (from Turn on alerts in the app) is a GitHub secret, ALERT_PHONE_1 to 4, locked with the passcode.
+Usage: alerts.py keys FILE   make the app's alert key once
+       alerts.py test FILE   send a test alert to every phone"""
+import os,sys,json,base64
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives import serialization as S
+from common import lock,unlock
+HOME='mailto:schuett55@users.noreply.github.com'  # contact the push services ask for; not a real inbox
+b64u=lambda b:base64.urlsafe_b64encode(b).decode().rstrip('=')
+def keys(path):  # the private half is saved locked; the public half goes in the page
+  if os.path.exists(path):return print('Alert key already made.')
+  k=ec.generate_private_key(ec.SECP256R1());raw=k.private_numbers().private_value.to_bytes(32,'big')
+  json.dump(dict(pub=b64u(k.public_key().public_bytes(S.Encoding.X962,S.PublicFormat.UncompressedPoint)),key=lock(b64u(raw).encode())),open(path,'w'));print('Alert key made.')
+def phones():
+  P=[]
+  for n in range(1,5):
+    c=''.join(os.environ.get(f'ALERT_PHONE_{n}','').split())
+    if not c:continue
+    try:P.append((n,json.loads(unlock(json.loads(base64.b64decode(c.removeprefix('PP1.')))))))
+    except Exception:print(f'Phone {n}: the saved code does not open. Copy it again from the app.')
+  return P
+def send(path,title,body,tag='',url='./'):  # returns how many phones took it. Never prints the message, the code or the address
+  from pywebpush import webpush,WebPushException
+  k=unlock(json.load(open(path))['key']).decode();ok=0
+  for n,s in phones():
+    try:webpush(s,json.dumps(dict(title=title,body=body,tag=tag,url=url)),vapid_private_key=k,vapid_claims={'sub':HOME},ttl=3600,timeout=20,headers={'Urgency':'high'});ok+=1;print(f'Phone {n}: sent.')
+    except WebPushException as e:
+      c=getattr(e.response,'status_code',None);print(f'Phone {n}: '+('alerts were turned off there. Turn them on again in the app and save the new code.' if c in(404,410) else f'not sent, code {c}.'))
+    except Exception as e:print(f'Phone {n}: not sent, {type(e).__name__}.')
+  return ok
+if __name__=='__main__':
+  what,path=sys.argv[1:3]
+  if what=='keys':keys(path)
+  elif what=='test':
+    n=len(phones())
+    if not n:sys.exit('No phone codes saved yet. Add ALERT_PHONE_1 in Settings, Secrets and variables, Actions.')
+    if send(path,'Pops & Props','Alerts are working on this phone.','test')<n:sys.exit('At least one phone did not get it.')

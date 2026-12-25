@@ -1,0 +1,44 @@
+name: Test phone alert
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PROPLINE_KEY: not-needed-here
+      BOARD_PASS: ${{ secrets.BOARD_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q cryptography pywebpush
+      - name: Load or make the alert key
+        run: |
+          mkdir -p /tmp/a
+          if git ls-remote --exit-code origin refs/heads/alerts >/dev/null; then
+            git fetch -q --depth 1 origin alerts
+            git show FETCH_HEAD:alerts.json > /tmp/a/alerts.json
+          else
+            code=$?
+            if [ "$code" != "2" ]; then exit 1; fi
+            python alerts.py keys /tmp/a/alerts.json
+            cd /tmp/a
+            git init -q -b alerts
+            git config user.name "board" && git config user.email "board@users.noreply.github.com"
+            git add alerts.json && git commit -qm "Alert key"
+            git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" alerts
+          fi
+      - name: Send the test
+        env:
+          ALERT_PHONE_1: ${{ secrets.ALERT_PHONE_1 }}
+          ALERT_PHONE_2: ${{ secrets.ALERT_PHONE_2 }}
+          ALERT_PHONE_3: ${{ secrets.ALERT_PHONE_3 }}
+          ALERT_PHONE_4: ${{ secrets.ALERT_PHONE_4 }}
+        run: python alerts.py test /tmp/a/alerts.json

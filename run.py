@@ -52,5 +52,5 @@ b=io.BytesIO()
 with zipfile.ZipFile(b,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
   for f in sorted(os.listdir(W+'/log')):z.write(f'{W}/log/{f}','log/'+f)
 os.makedirs(os.path.dirname(STATE),exist_ok=True);json.dump(lock(b.getvalue()),open(STATE,'w'))
-S=os.path.join(HERE,'site');shutil.rmtree(S,ignore_errors=True);os.makedirs(S);[shutil.copy(os.path.join(HERE,f),S) for f in('index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png')];page=open(S+'/index.html').read();ver=hashlib.sha256(page.encode()).hexdigest()[:12];open(S+'/index.html','w').write(page.replace("VER='PAGEVER'",f"VER='{ver}'"));json.dump(dict(lock(data),ver=ver),open(S+'/board.json','w'))
+S=os.path.join(HERE,'site');shutil.rmtree(S,ignore_errors=True);os.makedirs(S);[shutil.copy(os.path.join(HERE,f),S) for f in('index.html','sw.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png')];page=open(S+'/index.html').read();ver=hashlib.sha256(page.encode()).hexdigest()[:12];open(S+'/index.html','w').write(page.replace("VER='PAGEVER'",f"VER='{ver}'"));json.dump(dict(lock(data),ver=ver),open(S+'/board.json','w'))
 print('Board built with',len(files),'games. Requests left today:',LEFT[0],'resets',LEFT[1])
