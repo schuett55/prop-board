@@ -1,6 +1,6 @@
 """Follows games under way and publishes Underdog's live lines next to the sportsbooks, locked with the passcode. No AI involved.
 Started by .github/workflows/live.yml. It leaves at once when no game is on or close, and slows down when the day's free requests run low."""
-import os,json,time,subprocess,shutil
+import os,re,json,time,subprocess,shutil,unicodedata,statistics as st,collections
 from datetime import datetime,timezone
 from zoneinfo import ZoneInfo
 from common import BOOKS,SP,LEFT,api,lock
@@ -18,13 +18,38 @@ def schedule():
       t=datetime.fromisoformat(e['commence_time'].replace('Z','+00:00'));t=(t if t.tzinfo else t.replace(tzinfo=timezone.utc)).timestamp()
       if -LAST[sp]*60<t-time.time()<8*3600:G[str(e['id'])]=dict(s=sp,id=str(e['id']),t=t,n=f"{e['away_team'].split()[-1]} at {e['home_team'].split()[-1]}",a=e['away_team'].split()[-1],h=e['home_team'].split()[-1])
   return G
-def trim(d):  # keep only what the page compares: live over and under prices at numbers Underdog offers
-  ok=lambda o:o['name'] in('Over','Under') and o.get('point') is not None;B=[]
+FRESH={'underdog':120};BOOKAGE=90  # seconds. Seen Dec 25, 2026: books up to 135 seconds apart made a stale line look like a bargain
+def trim(d):  # keep only what the page compares: live over and under prices at numbers Underdog offers, all read at nearly the same moment
+  def ok(o):
+    if o['name'] not in('Over','Under') or o.get('point') is None:return False
+    try:return time.time()-datetime.fromisoformat((o.get('last_seen_at') or cur['last_update']).replace('Z','+00:00')).timestamp()<=FRESH.get(cur['key'],BOOKAGE)
+    except ValueError:return False
+  B=[];cur=next((b for b in d['bookmakers'] if b['key']=='underdog'),None)
+  if not cur:return []
   M=lambda b:[m for m in b['markets'] if not m.get('suspended_at') and not m.get('period')];has={(m['key'],o['point']) for b in d['bookmakers'] if b['key']=='underdog' for m in M(b) for o in m['outcomes'] if ok(o)}
   for b in d['bookmakers']:
-    ms=[dict(key=m['key'],outcomes=[{k:o[k] for k in('name','description','point','price','payout_multiplier','player_team') if o.get(k) is not None} for o in m['outcomes'] if ok(o) and (m['key'],o['point']) in has]) for m in M(b)]
+    cur=b;ms=[dict(key=m['key'],outcomes=[{k:o[k] for k in('name','description','point','price','payout_multiplier','player_team') if o.get(k) is not None} for o in m['outcomes'] if ok(o) and (m['key'],o['point']) in has]) for m in M(b)]
     B.append(dict(key=b['key'],last_update=b['last_update'],pregame_only=bool(b.get('pregame_only')),markets=[m for m in ms if m['outcomes']]))
   return B
+def key(x):  # same as pk() on the page
+  x=re.sub(r' \([A-Z]+\)$','',x or '');x=unicodedata.normalize('NFKD',x).encode('ascii','ignore').decode().lower();return re.sub('[^a-z]','',re.sub(r' (jr|sr|ii|iii|iv|v)\.?$','',x))
+def good(B):  # sides that beat a fair price in this pull. The page trusts one only if it was also here in the pull before.
+  U={};F=collections.defaultdict(list);ip=lambda a:-a/(100-a) if a<0 else 100/(a+100)
+  for b in B:
+    if b['pregame_only']:continue
+    for m in b['markets']:
+      G=collections.defaultdict(dict)
+      for o in m['outcomes']:G[f"{key(o['description'])}|{m['key']}|{o['point']:g}"][o['name']]=o
+      for k,x in G.items():
+        if b['key']=='underdog':U[k]=x
+        elif len(x)==2:
+          u,v=ip(x['Over']['price']),ip(x['Under']['price'])
+          if 1<=u+v<1.2:F[k].append(u/(u+v))
+  out=[]
+  for k,x in U.items():
+    if len(F[k])<3:continue
+    f=st.median(F[k]);out+=[k+'|'+s for s,n,q in(('o','Over',f),('u','Under',1-f)) if q*((x.get(n) or {}).get('payout_multiplier') or 0)/.5373>=1]
+  return out
 def publish(L):
   shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT);now=stamp(time.time())
   json.dump(dict(lock(json.dumps(dict(at=now,games=L),separators=(',',':')).encode()),at=now),open(OUT+'/live.json','w'))
@@ -60,7 +85,7 @@ def main():
       s=state.get(g['id'],{});half='halftime' in s.get('per','').lower();gap=110 if half else 180 if not state and inhalf(g) else None if tight else wait
       if gap is None or now-pulled.get(g['id'],0)<gap:continue
       pulled[g['id']]=now;d=api(f"/sports/{KEYOF[g['s']]}/events/{g['id']}/odds",ok404=True,markets=MK[g['s']],bookmakers=BOOKS)
-      if d and d.get('bookmakers'):lines[g['id']]=dict(at=stamp(time.time()),bookmakers=trim(d));change=True;pulls+=1
+      if d and d.get('bookmakers'):B=trim(d);was=lines.get(g['id']);lines[g['id']]=dict(at=stamp(time.time()),bookmakers=B,good=good(B),prev=was['good'] if was else []);change=True;pulls+=1
     if change:publish([dict(s=g['s'],id=g['id'],n=g['n'],a=g['a'],h=g['h'],t=stamp(g['t']),st=state.get(g['id'],{}),half='halftime' in state.get(g['id'],{}).get('per','').lower(),every=round((110 if 'halftime' in state.get(g['id'],{}).get('per','').lower() else wait)/60),lines=lines.get(g['id'])) for g in on])
     time.sleep(TICK)
   print('Done. Line pulls:',pulls,'| games seen:',len(pulled))
