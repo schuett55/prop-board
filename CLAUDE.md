@@ -3,7 +3,7 @@
 Private-use NFL and NBA pick'em board for a parent and adult son. Free tools only, no AI in the daily run. The owner edits from an iPhone and has no computer, so make the changes for them and keep replies short.
 
 ## How it runs
-- `.github/workflows/refresh.yml`: hourly 9 AM to 9 PM Central, plus Run workflow. Needs secrets PROPLINE_KEY and BOARD_PASS. Pushing alone does not update the live page: start the workflow after a push and check that it passes.
+- `.github/workflows/refresh.yml`: hourly 8:07 AM to 9:07 PM Central (early start because small 1st quarter lines move by late morning), plus Run workflow. Needs secrets PROPLINE_KEY and BOARD_PASS. Pushing alone does not update the live page: start the workflow after a push and check that it passes.
 - `run.py`: pulls odds, injuries and weather from PropLine (free plan: 1,000 requests a day; quarter, half and team lines ride in the same request, so keep it to one odds request per game), runs the engine, encrypts the results into `site/board.json` and the history into the `history` branch.
 - `common.py`: PropLine calls and the passcode lock, shared by `run.py` and `live.py`.
 - `.github/workflows/live.yml`: starts hourly 10:43 AM to 10:43 PM Central, stays up while games are on, and leaves if none are close. A running watcher keeps its old code, so after changing live.py cancel it and start it again.
@@ -14,6 +14,9 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free tools onl
 ## Rules that matter
 - Fair chance = median no-vig price across sportsbooks. Value = fair x Underdog multiplier / 0.5373. Best slips need 3+ books, players from two teams (Underdog rejects one-team slips), one pick per player, spread across games, no questionable players, no passing, receiving or kicking overs in weather that hurts them (see weather() and badwx() in engine.py; tiny lines excepted).
 - Quarter and half player lines (market key plus @q1 or @h1) and team bets live only in the Team/1Q tab. They can enter Best slips under the same 3+ books rule, with one team bet per game. The Record tab grades them in their own tables, so they never mix into the full-game angles.
+- Small early lines (Picks tab, `sm` in engine.py): low 1Q and 1H overs with an Underdog price, any number of books, 45%+ chance and worth .9+. Added Dec 25, 2026 after the owner found Harvey over .5 1Q rush yards at 8:36 AM and the app had no way to show it. They stay out of Best slips unless 3+ books price them. Record tracks the whole list; judge it there, not by one hit.
+- Over .5 receiving yards in a quarter or half is priced off "1+ catch" odds times the share of players with a catch who gained a yard (CY in engine.py, 2021-26: backs .89/.92, others .975/.98).
+- The long shots may use early lines too, two at most, Underdog price required, two reasons when under 3 books. The 4 and 5 leg ones save a spot for the best early line with two reasons that hit in 6+ of his last 10, because a full-game line would otherwise always outrank it. Early lines were not part of the reasons test.
 - "2+ catches" style prices have no under, so quarter and half chances take .92 of the raw price (.875 at BetMGM). Measured Dec 2026 on about 1,400 lines that had both.
 - PropLine does not send Underdog's team prices. Team payouts are estimated as .49 / fair chance, so a team bet always scores a little under fair and cannot win a spot on a guessed price. If real prices show up, use them.
 - As of Dec 2026 Underdog posts NFL quarter and half player lines but not NBA ones in the feed. The NBA lines show the sportsbooks' number and cannot be added until Underdog posts them.

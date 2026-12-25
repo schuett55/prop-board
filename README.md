@@ -1,6 +1,6 @@
 # Pops & Props
 
-NFL and NBA pick'em board that refreshes itself every hour from 9 AM to 9 PM Central. It runs on free services and uses no AI.
+NFL and NBA pick'em board that refreshes itself every hour from 8 AM to 9 PM Central. It runs on free services and uses no AI.
 
 ## Set it up once
 

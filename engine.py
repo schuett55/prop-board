@@ -212,25 +212,30 @@ def badwx(lab,line,F):  # why this over is a poor idea in this weather, or ''
 # --- The Hail Mary and The Buzzer Beater: harder overs with reasons behind them
 # Tested Dec 2026 on NFL 2021-26 and NBA 2022-27 box scores with harder stand-in lines: no reasons went over 38-39%, one 42-43%, two 46-48%, three 51-52%, alike in both halves.
 # Real sportsbooks price some of this in already, so the page shows the books' chance, never a bonus for reasons. The Record tab tracks it.
+# Early lines (1st quarter and half) can be legs too, two at most. They need an Underdog price, and two reasons when fewer than 3 books price them.
+SMALL=lambda m,l:not re.search('pass|completion|tackle|anytime',m) and l<=(9.5 if 'yds' in m or 'longest' in m or m.startswith('player_points') else 1.5)
+CY={'q1':(.89,.975),'h1':(.92,.98)}  # over .5 receiving yards = a catch that gained. Of players with a catch, this share had a yard or more by then (backs, everyone else). 2021-26, about 28,000 player games
 SW={'nfl':[],'nba':[]};SWNO={'player_pass_tds','player_pass_interceptions','player_extra_points_made','player_assists','player_solo_tackles','player_turnovers'}
 def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
   if sp=='nfl':SWX=SWNO|{'player_tackles_assists'}
   else:SWX=SWNO-{'player_assists'}
   main=lambda mk:max(TB[mk],key=lambda z:(TMN[mk][z],len(TB[mk][z])),default=None) if mk in TB else None
   hs,tot=main('spreads'),main('totals');fav=lambda t:0 if hs is None else -hs if t==H else hs;ud={(key(p),m):(pt,x) for (p,m,pt),x in U.items() if '@' not in m};N={(key(p),m,pt):x for (p,m,pt),x in U.items()};C=[]
-  for (k,mk),v in ALT.items():
-    if mk in SWX or k in out or k in qs or (k,mk) not in ud:continue
+  E_=[(key(r['p']),r['mk'],{r['l']:{i:r['f'] for i in range(r['n'])}}) for r in rows[sp] if r['g']==g and r.get('pd') and r['om'] and not r.get('q') and not r.get('z') and not r.get('wx')]
+  for k,mk,v in [(k,mk,v) for (k,mk),v in ALT.items()]+E_:
+    mb,_,ea=mk.partition('@')
+    if mb in SWX or k in out or k in qs or (not ea and (k,mk) not in ud):continue
     w=WHO.get(('nba',k)) if sp=='nba' else WHO.get(('nfl',k,A)) or WHO.get(('nfl',k,H))
     if not w or w[2] not in(A,H):continue
     pid,pos,tm=w;op=H if tm==A else A;P=played(sp,pid,mk);S=STAT.get((sp,mk,pid),{});D=sorted(P);gp=gaps(sp,pid,tm,D,date)
     if len(D)<6 or not gp or gp[4] or gp[0]>=(2 if sp=='nba' else 1) or gp[1]>=3:continue  # needs a real, recent run of games
     lab=LAB[sp][mk]
     WX=weather(gn) if sp=='nfl' else []
-    if badwx(lab,99,WX):continue
+    if not ea and badwx(lab,99,WX):continue
     V=[S.get(z,0) for z in D];L=V[-10:];use=[P[z][2] if sp=='nba' else P[z][2][0] for z in D];best=None;mins=st.mean(use[-10:]);gap_=abs(fav(H))
     if sp=='nba' and gap_>=12 and mins>=28:continue  # likely blowout, starters may sit
     for pt,b in v.items():
-      if len(b)<3:continue
+      if len(b)<(1 if ea else 3):continue
       f=st.median(b.values())
       td=mk=='player_anytime_td'
       if not (.3<=f<=.55 if td else .3<=f<=.52):continue
@@ -241,20 +246,20 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
         if z5>=5:why.append(f'{z5} chances inside the 10 in his last 5 games')
         if imp>=26:why.append(f'{tm} is expected to score about {imp:.0f}')
       elif h>=len(L)/2:why.append(f'Went over this in {h} of his last {len(L)}')
-      rk=RK.get((sp,mk,pos),{}).get(op)
+      rk=RK.get((sp,mb,pos),{}).get(op)
       if rk and rk<=8:why.append(f"{op} allows the {'' if rk==1 else ['','2nd ','3rd ','4th ','5th ','6th ','7th ','8th '][rk-1]}most{' TDs' if td else ''} to his position")
       a,b10=st.mean(use[-3:]),st.mean(use[-10:])
       if b10 and a>=1.1*b10:why.append(f"Playing more lately: {round(a)}{' minutes' if sp=='nba' else '% of snaps'}, up from {round(b10)}")
-      if sp=='nfl' and mk in('player_rush_attempts','player_rush_yds','player_anytime_td') and pos=='RB' and fav(tm)>=4:why.append(f'{tm} is favored by {fav(tm):g}, which usually means more runs')
+      if sp=='nfl' and not ea and mk in('player_rush_attempts','player_rush_yds','player_anytime_td') and pos=='RB' and fav(tm)>=4:why.append(f'{tm} is favored by {fav(tm):g}, which usually means more runs')
       if sp=='nfl' and fav(tm)<=-4 and mk in('player_pass_attempts','player_pass_yds','player_pass_completions','player_receptions','player_reception_yds','player_reception_targets'):why.append(f'{tm} is a {-fav(tm):g}-point underdog, so expect more passing')
-      bu=BU.get((pid,mk));gone=[i['p'] for i in inj if i['t']==tm and i['s']=='out']
-      if bu and gone and bu[0]>=.8 and bu[1]>=.08*bu[0] and sum(bu)>=.9*pt:why.append(f"More work with {' and '.join(gone[:2])} out: usually {bu[0]:.1f}, now about {sum(bu):.1f}")
+      bu=BU.get((pid,mb));gone=[i['p'] for i in inj if i['t']==tm and i['s']=='out']
+      if bu and gone and bu[0]>=.8 and bu[1]>=.08*bu[0] and sum(bu)>=.9*pt:why.append(f"More work with {' and '.join(gone[:2])} out: usually {bu[0]:.1f}, now about {sum(bu):.1f}{' for the game' if ea else ''}")
       own=len(why)-sum('favored by' in w or 'underdog' in w or 'expected to score' in w for w in why)  # reasons about the player, not only the game
       if 'snow' in WX and pos=='RB' and mk in('player_rush_attempts','player_rush_yds'):why.append('Snow likely, and backs have gone over more often in it')
       if sp=='nfl' and tot and tot>=49.5 and mk in('player_pass_yds','player_pass_completions','player_pass_attempts','player_receptions','player_reception_yds','player_reception_targets'):why.append(f'High-scoring game expected, {tot:g} points')
       if sp=='nba' and hs is not None and gap_<=4.5 and mins>=28:why.append('Close game expected, so he should play his full minutes')
       if sp=='nba' and tot and tot>=236 and mk in('player_points','player_threes','player_points_rebounds_assists','player_points_rebounds','player_points_assists'):why.append(f'High-scoring game expected, {tot:g} points')
-      if not own:continue  # always at least one real reason about the player; the more there are, the higher he ranks
+      if not own or ea and len(b)<3 and len(why)<2:continue  # always at least one real reason about the player; the more there are, the higher he ranks
       c=dict(p=FULL.get((sp,pid),k),pid=pid,t=tm,o=op,m=lab,mk=mk,l=pt,s='o',f=round(f,3),n=len(b),g=g,d=date,why=why,x=om or round(TPAY/f,2),ud=int(bool(om)),**({'say':'Anytime TD'} if td else {}))
       sc_=(len(why),bool(om),h/len(L)-f);
       if best is None or sc_>best[0]:best=(sc_,c)
@@ -358,12 +363,18 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       for mm in ONE:
         for bb,v in B[(k,mm)].get(.5,{}).items():e[bb].append(v)
       bk={bb:st.mean(v) for bb,v in e.items()}
+    cy=0
+    if sp=='nfl' and pt==.5 and m.startswith('player_reception_yds@'):
+      z=m.partition('@')[2]
+      for bb,v in B[(k,'player_receptions@'+z)].get(.5,{}).items():
+        if bb not in bk:bk[bb]=v*CY[z][pos!='RB'];cy=1
     if not bk:continue
     P=played(sp,pid,m);S=STAT.get((sp,m,pid),{});D=sorted(P);V=[S.get(z,0) for z in D];i=1 if m in DEFM else 0;L=[int(v) for v in V[-10:]]
     hv=[S.get(z,0) for z in D if P[z][1]==(tm==H)];vs=[int(S.get(z,0)) for z in D if P[z][0]==op]
     fr=st.median(bk.values());om,um=[(x.get(z) or {}).get('payout_multiplier') for z in('Over','Under')];lab=LAB[sp][m]
     r=dict(g=g,p=pl,t=tm,o=op,pos=pos,m=lab,l=pt,f=round(fr,3),n=len(bk),om=om,um=um,lg=L,sn=[P[z][2] if sp=='nba' else P[z][2][i] for z in D[-3:]],rk=RK.get((sp,m,pos),{}).get(op),av=round(st.mean(V),1) if V else None,se=[sum(v>pt for v in V),len(V)],ha=[sum(v>pt for v in hv),len(hv)],vs=vs[-4:],hm=int(tm==H),pid=pid,mk=m,d=date)
     if '@' in m:r['pd']=m.partition('@')[2]
+    if cy:r['cy']=1
     wb=badwx(lab,pt,games[sp][-1]['wx'])
     if wb:r['wx']=wb
     if m=='player_anytime_td':r.update(td=1,say=dict(o='Anytime TD',u='No TD'))
@@ -374,6 +385,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     if k in qs:r['q']=1
     r['v']=[int(v) for v in V];r['gi']=glist(sp,[(z,P[z][0],P[z][1]) for z in D]);r['gp']=gaps(sp,pid,tm,D,date)
     if k in skip:r['z']=1
+    if '@' in m and om and SMALL(m,pt) and len(V)>=4 and not r.get('wx') and k not in qs and k not in skip and fr>=.45 and fr*om/BE>=.9:r['sm']=1
     rows[sp].append(r)
   SW[sp]+=swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs|skip,gn,NEW,BU,inj)
 best={}
@@ -388,7 +400,7 @@ for c,r in best.items():
   o=IDX.get(c);h=round(sum(v>r['l'] for v in r['lg'])/len(r['lg']),2) if r['lg'] else ''
   if o is None:o=IDX[c]=dict(date=c[0],sport=c[1],game=r['g'],team=r['t'],opp=r['o'],player=r['p'],pid=c[2],market=c[3],line0=r['l'],res='');LOG.append(o)
   if o['res']!='':continue
-  o.update(pos=r['pos'],line=r['l'],fair=r['f'],books=r['n'],om=r['om'] or '',um=r['um'] or '',hit10=h,rank=r['rk'] or '',bump=round(r['bu'][1]/r['bu'][0]-1,2) if r.get('bu') else '')
+  o.update(pos=r['pos'],line=r['l'],fair=r['f'],books=r['n'],om=r['om'] or '',um=r['um'] or '',hit10=h,rank=r['rk'] or '',bump=round(r['bu'][1]/r['bu'][0]-1,2) if r.get('bu') else '',sm=r.get('sm',''))
   if float(o['line0'])!=r['l']:r['mv']=float(o['line0'])
 # --- pick slips (same rules as the page)
 f=lambda r,s:r['f'] if s=='o' else 1-r['f'];mu=lambda r,s:(r['om'] if s=='o' else r['um']) or 0
@@ -413,19 +425,22 @@ for sp in rows:
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
 def pickswing(C,z):
   C=sorted(C,key=lambda x:x[0],reverse=True);ng=len({c['g'] for _,c in C}) or 1;cap=max(1,-(-z//ng));L=[]
+  eb=next((c for k_,c in C if '@' in c['mk'] and len(c['why'])>1 and k_[2]+c['f']>=.6),None) if z>3 else None  # 4 and 5 legs save one spot for the best early line: it cannot earn game script reasons, so a full-game line would always push it out
+  if eb:L.append(eb)
   for _,c in C:
     if len(L)==z:break
-    if any(q['p']==c['p'] or tied(q,c) for q in L) or sum(q['m']==c['m'] for q in L)>=(1 if z==3 and ng>1 else 2) or sum(q['g']==c['g'] for q in L)>=cap or len(L)==z-1 and len({q['t'] for q in L+[c]})<2:continue
+    if any(q['p']==c['p'] or tied(q,c) for q in L) or sum(q['m']==c['m'] for q in L)>=(1 if z==3 and ng>1 else 2) or sum(q['g']==c['g'] for q in L)>=cap or '@' in c['mk'] and sum('@' in q['mk'] for q in L)>1 or len(L)==z-1 and len({q['t'] for q in L+[c]})<2:continue
     L.append(c)
   if len(L)<z:return None
+  L.sort(key=lambda c:next(i for i,(_,x) in enumerate(C) if x is c))
   pr=1;pay=BASE[z]
   for c in L:pr*=c['f'];pay*=c['x']
   return dict(prob=round(pr,5),pay=round(pay,1),legs=L)
 def swlist(C):  # best leg per player, strongest research first, for swapping on the page
   O=[]
   for _,c in sorted(C,key=lambda x:x[0],reverse=True):
-    if all(q['p']!=c['p'] for q in O):O.append(c)
-  n=collections.Counter();return [c for c in O if not n.update([c['g']]) and n[c['g']]<=12]
+    if all(q['p']!=c['p'] or ('@' in q['mk'])!=('@' in c['mk']) for q in O):O.append(c)
+  n=collections.Counter();return [c for c in O if not n.update([(c['g'],'@' in c['mk'])]) and n[(c['g'],'@' in c['mk'])]<=(6 if '@' in c['mk'] else 12)]
 SWING={};SWSZ={3:9,4:94,5:95}  # how the 3, 4 and 5 leg long shots are marked in slips.json
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None);SWING[sp]={}
@@ -481,13 +496,14 @@ def record(sp):
   mv=lambda s:rec((w,q) for r,w,q in X if (float(r['line'])-float(r['line0']))*s>0);top=30 if sp=='nba' else 32
   S=[s for s in SL if s['sport']==sp];D=[s for s in S if s['res']]
   SW9=[s for s in D if s['size']>=9];sl=list({(s['date'],l['pid'],l['mk'],l['l']):(l['r']=='won',l['f']) for s in SW9 for l in s['legs'] if l.get('r') in('won','lost')}.values())  # a leg counts once even when it is in all three
-  return dict(n=len(X),swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1])+([['Anytime TD']+rec(TDS)] if TDS else []),edges=[['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
+  sme=rec((w,q) for r,w,q in Z if str(r.get('sm',''))[:1]=='1')
+  return dict(n=len(X),sme=sme,swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1])+([['Anytime TD']+rec(TDS)] if TDS else []),edges=[['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
    sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in D if s['size']==z]]],
    slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(S,key=lambda s:(s['date'],s['size']),reverse=True)[:18]])
 DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],rec=record(sp)) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
 json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'))
-cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','pos','res'];by=collections.defaultdict(list)
+cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','sm','pos','res'];by=collections.defaultdict(list)
 for r in LOG:by[r['date'][:7]].append(r)
 for m,R in by.items():pd.DataFrame(R).reindex(columns=cols).fillna('').to_csv(f'{W}/log/lines-{m}.csv',index=False)
 print('long shots',{k:list(v.get('',{})) for k,v in SWING.items()});print('as of',asof,'| rows',{k:len(v) for k,v in rows.items()},'| graded now',new,'| waiting',sum(r['res']=='' for r in LOG),'| names not matched',len(miss))
