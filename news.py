@@ -1,0 +1,117 @@
+"""Phone alerts for the day: players ruled out, NFL inactives, and small early lines. No AI involved.
+Runs next to the hourly board. Asks PropLine for the injury list every 10 minutes in the 4 hours before a game (every 30 earlier), and for NFL inactives in the last 100 minutes.
+The public log only ever shows counts, never names."""
+import os,json,time,subprocess,shutil,urllib.request
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from common import LEFT,SP,api,lock,unlock
+from live import key
+import alerts
+CT=ZoneInfo('America/Chicago');REPO=os.environ.get('GITHUB_REPOSITORY','schuett55/prop-board');BOARD=os.environ.get('BOARD_URL','https://schuett55.github.io/prop-board/board.json')
+KEYFILE=os.environ.get('ALERT_KEY','/tmp/a/alerts.json');SAVED=os.environ.get('NEWS_STATE','/tmp/n/news.json');LONG={'nfl':'the Hail Mary','nba':'the Buzzer Beater'};SPORT={v:k for k,v in SP.items()}
+STOP=time.time()+float(os.environ.get('NEWS_HOURS','5.3'))*3600;ts=lambda s:datetime.fromisoformat(s.replace('Z','+00:00')).timestamp();when=lambda t:datetime.fromtimestamp(t,CT).strftime('%-I:%M %p' if datetime.fromtimestamp(t,CT).date()==datetime.now(CT).date() else '%a %-I:%M %p')
+def fresh():return dict(st={},rel={},ina=[],early='',redo=0)
+def load():
+  try:return {**fresh(),**json.loads(unlock(json.load(open(SAVED))))}
+  except FileNotFoundError:return fresh()
+def save(S):  # locked, on its own branch, so the next run knows what was already sent
+  url=os.environ.get('NEWS_PUSH');d=os.path.dirname(SAVED);os.makedirs(d,exist_ok=True);json.dump(lock(json.dumps(S).encode()),open(SAVED,'w'))
+  if not url:return
+  shutil.rmtree(d+'/.git',ignore_errors=True);g=lambda *a:subprocess.run(['git','-C',d,'-c','user.name=board','-c','user.email=board@users.noreply.github.com',*a],check=True,capture_output=True,timeout=90)
+  try:g('init','-q','-b','news');g('add','news.json');g('commit','-qm','Alert notes');g('push','-qf',url,'news')
+  except Exception as e:print('could not save this time:',type(e).__name__)  # never print the address, it holds a token
+def board(old=None):
+  try:
+    x=json.loads(urllib.request.urlopen(urllib.request.Request(BOARD+f'?{int(time.time())}',headers={'User-Agent':'prop-board/1.0'}),timeout=60).read())
+    return old if old and x['iv']==old['iv'] else dict(json.loads(unlock(x)),iv=x['iv'])
+  except Exception as e:print('board not read:',type(e).__name__);return old
+def learn(S,B,now):  # who matters: everyone with a line today, and which of today's slips he is in. He stays known after his lines come down.
+  for sp,D in B['sports'].items():
+    G={g['k']:g for g in D['games']};P={}
+    for s in D['rec']['slips']:
+      if not s['res']:
+        for l in s['legs']:P.setdefault(key(l[0]),set()).add(LONG[sp] if s['z']>=9 else f"Best {s['z']}")
+    for r in D['rows']:
+      g=G.get(r['g'])
+      if g and not r.get('tm') and ts(g['t'])>now:S['rel'][sp+'|'+key(r['p'])]=dict(n=r['p'],t=r['t'],g=g['n'],t0=ts(g['t']),k=sorted(P.get(key(r['p']),[])))
+  S['rel']={k:v for k,v in S['rel'].items() if v['t0']>now}
+def why(p):
+  o=p.get('official_reason') or ''
+  if o.startswith('G League'):return 'G League'
+  o=o.split(' - ',1)[-1].split(' / ')[0].replace(';','').strip() or p.get('injury_type') or ''
+  return o[:1].upper()+o[1:].lower() if o else ''
+def reports(sp):  # {name: [out or q, why, since]}
+  d=api(f'/sports/{SPORT[sp]}/injuries')
+  if not d or not d.get('players'):return None
+  R={}
+  for p in d['players']:
+    c=(p.get('status_code') or '').lower()
+    if c in('probable','available'):continue
+    R[key(p['player_name'])]=['q' if c in('questionable','doubtful','day_to_day') else 'out',why(p),p.get('status_since') or '']
+  return R
+def changes(S,sp,R,now):  # injury list: what is new since the last look. The very first look only takes notes.
+  was=S['st'].get(sp);A=[]
+  for k,(c,y,since) in (R.items() if was is not None else ()):
+    m=S['rel'].get(sp+'|'+k);o=was.get(k)
+    if not m or o==c or (o=='out' and c=='q') or (since and now-ts(since)>30*3600):continue
+    if c=='out' or m['k']:A.append(dict(m,c=c,y=y,key=k))
+  S['st'][sp]={k:v[0] for k,v in R.items()}
+  if sp=='nfl':S['st'][sp].update({x.split('|')[1]:'out' for x in S['ina']})
+  return A
+def inactives(S,now):  # today's official NFL inactives, each game counted once
+  day=str(datetime.fromtimestamp(now,ZoneInfo('America/New_York')).date());X=set();A=[];st=S['st'].setdefault('nfl',{})
+  for g in (api('/sports/football_nfl/lineups') or {}).get('games',[]):
+    if g['game_date']!=day:continue
+    for t in g['teams']:
+      for p in t['players'] if t['status']=='confirmed' else ():
+        if p['role']!='inactive':continue
+        k=key(p['player_name']);x=f"{g['event_id']}|{k}";X.add(x);m=S['rel'].get('nfl|'+k)
+        if m and x not in S['ina'] and st.get(k)!='out':A.append(dict(m,c='out',y='Officially inactive',key=k))
+        st[k]='out'
+  if X:S['ina']=sorted(X)
+  return A
+def redo(S,now):  # ask GitHub for a fresh board, at most every 25 minutes
+  tok=os.environ.get('GH_TOKEN')
+  if not tok or now-S['redo']<1500 or (LEFT[0] is not None and LEFT[0]<120):return False
+  try:urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{REPO}/actions/workflows/refresh.yml/dispatches',data=b'{"ref":"main"}',method='POST',headers={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','User-Agent':'prop-board'}),timeout=30);S['redo']=now;return True
+  except Exception as e:print('no fresh board this time:',type(e).__name__);return False
+def tell(S,A,now,B=None):
+  live={key(l[0]) for D in (B or {'sports':{}})['sports'].values() for s in D['rec']['slips'] if not s['res'] for l in s['legs']}
+  picks=[a for a in A if a['k']];rest=[a for a in A if not a['k']];again=bool([a for a in picks if a['c']=='out' and a['key'] in live]) and redo(S,now);n=0
+  ln=lambda a:f"{a['g']}, {when(a['t0'])}."+(f" {a['y']}." if a['y'] else '')
+  for a in picks:
+    w=' and '.join(a['k'][:2]);out=a['c']=='out'
+    alerts.send(KEYFILE,f"{a['n']} is {'out' if out else 'questionable'}",ln(a)+f" He {'was' if out else 'is'} in our {w.replace('the ','')}."+(' The app already swapped him out.' if a['key'] not in live else ' A new one is on the way.' if out and again else ' Check the app before you play it.'),a['key']);n+=1
+  if len(rest)==1:alerts.send(KEYFILE,f"{rest[0]['n']} is out",ln(rest[0]),rest[0]['key']);n+=1
+  elif rest:alerts.send(KEYFILE,f'{len(rest)} players ruled out',', '.join(f"{a['n']} ({a['t']})" for a in rest[:8])+(f' and {len(rest)-8} more' if len(rest)>8 else ''),'outs'+str(int(now)));n+=1
+  return n
+def early(S,B,now):  # once a day, when the first board with good small early lines is up
+  d=datetime.fromtimestamp(now,CT).date()
+  if S['early']==str(d) or datetime.fromtimestamp(now,CT).hour<8 or not B.get('asof') or datetime.fromtimestamp(ts(B['asof']),CT).date()!=d:return 0
+  D=B['sports']['nfl'];G={g['k']:g for g in D['games'] if ts(g['t'])>now and datetime.fromtimestamp(ts(g['t']),CT).date()==d};R={r['p']:r for r in D['rows'] if r.get('sm') and r['g'] in G and r['f']*r['om']/.5373>=.95}
+  if not R:return 0
+  S['early']=str(d);n=len(R);alerts.send(KEYFILE,f"{n} good early line{'s are' if n>1 else ' is'} up",'Small 1st quarter and 1st half lines. They move fast, so take a look on the Picks tab.','early');return 1
+def main():
+  S=load();B=None;bt=0;seen={};sent=0;ina=0
+  while time.time()<STOP:
+    now=time.time();h=datetime.fromtimestamp(now,CT).hour
+    if h>=22 or h<8:break
+    before=json.dumps(S,sort_keys=True)
+    if now-bt>300:
+      b=board(B);bt=now
+      if b:B=b;learn(S,B,now);sent+=early(S,B,now)
+    A=[];low=LEFT[0] is not None and LEFT[0]<45
+    for sp in SPORT:
+      T=[v['t0'] for k,v in S['rel'].items() if k.startswith(sp+'|') and v['t0']>now]
+      if not T or (low and now-seen.get(sp,0)<1800):continue
+      if now-seen.get(sp,0)>=(600 if min(T)-now<4*3600 else 1800):
+        seen[sp]=now;R=reports(sp)
+        if R is not None:A+=changes(S,sp,R,now)
+      if sp=='nfl' and any(0<t-now<6000 for t in T) and now-ina>=300 and not low:
+        ina=now;A+=inactives(S,now)
+    A=list({a['key']:a for a in A}.values())
+    if A:sent+=tell(S,A,now,B)
+    if json.dumps(S,sort_keys=True)!=before:save(S)
+    time.sleep(float(os.environ.get('NEWS_TICK','30')))
+  print('Done. Alerts sent:',sent,'| players watched:',len(S['rel']))
+if __name__=='__main__':main()

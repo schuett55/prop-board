@@ -1,0 +1,45 @@
+name: News alerts
+on:
+  schedule:
+    - cron: "12 8-21 * * *"
+      timezone: "America/Chicago"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: news
+  cancel-in-progress: false
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q cryptography pywebpush
+      - name: Load the alert key and what was already sent
+        run: |
+          mkdir -p /tmp/a /tmp/n
+          git fetch -q --depth 1 origin alerts
+          git show FETCH_HEAD:alerts.json > /tmp/a/alerts.json
+          if git ls-remote --exit-code origin refs/heads/news >/dev/null; then
+            git fetch -q --depth 1 origin news
+            git show FETCH_HEAD:news.json > /tmp/n/news.json
+          else
+            code=$?
+            if [ "$code" != "2" ]; then exit 1; fi
+          fi
+      - name: Watch the news
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          ALERT_PHONE_1: ${{ secrets.ALERT_PHONE_1 }}
+          ALERT_PHONE_2: ${{ secrets.ALERT_PHONE_2 }}
+          ALERT_PHONE_3: ${{ secrets.ALERT_PHONE_3 }}
+          ALERT_PHONE_4: ${{ secrets.ALERT_PHONE_4 }}
+          GH_TOKEN: ${{ github.token }}
+          NEWS_PUSH: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: python -u news.py
