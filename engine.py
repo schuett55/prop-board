@@ -370,26 +370,27 @@ for sp in rows:
     o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'])==(day,sp,z)),None)
     if o is None:SL.append(n)
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
-def pickswing(C):
-  C=sorted(C,key=lambda z:z[0],reverse=True);ng=len({c['g'] for _,c in C}) or 1;cap=max(1,-(-3//ng));L=[]
+def pickswing(C,z):
+  C=sorted(C,key=lambda x:x[0],reverse=True);ng=len({c['g'] for _,c in C}) or 1;cap=max(1,-(-z//ng));L=[]
   for _,c in C:
-    if len(L)==3:break
-    if any(q['p']==c['p'] or q['m']==c['m'] and ng>1 or tied(q,c) for q in L) or sum(q['g']==c['g'] for q in L)>=cap or len(L)==2 and len({q['t'] for q in L+[c]})<2:continue
+    if len(L)==z:break
+    if any(q['p']==c['p'] or tied(q,c) for q in L) or sum(q['m']==c['m'] for q in L)>=(1 if z==3 and ng>1 else 2) or sum(q['g']==c['g'] for q in L)>=cap or len(L)==z-1 and len({q['t'] for q in L+[c]})<2:continue
     L.append(c)
-  if len(L)<3:return None
-  pr=1;pay=BASE[3]
+  if len(L)<z:return None
+  pr=1;pay=BASE[z]
   for c in L:pr*=c['f'];pay*=c['x']
-  return dict(prob=round(pr,4),pay=round(pay,1),legs=L)
-SWING={}
+  return dict(prob=round(pr,5),pay=round(pay,1),legs=L)
+SWING={};SWSZ={3:9,4:94,5:95}  # how the 3, 4 and 5 leg long shots are marked in slips.json
 for sp in rows:
-  G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None);C=[z for z in SW[sp] if z[1]['d']==day and G[z[1]['g']]['w']<99]
-  SWING[sp]={k:v for k,v in [('',pickswing(C))]+[(g,pickswing([z for z in SW[sp] if z[1]['g']==g])) for g in {z[1]['g'] for z in SW[sp]}] if v}
-  b=SWING[sp].get('')
-  if not b:continue
-  n=dict(date=day,sport=sp,size=9,prob=b['prob'],pay=round(1/b['prob'],1),t0=min(G[c['g']]['t'] for c in b['legs']),legs=[{k:c[k] for k in('p','pid','t','m','mk','l','s','x','f')} for c in b['legs']],res='',ret=0)  # size 9 marks it apart from the 3, 4 and 5 leg slips
-  o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'])==(day,sp,9)),None)
-  if o is None:SL.append(n)
-  elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
+  G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None);SWING[sp]={}
+  for k in ['']+sorted({c['g'] for _,c in SW[sp]}):
+    C=[x for x in SW[sp] if (x[1]['g']==k if k else x[1]['d']==day)];v={z:b for z in(3,4,5) for b in [pickswing(C,z)] if b}
+    if v:SWING[sp][k]=v
+  for z,b in SWING[sp].get('',{}).items():
+    n=dict(date=day,sport=sp,size=SWSZ[z],prob=b['prob'],pay=round(1/b['prob'],1),t0=min(G[c['g']]['t'] for c in b['legs']),legs=[{k:c[k] for k in('p','pid','t','m','mk','l','s','x','f')} for c in b['legs']],res='',ret=0)
+    o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'])==(day,sp,SWSZ[z])),None)
+    if o is None:SL.append(n)
+    elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
 # --- legs that fit: pairs on one team that hit together more than their separate chances say
 # Tested Dec 2026 on NFL 2021-26 and NBA 2022-27 box scores with stand-in lines, two halves checked apart. Each strength is the lower half's result.
 FIT={'nfl':[('player_pass_yds',{'QB'},'player_reception_yds',{'WR','TE'},1,.22),('player_pass_yds',{'QB'},'player_reception_yds',{'WR','TE'},3,.18),('player_pass_completions',{'QB'},'player_receptions',{'WR','TE'},1,.21),('player_rush_attempts',{'RB'},'player_kicking_points',{'K'},1,.09),('player_pass_yds',{'QB'},'player_receptions',{'RB'},9,.08),('player_pass_yds',{'QB'},'player_kicking_points',{'K'},1,.07),('player_pass_yds',{'QB'},'player_rush_yds',{'RB'},1,-.08)],
@@ -432,14 +433,14 @@ def record(sp):
   hh=lambda lo,hi:rec((w,q) for r,w,q in X if r['hit10']!='' and lo<=float(r['hit10'])<=hi);rk=lambda c:rec((w,q) for r,w,q in X if r['rank']!='' and c(int(float(r['rank']))))
   mv=lambda s:rec((w,q) for r,w,q in X if (float(r['line'])-float(r['line0']))*s>0);top=30 if sp=='nba' else 32
   S=[s for s in SL if s['sport']==sp];D=[s for s in S if s['res']]
-  SW9=[s for s in D if s['size']==9];sl=[(l['r']=='won',l['f']) for s in SW9 for l in s['legs'] if l.get('r') in('won','lost')]
-  return dict(n=len(X),swing=[len(SW9),sum(s['res']=='won' for s in SW9),round(sum(s['prob'] for s in SW9),2)]+rec(sl),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1]),edges=[['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
+  SW9=[s for s in D if s['size']>=9];sl=list({(s['date'],l['pid'],l['mk'],l['l']):(l['r']=='won',l['f']) for s in SW9 for l in s['legs'] if l.get('r') in('won','lost')}.values())  # a leg counts once even when it is in all three
+  return dict(n=len(X),swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1]),edges=[['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
    sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),1),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in D if s['size']==z]]],
-   slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(S,key=lambda s:(s['date'],s['size']),reverse=True)[:12]])
+   slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(S,key=lambda s:(s['date'],s['size']),reverse=True)[:18]])
 DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],fits=FITS[sp],rec=record(sp)) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
 json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'))
 cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','pos','res'];by=collections.defaultdict(list)
 for r in LOG:by[r['date'][:7]].append(r)
 for m,R in by.items():pd.DataFrame(R).reindex(columns=cols).fillna('').to_csv(f'{W}/log/lines-{m}.csv',index=False)
-print('long shots',{k:bool(v.get('')) for k,v in SWING.items()});print('as of',asof,'| rows',{k:len(v) for k,v in rows.items()},'| graded now',new,'| waiting',sum(r['res']=='' for r in LOG),'| names not matched',len(miss))
+print('long shots',{k:list(v.get('',{})) for k,v in SWING.items()});print('as of',asof,'| rows',{k:len(v) for k,v in rows.items()},'| graded now',new,'| waiting',sum(r['res']=='' for r in LOG),'| names not matched',len(miss))
