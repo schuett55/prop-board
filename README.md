@@ -6,9 +6,9 @@ NFL and NBA pick'em board that refreshes itself every hour from 9 AM to 9 PM Cen
 
 1. Make a free account at github.com. Use a computer if you can.
 2. Create a new repository. Name it anything, set it to Public, and turn on "Add a README file".
-3. Click Add file, then Upload files. Upload index.html, run.py and engine.py, then commit.
+3. Click Add file, then Upload files. Upload index.html, run.py, engine.py, common.py and live.py, then commit.
 4. Click Add file, then Create new file. For the name, type exactly: .github/workflows/refresh.yml
-   Open refresh.yml from this folder in a text editor, copy all of it, paste it in, then commit.
+   Open refresh.yml from this folder in a text editor, copy all of it, paste it in, then commit. Do the same for .github/workflows/live.yml.
 5. Go to Settings, then Secrets and variables, then Actions. Add two repository secrets:
    - PROPLINE_KEY: your free key from prop-line.com
    - BOARD_PASS: the passcode you and your family will use. At least 12 characters. Four random words works well.

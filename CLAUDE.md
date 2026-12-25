@@ -5,6 +5,8 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free tools onl
 ## How it runs
 - `.github/workflows/refresh.yml`: hourly 9 AM to 9 PM Central, plus Run workflow. Needs secrets PROPLINE_KEY and BOARD_PASS. Pushing alone does not update the live page: start the workflow after a push and check that it passes.
 - `run.py`: pulls odds, injuries and weather from PropLine (free plan: 1,000 requests a day; quarter, half and team lines ride in the same request, so keep it to one odds request per game), runs the engine, encrypts the results into `site/board.json` and the history into the `history` branch.
+- `common.py`: PropLine calls and the passcode lock, shared by `run.py` and `live.py`.
+- `.github/workflows/live.yml`: starts hourly 10:43 AM to 10:43 PM Central, stays up while games are on, and leaves if none are close. A running watcher keeps its old code, so after changing live.py cancel it and start it again.
 - `engine.py`: box scores (nflverse, SportsDataverse), fair chances, injury bump, best slips, grading, record.
 - `index.html`: the whole page. Unlocks board.json in the browser with the passcode.
 
@@ -21,8 +23,9 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free tools onl
 - Player history is this season only and counts games he played. Each bar shows date and opponent (@ means away), with a Last 5, Last 10 and Season switch that changes only the view; picks still use the last 10. "Careful" notes flag missed games (last 2+ NBA or 1+ NFL, or 3+ of the team's last 10) and new teams. They are warnings and do not remove a pick.
 - Slip worth on the Picks tab covers Standard, Flex and a boost the owner types in. From Underdog's help pages, Dec 2026: a boost token adds its % of the profit (winnings minus entry) as bonus cash. Flex pays 3.25/1.09, 6/1.4 and 10/2.5 for 3, 4 and 5 legs. On a Flex miss, legs over 1x add nothing. Check these pages again if payouts look off. The Record tab still tracks Standard with no boost.
 - The Game picker (all tabs but Record) limits everything to one game. A one-game slip skips the spread-across-games rule, must use both teams, and will not pair a QB's pass yards with his own RB's rush yards. It is not the graded Best slip.
-- Started games are hidden everywhere but Live now (button by Reload). Each refresh pulls one extra request per game under way, and the page compares Underdog's live full-game player lines with 3+ sportsbooks. It drops pregame-only books and books over 5 minutes behind the pull. Live lines are not graded.
-- PropLine cannot be called from the page: the owner's phone test failed on Dec 25, 2026, so the key was never put in the board. Keep it that way. Fresh live lines need a new refresh, started from the link on Live now.
+- Started games are hidden everywhere but Live now (button by Reload). `live.yml` runs `live.py`, which follows games under way and rewrites the locked `live.json` on the `live` branch. The page reads it from GitHub, so nobody has to sign in. It compares Underdog's live full-game player lines with 3+ sportsbooks and drops pregame-only books and books over 5 minutes behind. Live lines are not graded.
+- live.py pulls about every 2 minutes at halftime, otherwise every 4 to 15 depending on how many games are on. It reads PropLine's requests-left header, keeps enough back for the hourly board, and falls to halftime only, then stops, when low.
+- PropLine cannot be called from the page (the owner's phone test failed Dec 25, 2026), so the key is never put in the board or the page. Keep it that way.
 - The slip rules exist twice, in `engine.py` (graded slips) and `index.html` (what is shown). Change both together.
 - Never edit or drop graded results, and never delete the `history` branch.
 - Test a new rule on past games first when the data exists. Keep it only if it beats what the books expected over 500+ graded lines. Change one rule at a time.

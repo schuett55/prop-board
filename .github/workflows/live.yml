@@ -1,0 +1,27 @@
+name: Live lines
+on:
+  schedule:
+    - cron: "43 10-22 * * *"
+      timezone: "America/Chicago"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: live
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q cryptography
+      - name: Follow the games
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          LIVE_PUSH: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: python -u live.py

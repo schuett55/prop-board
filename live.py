@@ -1,0 +1,67 @@
+"""Follows games under way and publishes Underdog's live lines next to the sportsbooks, locked with the passcode. No AI involved.
+Started by .github/workflows/live.yml. It leaves at once when no game is on or close, and slows down when the day's free requests run low."""
+import os,json,time,subprocess,shutil
+from datetime import datetime,timezone
+from zoneinfo import ZoneInfo
+from common import BOOKS,SP,LEFT,api,lock
+MK={'nfl':'player_pass_attempts,player_pass_completions,player_pass_yds,player_pass_interceptions,player_pass_tds,player_rush_attempts,player_rush_yds,player_rush_reception_yds,player_receptions,player_reception_yds,player_kicking_points,player_field_goals_made,player_tackles_assists',
+'nba':'player_points,player_rebounds,player_assists,player_threes,player_steals,player_blocks,player_turnovers,player_points_rebounds_assists,player_points_rebounds,player_points_assists,player_rebounds_assists'}
+KEYOF={v:k for k,v in SP.items()};LAST={'nfl':270,'nba':210}     # minutes after the start when a game is surely over
+HALF={'nfl':(65,130),'nba':(45,95)}                             # minutes after the start when halftime can happen
+SOON=75*60;STOP=time.time()+float(os.environ.get('LIVE_HOURS','5.4'))*3600;TICK=float(os.environ.get('LIVE_TICK','20'));OUT=os.environ.get('LIVE_OUT','/tmp/live')
+stamp=lambda t:datetime.fromtimestamp(t,timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+def schedule():
+  G={}
+  for sport,sp in SP.items():
+    for e in api(f'/sports/{sport}/events') or []:
+      if e.get('is_outright'):continue
+      t=datetime.fromisoformat(e['commence_time'].replace('Z','+00:00'));t=(t if t.tzinfo else t.replace(tzinfo=timezone.utc)).timestamp()
+      if -LAST[sp]*60<t-time.time()<8*3600:G[str(e['id'])]=dict(s=sp,id=str(e['id']),t=t,n=f"{e['away_team'].split()[-1]} at {e['home_team'].split()[-1]}",a=e['away_team'].split()[-1],h=e['home_team'].split()[-1])
+  return G
+def trim(d):  # keep only what the page compares: live over and under prices at numbers Underdog offers
+  ok=lambda o:o['name'] in('Over','Under') and o.get('point') is not None;B=[]
+  M=lambda b:[m for m in b['markets'] if not m.get('suspended_at') and not m.get('period')];has={(m['key'],o['point']) for b in d['bookmakers'] if b['key']=='underdog' for m in M(b) for o in m['outcomes'] if ok(o)}
+  for b in d['bookmakers']:
+    ms=[dict(key=m['key'],outcomes=[{k:o[k] for k in('name','description','point','price','payout_multiplier','player_team') if o.get(k) is not None} for o in m['outcomes'] if ok(o) and (m['key'],o['point']) in has]) for m in M(b)]
+    B.append(dict(key=b['key'],last_update=b['last_update'],pregame_only=bool(b.get('pregame_only')),markets=[m for m in ms if m['outcomes']]))
+  return B
+def publish(L):
+  shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT);now=stamp(time.time())
+  json.dump(dict(lock(json.dumps(dict(at=now,games=L),separators=(',',':')).encode()),at=now),open(OUT+'/live.json','w'))
+  url=os.environ.get('LIVE_PUSH')
+  if not url:return
+  g=lambda *a:subprocess.run(['git','-C',OUT,'-c','user.name=board','-c','user.email=board@users.noreply.github.com',*a],check=True,capture_output=True,timeout=90)
+  try:g('init','-q','-b','live');g('add','live.json');g('commit','-qm','Live lines');g('push','-qf',url,'live')
+  except Exception as e:print('could not publish this time:',type(e).__name__)   # never print the address, it holds a token
+def main():
+  G=schedule();got=time.time();seen={};pulls=0;state={};lines={};over=set();pulled={}
+  while time.time()<STOP:
+    now=time.time()
+    if now-got>3600:G=schedule() or G;got=now
+    on=[g for g in G.values() if g['id'] not in over and g['t']<=now<g['t']+LAST[g['s']]*60];nxt=min((g['t']-now for g in G.values() if g['t']>now),default=1e9)
+    if not on:
+      if nxt>SOON:break
+      time.sleep(min(nxt+60,600) if TICK>1 else TICK);continue
+    left=LEFT[0]
+    if left is not None and left<40:print('Low on free requests, stopping for now.');break
+    ct=datetime.now(ZoneInfo('America/Chicago'));reserve=35*max(0,22-ct.hour);tight=left is not None and left<reserve;change=False
+    inhalf=lambda g:HALF[g['s']][0]*60<now-g['t']<HALF[g['s']][1]*60
+    for sp in {g['s'] for g in on}:
+      if now-seen.get(sp,0)<(110 if any(g['s']==sp and inhalf(g) for g in on) else 570):continue
+      seen[sp]=now
+      for x in api(f'/sports/{KEYOF[sp]}/scores',ok404=True,days_from=1) or []:
+        i=str(x.get('id'))
+        if i not in G:continue
+        s=dict(st=x.get('status') or '',per=str(x.get('period') or ''),a=x.get('away_score'),h=x.get('home_score'))
+        if s!=state.get(i):state[i]=s;change=True
+        if s['st']=='final':over.add(i)
+    on=[g for g in on if g['id'] not in over];wait=240 if len(on)<3 else 480 if len(on)<6 else 900
+    for g in on:
+      s=state.get(g['id'],{});half='halftime' in s.get('per','').lower();gap=110 if half else 180 if not state and inhalf(g) else None if tight else wait
+      if gap is None or now-pulled.get(g['id'],0)<gap:continue
+      pulled[g['id']]=now;d=api(f"/sports/{KEYOF[g['s']]}/events/{g['id']}/odds",ok404=True,markets=MK[g['s']],bookmakers=BOOKS)
+      if d and d.get('bookmakers'):lines[g['id']]=dict(at=stamp(time.time()),bookmakers=trim(d));change=True;pulls+=1
+    if change:publish([dict(s=g['s'],id=g['id'],n=g['n'],a=g['a'],h=g['h'],t=stamp(g['t']),st=state.get(g['id'],{}),half='halftime' in state.get(g['id'],{}).get('per','').lower(),every=round((110 if 'halftime' in state.get(g['id'],{}).get('per','').lower() else wait)/60),lines=lines.get(g['id'])) for g in on])
+    time.sleep(TICK)
+  print('Done. Line pulls:',pulls,'| games seen:',len(pulled))
+if __name__=='__main__':main()
