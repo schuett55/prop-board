@@ -19,7 +19,7 @@ def schedule():
       t=datetime.fromisoformat(e['commence_time'].replace('Z','+00:00'));t=(t if t.tzinfo else t.replace(tzinfo=timezone.utc)).timestamp()
       if -LAST[sp]*60<t-time.time()<8*3600:G[str(e['id'])]=dict(s=sp,id=str(e['id']),t=t,n=f"{e['away_team'].split()[-1]} at {e['home_team'].split()[-1]}",a=e['away_team'].split()[-1],h=e['home_team'].split()[-1])
   return G
-FRESH={'underdog':120};BOOKAGE=90  # seconds. Seen Dec 25, 2026: books up to 135 seconds apart made a stale line look like a bargain
+FRESH={'underdog':120};BOOKAGE=120  # seconds. 90 left almost nothing to compare; the two-check rule on the page catches what slips through. Seen Dec 25, 2026: books up to 135 seconds apart made a stale line look like a bargain
 def trim(d):  # keep only what the page compares: live over and under prices at numbers Underdog offers, all read at nearly the same moment
   def ok(o):
     if o['name'] not in('Over','Under') or o.get('point') is None:return False
@@ -37,11 +37,15 @@ def sofar(g):  # what each player has right now, {name|market: number}. None whe
   if not isinstance(d,dict) or not d.get('stats'):return None
   T={(key(x['player_name']),x['stat_type']):x['stat_value'] for x in d['stats']};who={a for a,b in T}
   return {f'{p}|{m}':T.get((p,t),0) for p in who for m,t in STAT[g['s']].items() if (p,t) in T}
-def pace(on,G,left,now):  # seconds between pulls: 4 to 15 minutes, spread so the day's free requests last. None: halftime only
+def pace(on,G,left,now,reset=None):  # seconds between pulls: 2.5 to 15 minutes, spread so the free requests last until they reset or the games end. None: halftime only
   if left is None:return 240 if len(on)<3 else 480 if len(on)<6 else 900
-  ct=datetime.now(ZoneInfo('America/Chicago'));spare=left-35*max(0,22-ct.hour);end=max(g['t']+LAST[g['s']]*40 for g in G.values())  # games really end near two thirds of LAST
-  w=(2*len(on)+len({g['s'] for g in on}))*max(1800,min(end,now+9*3600)-now)/max(spare,.1)
-  return None if spare<=0 or w>1500 else min(900,max(240,w))
+  try:reset=float(reset)
+  except (TypeError,ValueError):reset=0
+  if not now<reset<now+90000:reset=(now//86400+1)*86400  # PropLine resets at midnight UTC, 6 or 7 PM Central
+  ct=datetime.now(ZoneInfo('America/Chicago'));boards=sum(9<=(ct.hour+h)%24<=21 for h in range(1,int((reset-now)/3600)+2))  # hourly boards still to come before the reset
+  spare=left-35*boards;end=min(reset,max(g['t']+LAST[g['s']]*40 for g in G.values()))  # games really end near two thirds of LAST
+  w=(2*len(on)+len({g['s'] for g in on}))*max(900,end-now)/max(spare,.1)
+  return None if spare<=0 or w>1500 else min(900,max(150,w))
 def key(x):  # same as pk() on the page
   x=re.sub(r' \([A-Z]+\)$','',x or '');x=unicodedata.normalize('NFKD',x).encode('ascii','ignore').decode().lower();return re.sub('[^a-z]','',re.sub(r' (jr|sr|ii|iii|iv|v)\.?$','',x))
 def good(B):  # sides that beat a fair price in this pull. The page trusts one only if it was also here in the pull before.
@@ -80,7 +84,7 @@ def main():
       time.sleep(min(nxt+60,600) if TICK>1 else TICK);continue
     left=LEFT[0]
     if left is not None and left<40:print('Low on free requests, stopping for now.');break
-    wait=pace(on,G,left,now);change=False
+    wait=pace(on,G,left,now,LEFT[1]);change=False
     inhalf=lambda g:HALF[g['s']][0]*60<now-g['t']<HALF[g['s']][1]*60
     for sp in {g['s'] for g in on}:
       if now-seen.get(sp,0)<(110 if any(g['s']==sp and inhalf(g) for g in on) else (wait or 900)-15):continue
