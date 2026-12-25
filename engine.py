@@ -23,7 +23,7 @@ PLAY=collections.defaultdict(dict)   # (sport,pid)->{date:(opp,home,share)}
 FULL={};DONE=set();RK={};WHO={}              # finished (sport,team,date); (sport,market,pos)->{team:rank}; (sport,namekey,team)->(pid,pos)
 NF='https://github.com/nflverse/nflverse-data/releases/download/';SD='https://github.com/sportsdataverse/sportsdataverse-data/releases/download/'
 NFLT=dict(Cardinals='ARI',Falcons='ATL',Ravens='BAL',Bills='BUF',Panthers='CAR',Bears='CHI',Bengals='CIN',Browns='CLE',Cowboys='DAL',Broncos='DEN',Lions='DET',Packers='GB',Texans='HOU',Colts='IND',Jaguars='JAX',Chiefs='KC',Rams='LA',Chargers='LAC',Raiders='LV',Dolphins='MIA',Vikings='MIN',Patriots='NE',Saints='NO',Giants='NYG',Jets='NYJ',Eagles='PHI',Steelers='PIT',Seahawks='SEA',**{'49ers':'SF'},Buccaneers='TB',Titans='TEN',Commanders='WAS')
-LAB={'nfl':{'player_pass_attempts':'Pass attempts','player_pass_completions':'Completions','player_pass_yds':'Pass yards','player_pass_interceptions':'INTs thrown','player_pass_tds':'Pass TDs','player_longest_completion':'Longest completion','player_rush_attempts':'Rush attempts','player_rush_yds':'Rush yards','player_rush_longest':'Longest rush','player_rush_reception_yds':'Rush + rec yards','player_receptions':'Receptions','player_reception_targets':'Targets','player_reception_yds':'Receiving yards','player_reception_longest':'Longest reception','player_kicking_points':'Kicking points','player_field_goals_made':'Field goals made','player_extra_points_made':'Extra points made','player_tackles_assists':'Tackles + assists','player_solo_tackles':'Solo tackles','player_assists':'Assists'},
+LAB={'nfl':{'player_anytime_td':'Anytime TD','player_pass_attempts':'Pass attempts','player_pass_completions':'Completions','player_pass_yds':'Pass yards','player_pass_interceptions':'INTs thrown','player_pass_tds':'Pass TDs','player_longest_completion':'Longest completion','player_rush_attempts':'Rush attempts','player_rush_yds':'Rush yards','player_rush_longest':'Longest rush','player_rush_reception_yds':'Rush + rec yards','player_receptions':'Receptions','player_reception_targets':'Targets','player_reception_yds':'Receiving yards','player_reception_longest':'Longest reception','player_kicking_points':'Kicking points','player_field_goals_made':'Field goals made','player_extra_points_made':'Extra points made','player_tackles_assists':'Tackles + assists','player_solo_tackles':'Solo tackles','player_assists':'Assists'},
 'nba':{'player_points':'Points','player_rebounds':'Rebounds','player_assists':'Assists','player_threes':'Threes made','player_steals':'Steals','player_blocks':'Blocks','player_turnovers':'Turnovers','player_points_rebounds_assists':'Pts + reb + ast','player_points_rebounds':'Pts + reb','player_points_assists':'Pts + ast','player_rebounds_assists':'Reb + ast','player_blocks_steals':'Blocks + steals'}}
 PNM={'q1':'1st quarter','h1':'1st half'};PSH={'q1':'1Q','h1':'1H'}  # period lines use the market key plus @q1 or @h1
 PMK={'nfl':['player_pass_yds','player_pass_tds','player_pass_attempts','player_pass_completions','player_rush_yds','player_rush_attempts','player_rush_reception_yds','player_receptions','player_reception_yds'],'nba':['player_points','player_rebounds','player_assists','player_points_rebounds_assists']}
@@ -32,7 +32,8 @@ TEAM={'h2h':'Moneyline','spreads':'Spread','totals':'Game total','h2h@q1':'1Q wi
 for sp_ in LAB:LAB[sp_].update(TEAM)
 ONEWAY=lambda b:.875 if b=='betmgm' else .92  # "2+ catches" prices have no under. Checked Dec 2026 on about 1,400 lines that had both: fair chance ran about 92% of the raw price, 87.5% at BetMGM.
 TPAY=.49    # Underdog does not send team prices to PropLine. Its player picks run about .49 / fair chance, so team payouts are estimated that way.
-OPP={};GS={};PER=set()  # (sport,team,date,'' or q1 or h1)->(points for,against); teams whose quarter-by-quarter stats are in
+OPP={};RZ=collections.defaultdict(dict);TDCUT=.95  # RZ: touches and targets inside the 10. TDCUT: most books post only a yes price; beside Pinnacle and Novig's two-way prices (Dec 2026) the fair chance ran .95 to .98 of it
+GS={};PER=set()  # (sport,team,date,'' or q1 or h1)->(points for,against); teams whose quarter-by-quarter stats are in
 DEFM={'player_tackles_assists','player_solo_tackles','player_assists'};KICK={'player_kicking_points','player_field_goals_made','player_extra_points_made'}
 def ranks(sp,m,tab):  # tab: DataFrame pos,opp,date,v
   ng=collections.Counter(t for s,t,d in DONE if s==sp)
@@ -98,6 +99,9 @@ def load_nfl():
   put('player_receptions',g.complete_pass.sum());put('player_reception_targets',g.size());a=g.receiving_yards.sum();put('player_reception_yds',a);put('player_reception_longest',g.receiving_yards.max())
   b=h.rushing_yards.sum();put('player_rush_yds',b);put('player_rush_attempts',h.size());put('player_rush_longest',h.rushing_yards.max());a.index.names=b.index.names=['i','d','o'];put('player_rush_reception_yds',a.add(b,fill_value=0))
   put('player_pass_yds',z.passing_yards.sum());put('player_pass_attempts',z.size());put('player_pass_completions',z.complete_pass.sum());put('player_pass_interceptions',z.interception.sum());put('player_pass_tds',z.pass_touchdown.sum());put('player_longest_completion',z.passing_yards.max())
+  sc=p[p.td_player_id.notna()].copy();sc['def']=[a if t==h else h for a,h,t in zip(sc.away_team,sc.home_team,sc.td_team)];put('player_anytime_td',sc.groupby(['td_player_id','d','def']).size())
+  for x,c in((t,'receiver_player_id'),(r,'rusher_player_id')):
+    for (i,d),n in x[x.yardline_100<=10].groupby([c,'d']).size().items():RZ[i][d]=RZ[i].get(d,0)+int(n)
   f=k.field_goal_result.apply(lambda v:(v=='made').sum());x=k.extra_point_result.apply(lambda v:(v=='good').sum());put('player_field_goals_made',f);put('player_extra_points_made',x);put('player_kicking_points',3*f+x)
   for i,d,o in f.index:PLAY[('nfl',i)].setdefault(d,(o,None,(0,0),None))
   for n,hi in(('q1',1),('h1',2)):
@@ -198,7 +202,7 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW):
   if sp=='nfl':SWX=SWNO|{'player_tackles_assists'}
   else:SWX=SWNO-{'player_assists'}
   main=lambda mk:max(TB[mk],key=lambda z:(TMN[mk][z],len(TB[mk][z])),default=None) if mk in TB else None
-  hs=main('spreads');fav=lambda t:0 if hs is None else -hs if t==H else hs;ud={(key(p),m):(pt,x) for (p,m,pt),x in U.items() if '@' not in m};N={(key(p),m,pt):x for (p,m,pt),x in U.items()};C=[]
+  hs,tot=main('spreads'),main('totals');fav=lambda t:0 if hs is None else -hs if t==H else hs;ud={(key(p),m):(pt,x) for (p,m,pt),x in U.items() if '@' not in m};N={(key(p),m,pt):x for (p,m,pt),x in U.items()};C=[]
   for (k,mk),v in ALT.items():
     if mk in SWX or k in out or k in qs or (k,mk) not in ud:continue
     w=WHO.get(('nba',k)) if sp=='nba' else WHO.get(('nfl',k,A)) or WHO.get(('nfl',k,H))
@@ -211,17 +215,23 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW):
     for pt,b in v.items():
       if len(b)<3:continue
       f=st.median(b.values())
-      if not .33<=f<=.48:continue
+      td=mk=='player_anytime_td'
+      if not (.3<=f<=.55 if td else .33<=f<=.48):continue
       h=sum(z>pt for z in L);why=[];x=N.get((k,mk,pt));om=(x.get('Over') or {}).get('payout_multiplier') if x else None
-      if h>=len(L)/2:why.append(f'Went over this in {h} of his last {len(L)}')
+      if td:
+        z5=sum(RZ[pid].get(z,0) for z in D[-5:]);imp=(tot+fav(tm))/2 if tot else 0
+        if h>=4:why.append(f'Scored in {h} of his last {len(L)}')
+        if z5>=5:why.append(f'{z5} chances inside the 10 in his last 5 games')
+        if imp>=26:why.append(f'{tm} is expected to score about {imp:.0f}')
+      elif h>=len(L)/2:why.append(f'Went over this in {h} of his last {len(L)}')
       rk=RK.get((sp,mk,pos),{}).get(op)
-      if rk and rk<=8:why.append(f"{op} allows the {'' if rk==1 else ['','2nd ','3rd ','4th ','5th ','6th ','7th ','8th '][rk-1]}most to his position")
+      if rk and rk<=8:why.append(f"{op} allows the {'' if rk==1 else ['','2nd ','3rd ','4th ','5th ','6th ','7th ','8th '][rk-1]}most{' TDs' if td else ''} to his position")
       a,b10=st.mean(use[-3:]),st.mean(use[-10:])
       if b10 and a>=1.1*b10:why.append(f"Playing more lately: {round(a)}{' minutes' if sp=='nba' else '% of snaps'}, up from {round(b10)}")
-      if sp=='nfl' and mk in('player_rush_attempts','player_rush_yds') and pos=='RB' and fav(tm)>=4:why.append(f'{tm} is favored by {fav(tm):g}, which usually means more runs')
+      if sp=='nfl' and mk in('player_rush_attempts','player_rush_yds','player_anytime_td') and pos=='RB' and fav(tm)>=4:why.append(f'{tm} is favored by {fav(tm):g}, which usually means more runs')
       if sp=='nfl' and fav(tm)<=-4 and mk in('player_pass_attempts','player_pass_yds','player_pass_completions','player_receptions','player_reception_yds','player_reception_targets'):why.append(f'{tm} is a {-fav(tm):g}-point underdog, so expect more passing')
       if len(why)<2:continue
-      c=dict(p=FULL.get((sp,pid),k),pid=pid,t=tm,o=op,m=lab,mk=mk,l=pt,s='o',f=round(f,3),n=len(b),g=g,d=date,why=why,x=om or round(TPAY/f,2),ud=int(bool(om)))
+      c=dict(p=FULL.get((sp,pid),k),pid=pid,t=tm,o=op,m=lab,mk=mk,l=pt,s='o',f=round(f,3),n=len(b),g=g,d=date,why=why,x=om or round(TPAY/f,2),ud=int(bool(om)),**({'say':'Anytime TD'} if td else {}))
       sc_=(len(why),bool(om),h/len(L)-f);
       if best is None or sc_>best[0]:best=(sc_,c)
     if best:C.append(best)
@@ -263,6 +273,10 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
           TB[mk][pt][b['key']]=u/(u+v)
           if m.get('line_type')=='main':TMN[mk][pt]+=1
         continue
+      if mk=='player_anytime_td' and b['key'] not in DFS:
+        for o in m['outcomes']:
+          if o['name'] not in('Over','Under','No'):
+            nk=key(o['description'] or o['name']);OW.append((nk,mk,.5,b['key'],ip(o['price'])*TDCUT));DN[nk]=o['description'];ALT[(nk,mk)][.5].setdefault(b['key'],ip(o['price'])*TDCUT)
       if '@' not in mk and b['key'] not in DFS:
         A_=collections.defaultdict(dict)
         for o in m['outcomes']:
@@ -326,6 +340,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     fr=st.median(bk.values());om,um=[(x.get(z) or {}).get('payout_multiplier') for z in('Over','Under')];lab=LAB[sp][m]
     r=dict(g=g,p=pl,t=tm,o=op,pos=pos,m=lab,l=pt,f=round(fr,3),n=len(bk),om=om,um=um,lg=L,sn=[P[z][2] if sp=='nba' else P[z][2][i] for z in D[-3:]],rk=RK.get((sp,m,pos),{}).get(op),av=round(st.mean(V),1) if V else None,se=[sum(v>pt for v in V),len(V)],ha=[sum(v>pt for v in hv),len(hv)],vs=vs[-4:],hm=int(tm==H),pid=pid,mk=m,d=date)
     if '@' in m:r['pd']=m.partition('@')[2]
+    if m=='player_anytime_td':r.update(td=1,say=dict(o='Anytime TD',u='No TD'))
     bu=BU.get((pid,m))
     if bu and bu[0]>=.8 and bu[1]>=.08*bu[0]:
       r['bu']=[round(bu[0],1),round(sum(bu),1)];nc=NEW[(tm,'all' if sp=='nba' else 'rush' if 'rush' in m else 'rec')]-{pl}
@@ -355,10 +370,10 @@ def sc(r):
   h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;return f(r,'o')*mu(r,'o')/BE+.04*(h-.5)
 def windy(r,G):return G[r['g']]['w']>=15 and r['l']>7.5 and bool(re.search('Pass|Compl|completion|Receiv|reception',r['m']))
 def tied(a,b):  # a passer with his own team's catcher: Underdog cut this by 30% in the owner's Dec 25, 2026 test
-  P,C=re.compile('pass (y|a|t)|completion',re.I),re.compile('recepti|receiving|targets',re.I);return a['t']==b['t'] and a['g']==b['g'] and bool(P.search(a['m']) and C.search(b['m']) or P.search(b['m']) and C.search(a['m']))
+  P,C=re.compile('pass (y|a|t)|completion',re.I),re.compile('recepti|receiving|targets|anytime',re.I);return a['t']==b['t'] and a['g']==b['g'] and bool(P.search(a['m']) and C.search(b['m']) or P.search(b['m']) and C.search(a['m']))
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None)
-  pool=sorted((r for r in rows[sp] if r['d']==day and r['n']>=3 and r['om'] and not r.get('q') and not r.get('z') and not windy(r,G)),key=lambda r:-sc(r));ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
+  pool=sorted((r for r in rows[sp] if r['d']==day and r['n']>=3 and r['om'] and not r.get('q') and not r.get('z') and not r.get('td') and not windy(r,G)),key=lambda r:-sc(r));ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
   for z in(3,4,5):
     cap=max(2 if z>3 else 1,-(-z//ng));L=[]
     for r in pool:
@@ -387,7 +402,7 @@ for sp in rows:
     C=[x for x in SW[sp] if (x[1]['g']==k if k else x[1]['d']==day)];v={z:b for z in(3,4,5) for b in [pickswing(C,z)] if b}
     if v:SWING[sp][k]=v
   for z,b in SWING[sp].get('',{}).items():
-    n=dict(date=day,sport=sp,size=SWSZ[z],prob=b['prob'],pay=round(1/b['prob'],1),t0=min(G[c['g']]['t'] for c in b['legs']),legs=[{k:c[k] for k in('p','pid','t','m','mk','l','s','x','f')} for c in b['legs']],res='',ret=0)
+    n=dict(date=day,sport=sp,size=SWSZ[z],prob=b['prob'],pay=round(1/b['prob'],1),t0=min(G[c['g']]['t'] for c in b['legs']),legs=[{k:c[k] for k in('p','pid','t','m','mk','l','s','x','f','say') if k in c} for c in b['legs']],res='',ret=0)
     o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'])==(day,sp,SWSZ[z])),None)
     if o is None:SL.append(n)
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
