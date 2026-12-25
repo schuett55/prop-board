@@ -194,6 +194,21 @@ def bumps(sp,tm,date,outs):
     for k,z in PARTS.items():
       if all((p,m) in res for m in z):res[(p,k)]=(sum(res[(p,m)][0] for m in z),sum(res[(p,m)][1] for m in z))
   return res,info
+# --- weather. Tested Dec 2026 on 2021-26 with stand-in lines that already knew the game total. Overs normally hit 50-52%.
+# Pass yards: 32% in 15+ mph wind, 40% in rain, 29% in snow, 43% at 32 degrees or colder. Catches: 44%, 44%, 38%, 50%. Kicking points: 46%, 44%, 41%, 40%. At 85+ degrees pass and catch overs hit 44%.
+# Wind and rain did not lift rushing overs. Snow did (62%, but only 14 games). Calm or indoor games were ordinary, so good weather is never a reason.
+def weather(gn):
+  t,c=gn.get('temp'),(gn.get('cond') or '').lower();wet=(gn.get('pp') or 0)>=50 or bool(re.search('rain|drizzle|shower|thunder|snow|sleet',c));F=[]
+  if (gn.get('wind') or 0)>=15:F.append('wind')
+  if wet:F.append('snow' if 'snow' in c or t is not None and t<=33 else 'rain')
+  if t is not None and t<=32:F.append('cold')
+  if t is not None and t>=85:F.append('heat')
+  return F
+def badwx(lab,line,F):  # why this over is a poor idea in this weather, or ''
+  ps=re.search('pass (y|a)|compl',lab,re.I);ct=re.search('recei|recepti',lab,re.I);kk=re.search('kicking|field goals',lab,re.I);W=dict(wind='Windy',rain='Rain likely',snow='Snow likely',cold='Very cold',heat='Very hot')
+  for f in F:
+    if (ps and line>7.5) or (ct and (line>7.5 or line>=2.5 and re.search('receptions|targets',lab,re.I)) and f!='cold') or (kk and f!='heat'):return W[f]
+  return ''
 # --- The Hail Mary and The Buzzer Beater: harder overs with reasons behind them
 # Tested Dec 2026 on NFL 2021-26 and NBA 2022-27 box scores with harder stand-in lines: no reasons went over 38-39%, one 42-43%, two 46-48%, three 51-52%, alike in both halves.
 # Real sportsbooks price some of this in already, so the page shows the books' chance, never a bonus for reasons. The Record tab tracks it.
@@ -210,8 +225,9 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
     pid,pos,tm=w;op=H if tm==A else A;P=played(sp,pid,mk);S=STAT.get((sp,mk,pid),{});D=sorted(P);gp=gaps(sp,pid,tm,D,date)
     if len(D)<6 or not gp or gp[4] or gp[0]>=(2 if sp=='nba' else 1) or gp[1]>=3:continue  # needs a real, recent run of games
     lab=LAB[sp][mk]
-    if (gn.get('wind') or 0)>=15 and re.search('Pass|Compl|completion|Receiv|recepti',lab,re.I):continue
-    V=[S.get(z,0) for z in D];L=V[-10:];use=[P[z][2] if sp=='nba' else P[z][2][0] for z in D];best=None;mins=st.mean(use[-10:]);gap_=abs(fav(H));wind=gn.get('wind') or 0;wet=re.search(r'(\d+)% chance of rain or snow',gn.get('x') or '')
+    WX=weather(gn) if sp=='nfl' else []
+    if badwx(lab,99,WX):continue
+    V=[S.get(z,0) for z in D];L=V[-10:];use=[P[z][2] if sp=='nba' else P[z][2][0] for z in D];best=None;mins=st.mean(use[-10:]);gap_=abs(fav(H))
     if sp=='nba' and gap_>=12 and mins>=28:continue  # likely blowout, starters may sit
     for pt,b in v.items():
       if len(b)<3:continue
@@ -234,7 +250,7 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
       bu=BU.get((pid,mk));gone=[i['p'] for i in inj if i['t']==tm and i['s']=='out']
       if bu and gone and bu[0]>=.8 and bu[1]>=.08*bu[0] and sum(bu)>=.9*pt:why.append(f"More work with {' and '.join(gone[:2])} out: usually {bu[0]:.1f}, now about {sum(bu):.1f}")
       own=len(why)-sum('favored by' in w or 'underdog' in w or 'expected to score' in w for w in why)  # reasons about the player, not only the game
-      if sp=='nfl' and pos=='RB' and mk in('player_rush_attempts','player_rush_yds') and (wind>=12 or wet):why.append(f'{round(wind)} mph wind, so expect more runs' if wind>=12 else f'{wet[1]}% chance of rain or snow, so expect more runs')
+      if 'snow' in WX and pos=='RB' and mk in('player_rush_attempts','player_rush_yds'):why.append('Snow likely, and backs have gone over more often in it')
       if sp=='nfl' and tot and tot>=49.5 and mk in('player_pass_yds','player_pass_completions','player_pass_attempts','player_receptions','player_reception_yds','player_reception_targets'):why.append(f'High-scoring game expected, {tot:g} points')
       if sp=='nba' and hs is not None and gap_<=4.5 and mins>=28:why.append('Close game expected, so he should play his full minutes')
       if sp=='nba' and tot and tot>=236 and mk in('player_points','player_threes','player_points_rebounds_assists','player_points_rebounds','player_points_assists'):why.append(f'High-scoring game expected, {tot:g} points')
@@ -252,7 +268,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
   if d['id'] in seen:continue
   seen.add(d['id']);sp=sp_of(d);T=pd.Timestamp(d['commence_time']);T=T if T.tzinfo else T.tz_localize('UTC');date=T.tz_convert(ET).strftime('%Y-%m-%d')
   A,H=[TM[sp].get(d[x].split()[-1]) for x in('away_team','home_team')];g=f'{A}@{H}';gn=notes.get('games',{}).get(g) or notes.get('games',{}).get(d['away_team']+'|'+d['home_team'],{});started=T<=NOW
-  games[sp].append(dict(k=g,n=f"{d['away_team'].split()[-1]} at {d['home_team'].split()[-1]}",t=T.tz_convert('UTC').strftime('%Y-%m-%dT%H:%M:%SZ'),x=gn.get('x',''),w=gn.get('wind',0)))
+  games[sp].append(dict(k=g,n=f"{d['away_team'].split()[-1]} at {d['home_team'].split()[-1]}",t=T.tz_convert('UTC').strftime('%Y-%m-%dT%H:%M:%SZ'),x=gn.get('x',''),w=gn.get('wind',0),wx=weather(gn) if sp=='nfl' else []))
   if started:continue
   NS=notes.get(sp,notes);out={key(x) for x in NS.get('out',[])};qs={key(x) for x in NS.get('q',[])}
   NM={v[0]:z[1] for z,v in WHO.items() if z[0]==sp and v[2] in(A,H)};disp={key(x):x for x in NS.get('out',[])+NS.get('q',[])};BU={};inj=[]
@@ -348,6 +364,8 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     fr=st.median(bk.values());om,um=[(x.get(z) or {}).get('payout_multiplier') for z in('Over','Under')];lab=LAB[sp][m]
     r=dict(g=g,p=pl,t=tm,o=op,pos=pos,m=lab,l=pt,f=round(fr,3),n=len(bk),om=om,um=um,lg=L,sn=[P[z][2] if sp=='nba' else P[z][2][i] for z in D[-3:]],rk=RK.get((sp,m,pos),{}).get(op),av=round(st.mean(V),1) if V else None,se=[sum(v>pt for v in V),len(V)],ha=[sum(v>pt for v in hv),len(hv)],vs=vs[-4:],hm=int(tm==H),pid=pid,mk=m,d=date)
     if '@' in m:r['pd']=m.partition('@')[2]
+    wb=badwx(lab,pt,games[sp][-1]['wx'])
+    if wb:r['wx']=wb
     if m=='player_anytime_td':r.update(td=1,say=dict(o='Anytime TD',u='No TD'))
     bu=BU.get((pid,m))
     if bu and bu[0]>=.8 and bu[1]>=.08*bu[0]:
@@ -376,7 +394,7 @@ for c,r in best.items():
 f=lambda r,s:r['f'] if s=='o' else 1-r['f'];mu=lambda r,s:(r['om'] if s=='o' else r['um']) or 0
 def sc(r):
   h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;return f(r,'o')*mu(r,'o')/BE+.04*(h-.5)
-def windy(r,G):return G[r['g']]['w']>=15 and r['l']>7.5 and bool(re.search('Pass|Compl|completion|Receiv|reception',r['m']))
+def windy(r,G):return bool(r.get('wx'))
 def tied(a,b):  # a passer with his own team's catcher: Underdog cut this by 30% in the owner's Dec 25, 2026 test
   P,C=re.compile('pass (y|a|t)|completion',re.I),re.compile('recepti|receiving|targets|anytime',re.I);return a['t']==b['t'] and a['g']==b['g'] and bool(P.search(a['m']) and C.search(b['m']) or P.search(b['m']) and C.search(a['m']))
 for sp in rows:

@@ -39,7 +39,9 @@ for sport,sp in SP.items():
     f=f"{W}/odds-{e['id']}.json"
     if sp=='nfl':
       c=api(f"/sports/{sport}/events/{e['id']}/context",ok404=True) or {};w=c.get('weather') or {}
-      notes['games'][f"{e['away_team']}|{e['home_team']}"]=dict(x='Indoors.' if c.get('is_indoor') else f"{round(w['temperature_f'])} degrees, {round(w['wind_speed_mph'])} mph wind"+(f", {round(w['precip_probability_pct'])}% chance of rain or snow" if (w.get('precip_probability_pct') or 0)>=30 else '')+'.' if w.get('temperature_f') is not None and w.get('wind_speed_mph') is not None else '',wind=0 if c.get('is_indoor') else w.get('wind_speed_mph') or 0)
+      T_,WD=w.get('temperature_f'),w.get('wind_speed_mph');pp=w.get('precip_probability_pct') or 0;gust=w.get('wind_gust_mph') or 0;cond=(w.get('conditions') or '').strip();inn=bool(c.get('is_indoor'))
+      txt='Indoors.' if inn else (f"{round(T_)} degrees, {round(WD)} mph wind"+(f" with gusts to {round(gust)}" if gust>=20 and gust>WD+5 else '')+(f", {cond.lower()}" if cond else '')+(f", {round(pp)}% chance of rain or snow" if pp>=30 else '')+'.' if T_ is not None and WD is not None else '')
+      notes['games'][f"{e['away_team']}|{e['home_team']}"]=dict(x=txt,wind=0 if inn else WD or 0,temp=None if inn else T_,pp=0 if inn else pp,cond='' if inn else cond)
     json.dump(d,open(f,'w'));files.append(f);time.sleep(.3)
 print('quarter and half markets:',early)
 json.dump(notes,open(W+'/notes.json','w'))
