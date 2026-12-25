@@ -233,7 +233,7 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
       if len(b)<3:continue
       f=st.median(b.values())
       td=mk=='player_anytime_td'
-      if not (.3<=f<=.55 if td else .33<=f<=.48):continue
+      if not (.3<=f<=.55 if td else .3<=f<=.52):continue
       h=sum(z>pt for z in L);why=[];x=N.get((k,mk,pt));om=(x.get('Over') or {}).get('payout_multiplier') if x else None
       if td:
         z5=sum(RZ[pid].get(z,0) for z in D[-5:]);imp=(tot+fav(tm))/2 if tot else 0
@@ -254,7 +254,7 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
       if sp=='nfl' and tot and tot>=49.5 and mk in('player_pass_yds','player_pass_completions','player_pass_attempts','player_receptions','player_reception_yds','player_reception_targets'):why.append(f'High-scoring game expected, {tot:g} points')
       if sp=='nba' and hs is not None and gap_<=4.5 and mins>=28:why.append('Close game expected, so he should play his full minutes')
       if sp=='nba' and tot and tot>=236 and mk in('player_points','player_threes','player_points_rebounds_assists','player_points_rebounds','player_points_assists'):why.append(f'High-scoring game expected, {tot:g} points')
-      if len(why)<2 or not own:continue
+      if not own:continue  # always at least one real reason about the player; the more there are, the higher he ranks
       c=dict(p=FULL.get((sp,pid),k),pid=pid,t=tm,o=op,m=lab,mk=mk,l=pt,s='o',f=round(f,3),n=len(b),g=g,d=date,why=why,x=om or round(TPAY/f,2),ud=int(bool(om)),**({'say':'Anytime TD'} if td else {}))
       sc_=(len(why),bool(om),h/len(L)-f);
       if best is None or sc_>best[0]:best=(sc_,c)
@@ -421,6 +421,11 @@ def pickswing(C,z):
   pr=1;pay=BASE[z]
   for c in L:pr*=c['f'];pay*=c['x']
   return dict(prob=round(pr,5),pay=round(pay,1),legs=L)
+def swlist(C):  # best leg per player, strongest research first, for swapping on the page
+  O=[]
+  for _,c in sorted(C,key=lambda x:x[0],reverse=True):
+    if all(q['p']!=c['p'] for q in O):O.append(c)
+  n=collections.Counter();return [c for c in O if not n.update([c['g']]) and n[c['g']]<=12]
 SWING={};SWSZ={3:9,4:94,5:95}  # how the 3, 4 and 5 leg long shots are marked in slips.json
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None);SWING[sp]={}
@@ -478,7 +483,7 @@ def record(sp):
   return dict(n=len(X),swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1]),edges=[['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
    sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),1),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in D if s['size']==z]]],
    slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(S,key=lambda s:(s['date'],s['size']),reverse=True)[:18]])
-DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],fits=FITS[sp],rec=record(sp)) for sp in rows})
+DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],rec=record(sp)) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
 json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'))
 cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','pos','res'];by=collections.defaultdict(list)
