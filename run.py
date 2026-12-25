@@ -12,6 +12,8 @@ HERE=os.path.dirname(os.path.abspath(__file__));STATE=os.path.join(HERE,'history
 BOOKS='underdog,pinnacle,fanduel,draftkings,betmgm,betrivers,fanatics,bovada,betonlineag,novig'
 MK={'basketball_nba':'player_points,player_rebounds,player_assists,player_threes,player_steals,player_blocks,player_turnovers,player_points_rebounds_assists,player_points_rebounds,player_points_assists,player_rebounds_assists,player_blocks_steals',
 'football_nfl':'player_pass_attempts,player_pass_completions,player_pass_yds,player_pass_interceptions,player_pass_tds,player_longest_completion,player_rush_attempts,player_rush_yds,player_rush_longest,player_rush_reception_yds,player_receptions,player_reception_targets,player_reception_yds,player_reception_longest,player_kicking_points,player_field_goals_made,player_extra_points_made,player_tackles_assists,player_solo_tackles,player_assists'}
+PERIODS=('q1','h1')  # 1st quarter and 1st half
+MK={k:v+',h2h,spreads,totals' for k,v in MK.items()}
 SP={'basketball_nba':'nba','football_nfl':'nfl'}
 def kdf(salt,it):return PBKDF2HMAC(hashes.SHA256(),32,salt,it).derive(PASS.encode())
 def lock(b):
@@ -36,7 +38,7 @@ if os.path.exists(STATE):
   try:z=zipfile.ZipFile(io.BytesIO(unlock(json.load(open(STATE)))))
   except Exception:sys.exit('The saved history will not open with this BOARD_PASS. Put the old passcode back, or delete the "history" branch to start over.')
   z.extractall(W)
-ET=ZoneInfo('America/New_York');now=datetime.now(timezone.utc);today=now.astimezone(ET).date();files=[];notes={'games':{}}
+ET=ZoneInfo('America/New_York');now=datetime.now(timezone.utc);today=now.astimezone(ET).date();files=[];early=0;notes={'games':{}}
 for sport,sp in SP.items():
   ev=api(f'/sports/{sport}/events')
   if ev is None:continue
@@ -56,13 +58,15 @@ for sport,sp in SP.items():
   if not P:print('WARNING: no injury list for',sp)
   notes[sp]=dict(out=o,q=q)
   for e in use:
-    d=api(f"/sports/{sport}/events/{e['id']}/odds",markets=MK[sport],bookmakers=BOOKS)
+    path=f"/sports/{sport}/events/{e['id']}/odds";d=api(path,markets=MK[sport],bookmakers=BOOKS,period='all') or api(path,markets=MK[sport],bookmakers=BOOKS)  # one request covers full game, quarter and half
     if not d or not d.get('bookmakers'):continue
+    for b in d['bookmakers']:b['markets']=[m for m in b['markets'] if not m.get('period') or m['period'] in PERIODS];early+=sum(bool(m.get('period')) for m in b['markets'])
     f=f"{W}/odds-{e['id']}.json"
     if sp=='nfl':
       c=api(f"/sports/{sport}/events/{e['id']}/context",ok404=True) or {};w=c.get('weather') or {}
       notes['games'][f"{e['away_team']}|{e['home_team']}"]=dict(x='Indoors.' if c.get('is_indoor') else f"{round(w['temperature_f'])} degrees, {round(w['wind_speed_mph'])} mph wind"+(f", {round(w['precip_probability_pct'])}% chance of rain or snow" if (w.get('precip_probability_pct') or 0)>=30 else '')+'.' if w.get('temperature_f') is not None and w.get('wind_speed_mph') is not None else '',wind=0 if c.get('is_indoor') else w.get('wind_speed_mph') or 0)
     json.dump(d,open(f,'w'));files.append(f);time.sleep(.3)
+print('quarter and half markets:',early)
 json.dump(notes,open(W+'/notes.json','w'))
 r=subprocess.run([sys.executable,os.path.join(HERE,'engine.py'),W]+files)
 if r.returncode:sys.exit('The math step failed, so the board was left as it was.')

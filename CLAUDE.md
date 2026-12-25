@@ -4,12 +4,17 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free tools onl
 
 ## How it runs
 - `.github/workflows/refresh.yml`: hourly 9 AM to 9 PM Central, plus Run workflow. Needs secrets PROPLINE_KEY and BOARD_PASS. Pushing alone does not update the live page: start the workflow after a push and check that it passes.
-- `run.py`: pulls odds, injuries and weather from PropLine (free plan: 1,000 requests a day), runs the engine, encrypts the results into `site/board.json` and the history into the `history` branch.
+- `run.py`: pulls odds, injuries and weather from PropLine (free plan: 1,000 requests a day; quarter, half and team lines ride in the same request, so keep it to one odds request per game), runs the engine, encrypts the results into `site/board.json` and the history into the `history` branch.
 - `engine.py`: box scores (nflverse, SportsDataverse), fair chances, injury bump, best slips, grading, record.
 - `index.html`: the whole page. Unlocks board.json in the browser with the passcode.
 
 ## Rules that matter
 - Fair chance = median no-vig price across sportsbooks. Value = fair x Underdog multiplier / 0.5373. Best slips need 3+ books, one pick per player, spread across games, no questionable players, no passing or receiving overs in 15+ mph wind (tiny lines excepted).
+- Quarter and half player lines (market key plus @q1 or @h1) and team bets live only in the Team/1Q tab. They can enter Best slips under the same 3+ books rule, with one team bet per game. The Record tab grades them in their own tables, so they never mix into the full-game angles.
+- "2+ catches" style prices have no under, so quarter and half chances take .92 of the raw price (.875 at BetMGM). Measured Dec 2026 on about 1,400 lines that had both.
+- PropLine does not send Underdog's team prices. Team payouts are estimated as .49 / fair chance, so a team bet always scores a little under fair and cannot win a spot on a guessed price. If real prices show up, use them.
+- As of Dec 2026 Underdog posts NFL quarter and half player lines but not NBA ones in the feed. The NBA lines show the sportsbooks' number and cannot be added until Underdog posts them.
+- NBA quarter stats come from SportsDataverse play-by-play. Lines wait, not zero, when that file is missing.
 - The slip rules exist twice, in `engine.py` (graded slips) and `index.html` (what is shown). Change both together.
 - Never edit or drop graded results, and never delete the `history` branch.
 - Test a new rule on past games first when the data exists. Keep it only if it beats what the books expected over 500+ graded lines. Change one rule at a time.
