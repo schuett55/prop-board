@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prop board</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Prop Board"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14532d">
+<title>Prop Board</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -29,14 +31,23 @@ header{background:var(--top);color:#fff;padding:18px 0 22px}
 .add{background:var(--soft);border:0;border-radius:8px;padding:12px;margin-top:6px}.add small{grid-column:1/-1;color:var(--mut);font-size:14px}.add button{background:var(--top);color:#fff;border-color:var(--top)}
 .foot{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px;color:var(--mut)}
 .foot label{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-weight:600;font-size:15px}.foot input{width:22px;height:22px;accent-color:var(--top)}
-#nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}#nav .wrap{display:flex;gap:4px}#nav button{flex:1 1 auto;font-size:15px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font-weight:600;color:var(--mut);padding:0;min-height:50px}#nav [aria-pressed=true]{color:var(--ink);border-color:var(--top)}
+#nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#nav .wrap{display:flex;padding-inline:6px}#nav button{flex:1;border:0;border-radius:0;background:none;font-weight:600;font-size:12px;color:var(--mut);padding:8px 0 6px;min-height:56px;display:grid;justify-items:center;gap:3px}
+#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#nav [aria-pressed=true]{color:var(--tab)}
+body{--tab:light-dark(#14532d,#5fd58d);padding-bottom:calc(72px + env(safe-area-inset-bottom))}body.nba{--tab:light-dark(#a8450f,#ff9c5c)}
+header{position:relative;overflow:hidden;padding-top:calc(18px + env(safe-area-inset-top))!important}header .wrap{position:relative}
+header::before{content:"";position:absolute;inset:0;opacity:.16;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 44px)}
+body.nba header::before{background:radial-gradient(circle at 50% 135%,transparent 0 98px,#fff 99px 101px,transparent 102px 158px,#fff 159px 161px,transparent 162px)}
+.when{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}.when button{border:0;background:#0000003d;color:#fff;font-weight:600;font-size:15px;padding:0 14px;flex:none}
+.dots{display:flex;gap:4px;margin-top:5px}.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mut)}.dots .h{background:var(--good);border-color:var(--good)}
+.go{background:var(--top)!important;color:#fff;border-color:var(--top)!important}
 header{padding-bottom:18px}#slip{background:none;padding:22px 0 0;margin:0}
 </style>
 <style>#gate{max-width:360px;margin:18vh auto 0;padding:0 16px}#gate h1{font-size:34px}#gate label{display:block;margin:14px 0 6px;font-weight:600}#gate input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:0 12px;font-size:16px}#gate button{width:100%;margin-top:10px;min-height:48px;border:0;background:var(--top);color:#fff;font-weight:600}</style>
-<div id="gate"><h1>Prop board</h1><form id="gf" hidden><label for="gp">Passcode</label><input id="gp" type="password" autocomplete="current-password" required><button>Open the board</button></form><p id="gm" role="status">Loading...</p></div>
+<div id="gate"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:22px;display:block;margin-bottom:16px"><h1>Prop Board</h1><form id="gf" hidden><label for="gp">Passcode</label><input id="gp" type="password" autocomplete="current-password" required><button>Open the board</button></form><p id="gm" role="status">Loading...</p></div>
 <div id="app" hidden>
-<header><div class="wrap"><div class="bar"><h1>Prop board</h1><div class="seg" id="sp" role="group" aria-label="Sport"></div></div>
-<p id="when"></p></div></header><nav id="nav" aria-label="Views"><div class="wrap"></div></nav>
+<header><div class="wrap"><div class="bar"><h1>Prop Board</h1><div class="seg" id="sp" role="group" aria-label="Sport"></div></div>
+<div class="when"><p id="when" style="margin:0"></p><button id="rl">Reload</button></div></div></header><nav id="nav" aria-label="Views"><div class="wrap"></div></nav>
 <style>
 main section{padding-top:26px}#gl{list-style:none;padding:0;margin:8px 0 0}#gl li{border-top:1px solid var(--line);padding:9px 0;font-size:15px}#gl span{color:var(--mut)}
 .find{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.find input{grid-column:1/-1}
@@ -61,7 +72,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 <div data-v="picks"><section id="slip" aria-label="Best slip"><div class="bar"><h2 id="st">Best slip</h2><div class="seg" id="sz" role="group" aria-label="Number of legs"></div></div>
 <div class="big" aria-live="polite"><div><div class="num" id="od"></div><small>chance to hit</small></div><div><div class="num" id="pa"></div><small id="pn"></small></div></div>
 <div id="legs"></div><div id="plus"></div>
-<div class="foot"><label><input type="checkbox" id="ov">Overs only</label><button class="ghost" id="rs">Reset to best</button><span id="ws"></span></div></section><section><h2>Games</h2><ul id="gl"></ul></section></div>
+<div class="foot"><label><input type="checkbox" id="ov">Overs only</label><button class="ghost go" id="sh">Send slip</button><button class="ghost" id="rs">Reset to best</button><span id="ws"></span></div></section><section><h2>Games</h2><ul id="gl"></ul></section></div>
 <div data-v="injuries"><section><h2>Injury bump</h2><p class="sub">Who picks up the extra work when a regular sits. "Usual" is his recent average. "Now" is the estimate for today.</p><div id="ij"></div></section></div>
 <div data-v="trends"><section><h2>Trends</h2><p class="sub">A hot run is usually already in the line, so read these as reasons to look closer. The percentage is what the sportsbooks think.</p><div id="tr"></div></section></div>
 <div data-v="lines"><section><h2>Every line</h2><div class="find"><input id="q" type="search" placeholder="Search a player" aria-label="Search a player"><select id="mk" aria-label="Bet type"></select><select id="so" aria-label="Sort"><option value="v">Best price</option><option value="h">Hottest lately</option><option value="r">Easiest matchup</option><option value="s">Smallest lines</option></select></div>
@@ -103,7 +114,7 @@ function slip(){const L=cur(),k=L.length,p=L.reduce((a,x)=>a*f(x.d,x.s),1),b=(BA
  $('sz').innerHTML=[3,4,5].map(z=>`<button data-z="${z}" aria-pressed="${!S.own[S.sp]&&S.sz==z}">${z} legs</button>`).join('');
  $('st').textContent=S.own[S.sp]?'Your slip':'Best '+S.sz;$('od').textContent=k?'1 in '+Math.round(1/p):'None yet';$('pa').textContent=b?b.toFixed(1)+'x':'--';
  $('pn').textContent=b?`$2 pays about $${Math.round(b*2)}`:'2 to 5 legs needed';$('ws').textContent=b?`Worth about ${Math.round(p*b*100)}¢ per $1`+(new Set(L.map(x=>x.d.t)).size<2?'. Needs two teams':''):'';
- $('legs').innerHTML=L.map((x,i)=>`<div class="leg"><b>${esc(x.d.p)}</b><span>${nm(x)}<br>${pc(f(x.d,x.s))} chance, ${form(x.d,x.s)}${x.d.nc?', '+x.d.nc.map(esc).join(' and ')+' could cut in':x.d.bu?', bigger role today':''}${live(x.d)?', <em class="no">started</em>':''}</span><div><button data-w="${i}" aria-label="Swap ${esc(x.d.p)}">Swap</button><button data-r="${i}" aria-label="Remove ${esc(x.d.p)}">✕</button></div></div>`).join('')||'<p class="empty">No open lines for this sport right now. New ones land with the next refresh.</p>';
+ $('legs').innerHTML=L.map((x,i)=>`<div class="leg"><b>${esc(x.d.p)}</b><span>${nm(x)}<br>${pc(f(x.d,x.s))} chance, ${form(x.d,x.s)}${x.d.nc?', '+x.d.nc.map(esc).join(' and ')+' could cut in':x.d.bu?', bigger role today':''}${live(x.d)?', <em class="no">started</em>':''}${x.d.lg.length?`<i class="dots" role="img" aria-label="${form(x.d,x.s)}">${x.d.lg.map(v=>`<i class="${(x.s=='o'?v>x.d.l:v<x.d.l)?'h':''}"></i>`).join('')}</i>`:''}</span><div><button data-w="${i}" aria-label="Swap ${esc(x.d.p)}">Swap</button><button data-r="${i}" aria-label="Remove ${esc(x.d.p)}">✕</button></div></div>`).join('')||'<p class="empty">No open lines for this sport right now. New ones land with the next refresh.</p>';
  const a=k<5&&pool().find(x=>fits(L,x,k+1));$('plus').innerHTML=a?`<div class="leg add"><small>One to add</small><b>${esc(a.d.p)}</b><span>${nm(a)}, ${pc(f(a.d,a.s))}</span><div style="grid-row:2/4"><button data-a="${esc(a.d.id)}" data-s="${a.s}">Add</button></div></div>`:''}
 const bs=d=>S.ov||val(d,'o')>=val(d,'u')?'o':'u';
 function row(d,s,L,alt){const mx=Math.max(d.l*1.3,...d.lg,1),on=L.find(x=>x.d.id==d.id)?.s,hot=d.lg.length>5&&(s=='o'?d.h>=.8:d.h<=.2);
@@ -131,13 +142,16 @@ function record(){const r=DATA[S.sp].rec,mny=x=>'$'+(+x).toFixed(2).replace('.00
  if(r.n){const w=r.n<500?` Only ${r.n} lines so far, so don't read much into it yet.`:` ${r.n} lines graded.`;h+=`<h3>What is working</h3><p class="sub">How often the over hit, next to what the books expected.${w}</p>`+T(['Angle','Lines','Hit','Books'],E(r.edges))+`<h3>By bet type</h3>`+T(['Bet','Lines','Hit','Books'],E(r.types))}
  if(r.slips.length)h+=`<h3>Past slips</h3>`+r.slips.map(s=>`<div class="old"><b>${s.d.slice(5).replace('-','/')}, ${s.z} legs, ${s.pay}x: <em class="${s.res=='won'?'hot':s.res=='lost'?'no':''}" style="font-style:normal">${s.res||'open'}</em></b><span>${s.legs.map(l=>`${l[4]=='won'?'✓ ':l[4]=='lost'?'✕ ':''}${esc(l[0])} ${l[1]=='o'?'over':'under'} ${l[2]} ${l[3].toLowerCase()}`).join('<br>')}</span></div>`).join('');
  $('rc').innerHTML=h}
-function draw(full){document.body.className=S.sp;$('sp').innerHTML=['nfl','nba'].map(s=>`<button data-sp="${s}" aria-pressed="${S.sp==s}">${s.toUpperCase()}</button>`).join('');$('ov').checked=S.ov;$('nav').firstElementChild.innerHTML=[['picks','Picks'],['injuries','Injuries'],['trends','Trends'],['lines','Lines'],['record','Record']].map(x=>`<button data-view="${x[0]}" aria-pressed="${S.v==x[0]}">${x[1]}</button>`).join('');document.querySelectorAll('[data-v]').forEach(x=>x.hidden=x.dataset.v!=S.v);
+function draw(full){document.body.className=S.sp;document.querySelector('meta[name=theme-color]').content=S.sp=='nba'?'#a8450f':'#14532d';$('sp').innerHTML=['nfl','nba'].map(s=>`<button data-sp="${s}" aria-pressed="${S.sp==s}">${s.toUpperCase()}</button>`).join('');$('ov').checked=S.ov;$('nav').firstElementChild.innerHTML=[['picks','Picks','M4 6h10M4 12h10M4 18h6M17 16l2 2 3-4'],['injuries','Injuries','M9 4h6v5h5v6h-5v5H9v-5H4V9h5z'],['trends','Trends','M3 17l6-6 4 4 8-9M15 6h6v6'],['lines','Lines','M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4'],['record','Record','M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 15v5M8 20h8']].map(x=>`<button data-view="${x[0]}" aria-pressed="${S.v==x[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x[2]}"/></svg>${x[1]}</button>`).join('');document.querySelectorAll('[data-v]').forEach(x=>x.hidden=x.dataset.v!=S.v);
  const old=B0.asof&&Date.now()-Date.parse(B0.asof)>18*36e5;$('when').textContent=B0.asof?`Lines from ${tm(B0.asof)}${old?'. These are old, wait for the next refresh.':''}`:'Waiting for the first refresh';
  if(full){const D=DATA[S.sp];$('gl').innerHTML=D.games.map(g=>`<li><b>${g.n}</b>, ${Date.now()>=Date.parse(g.t)?'started':tm(g.t)}<br><span>${esc([g.x,...['out','q'].map(k=>{const z=(g.inj||[]).filter(i=>i.s==k).map(i=>i.p);return z.length?(k=='q'?'Questionable: ':'Regulars out: ')+z.join(', ').replace(/[.]$/,'')+'.':''})].filter(Boolean).join(' '))}</span></li>`).join('')||'<li>No games on the board.</li>';$('mk').innerHTML='<option value="">All bet types</option>'+[...new Set(D.rows.map(d=>d.m))].sort().map(m=>`<option>${m}</option>`).join('');}
  slip();if(S.v=='lines')list();if(S.v=='trends')trends();if(S.v=='injuries')injuries();if(S.v=='record')record();keep()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset;let L=cur();
+ if(b.id=='sh'){if(!L.length)return;const pr=L.reduce((a,x)=>a*f(x.d,x.s),1),txt=`${S.sp.toUpperCase()} slip, ${L.length} legs (about 1 in ${Math.round(1/pr)}, ${$('pa').textContent})\n`+L.map(x=>`- ${x.d.p} ${nm(x)}`).join('\n');
+  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else navigator.clipboard?.writeText(txt).then(()=>{$('ws').textContent='Slip copied.'}).catch(()=>{});return}
+ if(b.id=='rl')return location.reload();
  if(t.sp){S.sp=t.sp;n=20;$('q').value='';return draw(1)}
- if(t.view){S.v=t.view;n=20;draw();const y=$('nav').offsetTop;if(scrollY>y)scrollTo(0,y);return}
+ if(t.view){S.v=t.view;n=20;draw();scrollTo(0,0);return}
  if(t.z){S.sz=+t.z;delete S.own[S.sp]}else if(b.id=='rs')delete S.own[S.sp];
  else if(t.r){L.splice(+t.r,1);put(L)}
  else if(t.w){const i=+t.w,o=L[i],rest=L.filter((_,j)=>j!=i),P=pool().filter(x=>fits(rest,x,L.length)&&x.d.p!=o.d.p),sc=score(o.d,o.s),nx=P.find(x=>score(x.d,x.s)<sc)||P[0];if(nx){L[i]=nx;put(L)}}
@@ -154,6 +168,7 @@ async function unlock(pass){const k0=await crypto.subtle.importKey('raw',new Tex
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(box.iv)},k,b64(box.data))))}
 async function open_(pass){let d;try{d=await unlock(pass)}catch(e){return false}
  try{localStorage.setItem('propboard-pass',pass)}catch(e){}gate.remove();document.getElementById('app').hidden=false;start(d);return true}
+const born=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-born>15*6e4)location.reload()});
 (async()=>{try{const r=await fetch('board.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;box=await r.json()}catch(e){msg.textContent='The board has not been built yet. Try again in a few minutes.';return}
  let p='';try{p=localStorage.getItem('propboard-pass')||''}catch(e){}
  if(p&&await open_(p))return;document.getElementById('gf').hidden=false;msg.textContent=''})();
