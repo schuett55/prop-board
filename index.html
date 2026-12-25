@@ -131,7 +131,7 @@ function best(size,L0=[]){let L;const P=pool();for(let more=0;more<=size;more++)
 function options(L,size,skip){for(let more=0;more<=size;more++){const P=pool().filter(x=>x.d.p!=skip&&fits(L,x,size,more));if(P.length)return P}return[]}
 const shares=G=>new Set(G).size<G.length;
 function cur(){const o=S.own[ok()];if(!o)return best(S.sz);return o.map(([i,s])=>({d:all[i],s})).filter(x=>x.d)}
-const put=L=>{S.own[ok()]=L.map(x=>[x.d.id,x.s])},low=m=>m.toLowerCase().replace(/^1[qh]/,z=>z.toUpperCase()),nm=x=>x.d.say?x.d.say[x.s]:`${x.s=='o'?'Over':'Under'} ${x.d.l} ${low(x.d.m)}`,early=d=>!!(d.pd||d.tm);
+const put=L=>{S.own[ok()]=L.map(x=>[x.d.id,x.s])},low=m=>m.toLowerCase().replace(/^1[qh]/,z=>z.toUpperCase()).replace(/\btds?\b/g,z=>'TD'+z.slice(2)).replace(/\bints\b/,'INTs'),nm=x=>x.d.say?x.d.say[x.s]:`${x.s=='o'?'Over':'Under'} ${x.d.l} ${low(x.d.m)}`,early=d=>!!(d.pd||d.tm);
 const form=(d,s)=>{const k=d.lg.length,h=d.lg.filter(x=>s=='o'?x>d.l:x<d.l).length;return k?`${h} of last ${k}`:'no recent games'};
 const bet=()=>{const x=parseFloat(S.bt);return x>0?x:0},boost=()=>{const x=parseFloat(S.bo);return x>0?Math.min(x,500)/100:0},usd=x=>'$'+x.toFixed(2).replace('.00','').replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const FLEX={3:[3.25,1.09],4:[6,1.4],5:[10,2.5]};
@@ -205,7 +205,7 @@ function liveRows(d,sp,now){const U=[],B={};let ua=null;for(const b of d.bookmak
 const lside=d=>S.ov?(d.om?'o':''):val(d,'o')>=val(d,'u')?'o':'u';
 const jump=x=>val(x.d,x.s)>=1&&!x.d.held.includes(x.s); // beats fair, but was not there one pull ago: most likely one side is behind
 // "has 4, needs 2 more", from the live box score. It can trail the game by a minute or two.
-function need(d,s){const H=LV&&LV.has;if(!H)return'';const v=H[d.k.split('|').slice(0,2).join('|')];if(v==null)return Object.keys(H).some(k=>k.endsWith('|'+d.k.split('|')[1]))?'Nothing yet in the box score':'';const y=/yards/.test(d.m)?' yds':'',n=Math.floor(d.l)+1-v;return s=='u'?(n>0?`Has ${v}${y}, stays under with ${n-1} or fewer more`:`Has ${v}${y}, already over`):n>0?`Has ${v}${y}, needs ${n} more`:`Has ${v}${y}, already there`}
+function need(d,s){const H=LV&&LV.has;if(!H)return'';const v=H[d.k.split('|').slice(0,2).join('|')];if(v==null)return Object.keys(H).some(k=>k.endsWith('|'+d.k.split('|')[1]))?'Nothing yet in the box score':'';const y=/yards/.test(d.m)?' yds':'',n=Math.floor(d.l)+1-v;return s=='u'?(n==1?`Has ${v}${y}, stays under with no more`:n>0?`Has ${v}${y}, stays under with ${n-1} or fewer more`:`Has ${v}${y}, already over`):n>0?`Has ${v}${y}, needs ${n} more`:`Has ${v}${y}, already there`}
 const tmn=d=>(d.t||'').split(' ').pop();
 // Live list views. "Closest" measures what he still needs against a normal full game for that stat, so 1 catch and 18 yards can be compared.
 const GAME={'Pass attempts':33,'Completions':21,'Pass yards':230,'INTs thrown':1,'Pass TDs':1.6,'Rush attempts':14,'Rush yards':60,'Rush + rec yards':75,'Receptions':5,'Receiving yards':55,'Kicking points':7.5,'Field goals made':1.7,'Tackles + assists':6,'Points':18,'Rebounds':6,'Assists':4.5,'Threes made':2,'Steals':1,'Blocks':.8,'Turnovers':2,'Pts + reb + ast':28,'Pts + reb':24,'Pts + ast':23,'Reb + ast':10};
