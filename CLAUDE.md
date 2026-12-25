@@ -15,6 +15,9 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free tools onl
 - PropLine does not send Underdog's team prices. Team payouts are estimated as .49 / fair chance, so a team bet always scores a little under fair and cannot win a spot on a guessed price. If real prices show up, use them.
 - As of Dec 2026 Underdog posts NFL quarter and half player lines but not NBA ones in the feed. The NBA lines show the sportsbooks' number and cannot be added until Underdog posts them.
 - NBA quarter stats come from SportsDataverse play-by-play. Lines wait, not zero, when that file is missing.
+- "Legs that fit" (Picks tab) shows same-team pairs that hit together more often. FIT in engine.py holds the tested pairs and strengths. Checked Dec 2026 on box scores with stand-in lines, not real betting lines: QB pass yards with his top receiver's yards hit together about 26-29% more often than chance in both halves. Two receivers on one team, NBA teammates' points and two rebounders showed nothing, so they are left out. QB pass yards with his own RB's rush yards hit together less.
+- Underdog lowers the payout for pairs like these and the amount is not in the feed. So the page shows the lowest payout worth taking, never a claimed edge, and these pairs do not change Best slips. If the owner reports real app payouts, use them to learn the cut.
+- The Record tab counts every pair, not just the ones shown.
 - The slip rules exist twice, in `engine.py` (graded slips) and `index.html` (what is shown). Change both together.
 - Never edit or drop graded results, and never delete the `history` branch.
 - Test a new rule on past games first when the data exists. Keep it only if it beats what the books expected over 500+ graded lines. Change one rule at a time.
@@ -23,4 +26,4 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free tools onl
 - Show honest odds. No profit promises. Small stakes.
 
 ## Ideas not built
-Beat-the-close check, same-game legs that fit together, Betr and PrizePicks payouts, own projections (last, only if tested). The owner does not want a personal slip log.
+Beat-the-close check, Betr and PrizePicks payouts, own projections (last, only if tested). The owner does not want a personal slip log.

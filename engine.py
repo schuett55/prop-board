@@ -290,7 +290,7 @@ for c,r in best.items():
   o=IDX.get(c);h=round(sum(v>r['l'] for v in r['lg'])/len(r['lg']),2) if r['lg'] else ''
   if o is None:o=IDX[c]=dict(date=c[0],sport=c[1],game=r['g'],team=r['t'],opp=r['o'],player=r['p'],pid=c[2],market=c[3],line0=r['l'],res='');LOG.append(o)
   if o['res']!='':continue
-  o.update(line=r['l'],fair=r['f'],books=r['n'],om=r['om'] or '',um=r['um'] or '',hit10=h,rank=r['rk'] or '',bump=round(r['bu'][1]/r['bu'][0]-1,2) if r.get('bu') else '')
+  o.update(pos=r['pos'],line=r['l'],fair=r['f'],books=r['n'],om=r['om'] or '',um=r['um'] or '',hit10=h,rank=r['rk'] or '',bump=round(r['bu'][1]/r['bu'][0]-1,2) if r.get('bu') else '')
   if float(o['line0'])!=r['l']:r['mv']=float(o['line0'])
 # --- pick slips (same rules as the page)
 f=lambda r,s:r['f'] if s=='o' else 1-r['f'];mu=lambda r,s:(r['om'] if s=='o' else r['um']) or 0
@@ -311,6 +311,30 @@ for sp in rows:
     o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'])==(day,sp,z)),None)
     if o is None:SL.append(n)
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
+# --- legs that fit: pairs on one team that hit together more than their separate chances say
+# Tested Dec 2026 on NFL 2021-26 and NBA 2022-27 box scores with stand-in lines, two halves checked apart. Each strength is the lower half's result.
+FIT={'nfl':[('player_pass_yds',{'QB'},'player_reception_yds',{'WR','TE'},1,.22),('player_pass_yds',{'QB'},'player_reception_yds',{'WR','TE'},3,.18),('player_pass_completions',{'QB'},'player_receptions',{'WR','TE'},1,.21),('player_rush_attempts',{'RB'},'player_kicking_points',{'K'},1,.09),('player_pass_yds',{'QB'},'player_receptions',{'RB'},9,.08),('player_pass_yds',{'QB'},'player_kicking_points',{'K'},1,.07)],
+'nba':[('player_assists',None,'player_points',None,2,.067),('player_assists',None,'player_threes',None,3,.051)]}  # market, positions, partner market, positions, partner's rank on the team by line, strength
+def fit(sp,R):  # yields (row, partner, strength)
+  by=collections.defaultdict(dict)
+  for r in R:by[(r['g'],r['t'],r['mk'])].setdefault(r['pid'],r)
+  for (g,t,mk),A in list(by.items()):
+    for a,pa,b,pb,top,k in FIT[sp]:
+      if mk!=a:continue
+      X=sorted((r for r in A.values() if pa is None or r['pos'] in pa),key=lambda r:-r['l'])[:1];Y=sorted((r for r in by.get((g,t,b),{}).values() if pb is None or r['pos'] in pb),key=lambda r:-r['l'])[:top]
+      if (b,top)==('player_reception_yds',3):Y=Y[1:]
+      for x in X:
+        for y in Y:
+          if x['pid']!=y['pid']:yield x,y,k
+both=lambda a,b,k:a*b+k*(a*(1-a)*b*(1-b))**.5
+FITS={}
+for sp in rows:
+  G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None);main={}
+  for r in rows[sp]:
+    if r['d']==day and not r.get('tm') and not r.get('pd') and r['n']>=3 and r['om'] and not r.get('q') and not r.get('z') and not windy(r,G):
+      c=(r['pid'],r['mk'])
+      if c not in main or sc(r)>sc(main[c]):main[c]=r
+  FITS[sp]=[[[r['p'],r['m'],r['l'],r['d']] for r in(x,y)]+[k] for x,y,k in fit(sp,main.values())]
 # --- record
 def rec(R):
   R=list(R);return [len(R),round(100*sum(a for a,b in R)/len(R)),round(100*sum(b for a,b in R)/len(R))] if R else [0,0,0]
@@ -321,16 +345,21 @@ def record(sp):
   for r,w,q in Z:
     if r['market'] in TEAM or '@' in r['market']:xm[(r['market'] in TEAM,LAB[sp][r['market']])].append((w,q))
   ex=lambda t:sorted([[k]+rec(v) for (a,k),v in xm.items() if a==t],key=lambda z:-z[1])
+  FR=[]
+  for dt in {r['date'] for r,w,q in X}:
+    Q=[dict(g=r['game'],t=r['team'],mk=r['market'],pid=r['pid'],pos=r.get('pos') or '',l=float(r['line']),w=w,f=q) for r,w,q in X if r['date']==dt and float(r['books'] or 0)>=3]
+    FR+=[(x['w'] and y['w'],both(x['f'],y['f'],k),x['f']*y['f']) for x,y,k in fit(sp,Q)]
+  fr=[len(FR)]+[round(100*sum(z[i] for z in FR)/len(FR)) for i in(0,1,2)] if FR else [0,0,0,0]
   hh=lambda lo,hi:rec((w,q) for r,w,q in X if r['hit10']!='' and lo<=float(r['hit10'])<=hi);rk=lambda c:rec((w,q) for r,w,q in X if r['rank']!='' and c(int(float(r['rank']))))
   mv=lambda s:rec((w,q) for r,w,q in X if (float(r['line'])-float(r['line0']))*s>0);top=30 if sp=='nba' else 32
   S=[s for s in SL if s['sport']==sp];D=[s for s in S if s['res']]
-  return dict(n=len(X),teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1]),edges=[['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
+  return dict(n=len(X),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1]),edges=[['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
    sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),1),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in D if s['size']==z]]],
    slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(S,key=lambda s:(s['date'],s['size']),reverse=True)[:12]])
-DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],rec=record(sp)) for sp in rows})
+DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],fits=FITS[sp],rec=record(sp)) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
 json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'))
-cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','res'];by=collections.defaultdict(list)
+cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','pos','res'];by=collections.defaultdict(list)
 for r in LOG:by[r['date'][:7]].append(r)
 for m,R in by.items():pd.DataFrame(R).reindex(columns=cols).fillna('').to_csv(f'{W}/log/lines-{m}.csv',index=False)
 print('as of',asof,'| rows',{k:len(v) for k,v in rows.items()},'| graded now',new,'| waiting',sum(r['res']=='' for r in LOG),'| names not matched',len(miss))
