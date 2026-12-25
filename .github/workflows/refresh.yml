@@ -1,0 +1,63 @@
+name: Refresh board
+on:
+  schedule:
+    - cron: "17 9-21 * * *"
+      timezone: "America/Chicago"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: board
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pandas pyarrow cryptography
+      - name: Load saved history
+        run: |
+          if git ls-remote --exit-code origin refs/heads/history >/dev/null; then
+            git fetch -q --depth 1 origin history
+            mkdir -p history
+            git show FETCH_HEAD:history.json > history/history.json
+          else
+            code=$?
+            if [ "$code" != "2" ]; then exit 1; fi
+            echo "No history yet, starting fresh."
+          fi
+      - name: Build the board
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+        run: python run.py
+      - name: Save history
+        run: |
+          rm -rf /tmp/h && mkdir /tmp/h && cp history/history.json /tmp/h/
+          cd /tmp/h
+          git init -q -b history
+          git config user.name "board" && git config user.email "board@users.noreply.github.com"
+          git add history.json && git commit -qm "Saved history"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" history
+      - name: Keep the timer alive
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt 2592000 ]; then
+            git config user.name "board" && git config user.email "board@users.noreply.github.com"
+            date > last-check.txt && git add last-check.txt && git commit -qm "Monthly check-in" && git push -q
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
