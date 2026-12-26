@@ -230,4 +230,27 @@ for r in TD:
   P_=PLAY['nfl',r['p']];x=P_[r['d']];A,H,sp_,to_=SPR[r['g']];tm=x[3];r['home']=tm==H;r['fav']=None if sp_ is None else (-sp_ if tm==H else sp_);r['tot']=to_;r['imp']=None if to_ is None or r['fav'] is None else (to_+r['fav'])/2
 Z=[r for r in TD if r['mk']=='player_anytime_td']
 for n,c in(('team expected 26+',lambda r:r['imp'] and r['imp']>=26),('team expected 20 to 26',lambda r:r['imp'] and 20<=r['imp']<26),('team expected under 20',lambda r:r['imp'] and r['imp']<20),('scored in 5+ of 10',lambda r:(r['h'] or 0)>=.5),('scored in 1 or fewer',lambda r:r['h'] is not None and r['h']<=.1),('running back favored by 3+',lambda r:r['pos']=='RB' and r['fav'] is not None and r['fav']>=3),('running back underdog 3+',lambda r:r['pos']=='RB' and r['fav'] is not None and r['fav']<=-3),('said 35%+, team expected 24+',lambda r:r['f']>=.35 and r['imp'] and r['imp']>=24),('said 35%+, team expected under 24',lambda r:r['f']>=.35 and r['imp'] and r['imp']<24),('quarterback',lambda r:r['pos']=='QB')):show(n,[r for r in Z if c(r)])
+print('\n17 1ST QUARTER, 1ST HALF AND SACKS WITH ANY NUMBER OF BOOKS (overs). One-way "2+" prices are cut to .92, .875 at BetMGM')
+E1=[];raw=collections.Counter()
+for gid,g in S['g'].items():
+  if gid not in SPR:continue
+  A,H,sp_,to_=SPR[gid];date=pd.Timestamp(g['t']).tz_convert(ET).strftime('%Y-%m-%d');P=collections.defaultdict(lambda:collections.defaultdict(dict))
+  for b,mk,p,pt,o,u in g['r']:
+    m=mk.rstrip('+');base,_,e_=m.partition('@')
+    if b=='underdog' or not(e_ or base=='player_sacks') or base in('spreads','totals') or o is None or pt is None:continue
+    raw[m]+=1;b=GR.get(b,b)
+    if u is not None:
+      if pt%1 and 1<=ip(o)+ip(u)<1.25:P[key(p),m][pt][b]=ip(o)/(ip(o)+ip(u))
+    elif mk.endswith('+') or base!='player_sacks':P[key(p),m][pt].setdefault(b,ip(o)*(.875 if b=='betmgm' else .92))
+  for (k_,m),N in P.items():
+    w=WHO.get(('nfl',k_,A)) or WHO.get(('nfl',k_,H))
+    if not w or date not in PLAY.get(('nfl',w[0]),{}):continue
+    pid=w[0];pl=PLAY['nfl',pid];V=STAT.get(('nfl',m,pid),{});a_=V.get(date,0);L=[V.get(z,0) for z in sorted(pl) if z<date][-10:];pt,v=min(N.items(),key=lambda c:abs(st.median(c[1].values())-.5));f=st.median(v.values());rk=rank(m,w[1],pl[date][0],date) if 'sacks' not in m else None
+    if not .3<=f<=.7:continue
+    E1.append(dict(g=gid,p=pid,d=date,mk=m,pos=w[1],l=pt,f=f,y=int(a_>pt),late=date>='2026-11-10',h=sum(z>pt for z in L)/len(L) if len(L)>=5 else None,rk=rk,mt=0 if not rk else 1 if rk<=8 else -1 if rk>=25 else 0,known=bool(rk),n=len(v)))
+print('prices saved',sum(raw.values()),'| bets near even',len(E1),'| books per bet',sorted(collections.Counter(r['n'] for r in E1).items()))
+for m in sorted({r['mk'] for r in E1}):
+  Q=[r for r in E1 if r['mk']==m];show(LAB['nfl'].get(m,m),Q,20)
+  for n,c in(('good',lambda r:r['known'] and r['mt']>0),('tough',lambda r:r['known'] and r['mt']<0),('hot',lambda r:(r['h'] or 0)>=.6),('cold',lambda r:r['h'] is not None and r['h']<=.3),('line .5',lambda r:r['l']==.5)):show(f'    {n}',[r for r in Q if c(r)],25)
+Q=[r for r in E1 if 'rush' in r['mk'] and '@' in r['mk']];show('ALL early rushing, tough run defense',[r for r in Q if r['mt']<0],20)
 print('\nHOLDS = same direction in both halves and past the noise overall. With this many lines a few will hold by luck.')
