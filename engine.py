@@ -295,9 +295,11 @@ SMALL=lambda m,l:not re.search('pass|completion|tackle|anytime',m) and l<=(9.5 i
 CY={'q1':(.89,.975),'h1':(.92,.98)}  # over .5 receiving yards = a catch that gained. Of players with a catch, this share had a yard or more by then (backs, everyone else). 2021-26, about 28,000 player games
 PRICES=collections.defaultdict(dict)
 SW={'nfl':[],'nba':[]};SWNO={'player_1st_td','player_pass_tds','player_pass_interceptions','player_extra_points_made','player_assists','player_solo_tackles','player_turnovers'}
-# Football bets where a soft defense gets no credit, Dec 25, 2026 (numbers in CLAUDE.md): touchdowns, 1st quarter catches and receiving yards, and running backs' full-game bets. Early rush yards keep it. A tough matchup still counts against all of them.
+# A soft football defense gets no credit since Dec 26, 2026: 2,158 overs over the full season hit 49.1% when the books said 49.8. Early rush yards keep it (box score test, no prices). A tough matchup still counts against all of them.
+# RUNS: rushing bets against one of the 8 toughest run defenses. The under hit 63.5% of 422 this season (books said 50.6), both halves, quarterbacks and backs. So those overs are pushed down, kept out of the long shots and Price + Hot, and the unders can make Best slips.
+RUNS=('player_rush_yds','player_rush_attempts','player_rush_longest');RUNW=.11  # .11 of value is 6 points of chance, half of what the season showed
 def nosoft(sp,mk,pos):
-  m,_,e=mk.partition('@');return sp=='nfl' and (m=='player_anytime_td' or e=='q1' and m in('player_receptions','player_reception_yds') or pos=='RB' and not e)
+  m,_,e=mk.partition('@');return sp=='nfl' and not (e and m=='player_rush_yds')
 def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
   if sp=='nfl':SWX=SWNO|{'player_tackles_assists','player_sacks'}
   else:SWX=SWNO-{'player_assists'}
@@ -329,6 +331,7 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
         if imp>=26:why.append(f'{tm} is expected to score about {imp:.0f}')
       elif h>=len(L)/2:why.append(f'Went over this in {h} of his last {len(L)}')
       rk=RK.get((sp,mb,pos),{}).get(op);ns=nosoft(sp,mk,pos)
+      if sp=='nfl' and mk in RUNS and rk and rk>=25:continue
       if rk and rk<=8 and not ns:why.append(f"{op} allows the {'' if rk==1 else ['','2nd ','3rd ','4th ','5th ','6th ','7th ','8th '][rk-1]}most{' TDs' if td else ''} to his position")
       a,b10=st.mean(use[-3:]),st.mean(use[-10:])
       if b10 and a>=1.1*b10:why.append(f"Playing more lately: {round(a)}{' minutes' if sp=='nba' else '% of snaps'}, up from {round(b10)}")
@@ -555,6 +558,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     fr=own or st.median(bk.values());om,um=[(x.get(z) or {}).get('payout_multiplier') for z in('Over','Under')];lab=LAB[sp][m]
     r=dict(g=g,p=pl,t=tm,o=op,pos=pos,m=lab,l=pt,f=round(fr,3),n=len(bk),om=om,um=um,lg=L,sn=[P[z][2] if sp=='nba' else P[z][2][i] for z in D[-3:]],rk=RK.get((sp,m,pos),{}).get(op),av=round(st.mean(V),1) if V else None,se=[sum(v>pt for v in V),len(V)],ha=[sum(v>pt for v in hv),len(hv)],vs=vs[-4:],hm=int(tm==H),pid=pid,mk=m,d=date)
     if nosoft(sp,m,pos):r['ns']=1
+    if sp=='nfl' and m in RUNS and r['rk'] and r['rk']>=25:r['ru']=1
     if m=='player_sacks':
       r['sk']=list(SKA.get(op,()))
     if own and not um:r['rg']=1
@@ -602,14 +606,14 @@ f=lambda r,s:r['f'] if s=='o' else 1-r['f'];mu=lambda r,s:(r['om'] if s=='o' els
 def ease(r):
   n=30 if r['mk'] in LAB['nba'] and r['mk'] not in LAB['nfl'] else 32 if r['mk'] in LAB['nfl'] and r['mk'] not in LAB['nba'] else 30 if any(r is x for x in rows['nba']) else 32
   e=0 if not r['rk'] or r.get('tm') else (n+1-2*r['rk'])/(n-1);return min(0,e) if r.get('ns') else e
-def sc(r):
-  h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;return f(r,'o')*mu(r,'o')/BE*(GCUT if r.get('tm') else 1)+.04*(h-.5)+.037*ease(r)
+def sc(r,s='o'):
+  h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;k=1 if s=='o' else -1;return f(r,s)*mu(r,s)/BE*(GCUT if r.get('tm') else 1)+.04*k*(h-.5)+.037*k*ease(r)-(RUNW*k if r.get('ru') else 0)
 def windy(r,G):return bool(r.get('wx'))
 def tied(a,b):  # a passer with his own team's catcher: Underdog cut this by 30% in the owner's Dec 25, 2026 test
   P,C=re.compile(r'pass (y|a|t|\+)|completion',re.I),re.compile('recepti|receiving|targets|anytime|first td',re.I);return a['t']==b['t'] and a['g']==b['g'] and bool(P.search(a['m']) and C.search(b['m']) or P.search(b['m']) and C.search(a['m']))
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None)
-  pool=sorted((r for r in rows[sp] if r['d']==day and r['n']>=3 and r['om'] and not r.get('q') and not r.get('z') and not r.get('td') and not windy(r,G)),key=lambda r:-sc(r));ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
+  pool=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and r['n']>=3 and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if mu(r,s) and (not windy(r,G) if s=='o' else r.get('ru'))),key=lambda r:-sc(r,r['s']));ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
   for z in(3,4,5):
     for cap in range(-(-z//ng),z+1):  # one pick per game when there are enough games: Underdog cuts slips with two from one game
       L=[]
@@ -618,8 +622,8 @@ for sp in rows:
       if len(L)==z:break
     if len(L)<z:continue
     pr=1;pay=BASE[z]
-    for r in L:pr*=r['f'];pay*=r['om']
-    n=dict(date=day,sport=sp,size=z,prob=round(pr,4),pay=round(pay,2),t0=min(G[r['g']]['t'] for r in L),legs=[dict(p=r['p'],pid=r['pid'],t=r['t'],m=r['m'],mk=r['mk'],l=r['l'],s='o',x=r['om'],f=r['f'],**({'say':r['say']['o']} if r.get('tm') else {})) for r in L],res='',ret=0)
+    for r in L:pr*=f(r,r['s']);pay*=mu(r,r['s'])
+    n=dict(date=day,sport=sp,size=z,prob=round(pr,4),pay=round(pay,2),t0=min(G[r['g']]['t'] for r in L),legs=[dict(p=r['p'],pid=r['pid'],t=r['t'],m=r['m'],mk=r['mk'],l=r['l'],s=r['s'],x=mu(r,r['s']),f=round(f(r,r['s']),3),**({'say':r['say']['o']} if r.get('tm') else {})) for r in L],res='',ret=0)
     o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'])==(day,sp,z)),None)
     if o is None:SL.append(n)
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
@@ -663,7 +667,7 @@ def hotslip(P,z):
     if len(L)==z:return L
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None);HOT[sp]={}
-  Q=sorted((r for r in rows[sp] if r['n']>=3 and r['om'] and not r.get('q') and not r.get('z') and not r.get('td') and not r.get('tm') and not windy(r,G) and HOTP(r)>=.6 and f(r,'o')*r['om']/BE>=.93),key=lambda r:-(f(r,'o')*r['om']/BE+.15*HOTP(r)))
+  Q=sorted((r for r in rows[sp] if r['n']>=3 and r['om'] and not r.get('q') and not r.get('z') and not r.get('td') and not r.get('tm') and not windy(r,G) and not r.get('ru') and HOTP(r)>=.6 and f(r,'o')*r['om']/BE>=.93),key=lambda r:-(f(r,'o')*r['om']/BE+.15*HOTP(r)))
   for k in ['']+sorted({r['g'] for r in Q}):
     P=[r for r in Q if (r['g']==k if k else r['d']==day)];v={z:L for z in(3,4,5) for L in [hotslip(P,z)] if L}
     if v:HOT[sp][k]={z:[[r['p'],r['m'],r['l'],r['d']] for r in L] for z,L in v.items()}
@@ -713,7 +717,7 @@ def track(sp,d,kind,p,pid,mk,l,f0,x,b):
   f_=nowat(sp,pid,key(p),mk,l,b);f0=f0 if f_ is None else f_;SEEN_.add(c);CLV.append(dict(d=d,s=sp,k=kind,n=key(p),pid=pid,mk=mk,l=l,f0=f0,f1=f0,x=x,b=b,t=t,c=1,mv=0))
 for s in SL:
   if not s['res'] and pd.Timestamp(s['t0'])>NOW:
-    for l in s['legs'] if s['size']<200 else ():track(s['sport'],s['date'],'hot' if s['size']>100 else 'long' if s['size']>=9 else 'best',l['p'],l['pid'],l['mk'],l['l'],l['f'],l['x'],3)
+    for l in [l for l in s['legs'] if l['s']=='o'] if s['size']<200 else ():track(s['sport'],s['date'],'hot' if s['size']>100 else 'long' if s['size']>=9 else 'best',l['p'],l['pid'],l['mk'],l['l'],l['f'],l['x'],3)
 for sp in rows:
   for r in rows[sp]:
     if r.get('sm'):track(sp,r['d'],'early',r['p'],r['pid'],r['mk'],r['l'],r['f'],r['om'],r['n'])
@@ -772,7 +776,7 @@ def record(sp):
   S=[s for s in SL if s['sport']==sp];D=[s for s in S if s['res']]
   SW9=[s for s in D if 9<=s['size']<100];H9=[s for s in D if 100<s['size']<200];M9=[s for s in D if s['size']>200];hl=list({(s['date'],l['pid'],l['mk'],l['l']):(l['r']=='won',l['f']) for s in H9 for l in s['legs'] if l.get('r') in('won','lost')}.values());sl=list({(s['date'],l['pid'],l['mk'],l['l']):(l['r']=='won',l['f']) for s in SW9 for l in s['legs'] if l.get('r') in('won','lost')}.values())  # a leg counts once even when it is in all three
   sme=rec((w,q) for r,w,q in Z if str(r.get('sm',''))[:1]=='1')
-  return dict(n=len(X),sme=sme,fx=[flexes([s for s in D if s['size']<9]),flexes([s for s in D if s['size']>=9])],clv=beat(sp),hot=dict(legs=rec(hl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in H9 if s['size']==100+z]] if q]),mix=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in M9 if s['size']==200+z]] if q],swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1])+([['Anytime TD']+rec(TDS)] if TDS else [])+([['First TD']+rec(TD1)] if TD1 else []),edges=[['Price + Hot']+pv(lambda v,h:v>=.93 and h>=.6),['Best price']+pv(lambda v,h:v>=.96),['Hot but pricey']+pv(lambda v,h:v<.9 and h>=.6),['Fits the game script']+rec((w,q) for r,w,q in X if str(r.get('gs',''))[:1]=='1' and float(r['books'] or 0)>=3),['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
+  return dict(n=len(X),sme=sme,fx=[flexes([s for s in D if s['size']<9]),flexes([s for s in D if s['size']>=9])],clv=beat(sp),hot=dict(legs=rec(hl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in H9 if s['size']==100+z]] if q]),mix=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in M9 if s['size']==200+z]] if q],swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1])+([['Anytime TD']+rec(TDS)] if TDS else [])+([['First TD']+rec(TD1)] if TD1 else []),edges=[['Price + Hot']+pv(lambda v,h:v>=.93 and h>=.6),['Best price']+pv(lambda v,h:v>=.96),['Hot but pricey']+pv(lambda v,h:v<.9 and h>=.6),['Fits the game script']+rec((w,q) for r,w,q in X if str(r.get('gs',''))[:1]=='1' and float(r['books'] or 0)>=3),['Rushing under, tough defense']+rec((not w,1-q) for r,w,q in X if sp=='nfl' and r['market'] in RUNS and r['rank']!='' and int(float(r['rank']))>=25 and float(r['books'] or 0)>=3),['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
    sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in D if s['size']==z]]],
    slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(S,key=lambda s:(s['date'],s['size']),reverse=True)[:120]])
 DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],rec=record(sp)) for sp in rows})
