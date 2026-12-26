@@ -2,7 +2,7 @@
 Every rule is looked for in weeks 1 to 9 and checked on week 10 and later. "said" is the sportsbooks' chance, "hit" is what happened."""
 import os,sys,json,re,math,random,collections,statistics as st
 import past
-HERE=os.path.dirname(os.path.abspath(__file__));W=sys.argv[1] if len(sys.argv)>1 else 'studywork';os.makedirs(W+'/cache',exist_ok=True)
+HERE=os.path.dirname(os.path.abspath(__file__));W=sys.argv[1] if len(sys.argv)>1 else 'studywork';os.makedirs(W+'/cache',exist_ok=True);CDIR=W+'/cache'
 sys.argv=['engine.py',W];exec(compile(open(HERE+'/engine.py').read().split('# --- what is needed')[0],'engine.py','exec'));TM=load_nfl()
 S=past.load();random.seed(7)
 GR={'elabet':'bet99','sevenbet':'bet99','lowvig':'betonlineag','jazzsports':'heritage','ballybet':'betrivers','unibet':'betrivers','courtside':'draftkings'}  # copies count once
@@ -122,4 +122,69 @@ for sh in(.1,.2,.33):
     for Q in W.values():
       p=sorted(fn(Q),key=lambda x:-x[0]);T_+=[r for _,r in p[:max(1,int(sh*len(Q)))]]
     show(f'top {100*sh:.0f}%, {n}',T_)
+print('\n11 NEW IDEAS (each is the OVER unless it says under). HOLDS as below')
+PB=pd.read_parquet(f'{CDIR}/pbp{NFLY}.parquet') if os.path.exists(f'{CDIR}/pbp{NFLY}.parquet') else None
+WXD={}
+if PB is not None:
+  for (gd,h),q in PB.groupby([PB.game_date.astype(str).str[:10],'home_team']):WXD[gd,h]=(q.wind.dropna().iloc[0] if 'wind' in q and len(q.wind.dropna()) else None,q.temp.dropna().iloc[0] if 'temp' in q and len(q.temp.dropna()) else None,str(q.roof.iloc[0]) if 'roof' in q else '')
+SPR={}
+for gid,g in S['g'].items():
+  A,H=[TM.get(g[x].split()[-1]) for x in('a','h')];sp_,to_=collections.defaultdict(list),collections.defaultdict(list)
+  for b,mk,p,pt,o,u in g['r']:
+    if mk=='spreads' and p==g['h'] and o is not None and pt is not None:sp_[pt].append(abs(ip(o)-.524))
+    if mk=='totals' and o is not None and pt is not None:to_[pt].append(abs(ip(o)-.524))
+  pickm=lambda D:max(D,key=lambda k:(sum(z<.03 for z in D[k]),len(D[k]))) if D else None
+  SPR[gid]=(A,H,pickm(sp_),pickm(to_))
+TEAMD=collections.defaultdict(set)
+for (sp,i),P_ in PLAY.items():
+  if sp=='nfl':
+    for d,x in P_.items():TEAMD[x[3]].add(d)
+SN={i:{d:(x[2][0] if x[2] else 0) or 0 for d,x in P_.items()} for (sp,i),P_ in PLAY.items() if sp=='nfl'}
+def regular_out(tm,pos,pid,d):  # a teammate at a skill spot with half the snaps or more who played the team's last game but not this one
+  pd_=[z for z in sorted(TEAMD[tm]) if z<d]
+  if not pd_:return []
+  o=[]
+  for i,Q_ in SN.items():
+    if i!=pid and d not in Q_ and pd_[-1] in Q_ and POS.get(i) in('RB','WR','TE','QB') and PLAY['nfl',i][pd_[-1]][3]==tm and st.mean([v for z,v in sorted(Q_.items()) if z<d][-4:])>=50:o.append(POS[i])
+  return o
+OC={}
+for r in full:
+  P_=PLAY['nfl',r['p']];x=P_[r['d']];A,H,sp_,to_=SPR[r['g']];tm=x[3];r['tm']=tm;r['home']=tm==H;r['fav']=None if sp_ is None else (-sp_ if tm==H else sp_);r['tot']=to_
+  z=[SN[r['p']][k] for k in sorted(P_) if k<r['d']];r['use']=st.mean(z[-3:])/max(1,st.mean(z[-10:])) if len(z)>=6 else None;r['snap']=z[-1] if z else None
+  prev=[k for k in sorted(TEAMD[tm]) if k<r['d']];r['back']=bool(prev and len(z)>=3 and prev[-1] not in P_);c=(tm,r['pos'],r['p'],r['d']);OC[c]=OC[c] if c in OC else regular_out(*c);r['outs']=OC[c]
+  w=WXD.get((r['d'],H));r['wx']=w;r['rest']=(pd.Timestamp(r['d'])-pd.Timestamp(prev[-1])).days if prev else None
+  V=STAT.get(('nfl',r['mk'],r['p']),{});Lx=[V.get(k,0) for k in sorted(P_) if k<r['d']][-10:];r['avg']=st.mean(Lx)/r['l'] if len(Lx)>=5 and r['l'] else None;r['last']=Lx[-1]>r['l'] if Lx else None
+un=lambda Q:[dict(r,f=1-r['f'],y=1-r['y']) for r in Q];RUSH={'player_rush_yds','player_rush_attempts','player_rush_longest'};PASS={'player_pass_yds','player_pass_attempts','player_pass_completions','player_longest_completion'};REC={'player_receptions','player_reception_yds','player_reception_longest'};nt=lambda r:not(r['mk'] in RUSH and r['mt']<0)
+I=[]
+for grp,K_ in(('rushing',RUSH),('passing',PASS),('catching',REC)):
+  G_=[r for r in full if r['mk'] in K_]
+  for n,c in(('favored by 7+',lambda r:r['fav'] is not None and r['fav']>=7),('favored by 3 to 6.5',lambda r:r['fav'] is not None and 3<=r['fav']<7),('underdog by 3 to 6.5',lambda r:r['fav'] is not None and -7<r['fav']<=-3),('underdog by 7+',lambda r:r['fav'] is not None and r['fav']<=-7),('total 48+',lambda r:r['tot'] and r['tot']>=48),('total under 41',lambda r:r['tot'] and r['tot']<41),('at home',lambda r:r['home']),('on the road',lambda r:not r['home']),('wind 15+ outdoors',lambda r:r['wx'] and r['wx'][0] and r['wx'][0]>=15),('32 degrees or colder',lambda r:r['wx'] and r['wx'][1] is not None and r['wx'][1]<=32),('dome',lambda r:r['wx'] and r['wx'][2] in('dome','closed')),('short week',lambda r:r['rest'] and r['rest']<=5),('off a bye',lambda r:r['rest'] and r['rest']>=13),('playing more lately',lambda r:r['use'] and r['use']>=1.1),('playing less lately',lambda r:r['use'] and r['use']<=.85),('first game back',lambda r:r['back']),('went over last game',lambda r:r['last'] is True),('average well over the line',lambda r:r['avg'] and r['avg']>=1.25),('average well under the line',lambda r:r['avg'] and r['avg']<=.8),('8+ sportsbooks',lambda r:r['n']>=8),('3 to 4 sportsbooks',lambda r:r['n']<=4)):I.append((f'{grp}, {n}',[r for r in G_ if c(r)]))
+for n,c in(('same-spot regular out',lambda r:r['pos'] in r['outs']),('any regular out, not his spot',lambda r:r['outs'] and r['pos'] not in r['outs']),('starting QB out, catching',lambda r:'QB' in r['outs'] and r['mk'] in REC)):I.append((n,[r for r in full if c(r)]))
+for p_ in('RB','WR','TE'):I.append((f'same-spot regular out, {p_}',[r for r in full if r['pos']==p_ and p_ in r['outs']]))
+A_=[r for r in full if r['mk']=='player_rush_attempts' and nt(r)];I+=[('rush attempts, NOT tough defense',A_),('  hot 6+ of 10',[r for r in A_ if (r['h'] or 0)>=.6]),('  running backs',[r for r in A_ if r['pos']=='RB']),('  quarterbacks',[r for r in A_ if r['pos']=='QB']),('rush yards, NOT tough defense',[r for r in full if r['mk']=='player_rush_yds' and nt(r)]),('cold receiving yards',[r for r in full if r['mk']=='player_reception_yds' and r['h'] is not None and r['h']<=.3]),('cold catching, all three bets',[r for r in full if r['mk'] in REC and r['h'] is not None and r['h']<=.3]),('hot completions and attempts',[r for r in full if r['mk'] in('player_pass_attempts','player_pass_completions') and (r['h'] or 0)>=.6]),('tough, passing',[r for r in full if r['mk'] in PASS and r['mt']<0]),('tough, catching',[r for r in full if r['mk'] in REC and r['mt']<0])]
+for lo,hi,n in((0,2,'tiny line, under 2'),(2,5,'line 2 to 5')):I.append((f'receptions, {n}',[r for r in full if r['mk']=='player_receptions' and lo<=r['l']<hi]))
+for lo,hi in((0,15),(15,30),(30,50),(50,200)):I.append((f'receiving yards, line {lo} to {hi}',[r for r in full if r['mk']=='player_reception_yds' and lo<=r['l']<hi]))
+cnt=0
+for n,Q in I:
+  if len(Q)<40:continue
+  cnt+=1;show(n,Q)
+print('ideas looked at',cnt)
+def shuf():  # how many ideas would HOLD if every result were luck at the sportsbooks' chance
+  c=0
+  for n,Q in I:
+    if len(Q)<40:continue
+    Y=[(r['late'],(random.random()<r['f'])-r['f']) for r in Q];a=[v for l,v in Y if not l];b=[v for l,v in Y if l]
+    if len(a)<25 or len(b)<25:continue
+    m=st.mean(v for _,v in Y);se=st.pstdev([v for _,v in Y])/len(Y)**.5;c+=st.mean(a)*st.mean(b)>0 and abs(m)>1.96*se
+  return c
+print('would hold by pure luck, about',round(st.mean(shuf() for _ in range(40)),1))
+print('\n12 THE HOT NUDGE, best picks with and without it (near-even lines, all three rules on)')
+W=collections.defaultdict(list);[W[r['d']].append(r) for r in full if r['known'] and .46<=r['f']<=.54]
+def wt(r,hw,s=1):h=r['h'] if r['h'] is not None else .5;t=r['mk'] in RUN and r['mt']<0;return (r['f'] if s>0 else 1-r['f'])/.5373+hw*s*(h-.5)+s*.037*min(0,ez(r))-(s*.11 if t else 0)
+for sh in(.1,.2):
+  for hw in(.04,0,.1,-.04):
+    T_=[]
+    for Q in W.values():
+      p=[(wt(r,hw),r) for r in Q]+[(wt(r,hw,-1),dict(r,f=1-r['f'],y=1-r['y'])) for r in Q if r['mk'] in RUN and r['mt']<0];T_+=[r for _,r in sorted(p,key=lambda x:-x[0])[:max(1,int(sh*len(Q)))]]
+    show(f'top {100*sh:.0f}%, hot nudge {hw}',T_)
 print('\nHOLDS = same direction in both halves and past the noise overall. With this many lines a few will hold by luck.')
