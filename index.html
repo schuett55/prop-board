@@ -242,6 +242,11 @@ function liveview(){getlive();const G=(LJ?.games||[]).filter(g=>g.s==S.sp&&Date.
  livelist(g);
  $('la').innerHTML=(liveshow(g,R).map((x,i)=>{const v=val(x.d,x.s),on=LL.some(y=>y.d==x.d);return `<div class="leg"><b>${esc(x.d.p)}</b><span>${esc(tmn(x.d))}, ${nm(x)}${need(x.d,x.s)?`<br><b style="font-size:15px;color:var(--ink)">${need(x.d,x.s)}</b>`:''}<br>${pc(f(x.d,x.s))} chance, ${mu(x.d,x.s)}x price. <em style="font-style:normal" class="${jump(x)?'no':v>=1?'hot':v<.9?'no':''}">${jump(x)?'Just popped up, wait':v>=1?'Good price':v>=.9?'A little short':'Bad price'}</em></span><div><button data-lv="${LV.rows.indexOf(x.d)}" data-s="${x.s}" aria-pressed="${on}">${on?'Remove':'Add'}</button></div></div>`}).join('')||`<p class="empty">${R.length?'Nothing fits this view right now. Pick another sort or both teams.':'No lines to compare right now. Books often pull them during plays, so try again in a minute.'}</p>`)
  +(LV.rest.length?`<details id="lo" ${lopen?'open':''}><summary style="display:block"><b style="display:block">Other Underdog lines (${LV.rest.length}), tap to see</b><span>Too few sportsbooks to check the price</span></summary><div class="in">${LV.rest.filter(d=>d.om||!S.ov).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:a.p<b.p?-1:1).map(d=>`<p><b style="color:var(--ink)">${esc(d.p)}</b>, ${esc(tmn(d))}<br>Over ${d.l} ${low(d.m)}, ${d.om?d.om+'x price':'over not offered'}${need(d,'o')?'<br>'+need(d,'o'):''}</p>`).join('')}</div></details>`:'')}
+// A tapped alert lands here: ?go=early, picks or injuries, with s=nfl or nba. Loads the page fresh so the lines are current.
+function openAt(){const q=new URLSearchParams(location.search),go=q.get('go'),s=q.get('s');if(!go)return;history.replaceState(null,'',location.pathname);
+ if(s=='nfl'||s=='nba')S.sp=s;S.v=go=='injuries'?'injuries':'picks';if(S.g)delete S.g[S.sp];draw(1);const el=$(go=='early'?'sm':go=='injuries'?'ij':'slip');
+ if(go=='early'&&el.hidden){el.hidden=false;$('sml').innerHTML='<p class="empty">Those lines have moved or the games have started. There is nothing good left on this list right now.</p>'}
+ setTimeout(()=>scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-90)}),60)}
 function injuries(){const L=cur(),un=S.sp=='nba'?'points':'targets or carries',room=d=>!d.nc&&d.bu[1]>=d.l*1.05&&d.bu[1]>=d.l+.5;
  $('ij').innerHTML=DATA[S.sp].games.filter(g=>Date.parse(g.t)>Date.now()&&(!gm()||g.k==gm())&&g.inj&&g.inj.length).map(g=>{const seen={},R=DATA[S.sp].rows.filter(d=>d.g==g.k&&d.bu&&d.n>2&&!d.q&&mu(d,'o')&&d.l>1).sort((a,b)=>room(b)-room(a)||b.bu[1]/b.l-a.bu[1]/a.l).filter(d=>!seen[d.p]&&(seen[d.p]=1));
   const show=d=>row(d,'o',L,`usual ${d.bu[0]}, now ${d.bu[1]}`),a=R.filter(room).slice(0,5),b=R.filter(d=>!room(d)).slice(0,4);
@@ -298,7 +303,7 @@ for(const [k,I] of [['bt',['bt','swb']],['bo',['bo','swo']]])for(const i of I){c
 $('ov').addEventListener('change',e=>{S.ov=e.target.checked;draw()});$('mk').addEventListener('input',e=>{const td=e.target.value=='Anytime TD';if(td)$('so').value='c';else if($('so').value=='c')$('so').value='v'});
 for(const i of['q','mk','so'])$(i).addEventListener('input',()=>{n=20;list()});
 setInterval(()=>{if(S.v=='live'&&!document.hidden){if(Date.now()-lf>118e3)getlive(1);else if(LV&&!['lg','lo1','lt'].includes(document.activeElement?.id))liveview()}},3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.v=='live')getlive()});
-draw(1);
+draw(1);openAt();
 }
 const gate=document.getElementById('gate'),msg=document.getElementById('gm'),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const VER='PAGEVER';let box,PW='';
@@ -319,6 +324,7 @@ function alinit(){const b=document.getElementById('alb'),c=document.getElementBy
    const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});ALCODE=await lockUp(s.toJSON());c.hidden=false;alsay('This phone is ready. Send or copy its code, then save it in GitHub to finish.')
   }catch(e){alsay('That did not work: '+(e.message||e.name)+'. Send a screenshot of this.')}finally{b.disabled=false}};
  c.onclick=()=>{if(navigator.share)navigator.share({text:ALCODE}).catch(()=>{});else navigator.clipboard?.writeText(ALCODE).then(()=>{c.textContent='Copied'}).catch(()=>{})}}
+if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{const u=e.data&&e.data.go;if(u&&new URL(u).origin==location.origin)location.href=u});navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}
 async function openB(pass){let d;try{d=await unlock(pass)}catch(e){return false}
  try{localStorage.setItem('propboard-pass',pass)}catch(e){}PW=pass;gate.remove();document.getElementById('app').hidden=false;start(d);alinit();return true}
 const born=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-born>15*6e4&&document.querySelector('[data-v=live]')?.hidden!==false)location.reload()});

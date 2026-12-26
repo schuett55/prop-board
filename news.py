@@ -54,7 +54,7 @@ def changes(S,sp,R,now):  # injury list: what is new since the last look. The ve
   for k,(c,y,since) in (R.items() if was is not None else ()):
     m=S['rel'].get(sp+'|'+k);o=was.get(k)
     if not m or o==c or (o=='out' and c=='q') or (since and now-ts(since)>30*3600):continue
-    if c=='out' or m['k']:A.append(dict(m,c=c,y=y,key=k))
+    if c=='out' or m['k']:A.append(dict(m,c=c,y=y,key=k,sp=sp))
   S['st'][sp]={k:v[0] for k,v in R.items()}
   if sp=='nfl':S['st'][sp].update({x.split('|')[1]:'out' for x in S['ina']})
   return A
@@ -66,7 +66,7 @@ def inactives(S,now):  # today's official NFL inactives, each game counted once
       for p in t['players'] if t['status']=='confirmed' else ():
         if p['role']!='inactive':continue
         k=key(p['player_name']);x=f"{g['event_id']}|{k}";X.add(x);m=S['rel'].get('nfl|'+k)
-        if m and x not in S['ina'] and st.get(k)!='out':A.append(dict(m,c='out',y='Officially inactive',key=k))
+        if m and x not in S['ina'] and st.get(k)!='out':A.append(dict(m,c='out',y='Officially inactive',key=k,sp='nfl'))
         st[k]='out'
   if X:S['ina']=sorted(X)
   return A
@@ -81,16 +81,16 @@ def tell(S,A,now,B=None):
   ln=lambda a:f"{a['g']}, {when(a['t0'])}."+(f" {a['y']}." if a['y'] else '')
   for a in picks:
     w=' and '.join(a['k'][:2]);out=a['c']=='out'
-    alerts.send(KEYFILE,f"{a['n']} is {'out' if out else 'questionable'}",ln(a)+f" He {'was' if out else 'is'} in our {w.replace('the ','')}."+(' The app already swapped him out.' if a['key'] not in live else ' A new one is on the way.' if out and again else ' Check the app before you play it.'),a['key']);n+=1
-  if len(rest)==1:alerts.send(KEYFILE,f"{rest[0]['n']} is out",ln(rest[0]),rest[0]['key']);n+=1
-  elif rest:alerts.send(KEYFILE,f'{len(rest)} players ruled out',', '.join(f"{a['n']} ({a['t']})" for a in rest[:8])+(f' and {len(rest)-8} more' if len(rest)>8 else ''),'outs'+str(int(now)));n+=1
+    alerts.send(KEYFILE,f"{a['n']} is {'out' if out else 'questionable'}",ln(a)+f" He {'was' if out else 'is'} in our {w.replace('the ','')}."+(' The app already swapped him out.' if a['key'] not in live else ' A new one is on the way.' if out and again else ' Check the app before you play it.'),a['key'],'./?go=picks&s='+a['sp']);n+=1
+  if len(rest)==1:alerts.send(KEYFILE,f"{rest[0]['n']} is out",ln(rest[0]),rest[0]['key'],'./?go=injuries&s='+rest[0]['sp']);n+=1
+  elif rest:alerts.send(KEYFILE,f'{len(rest)} players ruled out',', '.join(f"{a['n']} ({a['t']})" for a in rest[:8])+(f' and {len(rest)-8} more' if len(rest)>8 else ''),'outs'+str(int(now)),'./?go=injuries&s='+rest[0]['sp']);n+=1
   return n
 def early(S,B,now):  # once a day, when the first board with good small early lines is up
   d=datetime.fromtimestamp(now,CT).date()
   if S['early']==str(d) or datetime.fromtimestamp(now,CT).hour<8 or not B.get('asof') or datetime.fromtimestamp(ts(B['asof']),CT).date()!=d:return 0
   D=B['sports']['nfl'];G={g['k']:g for g in D['games'] if ts(g['t'])>now and datetime.fromtimestamp(ts(g['t']),CT).date()==d};R={r['p']:r for r in D['rows'] if r.get('sm') and r['g'] in G and r['f']*r['om']/.5373>=.95}
   if not R:return 0
-  S['early']=str(d);n=len(R);alerts.send(KEYFILE,f"{n} good early line{'s are' if n>1 else ' is'} up",'Small 1st quarter and 1st half lines. They move fast, so take a look on the Picks tab.','early');return 1
+  S['early']=str(d);n=len(R);alerts.send(KEYFILE,f"{n} good early line{'s are' if n>1 else ' is'} up",'; '.join(f"{r['p']} over {r['l']:g} {r['m'][:2]+r['m'][2:].lower()}" for r in sorted(R.values(),key=lambda r:-r['f']*r['om'])[:3])+'. They move fast.','early','./?go=early&s=nfl');return 1
 def main():
   S=load();B=None;bt=0;seen={};sent=0;ina=0
   while time.time()<STOP:

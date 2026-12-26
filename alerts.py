@@ -34,4 +34,4 @@ if __name__=='__main__':
   elif what=='test':
     n=len(phones())
     if not n:sys.exit('No phone codes saved yet. Add ALERT_PHONE_1 in Settings, Secrets and variables, Actions.')
-    if send(path,'Pops & Props','Alerts are working on this phone.','test')<n:sys.exit('At least one phone did not get it.')
+    if send(path,'Pops & Props','Alerts are working on this phone. Tap to open Small early lines.','test','./?go=early&s=nfl')<n:sys.exit('At least one phone did not get it.')
