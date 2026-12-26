@@ -862,15 +862,18 @@ def record(sp):
 # For Live now, once a game is on and off the board: the last line before the game, what he usually adds after halftime (last 10), and whether a tested under applied.
 LVM={'nfl':('pass_attempts','pass_completions','pass_yds','pass_tds','rush_attempts','rush_yds','rush_reception_yds','receptions','reception_yds'),'nba':('points','rebounds','assists','points_rebounds_assists')}
 pk_=lambda x:re.sub('[^a-z]','',re.sub(r' (jr|sr|ii|iii|iv|v)\.?$','',unicodedata.normalize('NFKD',re.sub(r' \([A-Z]+\)$','',x)).encode('ascii','ignore').decode().lower()))  # same as pk() on the page
-LIVE={'nfl':{},'nba':{}}
+LIVE={'nfl':{},'nba':{}};LVG={'nfl':{},'nba':{}}  # LVG: the total and the home team's spread before the game
 for r in LOG:
   sp,m=r['sport'],r['market']
+  if r['date']==TODAY and m in('totals','spreads') and (m=='totals' or r['team']==r['game'].split('@')[-1]):
+    try:LVG[sp].setdefault(r['game'],{})[m[0]]=float(r['line'])
+    except ValueError:pass
   if r['date']!=TODAY or m not in ['player_'+x for x in LVM[sp]]:continue
   try:
     A_,B_=STAT.get((sp,m,r['pid']),{}),STAT.get((sp,m+'@h1',r['pid']),{});D_=[z for z in sorted(played(sp,r['pid'],m+'@h1')) if z<TODAY][-10:] if B_ else []
     LIVE[sp][pk_(r['player'])+'|'+m]=dict(p=r['player'],t=r['team'],l=float(r['line']),v=[round(A_.get(z,0)-B_.get(z,0)) for z in D_],w='ru' if sp=='nfl' and m in RUNS and r['rank']!='' and float(r['rank'])>=25 else 'cu' if str(r.get('cu',''))[:1]=='1' else '')
   except Exception as e:print('WARNING: live notes skipped one line:',type(e).__name__)
-DATA=dict(lv=LIVE,asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],rec=record(sp)) for sp in rows})
+DATA=dict(lv=LIVE,lg=LVG,asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],rec=record(sp)) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
 json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));json.dump(CLV,open(W+'/log/clv.json','w'),separators=(',',':'))
 cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','sm','gs','lo','tp','cu','pos','res'];by=collections.defaultdict(list)
