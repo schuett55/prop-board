@@ -35,7 +35,7 @@ TPAY=.49    # what a pick with no Underdog price is assumed to pay: .49 / fair c
 GPAY=.514   # moneyline, spread and total: .514 / fair chance (96 cents back per $1). From the owner's Underdog screen, Dec 25, 2026: 12 prices in 2 games came to 94 to 98 cents. PropLine does not send these.
 GCUT=.953   # but a guessed price must not win a spot in a slip, so they are scored as if they paid .49. Same number in index.html
 # "1+ sacks" prices have no under. Measured Dec 26, 2026 on 87 matched lines: a .25 line (half a sack is enough) runs 1.04 of that raw price, .5 (half a sack ties) .96, .75 (needs a full one) .885.
-SKW={.25:1.04,.5:.96,.75:.885};SKA={}  # SKA: team->(sacks it gives up a game, rank, 1 = most)
+SKW={.25:1.04,.5:.96,.75:.885};SKA={};SHR=collections.defaultdict(dict)  # SHR: targets (t) and carries (c) per player, team and game, and the team's totals (tn, cn). SKA: team->(sacks it gives up a game, rank, 1 = most)
 def fair1(v,T=.95):  # first touchdown: only one player wins, so shrink a book's whole list until it adds up. T: a listed player scores it first about 95% of the time (2016-26, 2,986 games)
   lo,hi=1,4
   for _ in range(40):
@@ -51,6 +51,12 @@ def low(N,pt,early,t):  # N: each sportsbook's own main number. Graded at the mo
   z=st.median(N)
   if z-pt<(.3 if early else .1)*max(1,z) or (not early and (pd.Timestamp(t)-NOW).total_seconds()>3*3600):return None
   return [num(z),len(N)]
+def share(m,pos,pid,tm):  # his part of the team's targets or carries, in percent: last 10 games he played for this team, last 3, and what it is of. For looking only, see share.py
+  b=m.partition('@')[0];z='t' if b in('player_receptions','player_reception_yds','player_reception_longest','player_reception_targets') or b=='player_rush_reception_yds' and pos!='RB' else 'c' if b in('player_rush_yds','player_rush_attempts','player_rush_longest','player_rush_reception_yds') else None
+  if not z:return None
+  P=PLAY[('nfl',pid)];D=[d for d in sorted(P) if P[d][3]==tm and SHR[z+'n'].get((tm,d))][-10:]
+  if len(D)<4:return None
+  v=[100*SHR[z].get((pid,tm,d),0)/SHR[z+'n'][tm,d] for d in D];return [round(st.mean(v)),round(st.mean(v[-3:])),z]
 def moved(sp,m,pt,N,have):  # N: number -> {book: chance}. Each book not in have gives its chance moved from its closest number; numbers too far off are skipped
   C={};lt=lambda x:math.log(x+.5);k=MVK.get(m,1.5) if sp=='nfl' else MVK.get(m,2.25)
   for l,v in N.items():
@@ -130,6 +136,10 @@ def load_nfl():
     if w:g=gm.loc[r.game_id];PLAY[('nfl',w[0])][g.d]=(r.opponent,g.home_team==r.team,(round(100*r.offense_pct),round(100*r.defense_pct)),r.team)
   t=p[(p.pass_attempt==1)&p.receiver_player_id.notna()].copy();t['receiving_yards']=t.receiving_yards.fillna(0)
   r=p[(p.rush_attempt==1)&p.rusher_player_id.notna()];q=p[(p.pass_attempt==1)&(p.sack!=1)&p.passer_player_id.notna()]
+  for z_,x_,c_ in(('t',t,'receiver_player_id'),('c',r,'rusher_player_id')):
+    N_=x_.groupby(['posteam','d']).size().to_dict()
+    for (i_,tm_,d_),v_ in x_.groupby([c_,'posteam','d']).size().items():SHR[z_][i_,tm_,d_]=v_
+    SHR[z_+'n'].update(N_)
   kk=p[p.kicker_player_id.notna()].copy();ko=kk.play_type=='kickoff';kk.loc[ko,'defteam']=kk.loc[ko,'posteam']  # on a kickoff the kicker's own team is listed as the defense, which split his game in two
   for m,x,c in(('opass',p[p.pass_attempt==1],'passing_yards'),('orun',p[p.rush_attempt==1],'rushing_yards')):trank('nfl',m,x.groupby(['posteam','d'])[c].sum(),4)
   trank('nfl','pass',p[p.pass_attempt==1].groupby(['defteam','d']).passing_yards.sum(),4);trank('nfl','run',p[p.rush_attempt==1].groupby(['defteam','d']).rushing_yards.sum(),4)
@@ -570,6 +580,9 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     if nosoft(sp,m,pos):r['ns']=1
     if sp=='nfl' and m in RUNS and r['rk'] and r['rk']>=25:r['ru']=1
     if cold_(sp,m,r['lg'],pt):r['cu']=1
+    if sp=='nfl':
+      sh_=share(m,pos,pid,tm)
+      if sh_ and sh_[0]+sh_[1]>0:r['sh']=sh_
     if m=='player_sacks':
       r['sk']=list(SKA.get(op,()))
     if own and not um:r['rg']=1
