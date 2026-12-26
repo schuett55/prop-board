@@ -7,7 +7,7 @@ KEY=os.environ.get('PROPLINE_KEY','').strip();PASS=os.environ.get('BOARD_PASS','
 if not KEY:sys.exit('Add the PROPLINE_KEY secret first (Settings, Secrets and variables, Actions).')
 if len(PASS)<12:sys.exit('BOARD_PASS must be at least 12 characters. Three or four random words works well.')
 ITER=600000;LEFT=[None,None]  # requests left today and when that resets, as PropLine reports them
-BOOKS='underdog,pinnacle,fanduel,draftkings,betmgm,betrivers,fanatics,bovada,betonlineag,novig'
+BOOKS='underdog,pinnacle,fanduel,draftkings,betmgm,betrivers,fanatics,bovada,betonlineag,novig,hardrock,thescorebet'
 SP={'basketball_nba':'nba','football_nfl':'nfl'}
 def kdf(salt,it):return PBKDF2HMAC(hashes.SHA256(),32,salt,it).derive(PASS.encode())
 def lock(b):
