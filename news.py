@@ -126,6 +126,19 @@ def gaps(S,L,O,now):  # O: every NFL game's odds. Returns lines where Underdog j
       else:continue
       F.append(dict(i=i,p=p,mk=k[1],l=pt,z=z,n=len(N),y=y,g=(z-pt)/max(1,z)))
   return F
+def newface(S,B,O,now):  # a player Underdog just put up for a game in the next 12 hours who is not on the board yet, like a backup after the starter is ruled out: ask for a fresh board
+  D=B['sports']['nfl'];have={key(r['p']) for r in D['rows']};day=str(datetime.fromtimestamp(now,CT).date());A=S.get('faces') or {}
+  if A.get('d')!=day:A=dict(d=day,n=[])
+  S['faces']=A;M=set()
+  for d in O:
+    if not 300<ts(d['commence_time'])-now<12*3600:continue
+    P={}
+    for b in d.get('bookmakers') or []:
+      for m in b['markets'] if b['key']=='underdog' else ():
+        for o in m['outcomes'] if not m.get('suspended_at') and not m.get('period') else ():P.setdefault(key(o.get('description') or ''),set()).add(m['key'])
+    M|={k for k,v in P.items() if k and len(v)>=2 and k not in have and k not in A['n'] and S['st'].get('nfl',{}).get(k)!='out'}
+  if M and redo(S,now):A['n']+=sorted(M);return len(M)
+  return 0
 def lows(S,F,now):  # buzz once per line, again only if it falls lower. 5 buzzes a day at most, apart from the 3 for early catches
   d=str(datetime.fromtimestamp(now,CT).date());E=S.get('low') or {}
   if E.get('d')!=d:E=dict(d=d,n=0,sent={})
@@ -134,7 +147,7 @@ def lows(S,F,now):  # buzz once per line, again only if it falls lower. 5 buzzes
   E['n']+=1;E['sent'].update({f['i']:f['l'] for f in R});nm=lambda f:f"{f['p']} over {f['l']:g} "+({'q1':'1Q ','h1':'1H '}.get(f['mk'].partition('@')[2],''))+NAME[f['mk'].partition('@')[0]]+f" ({'books' if f['n']>1 else 'a book'} at {f['z']:g})"
   alerts.send(KEYFILE,f"{len(R)} line{'s' if len(R)>1 else ''} that look{'' if len(R)>1 else 's'} off",'; '.join(map(nm,R[:3]))+(f'; and {len(R)-3} more' if len(R)>3 else '')+'. Check the number in Underdog first.','low','./?go=low&s=nfl');redo(S,now);return 1
 def main():
-  L={};lt=looks=0
+  L={};lt=looks=faces=0
   S=load();B=None;bt=0;seen={};sent=0;ina=0
   while time.time()<STOP:
     now=time.time();h=datetime.fromtimestamp(now,CT).hour
@@ -153,10 +166,10 @@ def main():
       if sp=='nfl' and any(0<t-now<6000 for t in T) and now-ina>=300 and not low:
         ina=now;A+=inactives(S,now)
     if now-lt>=float(os.environ.get('LOW_EVERY','300')) and (LEFT[0] is None or LEFT[0]>400) and any(k.startswith('nfl|') and 0<v['t0']-now<48*3600 for k,v in S['rel'].items()):  # one request brings every game. Pauses when requests run short, as on the free plan
-      lt=now;F=gaps(S,L,api('/sports/football_nfl/odds',ok404=True,markets=MKS,bookmakers=BOOKS,period='all') or [],now);sent+=lows(S,F,now);looks+=1
+      lt=now;O=api('/sports/football_nfl/odds',ok404=True,markets=MKS,bookmakers=BOOKS,period='all') or [];sent+=lows(S,gaps(S,L,O,now),now);looks+=1;faces+=newface(S,B,O,now) if B else 0
     A=list({a['key']:a for a in A}.values())
     if A:sent+=tell(S,A,now,B)
     if json.dumps(S,sort_keys=True)!=before:save(S)
     time.sleep(float(os.environ.get('NEWS_TICK','30')))
-  print('Done. Line checks:',looks,'| alerts sent:',sent,'| players watched:',len(S['rel']))
+  print('Done. Line checks:',looks,'| new players that started a fresh board:',faces,'| alerts sent:',sent,'| players watched:',len(S['rel']))
 if __name__=='__main__':main()
