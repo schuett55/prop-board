@@ -235,6 +235,9 @@ SMALL=lambda m,l:not re.search('pass|completion|tackle|anytime',m) and l<=(9.5 i
 CY={'q1':(.89,.975),'h1':(.92,.98)}  # over .5 receiving yards = a catch that gained. Of players with a catch, this share had a yard or more by then (backs, everyone else). 2021-26, about 28,000 player games
 PRICES=collections.defaultdict(dict)
 SW={'nfl':[],'nba':[]};SWNO={'player_pass_tds','player_pass_interceptions','player_extra_points_made','player_assists','player_solo_tackles','player_turnovers'}
+# Football bets where a soft defense gets no credit, Dec 25, 2026 (numbers in CLAUDE.md): touchdowns, 1st quarter catches and receiving yards, and running backs' full-game bets. Early rush yards keep it. A tough matchup still counts against all of them.
+def nosoft(sp,mk,pos):
+  m,_,e=mk.partition('@');return sp=='nfl' and (m=='player_anytime_td' or e=='q1' and m in('player_receptions','player_reception_yds') or pos=='RB' and not e)
 def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
   if sp=='nfl':SWX=SWNO|{'player_tackles_assists'}
   else:SWX=SWNO-{'player_assists'}
@@ -265,8 +268,8 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
         if z5>=5:why.append(f'{z5} chances inside the 10 in his last 5 games')
         if imp>=26:why.append(f'{tm} is expected to score about {imp:.0f}')
       elif h>=len(L)/2:why.append(f'Went over this in {h} of his last {len(L)}')
-      rk=RK.get((sp,mb,pos),{}).get(op)
-      if rk and rk<=8:why.append(f"{op} allows the {'' if rk==1 else ['','2nd ','3rd ','4th ','5th ','6th ','7th ','8th '][rk-1]}most{' TDs' if td else ''} to his position")
+      rk=RK.get((sp,mb,pos),{}).get(op);ns=nosoft(sp,mk,pos)
+      if rk and rk<=8 and not ns:why.append(f"{op} allows the {'' if rk==1 else ['','2nd ','3rd ','4th ','5th ','6th ','7th ','8th '][rk-1]}most{' TDs' if td else ''} to his position")
       a,b10=st.mean(use[-3:]),st.mean(use[-10:])
       if b10 and a>=1.1*b10:why.append(f"Playing more lately: {round(a)}{' minutes' if sp=='nba' else '% of snaps'}, up from {round(b10)}")
       if sp=='nfl' and not ea and mk in('player_rush_attempts','player_rush_yds','player_anytime_td') and pos=='RB' and fav(tm)>=4:why.append(f'{tm} is favored by {fav(tm):g}, which usually means more runs')
@@ -278,9 +281,9 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
       if sp=='nba' and hs is not None and gap_<=4.5 and mins>=28:why.append('Close game expected, so he should play his full minutes')
       if sp=='nba' and tot and tot>=236 and mk in('player_points','player_threes','player_points_rebounds_assists','player_points_rebounds','player_points_assists'):why.append(f'High-scoring game expected, {tot:g} points')
       if not own or ea and len(b)<3 and len(why)<2:continue  # always at least one real reason about the player; the more there are, the higher he ranks
-      c=dict(p=FULL.get((sp,pid),k),pid=pid,t=tm,o=op,m=lab,mk=mk,l=pt,s='o',f=round(f,3),n=len(b),g=g,d=date,why=why,rk=rk,x=om or round(TPAY/f,2),ud=int(bool(om)),**({'say':'Anytime TD'} if td else {}))
+      c=dict(p=FULL.get((sp,pid),k),pid=pid,t=tm,o=op,m=lab,mk=mk,l=pt,s='o',f=round(f,3),n=len(b),g=g,d=date,why=why,rk=rk,x=om or round(TPAY/f,2),ud=int(bool(om)),**({'say':'Anytime TD'} if td else {}),**({'ns':1} if ns else {}))
       form=h>=(4 if td else len(L)/2);n_=30 if sp=='nba' else 32
-      tier=0 if rk and n_+1-rk<=8 else 1 if not rk or rk>8 else 3 if form else 2  # tough matchup, average, good, good and he has hit it lately
+      tier=0 if rk and n_+1-rk<=8 else 1 if not rk or rk>8 or ns else 3 if form else 2  # tough matchup, average, good, good and he has hit it lately
       sc_=(tier,len(why),f*om/BE if om else .9,h/len(L))  # matchup first, then most reasons, then the better price. Tested Dec 25, 2026, see CLAUDE.md
       if best is None or sc_>best[0]:best=(sc_,c)
     if best:C.append(best)
@@ -474,6 +477,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     hv=[S.get(z,0) for z in D if P[z][1]==(tm==H)];vs=[int(S.get(z,0)) for z in D if P[z][0]==op]
     fr=st.median(bk.values());om,um=[(x.get(z) or {}).get('payout_multiplier') for z in('Over','Under')];lab=LAB[sp][m]
     r=dict(g=g,p=pl,t=tm,o=op,pos=pos,m=lab,l=pt,f=round(fr,3),n=len(bk),om=om,um=um,lg=L,sn=[P[z][2] if sp=='nba' else P[z][2][i] for z in D[-3:]],rk=RK.get((sp,m,pos),{}).get(op),av=round(st.mean(V),1) if V else None,se=[sum(v>pt for v in V),len(V)],ha=[sum(v>pt for v in hv),len(hv)],vs=vs[-4:],hm=int(tm==H),pid=pid,mk=m,d=date)
+    if nosoft(sp,m,pos):r['ns']=1
     if '@' in m:r['pd']=m.partition('@')[2]
     if cy:r['cy']=1
     wb=badwx(lab,pt,games[sp][-1]['wx'])
@@ -514,7 +518,7 @@ f=lambda r,s:r['f'] if s=='o' else 1-r['f'];mu=lambda r,s:(r['om'] if s=='o' els
 # Matchup nudge, Dec 25, 2026: +1 softest defense for this bet and position, -1 toughest. Worth 2 points of chance at most (.037 of value), a third of what 51 games of closing lines showed. Same number in score() in index.html.
 def ease(r):
   n=30 if r['mk'] in LAB['nba'] and r['mk'] not in LAB['nfl'] else 32 if r['mk'] in LAB['nfl'] and r['mk'] not in LAB['nba'] else 30 if any(r is x for x in rows['nba']) else 32
-  return 0 if not r['rk'] or r.get('tm') else (n+1-2*r['rk'])/(n-1)
+  e=0 if not r['rk'] or r.get('tm') else (n+1-2*r['rk'])/(n-1);return min(0,e) if r.get('ns') else e
 def sc(r):
   h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;return f(r,'o')*mu(r,'o')/BE*(GCUT if r.get('tm') else 1)+.04*(h-.5)+.037*ease(r)
 def windy(r,G):return bool(r.get('wx'))
