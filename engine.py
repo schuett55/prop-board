@@ -488,7 +488,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     if '@' in m and om and SMALL(m,pt) and len(V)>=4 and not r.get('wx') and k not in qs and k not in skip and fr>=.45 and fr*om/BE>=.9:r['sm']=1
     rows[sp].append(r)
   T_=tale(sp,A,H,SCR,[r for r in rows[sp] if r['g']==g and not r.get('tm') and not r.get('pd')],inj)
-  if T_:games[sp][-1]['sc']=dict(top=SCR['top'],say=T_,tb=table(sp,A,H),nm=[SCR['NA'][A],SCR['NA'][H]])
+  if T_:games[sp][-1]['sc']=dict(top=SCR['top'],say=T_,tb=table(sp,A,H),nm=[SCR['NA'][A],SCR['NA'][H]],ex=[SCR['a'],SCR['b']] if SCR['F']==A else [SCR['b'],SCR['a']] if SCR['F'] else [])
   for src in(ALT,B):
     for (k,m),v in src.items():
       for pt,b in v.items():PRICES[(sp,k,m)].setdefault(pt,{}).update(b)
