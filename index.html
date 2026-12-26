@@ -40,16 +40,16 @@ header::before{content:"";position:absolute;inset:0;opacity:.16;background:repea
 body.nba header::before{background:radial-gradient(circle at 50% 135%,transparent 0 98px,#fff 99px 101px,transparent 102px 158px,#fff 159px 161px,transparent 162px)}
 .when{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}.when button{border:0;background:#0000003d;color:#fff;font-weight:600;font-size:15px;padding:0 14px;flex:none}
 .when small{display:block;font-size:13px;opacity:.85}.when button:disabled{opacity:.6}
-#pt{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);z-index:20;transform:translate(-50%,-160px);max-width:calc(100vw - 32px);box-sizing:border-box;width:max-content;background:#fff;color:#14201a;font-weight:600;font-size:15px;padding:10px 16px;border-radius:22px;box-shadow:0 4px 16px #0006;display:flex;align-items:center;gap:10px;transition:transform .2s;pointer-events:none}#pt.on{transform:translate(-50%,0)}#pt.spin::before{content:"";flex:none;width:14px;height:14px;border:2.5px solid #14532d40;border-top-color:#14532d;border-radius:50%;animation:ptr .8s linear infinite}@keyframes ptr{to{transform:rotate(1turn)}}
+.when>p,#pt{flex:1;min-width:0}.when>span{flex:none}#pt{display:none;align-items:center;gap:9px;font-weight:600;font-size:16px;line-height:1.25}.when>p,#pt{min-height:44px}.when.msg #pt{display:flex}.when.msg #when{display:none}#pt.spin::before{content:"";flex:none;width:15px;height:15px;border:2.5px solid #fff5;border-top-color:#fff;border-radius:50%;animation:ptr .8s linear infinite}@keyframes ptr{to{transform:rotate(1turn)}}
 .dots{display:flex;gap:4px;margin-top:5px}.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mut)}.dots .h{background:var(--good);border-color:var(--good)}
 .go{background:var(--top)!important;color:#fff;border-color:var(--top)!important}
 header{padding-bottom:18px}#slip{background:none;padding:22px 0 0;margin:0}
 </style>
 <style>#gate{max-width:360px;margin:18vh auto 0;padding:0 16px}#gate h1{font-size:34px}#gate label{display:block;margin:14px 0 6px;font-weight:600}#gate input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:0 12px;font-size:16px}#gate button{width:100%;margin-top:10px;min-height:48px;border:0;background:var(--top);color:#fff;font-weight:600}</style>
 <div id="gate"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:22px;display:block;margin-bottom:16px"><h1>Pops &amp; Props</h1><form id="gf" hidden><label for="gp">Passcode</label><input id="gp" type="password" autocomplete="current-password" required><button>Open the board</button></form><p id="gm" role="status">Loading...</p></div>
-<div id="app" hidden><div id="pt" role="status"></div>
+<div id="app" hidden>
 <header><div class="wrap"><div class="bar"><h1>Pops &amp; Props</h1><div class="seg" id="sp" role="group" aria-label="Sport"></div></div>
-<div class="when"><p id="when" style="margin:0"></p><span style="display:flex;gap:8px"><button id="lvb">Live now</button><button id="rl">Refresh</button></span></div></div></header><nav id="nav" aria-label="Views"><div class="wrap"></div></nav>
+<div class="when"><p id="when" style="margin:0"></p><div id="pt" role="status"></div><span style="display:flex;gap:8px"><button id="lvb">Live now</button><button id="rl">Refresh</button></span></div></div></header><nav id="nav" aria-label="Views"><div class="wrap"></div></nav>
 <style>
 main section{padding-top:26px}#gl{list-style:none;padding:0;margin:8px 0 0}#gl li{border-top:1px solid var(--line);padding:9px 0;font-size:15px}#gl span{color:var(--mut)}
 .find{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.find input{grid-column:1/-1}
@@ -275,18 +275,18 @@ let LJ=null,lf=0,lbusy=0,lnote='';
 const UPD=()=>box?.at||B0.asof,clock=t=>{const d=new Date(t);return d.toLocaleString([],{...(d.toDateString()==new Date().toDateString()?{}:{weekday:'short'}),hour:'numeric',minute:'2-digit'})};
 function nextup(){const h=t=>+new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',hourCycle:'h23'}).format(t),now=Date.now(),after=t=>{let x=Math.floor(t/36e5)*36e5+7*6e4;while(x<=t||h(x)<8||h(x)>21)x+=36e5;return x},n=after(Date.parse(UPD()));
  return n>now?`Next about ${clock(n)}`:now-n<2*36e5?'Next one is due any minute':`Next about ${clock(after(now))}`}
-let pth=0;const say=(t,spin,ms)=>{const p=$('pt');clearTimeout(pth);p.textContent=t;p.className='on'+(spin?' spin':'');if(ms)pth=setTimeout(()=>p.className='',ms)};
+let pth=0;const hush=()=>$('pt').parentNode.classList.remove('msg'),say=(t,spin,ms)=>{const p=$('pt');clearTimeout(pth);p.textContent=t;p.className=spin?'spin':'';p.parentNode.classList.add('msg');if(ms)pth=setTimeout(hush,ms)};  // takes the place of the Updated line, so it covers nothing and iPhone does not blur it
 // The Refresh button and pulling down both land here. The page only restarts when there is a newer board.
 let rbusy=0;async function refresh(){if(rbusy)return;rbusy=1;$('rl').disabled=true;say('Checking for new lines...',1);const t0=Date.now(),soon=()=>new Promise(r=>setTimeout(r,Math.max(0,600-(Date.now()-t0))));
  try{if(S.v=='live'){const was=LJ?.at,wait=Date.now()-lf<15e3;if(!wait)await getlive(1);await soon();say(lnote||(LJ&&LJ.at!=was?'New live lines are in':'You have the newest live lines'),0,2500)}
   else{const r=await fetch('board.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const n=await r.json();await soon();
    if(n.iv!=box.iv){say('New lines found, opening...',1);try{sessionStorage.setItem('pbnew','1')}catch(e){}location.reload();return}
    say('You have the newest lines',0,2500);draw()}
- }catch(e){await soon();say('Could not check. Look at your signal and try again.',0,3500)}rbusy=0;$('rl').disabled=false}
+ }catch(e){await soon();say('Could not check. Try again.',0,3500)}rbusy=0;$('rl').disabled=false}
 // Pull down to refresh, only in the Home Screen app. Safari has its own.
-if(navigator.standalone||matchMedia('(display-mode:standalone)').matches){let y0=null,x0=0,d=0;const end=go=>{if(y0==null)return;const full=d>=90;y0=null;d=0;if(go&&full)refresh();else if(!rbusy)$('pt').className=''};
+if(navigator.standalone||matchMedia('(display-mode:standalone)').matches){let y0=null,x0=0,d=0;const end=go=>{if(y0==null)return;const full=d>=90;y0=null;d=0;if(go&&full)refresh();else if(!rbusy)hush()};
  document.addEventListener('touchstart',e=>{y0=null;if(rbusy||scrollY>0||e.touches.length>1||e.target.closest('input,select,#jp,#nav,.chart'))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0},{passive:true});
- document.addEventListener('touchmove',e=>{if(y0==null)return;const t=e.touches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);if(e.touches.length>1||scrollY>2||dy<-8||d<20&&dx>20&&dx>dy)return end(0);d=dy;if(d>24)say(d>=90?'Let go to refresh':'Pull down to refresh');else if(!rbusy)$('pt').className=''},{passive:true});
+ document.addEventListener('touchmove',e=>{if(y0==null)return;const t=e.touches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);if(e.touches.length>1||scrollY>2||dy<-8||d<20&&dx>20&&dx>dy)return end(0);d=dy;if(d>24)say(d>=90?'Let go to refresh':'Pull down to refresh');else if(!rbusy)hush()},{passive:true});
  document.addEventListener('touchend',()=>end(1));document.addEventListener('touchcancel',()=>end(0))}
 // Lines come from the "live" branch, which the watcher rewrites every few minutes. The API copy is about a minute behind at most; the raw copy is the backup.
 async function getlive(force){if(lbusy||Date.now()-lf<(force?15e3:6e4))return;lbusy=1;lf=Date.now();const P='schuett55/prop-board';let r=null;if(!LJ)$('lm').textContent='Getting live lines...';
@@ -375,7 +375,7 @@ $('ov').addEventListener('change',e=>{S.ov=e.target.checked;draw()});$('mk').add
 for(const i of['q','mk','so'])$(i).addEventListener('input',()=>{n=20;list()});
 setInterval(()=>{if(S.v=='live'&&!document.hidden){if(Date.now()-lf>118e3)getlive(1);else if(LV&&!['lg','lo1','lt'].includes(document.activeElement?.id))liveview()}},3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.v=='live')getlive()});
 draw(1);openAt();
-try{if(sessionStorage.getItem('pbnew')){sessionStorage.removeItem('pbnew');scrollTo(0,0);say(`New lines are in, updated ${clock(UPD())}`,0,3500)}}catch(e){}
+try{if(sessionStorage.getItem('pbnew')){sessionStorage.removeItem('pbnew');scrollTo(0,0);say('New lines are in',0,3000)}}catch(e){}
 }
 const gate=document.getElementById('gate'),msg=document.getElementById('gm'),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const VER='PAGEVER';let box,PW='';
