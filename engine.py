@@ -1,5 +1,5 @@
 """Prop board engine. python3 -I engine.py WORKDIR ODDS_JSON...  Reads WORKDIR/notes.json, log/*.csv. Writes data.js and log/*.csv."""
-import sys,os,json,re,glob,time,collections,unicodedata,statistics as st,urllib.request
+import sys,os,json,re,glob,time,math,collections,unicodedata,statistics as st,urllib.request
 import pandas as pd
 W=sys.argv[1];FILES=sys.argv[2:];C=os.path.join(W,'cache');os.makedirs(C,exist_ok=True);os.makedirs(W+'/log',exist_ok=True)
 NOW=pd.Timestamp.now(tz='UTC');ET='America/New_York';TODAY=NOW.tz_convert(ET).strftime('%Y-%m-%d')
@@ -42,6 +42,17 @@ def fair1(v,T=.95):  # first touchdown: only one player wins, so shrink a book's
     k=(lo+hi)/2;lo,hi=(k,hi) if sum(x**k for x in v.values())>T else (lo,k)
   return {n:x**k for n,x in v.items()}
 num=lambda v:int(v) if v==int(v) else v  # half sacks stay halves
+# Books on a different number than Underdog, Dec 26, 2026. MVK: how fast the chance falls as the number rises (log odds per log of the number), fitted per bet type so a moved chance matches the books that are on that number, 56 games.
+# Tested there on 1,550 lines: the moved chance was as good as the price of the books that were on that number (miss .2423 and .2439).
+MVK={'player_rush_yds':1.5,'player_rush_attempts':2.25,'player_pass_attempts':3.75,'player_pass_completions':3,'player_pass_yds':4,'player_reception_yds':1,'player_receptions':2.75,'player_rush_reception_yds':.75,'player_reception_longest':.75,'player_points_rebounds':2.5,'player_points_rebounds_assists':3,'player_points_assists':2.5,'player_assists':2.25,'player_rebounds':2.25,'player_points':1.75,'player_threes':2.25,'player_rebounds_assists':3.25}
+def moved(sp,m,pt,N,have):  # N: number -> {book: chance}. Each book not in have gives its chance moved from its closest number; numbers too far off are skipped
+  C={};lt=lambda x:math.log(x+.5);k=MVK.get(m,1.5) if sp=='nfl' else MVK.get(m,2.25)
+  for l,v in N.items():
+    d=abs(lt(l)-lt(pt)) if l>0 else 9
+    if d<=.45:
+      for b,q in v.items():
+        if b not in have and .03<q<.97 and (b not in C or (d,abs(q-.5))<C[b][0]):C[b]=((d,abs(q-.5)),l,q)
+  return {b:1/(1+math.exp(k*(lt(pt)-lt(l))-math.log(q/(1-q)))) for b,(_,l,q) in C.items()}
 OPP={};RZ=collections.defaultdict(dict);TDCUT=.95  # RZ: touches and targets inside the 10. TDCUT: most books post only a yes price; beside Pinnacle and Novig's two-way prices (Dec 2026) the fair chance ran .95 to .98 of it
 GS={};PER=set()  # (sport,team,date,'' or q1 or h1)->(points for,against); teams whose quarter-by-quarter stats are in
 DEFM={'player_tackles_assists','player_solo_tackles','player_assists','player_sacks'};KICK={'player_kicking_points','player_field_goals_made','player_extra_points_made'}
@@ -532,7 +543,10 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       z=m.partition('@')[2]
       for bb,v in B[(k,'player_receptions@'+z)].get(.5,{}).items():
         if bb not in bk:bk[bb]=v*CY[z][pos!='RB'];cy=1
-    own=None
+    own=None;mv=0
+    if '@' not in m and m not in TEAM and m not in('player_sacks','player_1st_td','player_anytime_td'):
+      C_=moved(sp,m,pt,B[(k,m)],bk)
+      if len(bk)+len(C_)>=3:bk.update(C_);mv=len(C_)
     if not bk and m not in('player_1st_td','player_anytime_td'):  # no sportsbook on this number: work the chance out of Underdog's own prices, so he can still be looked up
       o_,u_=[(x.get(z) or {}).get('payout_multiplier') for z in('Over','Under')];own=u_/(o_+u_) if o_ and u_ else (.5 if o_<1.5 else .4)/o_ if o_ else None
     if not bk and not own:continue
@@ -544,6 +558,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     if m=='player_sacks':
       r['sk']=list(SKA.get(op,()))
     if own and not um:r['rg']=1
+    if mv:r['mv']=mv
     if '@' in m:r['pd']=m.partition('@')[2]
     if cy:r['cy']=1
     wb=badwx(lab,pt,games[sp][-1]['wx'])
