@@ -6,6 +6,10 @@ on:
         description: Save finished matches' lines (one request a match)
         type: boolean
         default: false
+      kills:
+        description: Save Courtside's live kill lines (one request a match)
+        type: boolean
+        default: false
       floor:
         description: Leave at least this many requests
         default: "1200"
@@ -30,6 +34,7 @@ jobs:
             git fetch -q --depth 1 origin esports
             mkdir -p research
             git show FETCH_HEAD:esp.json > research/esp.json
+            git show FETCH_HEAD:cs.json > research/cs.json 2>/dev/null || rm -f research/cs.json
           else
             code=$?
             if [ "$code" != "2" ]; then exit 1; fi
@@ -42,10 +47,17 @@ jobs:
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
           FLOOR: ${{ inputs.floor }}
         run: python esp.py pull
+      - name: Pull kill lines
+        if: ${{ inputs.kills }}
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          FLOOR: ${{ inputs.floor }}
+        run: python esp.py cs
       - name: Keep it
-        if: ${{ inputs.pull }}
+        if: ${{ inputs.pull || inputs.kills }}
         run: |
-          rm -rf /tmp/h && mkdir /tmp/h && cp research/esp.json /tmp/h/
+          rm -rf /tmp/h && mkdir /tmp/h && cp research/*.json /tmp/h/
           cd /tmp/h
           git init -q -b esports
           git config user.name "board" && git config user.email "board@users.noreply.github.com"
