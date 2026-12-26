@@ -1,0 +1,45 @@
+name: Behind the scenes test
+on:
+  schedule:
+    - cron: "23 9,13,17 * * *"
+      timezone: "America/Chicago"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: scout
+  cancel-in-progress: false
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pandas pyarrow cryptography
+      - name: Load what was saved
+        run: |
+          if git ls-remote --exit-code origin refs/heads/research >/dev/null; then
+            git fetch -q --depth 1 origin research
+            mkdir -p research
+            git show FETCH_HEAD:research.json > research/research.json
+          else
+            code=$?
+            if [ "$code" != "2" ]; then exit 1; fi
+            echo "Nothing saved yet, starting fresh."
+          fi
+      - name: Save and grade lines
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+        run: python scout.py
+      - name: Keep it
+        run: |
+          rm -rf /tmp/h && mkdir /tmp/h && cp research/research.json /tmp/h/
+          cd /tmp/h
+          git init -q -b research
+          git config user.name "board" && git config user.email "board@users.noreply.github.com"
+          git add research.json && git commit -qm "Saved research"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" research
