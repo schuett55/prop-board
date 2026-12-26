@@ -85,7 +85,7 @@ def tell(S,A,now,B=None):
   if len(rest)==1:alerts.send(KEYFILE,f"{rest[0]['n']} is out",ln(rest[0]),rest[0]['key'],'./?go=injuries&s='+rest[0]['sp']);n+=1
   elif rest:alerts.send(KEYFILE,f'{len(rest)} players ruled out',', '.join(f"{a['n']} ({a['t']})" for a in rest[:8])+(f' and {len(rest)-8} more' if len(rest)>8 else ''),'outs'+str(int(now)),'./?go=injuries&s='+rest[0]['sp']);n+=1
   return n
-def early(S,B,now):  # good small early lines: buzz for ones not sent yet today, or sent and since dropped to a lower number. 3 buzzes a day at most.
+def early(S,B,now):  # only the two kinds that beat Underdog's price in testing (Dec 26, 2026): Underdog looks low, and 1st quarter over .5 catches for a player who usually has one: buzz for ones not sent yet today, or sent and since dropped to a lower number. 3 buzzes a day at most.
   d=datetime.fromtimestamp(now,CT).date();E=S['early']
   if datetime.fromtimestamp(now,CT).hour<8 or not B.get('asof') or datetime.fromtimestamp(ts(B['asof']),CT).date()!=d:return 0
   if not isinstance(E,dict):E=dict(d=E,n=1,sent={})  # notes from before Dec 25, 2026 only held the day
@@ -93,10 +93,10 @@ def early(S,B,now):  # good small early lines: buzz for ones not sent yet today,
   S['early']=E
   if E['n']>=3:return 0
   D=B['sports']['nfl'];G={g['k'] for g in D['games'] if ts(g['t'])>now and datetime.fromtimestamp(ts(g['t']),CT).date()==d};k=lambda r:key(r['p'])+'|'+r['m']
-  R=sorted((r for r in D['rows'] if r.get('sm') and r['g'] in G and r['f']*r['om']/.5373>=.95 and r['l']<E['sent'].get(k(r),1e9)),key=lambda r:-r['f']*r['om'])
+  R=sorted((r for r in D['rows'] if (r.get('lo') or r.get('sm') and r.get('uc')) and r['om'] and r['g'] in G and r['l']<E['sent'].get(k(r),1e9)),key=lambda r:-r['f']*r['om'])
   if not R:return 0
-  n=len(R);w='new good' if E['n'] else 'good';E['n']+=1;E['sent'].update({k(r):r['l'] for r in R})
-  alerts.send(KEYFILE,f"{n} {w} early line{'s are' if n>1 else ' is'} up",'; '.join(f"{r['p']} over {r['l']:g} {r['m'][:2]+r['m'][2:].lower()}" for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+'. They move fast.','early','./?go=early&s=nfl');return 1
+  R.sort(key=lambda r:not r.get('lo'));n=len(R);E['n']+=1;E['sent'].update({k(r):r['l'] for r in R})
+  alerts.send(KEYFILE,f"{n} line{'s' if n>1 else ''} worth a look",'; '.join(f"{r['p']} over {r['l']:g} {r['m'][:2]+r['m'][2:].lower()}"+(f" (books near {r['lo'][0]:g})" if r.get('lo') else '') for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+'. They move fast.','early','./?go=low&s=nfl');return 1
 def main():
   S=load();B=None;bt=0;seen={};sent=0;ina=0
   while time.time()<STOP:
