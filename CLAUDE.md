@@ -50,4 +50,4 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free tools onl
 - Show honest odds. No profit promises. Small stakes.
 
 ## Ideas not built
-Good price only button, Betr and PrizePicks payouts, own projections (last, only if tested). The owner does not want a personal slip log.
+Good price only button, Betr and PrizePicks payouts, own projections (last, only if tested). The owner does not want a personal slip log. Fantasy points: checked Dec 25, 2026. Not in the NFL feed, only a few NBA players at Underdog and PrizePicks, and no sportsbook prices them, so there is no fair chance to compare. The owner said no unless it can be accurate.
