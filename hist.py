@@ -32,13 +32,17 @@ def compact(d):
   return dict(t=d['commence_time'],a=d['away_team'],h=d['home_team'],r=R)
 def load():return json.loads(gzip.decompress(unlock(json.load(open(F))))) if os.path.exists(F) else dict(g={})
 def save(S):os.makedirs(os.path.dirname(F) or '.',exist_ok=True);json.dump(lock(gzip.compress(json.dumps(S,separators=(',',':')).encode())),open(F,'w'))
+def ids():  # pastids.json plus every NFL game of the last 14 days, oldest first. PropLine drops number history after about 30 days, so this runs weekly
+  I={str(i):t for i,t in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'pastids.json')))}
+  for x in api('/sports/football_nfl/scores',ok404=True,days_from=14) or []:I[str(x['id'])]=x['commence_time']
+  return [[i,t] for i,t in sorted(I.items(),key=lambda z:T(z[1]))]
 def main():
-  S=load();now=datetime.now(timezone.utc);I=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'pastids.json')));W=[i for i,t in reversed(I) if T(t)<now-timedelta(hours=5) and i not in S['g']];n=e=0
+  S=load();now=datetime.now(timezone.utc);I=ids();W=[i for i,t in reversed(I) if now-timedelta(days=30)<T(t)<now-timedelta(hours=5) and i not in S['g']];n=e=0
   for i in W[:MOST]:
     if LEFT[0] is not None and LEFT[0]<=FLOOR:break
     d=api(f'/sports/football_nfl/events/{i}/odds/history',ok404=True,bookmakers='underdog',markets=MK,period='all',changes_only='true');c=compact(d) if d else dict(t='',r=[]);n+=1;e+=not c['r']
     if c['r']:S['g'][i]=c
     if n==3 and e==3:print('First three games came back empty, stopping.');break
     if n%25==0:save(S)
-  save(S);print(f"Games pulled now {n}, empty {e}. Saved {len(S['g'])}. Bets {sum(len(g['r']) for g in S['g'].values())}, number changes {sum(len(x[2])-1 for g in S['g'].values() for x in g['r'])}. Requests left {LEFT[0]}, floor {FLOOR}.")
+  save(S);print(f"Games known {len(I)}. Games pulled now {n}, empty {e}. Saved {len(S['g'])}. Bets {sum(len(g['r']) for g in S['g'].values())}, number changes {sum(len(x[2])-1 for g in S['g'].values() for x in g['r'])}. Requests left {LEFT[0]}, floor {FLOOR}.")
 if __name__=='__main__':main()

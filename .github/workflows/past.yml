@@ -1,7 +1,7 @@
 name: Pull finished games for testing
 on:
   schedule:
-    - cron: "14 18 26,27,28 12 *"
+    - cron: "44 5 * * 2"  # Tuesdays, after Monday night
       timezone: "America/Chicago"
   workflow_dispatch:
     inputs:
@@ -51,7 +51,7 @@ jobs:
           FLOOR: ${{ inputs.floor || '400' }}
         run: python past.py
       - name: Pull Underdog's history
-        if: ${{ inputs.underdog_history }}
+        if: ${{ inputs.underdog_history || github.event_name == 'schedule' }}
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}

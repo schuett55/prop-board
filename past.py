@@ -34,7 +34,7 @@ def load():
   return json.loads(gzip.decompress(unlock(json.load(open(F)))))
 def main():
   S=load();now=datetime.now(timezone.utc)
-  S['ids']=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'pastids.json')))  # [event id, kickoff], from PropLine's event id list
+  from hist import ids;S['ids']=ids()  # [event id, kickoff], from PropLine's event id list
   W=sorted((t,i) for i,t in S['ids'] if T(t)<now-timedelta(hours=5) and i not in S['g']);W=[x for p in zip(W[::2],W[1::2][::-1]) for x in p]+(W[-1:] if len(W)%2 else []);n=e=0  # early and late weeks take turns, so any stopping point has both
   for t,i in W[:MOST]:
     if LEFT[0] is not None and LEFT[0]<=FLOOR:break
