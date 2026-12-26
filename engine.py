@@ -558,7 +558,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     if m=='player_sacks':
       r['sk']=list(SKA.get(op,()))
     if own and not um:r['rg']=1
-    if mv:r['mv']=mv
+    if mv:r['mb']=mv  # not mv, that is the opening line
     if '@' in m:r['pd']=m.partition('@')[2]
     if cy:r['cy']=1
     wb=badwx(lab,pt,games[sp][-1]['wx'])
