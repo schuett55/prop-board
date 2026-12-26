@@ -4,7 +4,7 @@ import os,sys,json,re,math,random,collections,statistics as st
 import past
 HERE=os.path.dirname(os.path.abspath(__file__));W=sys.argv[1] if len(sys.argv)>1 else 'studywork';os.makedirs(W+'/cache',exist_ok=True)
 sys.argv=['engine.py',W];exec(compile(open(HERE+'/engine.py').read().split('# --- what is needed')[0],'engine.py','exec'));TM=load_nfl()
-S=past.load();random.seed(7)
+S=past.load();S['g']={k:v for k,v in S['g'].items() if k in ['988931', '53198', '53199', '992027', '992028', '992029', '996921', '996922', '53200', '53201', '53202', '997538', '53203']};random.seed(7)
 GR={'elabet':'bet99','sevenbet':'bet99','lowvig':'betonlineag','jazzsports':'heritage','ballybet':'betrivers','unibet':'betrivers','courtside':'draftkings'}  # copies count once
 POS={v[0]:v[1] for z,v in WHO.items() if z[0]=='nfl'};DAYS=collections.defaultdict(set)
 for (s,i),P in PLAY.items():
@@ -59,6 +59,13 @@ for gid,g in S['g'].items():
           d=st.median(o_)-q
           if best is None or abs(d)>abs(best[0]):best=(d,st.median(o_),pt)
       if best and best[0]:OFF.append(dict(g=gid,mk=mk,pos=w[1],late=late,d=abs(best[0]),f=best[1] if best[0]>0 else 1-best[1],y=int(a>best[2]) if best[0]>0 else int(a<best[2])))
+
+print('DIAG rows by game',sorted(len(g['r']) for g in S['g'].values()))
+for m in ('player_receptions','player_reception_yds','player_rush_yds','player_rush_attempts','player_pass_attempts'):
+  Q=[r for r in R if r['mk']==m];c=collections.Counter(b for g in S['g'].values() for b,mk,p,pt,o,u in g['r'] if mk==m and u is not None);n=collections.Counter(b for g in S['g'].values() for b,mk,p,pt,o,u in g['r'] if mk==m and u is None)
+  if Q:print('DIAG',m,'lines',len(Q),'said %.4f hit %.4f line %.3f books %.2f'%(st.mean(r['f'] for r in Q),st.mean(r['y'] for r in Q),st.mean(r['l'] for r in Q),st.mean(r['n'] for r in Q)),'good',sum(r['mt']==1 for r in Q),'tough',sum(r['mt']==-1 for r in Q),'known',sum(r['known'] for r in Q));print('DIAG  both',sorted(c.items()));print('DIAG  one',sorted(n.items()))
+print('DIAG players',len(WHO),'stats',len(STAT),'days',max(max(d) for d in DAYS.values()),'ranks',sum(map(len,ALLOW.values())),sum(v.get('BUF',0) for v in ALLOW.values()))
+sys.exit()
 def ci(Q):
   G=collections.defaultdict(list);[G[r['g']].append(r['y']-r['f']) for r in Q];v=[(sum(x),len(x)) for x in G.values()];b=sorted((lambda s:sum(x for x,_ in s)/sum(n for _,n in s))(random.choices(v,k=len(v))) for _ in range(600));return 100*b[15],100*b[-16]
 def show(n,Q,least=25):
