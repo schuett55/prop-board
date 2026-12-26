@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pops &amp; Props"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14532d">
 <title>Pops &amp; Props</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101512);--ink:light-dark(#14201a,#eff4ee);--mut:light-dark(#5a675f,#a2b0a7);--line:light-dark(#dde2dd,#2a352e);--soft:light-dark(#f1f4f0,#19211c);--top:#14532d;--good:light-dark(#0f7a3d,#5fd58d);--warn:light-dark(#a8341f,#ff9a84);--flag:#ffd21f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -113,18 +113,20 @@ const both=(a,b,k)=>a*b+k*Math.sqrt(a*(1-a)*b*(1-b)),up=x=>(Math.ceil(x*10)/10).
 function odds(L){const u=new Set();let p=L.reduce((a,x)=>a*f(x.d,x.s),1),hit=0;for(const z of [...FT[S.sp]].sort((x,y)=>y.k-x.k)){const x=L.find(y=>y.d==z.a),y=L.find(w=>w.d==z.b);if(!x||!y||x.s!=y.s||u.has(x)||u.has(y))continue;const a=f(x.d,x.s),b=f(y.d,y.s);p*=both(a,b,z.k)/(a*b);u.add(x);u.add(y);if(z.k>0)hit=1}return{p,hit}}
 let S={sp:'',sz:3,ov:true,own:{},v:'picks'};try{S={...S,...JSON.parse(localStorage.getItem('propboard3')||'{}')}}catch(e){}
 let n=20;const keep=()=>{try{localStorage.setItem('propboard3',JSON.stringify(S))}catch(e){}};
-const live=d=>Date.now()>=Date.parse(d.G.t);
+const live=d=>Date.now()>=(d.G.ms||(d.G.ms=Date.parse(d.G.t)));
+// the open lines and the number of games are asked for hundreds of times per tap, so the answer is kept for a second
+let OM={};const once=(k,f)=>{const n=Date.now(),c=OM[k];if(c&&n-c.at<1e3&&n>=c.at)return c.v;const v=f();OM[k]={at:n,v};return v};
 for(const k in S.own)if(!S.own[k].length||S.own[k].some(x=>!all[x[0]]))delete S.own[k];
 const nextG=s=>Math.min(...DATA[s].games.map(g=>Date.parse(g.t)).filter(t=>t>Date.now()));
 if(!DATA[S.sp]||nextG(S.sp)==Infinity)S.sp=nextG('nba')<nextG('nfl')?'nba':'nfl';
-const gm=()=>{const k=(S.g||{})[S.sp];return k&&DATA[S.sp].games.some(g=>g.k==k&&Date.parse(g.t)>Date.now())?k:''},ok=()=>gm()?S.sp+'|'+gm():S.sp,open_=()=>{const k=gm();return DATA[S.sp].rows.filter(d=>!live(d)&&(!k||d.g==k))};
-const day=()=>open_().filter(d=>1).reduce((a,d)=>!a||d.d<a?d.d:a,'');
+const gm=()=>{const k=(S.g||{})[S.sp];return k&&DATA[S.sp].games.some(g=>g.k==k&&Date.parse(g.t)>Date.now())?k:''},ok=()=>gm()?S.sp+'|'+gm():S.sp,open_=()=>{const k=gm();return once('o'+S.sp+k,()=>DATA[S.sp].rows.filter(d=>!live(d)&&(!k||d.g==k)))};
+const day=()=>once('d'+S.sp+gm(),()=>open_().reduce((a,d)=>!a||d.d<a?d.d:a,'')),ngames=()=>once('n'+S.sp+gm(),()=>new Set(open_().filter(d=>d.d==day()).map(d=>d.g)).size||1);
 const tm=t=>new Date(t).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
 function pool(){const o=[],dy=day();for(const d of open_()){if(d.d!=dy||d.q||d.used||d.n<3||d.td)continue;for(const s of S.ov?['o']:['o','u'])if(mu(d,s)&&!(d.wind&&s=='o'))o.push({d,s})}
  return o.sort((a,b)=>score(b.d,b.s)-score(a.d,a.s))}
 const PASSM=/pass (y|a|t)|completion/i,CATCHM=/recepti|receiving|targets|anytime/i; // Dec 25, 2026 test: Allen pass yards + Moore receiving yards paid 4.54x, not 6.5x. Unrelated legs in the same game paid in full.
 const tied=(a,b)=>a.s==b.s&&a.d.t==b.d.t&&a.d.g==b.d.g&&a.d.p!=b.d.p&&(PASSM.test(a.d.m)&&CATCHM.test(b.d.m)||PASSM.test(b.d.m)&&CATCHM.test(a.d.m)),anytied=L=>L.some((x,i)=>L.slice(i+1).some(y=>tied(x,y)));
-function fits(L,x,size,more=0){if(L.some(y=>tied(x,y)))return false;const g=new Set(open_().filter(d=>1&&d.d==day()).map(d=>d.g)).size||1,cap=Math.ceil(size/g)+more;if(L.length==size-1&&new Set([...L,x].map(y=>y.d.t)).size<2)return false;if(gm()){if(FT[S.sp].some(z=>z.k<0&&(z.a==x.d||z.b==x.d)&&L.some(y=>(y.d==z.a||y.d==z.b)&&y.s==x.s)))return false}
+function fits(L,x,size,more=0){if(L.some(y=>tied(x,y)))return false;const cap=Math.ceil(size/ngames())+more;if(L.length==size-1&&new Set([...L,x].map(y=>y.d.t)).size<2)return false;if(gm()){if(FT[S.sp].some(z=>z.k<0&&(z.a==x.d||z.b==x.d)&&L.some(y=>(y.d==z.a||y.d==z.b)&&y.s==x.s)))return false}
  return!L.some(y=>y.d.p==x.d.p||(x.d.tm&&y.d.tm&&y.d.g==x.d.g))&&L.filter(y=>y.d.g==x.d.g).length<cap&&L.filter(y=>y.d.m==x.d.m).length<2}
 // one pick per game when there are enough games, because Underdog cuts slips with two from one game. Loosen only when that leaves the slip short.
 function best(size,L0=[]){let L;const P=pool();for(let more=0;more<=size;more++){L=[...L0];for(const x of P){if(L.length>=size)break;if(fits(L,x,size,more))L.push(x)}if(L.length>=size)break}return L}
