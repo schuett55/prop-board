@@ -13,6 +13,10 @@ on:
         description: Score what is saved, pull nothing
         type: boolean
         default: false
+      share_only:
+        description: Only the share of the offense test, pull nothing
+        type: boolean
+        default: false
       floor:
         description: Leave at least this many requests
         default: "400"
@@ -45,7 +49,7 @@ jobs:
             echo "Nothing saved yet, starting fresh."
           fi
       - name: Pull games
-        if: ${{ !inputs.score_only && !inputs.underdog_history }}
+        if: ${{ !inputs.score_only && !inputs.share_only && !inputs.underdog_history }}
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
@@ -59,7 +63,7 @@ jobs:
           FLOOR: ${{ inputs.floor || '1500' }}
         run: python hist.py && python offs.py pull
       - name: Keep it
-        if: ${{ !inputs.score_only }}
+        if: ${{ !inputs.score_only && !inputs.share_only }}
         run: |
           rm -rf /tmp/h && mkdir /tmp/h && cp past/past.json /tmp/h/ && if [ -f past/ud.json ]; then cp past/ud.json /tmp/h/; fi; if [ -f past/bk.json ]; then cp past/bk.json /tmp/h/; fi
           cd /tmp/h
@@ -68,13 +72,20 @@ jobs:
           git add -A && git commit -qm "Saved finished games"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" past
       - name: Score the rules
-        if: ${{ !inputs.underdog_history }}
+        if: ${{ !inputs.underdog_history && !inputs.share_only }}
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
         run: python study.py
       - name: Test Underdog's own numbers
+        if: ${{ !inputs.share_only }}
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
         run: if [ -f past/ud.json ] && [ "${{ inputs.underdog_history }}" != "true" ]; then python moves.py; fi; if [ -f past/bk.json ]; then python offs.py; fi
+      - name: Test his share of the offense
+        if: ${{ !inputs.underdog_history }}
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+        run: if [ -f past/ud.json ]; then python share.py; fi
