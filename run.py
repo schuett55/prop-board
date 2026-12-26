@@ -14,15 +14,15 @@ if os.path.exists(STATE):
   except Exception:sys.exit('The saved history will not open with this BOARD_PASS. Put the old passcode back, or delete the "history" branch to start over.')
   z.extractall(W)
 WXF=W+'/log/wx.json';WX=json.load(open(WXF)) if os.path.exists(WXF) else {}  # weather is kept for 3 hours, 1 hour close to kickoff, to save requests
-ET=ZoneInfo('America/New_York');now=datetime.now(timezone.utc);today=now.astimezone(ET).date();files=[];early=0;notes={'games':{}}
+ET=ZoneInfo('America/New_York');now=datetime.now(timezone.utc);today=now.astimezone(ET).date();files=[];early=0;down=0;games=0;notes={'games':{}}
 for sport,sp in SP.items():
   ev=api(f'/sports/{sport}/events')
-  if ev is None:continue
+  if ev is None:down+=1;continue
   use=[]
   for e in ev:
     t=datetime.fromisoformat(e['commence_time'].replace('Z','+00:00'));t=t if t.tzinfo else t.replace(tzinfo=timezone.utc);d=t.astimezone(ET).date()
     if t>now and not e.get('is_outright') and today<=d<=today+timedelta(days=1 if sp=='nfl' else 0):use.append(e)
-  print(sp,'games:',len(use))
+  print(sp,'games:',len(use));games+=len(use)
   if not use:continue
   teams={x for e in use for x in(e['home_team'],e['away_team'])};P=(api(f'/sports/{sport}/injuries') or {}).get('players',[]);o,q=[],[]
   for p in P:
@@ -49,6 +49,7 @@ for sport,sp in SP.items():
       txt='Indoors.' if inn else (f"{round(T_)} degrees, {round(WD)} mph wind"+(f" with gusts to {round(gust)}" if gust>=20 and gust>WD+5 else '')+(f", {cond.lower()}" if cond else '')+(f", {round(pp)}% chance of rain or snow" if pp>=30 else '')+'.' if T_ is not None and WD is not None else '')
       notes['games'][f"{e['away_team']}|{e['home_team']}"]=dict(x=txt,wind=0 if inn else WD or 0,temp=None if inn else T_,pp=0 if inn else pp,cond='' if inn else cond)
     json.dump(d,open(f,'w'));files.append(f);time.sleep(.3)
+if down or games and not files:sys.exit('PropLine did not answer, most likely out of requests until 6 PM Central. The board that is up was left alone.')  # without this an empty board would go up
 print('quarter and half markets:',early);json.dump({k:v for k,v in WX.items() if now.timestamp()-v['at']<2*86400},open(WXF,'w'))
 json.dump(notes,open(W+'/notes.json','w'))
 r=subprocess.run([sys.executable,os.path.join(HERE,'engine.py'),W]+files)
