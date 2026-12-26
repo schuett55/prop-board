@@ -29,7 +29,7 @@ for sp,Y in(('nfl',range(ny-4,ny+1)),('nba',range(by-2,by+1))):
     for (s,m,i),v in g['STAT'].items():
       if m not in mi:mi[m]=len(M);M.append(m)
       for d,x in v.items():
-        if x:S.setdefault((i,d),[]).append([mi[m],int(x)])
+        if x:S.setdefault((i,d),[]).append([mi[m],g['num'](x)])
     for (s,i),G in g['PLAY'].items():
       for d,(o,h,u,t) in G.items():
         a,b=(1,0) if sp=='nba' else u
