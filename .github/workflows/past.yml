@@ -77,4 +77,4 @@ jobs:
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-        run: if [ -f past/ud.json ]; && [ "${{ inputs.underdog_history }}" != "true" ]; then python moves.py; fi; if [ -f past/bk.json ]; then python offs.py; fi
+        run: if [ -f past/ud.json ] && [ "${{ inputs.underdog_history }}" != "true" ]; then python moves.py; fi; if [ -f past/bk.json ]; then python offs.py; fi

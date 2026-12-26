@@ -1,15 +1,17 @@
 """Phone alerts for the day: players ruled out, NFL inactives, and small early lines. No AI involved.
 Runs next to the hourly board. Asks PropLine for the injury list every 10 minutes in the 4 hours before a game (every 30 earlier), and for NFL inactives in the last 100 minutes.
 The public log only ever shows counts, never names."""
-import os,json,time,subprocess,shutil,urllib.request
+import os,json,time,subprocess,shutil,urllib.request,statistics as st
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from common import LEFT,SP,api,lock,unlock
+from common import BOOKS,LEFT,SP,api,lock,unlock
 from live import key
 import alerts
 CT=ZoneInfo('America/Chicago');REPO=os.environ.get('GITHUB_REPOSITORY','schuett55/prop-board');BOARD=os.environ.get('BOARD_URL','https://schuett55.github.io/prop-board/board.json')
 KEYFILE=os.environ.get('ALERT_KEY','/tmp/a/alerts.json');SAVED=os.environ.get('NEWS_STATE','/tmp/n/news.json');LONG={'nfl':'the Hail Mary','nba':'the Buzzer Beater'};SPORT={v:k for k,v in SP.items()}
 STOP=time.time()+float(os.environ.get('NEWS_HOURS','5.3'))*3600;ts=lambda s:datetime.fromisoformat(s.replace('Z','+00:00')).timestamp();when=lambda t:datetime.fromtimestamp(t,CT).strftime('%-I:%M %p' if datetime.fromtimestamp(t,CT).date()==datetime.now(CT).date() else '%a %-I:%M %p')
+NAME=dict(player_pass_yds='pass yards',player_rush_yds='rush yards',player_reception_yds='receiving yards',player_receptions='catches',player_pass_attempts='pass attempts',player_pass_completions='completions',player_longest_completion='longest completion',player_rush_attempts='rush attempts',player_rush_longest='longest rush',player_rush_reception_yds='rush + rec yards',player_reception_longest='longest reception',player_kicking_points='kicking points',player_field_goals_made='field goals',player_solo_tackles='solo tackles',player_tackles_assists='tackles + assists')
+MKS=','.join(NAME);LOWS={a+b for a in list(NAME)[:4] for b in('','@q1','@h1')}|set(NAME)  # same bets as LOWS in engine.py; the numbers behind the rules are above low() there
 def fresh():return dict(st={},rel={},ina=[],early='',redo=0)
 def load():
   try:return {**fresh(),**json.loads(unlock(json.load(open(SAVED))))}
@@ -97,7 +99,42 @@ def early(S,B,now):  # only the two kinds that beat Underdog's price in testing 
   if not R:return 0
   R.sort(key=lambda r:not r.get('lo'));n=len(R);E['n']+=1;E['sent'].update({k(r):r['l'] for r in R})
   alerts.send(KEYFILE,f"{n} line{'s' if n>1 else ''} worth a look",'; '.join(f"{r['p']} over {r['l']:g} {r['m'][:2]+r['m'][2:].lower()}"+(f" (books near {r['lo'][0]:g})" if r.get('lo') else '') for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+'. They move fast.','early','./?go=low&s=nfl');return 1
+def gaps(S,L,O,now):  # O: every NFL game's odds. Returns lines where Underdog just fell out of step. L keeps the last look, in memory only.
+  F=[]
+  for d in O:
+    t0=ts(d['commence_time'])
+    if not 60<t0-now<48*3600:continue
+    U={};K={}
+    for b in d.get('bookmakers') or []:
+      for m in b['markets']:
+        mk=m['key']+(f"@{m['period']}" if m.get('period') else '')
+        if m.get('suspended_at') or mk not in LOWS or (m.get('line_type') or 'main')!='main':continue
+        G={}
+        for o in m['outcomes']:
+          if o['name'] in('Over','Under') and o.get('point') is not None:G.setdefault((o.get('description') or '',o['point']),{})[o['name']]=o
+        for (p,pt),x in G.items():
+          if b['key']=='underdog':
+            if (x.get('Over') or {}).get('payout_multiplier') and pt<U.get((key(p),mk),(1e9,))[0]:U[key(p),mk]=(pt,p)
+          elif len(x)==2:
+            a,z=[(lambda q:100/(q+100) if q>0 else -q/(100-q))(x[y]['price']) for y in('Over','Under')]
+            if 1<=a+z<1.25 and abs(a/(a+z)-.5)<=.1:K.setdefault((key(p),mk),{}).setdefault(b['key'],[]).append((abs(a/(a+z)-.5),pt))
+    for k,(pt,p) in U.items():
+      N=[min(v)[1] for v in K.get(k,{}).values()];i=f"{d['id']}|{k[0]}|{k[1]}";was=L.get(i);z=st.median(N) if N else 0;L[i]=(pt,z);e='@' in k[1]
+      if not N or min(N)<=pt or S['st'].get('nfl',{}).get(k[0]):continue
+      if e and z-pt>=.3*max(1,z):y=1
+      elif not e and len(N)>=3 and z-pt>=.1*max(1,z) and (t0-now<3*3600 or (was and was[0]==pt and was[1]<z and was[1]-pt<.1*max(1,was[1]))):y=2  # the sportsbooks went up and Underdog has not followed, or it is the last 3 hours
+      else:continue
+      F.append(dict(i=i,p=p,mk=k[1],l=pt,z=z,n=len(N),y=y,g=(z-pt)/max(1,z)))
+  return F
+def lows(S,F,now):  # buzz once per line, again only if it falls lower. 5 buzzes a day at most, apart from the 3 for early catches
+  d=str(datetime.fromtimestamp(now,CT).date());E=S.get('low') or {}
+  if E.get('d')!=d:E=dict(d=d,n=0,sent={})
+  S['low']=E;R=sorted((f for f in F if f['l']<E['sent'].get(f['i'],1e9)),key=lambda f:-f['g'])
+  if not R or E['n']>=5:return 0
+  E['n']+=1;E['sent'].update({f['i']:f['l'] for f in R});nm=lambda f:f"{f['p']} over {f['l']:g} "+({'q1':'1Q ','h1':'1H '}.get(f['mk'].partition('@')[2],''))+NAME[f['mk'].partition('@')[0]]+f" ({'books' if f['n']>1 else 'a book'} at {f['z']:g})"
+  alerts.send(KEYFILE,f"{len(R)} line{'s' if len(R)>1 else ''} that look{'' if len(R)>1 else 's'} off",'; '.join(map(nm,R[:3]))+(f'; and {len(R)-3} more' if len(R)>3 else '')+'. Check the number in Underdog first.','low','./?go=low&s=nfl');redo(S,now);return 1
 def main():
+  L={};lt=looks=0
   S=load();B=None;bt=0;seen={};sent=0;ina=0
   while time.time()<STOP:
     now=time.time();h=datetime.fromtimestamp(now,CT).hour
@@ -115,9 +152,11 @@ def main():
         if R is not None:A+=changes(S,sp,R,now)
       if sp=='nfl' and any(0<t-now<6000 for t in T) and now-ina>=300 and not low:
         ina=now;A+=inactives(S,now)
+    if now-lt>=float(os.environ.get('LOW_EVERY','300')) and (LEFT[0] is None or LEFT[0]>400) and any(k.startswith('nfl|') and 0<v['t0']-now<48*3600 for k,v in S['rel'].items()):  # one request brings every game. Pauses when requests run short, as on the free plan
+      lt=now;F=gaps(S,L,api('/sports/football_nfl/odds',ok404=True,markets=MKS,bookmakers=BOOKS,period='all') or [],now);sent+=lows(S,F,now);looks+=1
     A=list({a['key']:a for a in A}.values())
     if A:sent+=tell(S,A,now,B)
     if json.dumps(S,sort_keys=True)!=before:save(S)
     time.sleep(float(os.environ.get('NEWS_TICK','30')))
-  print('Done. Alerts sent:',sent,'| players watched:',len(S['rel']))
+  print('Done. Line checks:',looks,'| alerts sent:',sent,'| players watched:',len(S['rel']))
 if __name__=='__main__':main()
