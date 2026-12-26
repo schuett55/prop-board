@@ -67,7 +67,7 @@ def good(B):  # sides that beat a fair price in this pull. The page trusts one o
   return out
 def publish(L):
   shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT);now=stamp(time.time())
-  json.dump(dict(lock(json.dumps(dict(at=now,games=L),separators=(',',':')).encode()),at=now,stats=sum(bool(g['lines'] and g['lines'].get('has')) for g in L)),open(OUT+'/live.json','w'))
+  json.dump(dict(lock(json.dumps(dict(at=now,games=L),separators=(',',':')).encode()),at=now,half=sorted({g['s'] for g in L if g['half']}),stats=sum(bool(g['lines'] and g['lines'].get('has')) for g in L)),open(OUT+'/live.json','w'))
   url=os.environ.get('LIVE_PUSH')
   if not url:return
   g=lambda *a:subprocess.run(['git','-C',OUT,'-c','user.name=board','-c','user.email=board@users.noreply.github.com',*a],check=True,capture_output=True,timeout=90)
