@@ -105,12 +105,14 @@ def load_nfl():
     if w:g=gm.loc[r.game_id];PLAY[('nfl',w[0])][g.d]=(r.opponent,g.home_team==r.team,(round(100*r.offense_pct),round(100*r.defense_pct)),r.team)
   t=p[(p.pass_attempt==1)&p.receiver_player_id.notna()].copy();t['receiving_yards']=t.receiving_yards.fillna(0)
   r=p[(p.rush_attempt==1)&p.rusher_player_id.notna()];q=p[(p.pass_attempt==1)&(p.sack!=1)&p.passer_player_id.notna()]
-  kk=p[p.kicker_player_id.notna()]
+  kk=p[p.kicker_player_id.notna()].copy();ko=kk.play_type=='kickoff';kk.loc[ko,'defteam']=kk.loc[ko,'posteam']  # on a kickoff the kicker's own team is listed as the defense, which split his game in two
   for m,x,c in(('opass',p[p.pass_attempt==1],'passing_yards'),('orun',p[p.rush_attempt==1],'rushing_yards')):trank('nfl',m,x.groupby(['posteam','d'])[c].sum(),4)
   trank('nfl','pass',p[p.pass_attempt==1].groupby(['defteam','d']).passing_yards.sum(),4);trank('nfl','run',p[p.rush_attempt==1].groupby(['defteam','d']).rushing_yards.sum(),4)
   def put(m,ser,rank=True):
     ser=ser.dropna();i=[z[0] for z in ser.index];d=[z[1] for z in ser.index];o=[z[2] for z in ser.index]
-    for a,b,v in zip(i,d,ser):STAT[('nfl',m,a)][b]=float(v)
+    T_=collections.Counter()  # a player can have two entries in one game (tackles while his own team had the ball), so add them up
+    for a,b,v in zip(i,d,ser):T_[(a,b)]+=float(v)
+    for (a,b),v in T_.items():STAT[('nfl',m,a)][b]=v
     if rank:ranks('nfl',m,pd.DataFrame(dict(pos=[posm.get(a,'?') for a in i],opp=o,v=ser.values)))
   def G(df,c):return df.groupby([c,'d','defteam'])
   g=G(t,'receiver_player_id');h=G(r,'rusher_player_id');z=G(q,'passer_player_id');k=G(kk,'kicker_player_id')
@@ -144,6 +146,20 @@ for sp_,fn in(('nba',load_nba),('nfl',load_nfl)):
 OD=[d for d in OD if sp_of(d) in TM]
 SEEN={(sp_,v[3],d) for (sp_,_),P in PLAY.items() for d,v in P.items() if v[3]}  # games whose player list is in, so a missing player really sat out
 GL={'nfl':[],'nba':[]};GI={}  # game labels for the page, stored once per set of games: [month/day, opponent, home]
+try:
+  import gzip
+  with gzip.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'h2h.json.gz'),'rt') as f_:H2=json.load(f_)  # past seasons, built by h2h.py once a year
+except Exception as e:H2={};print('WARNING: no past seasons for H2H:',repr(e)[:120])
+def h2h(sp,pid,m,op,tm,D,V):  # every game against tonight's opponent, oldest first: [month/day, year, his team then if different, value]. Only for looking, never for picking
+  J=H2.get(sp) or {};K=J.get('m',[]);o=[]
+  for d,t,a,b,z in ((J.get('p') or {}).get(pid) or {}).get(op,[]):
+    v={K[i]:x for i,x in z};use=v.get(m)
+    if use is None and (sp=='nba' or m in KICK or (b if m in DEFM else a)>0) and not ('@' in m and sp=='nba' and d in J.get('nq',[])):use=0
+    if use is not None and ('@' not in m or m.partition('@')[0] in PMK[sp]):o.append([d,t,use])
+  o+=[[d,t,v] for d,t,v in D_(sp,pid,op,D,V)]
+  return [[f'{int(d[5:7])}/{int(d[8:])}',d[2:4],'' if t in(tm,None) else t,int(v)] for d,t,v in o[-10:]]
+def D_(sp,pid,op,D,V):
+  P=PLAY.get((sp,pid),{});return [(d,P[d][3],v) for d,v in zip(D,V) if P[d][0]==op]
 def glist(sp,G):
   k=(sp,tuple(G))
   if k not in GI:GI[k]=len(GL[sp]);GL[sp].append([[f'{int(d[5:7])}/{int(d[8:])}',o or '',1 if h is None else int(h)] for d,o,h in G])
@@ -511,6 +527,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       if nc:r['nc']=sorted(nc)[:2]
     if k in qs:r['q']=1
     r['v']=[int(v) for v in V];r['gi']=glist(sp,[(z,P[z][0],P[z][1]) for z in D]);r['gp']=gaps(sp,pid,tm,D,date)
+    if H2:r['vh']=h2h(sp,pid,m,op,tm,D,V)
     if k in skip:r['z']=1
     if SCR and any(m in SCM[c] and (c!='run' or pos=='RB') for c in SCR['lean'].get(tm,[])):r['gs']=1
     if '@' in m and om and SMALL(m,pt) and len(V)>=4 and not r.get('wx') and k not in qs and k not in skip and fr>=.45 and fr*om/BE>=.9:r['sm']=1
