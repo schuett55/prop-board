@@ -255,7 +255,7 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
       if len(b)<(1 if ea else 3):continue
       f=st.median(b.values())
       td=mk=='player_anytime_td'
-      if not (.3<=f<=.55 if td else .3<=f<=.52):continue
+      if not (.35<=f<=.55 if td else .4<=f<=.5):continue  # a stretch, but one that can hit. Real lines, Dec 2026: overs we had under 40% came in lower still
       h=sum(z>pt for z in L);why=[];x=N.get((k,mk,pt));om=(x.get('Over') or {}).get('payout_multiplier') if x else None
       if td:
         z5=sum(RZ[pid].get(z,0) for z in D[-5:]);imp=(tot+fav(tm))/2 if tot else 0
@@ -268,17 +268,16 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
       a,b10=st.mean(use[-3:]),st.mean(use[-10:])
       if b10 and a>=1.1*b10:why.append(f"Playing more lately: {round(a)}{' minutes' if sp=='nba' else '% of snaps'}, up from {round(b10)}")
       if sp=='nfl' and not ea and mk in('player_rush_attempts','player_rush_yds','player_anytime_td') and pos=='RB' and fav(tm)>=4:why.append(f'{tm} is favored by {fav(tm):g}, which usually means more runs')
-      if sp=='nfl' and fav(tm)<=-4 and mk in('player_pass_attempts','player_pass_yds','player_pass_completions','player_receptions','player_reception_yds','player_reception_targets'):why.append(f'{tm} is a {-fav(tm):g}-point underdog, so expect more passing')
       bu=BU.get((pid,mb));gone=[i['p'] for i in inj if i['t']==tm and i['s']=='out']
       if bu and gone and bu[0]>=.8 and bu[1]>=.08*bu[0] and sum(bu)>=.9*pt:why.append(f"More work with {' and '.join(gone[:2])} out: usually {bu[0]:.1f}, now about {sum(bu):.1f}{' for the game' if ea else ''}")
-      own=len(why)-sum('favored by' in w or 'underdog' in w or 'expected to score' in w for w in why)  # reasons about the player, not only the game
+      own=len(why)-sum('favored by' in w or 'expected to score' in w for w in why)  # reasons about the player, not only the game
       if 'snow' in WX and pos=='RB' and mk in('player_rush_attempts','player_rush_yds'):why.append('Snow likely, and backs have gone over more often in it')
       if sp=='nfl' and tot and tot>=49.5 and mk in('player_pass_yds','player_pass_completions','player_pass_attempts','player_receptions','player_reception_yds','player_reception_targets'):why.append(f'High-scoring game expected, {tot:g} points')
       if sp=='nba' and hs is not None and gap_<=4.5 and mins>=28:why.append('Close game expected, so he should play his full minutes')
       if sp=='nba' and tot and tot>=236 and mk in('player_points','player_threes','player_points_rebounds_assists','player_points_rebounds','player_points_assists'):why.append(f'High-scoring game expected, {tot:g} points')
       if not own or ea and len(b)<3 and len(why)<2:continue  # always at least one real reason about the player; the more there are, the higher he ranks
       c=dict(p=FULL.get((sp,pid),k),pid=pid,t=tm,o=op,m=lab,mk=mk,l=pt,s='o',f=round(f,3),n=len(b),g=g,d=date,why=why,x=om or round(TPAY/f,2),ud=int(bool(om)),**({'say':'Anytime TD'} if td else {}))
-      sc_=(len(why),bool(om),h/len(L)-f);
+      sc_=(len(why),bool(rk and rk<=8),f*om/BE if om else .9,h/len(L))  # most reasons, then a soft matchup, then the better price
       if best is None or sc_>best[0]:best=(sc_,c)
     if best:C.append(best)
   return C
@@ -531,7 +530,7 @@ for sp in rows:
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
 def pickswing(C,z):
   C=sorted(C,key=lambda x:x[0],reverse=True);ng=len({c['g'] for _,c in C}) or 1;cap=max(1,-(-z//ng));L=[]
-  eb=next((c for k_,c in C if '@' in c['mk'] and len(c['why'])>1 and k_[2]+c['f']>=.6),None) if z>3 else None  # 4 and 5 legs save one spot for the best early line: it cannot earn game script reasons, so a full-game line would always push it out
+  eb=next((c for k_,c in C if '@' in c['mk'] and len(c['why'])>1 and k_[3]>=.6),None) if z>3 else None  # 4 and 5 legs save one spot for the best early line: it cannot earn game script reasons, so a full-game line would always push it out
   if eb:L.append(eb)
   for _,c in C:
     if len(L)==z:break
