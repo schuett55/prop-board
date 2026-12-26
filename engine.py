@@ -563,7 +563,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       ln=key(nm(pl).split(' ',1)[-1]);c=[v for z,v in WHO.items() if z[0]==sp and v[2] in(A,H) and z[1].endswith(ln) and z[1][:1]==k[:1] and ln]
       w=c[0] if len({v[0] for v in c})==1 else None
       if not w and sp=='nfl':  # Drew for Andrew: the feed names his team, so take the one man there with that last name
-        t_=TM.get(((x.get('Over') or x.get('Under') or {}).get('player_team') or '?').split()[-1]);c=[v for z,v in WHO.items() if z[0]==sp and v[2]==t_ and t_ in(A,H) and z[1].endswith(ln) and len(ln)>4];w=c[0] if len({v[0] for v in c})==1 else None
+        t_=TM[sp].get(((x.get('Over') or x.get('Under') or {}).get('player_team') or '?').split()[-1]);c=[v for z,v in WHO.items() if z[0]==sp and v[2]==t_ and t_ in(A,H) and z[1].endswith(ln) and len(ln)>4];w=c[0] if len({v[0] for v in c})==1 else None
     if not w:miss[pl]+=1;continue
     pid,pos,tm=w;op=H if tm==A else A;bk=dict(B[(k,m)].get(pt,{}))
     if sp=='nfl' and pt==.5 and m in ONE:
