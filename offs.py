@@ -1,6 +1,6 @@
 """Was Underdog out of step at any moment? Pulls the sportsbooks' numbers over time for the games hist.py saved (one request a game, Hobby plan), then grades Underdog's number whenever it sat apart from theirs. Prints totals only.
 Saved locked in the "past" branch as bk.json: {game: [[player, bet, book, [[hours before kickoff, number, over chance],...]],...]}"""
-import os,sys,json,gzip,bisect
+import os,sys,json,gzip,time
 from datetime import datetime
 from common import api,lock,unlock,LEFT,BOOKS
 F=os.environ.get('BK_STATE','past/bk.json');FLOOR=int(os.environ.get('FLOOR') or 1500)
@@ -30,13 +30,17 @@ def compact(d):
 def load():return json.loads(gzip.decompress(unlock(json.load(open(F))))) if os.path.exists(F) else {}
 def pull():
   import hist
-  U=hist.load()['g'];S=load();n=e=0
-  for i in U:
-    if i in S:continue
-    if LEFT[0] is not None and LEFT[0]<=FLOOR:break
-    d=api(f'/sports/football_nfl/events/{i}/odds/history',ok404=True,bookmakers=BOOKS.replace('underdog,',''),markets=hist.MK,period='all',changes_only='true');c=compact(d) if d else [];n+=1;e+=not c
-    if c:S[i]=c
-    if n==3 and e==3:print('First three came back empty, stopping.');break
+  from concurrent.futures import ThreadPoolExecutor
+  U=hist.load()['g'];S=load();n=e=0;t=time.time()
+  def one(i):  # eight at a time: each game takes PropLine half a minute or more
+    if time.time()-t>2000 or (LEFT[0] is not None and LEFT[0]<=FLOOR):return i,None
+    d=api(f'/sports/football_nfl/events/{i}/odds/history',ok404=True,bookmakers=BOOKS.replace('underdog,',''),markets=hist.MK,period='all',changes_only='true');return i,compact(d) if d else []
+  with ThreadPoolExecutor(8) as P:
+    for i,c in P.map(one,[i for i in U if i not in S]):
+      if c is None:continue
+      n+=1;e+=not c
+      if c:S[i]=c
+  print('Minutes',round((time.time()-t)/60,1))
   os.makedirs(os.path.dirname(F) or '.',exist_ok=True);json.dump(lock(gzip.compress(json.dumps(S,separators=(',',':')).encode())),open(F,'w'))
   print(f"Sportsbook history: pulled {n}, empty {e}, saved {len(S)} games, {sum(map(len,S.values()))} lines, {sum(len(x[3]) for g in S.values() for x in g)} changes. Requests left {LEFT[0]}")
 def test():
