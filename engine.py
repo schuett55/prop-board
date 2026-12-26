@@ -279,7 +279,9 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
       if sp=='nba' and tot and tot>=236 and mk in('player_points','player_threes','player_points_rebounds_assists','player_points_rebounds','player_points_assists'):why.append(f'High-scoring game expected, {tot:g} points')
       if not own or ea and len(b)<3 and len(why)<2:continue  # always at least one real reason about the player; the more there are, the higher he ranks
       c=dict(p=FULL.get((sp,pid),k),pid=pid,t=tm,o=op,m=lab,mk=mk,l=pt,s='o',f=round(f,3),n=len(b),g=g,d=date,why=why,rk=rk,x=om or round(TPAY/f,2),ud=int(bool(om)),**({'say':'Anytime TD'} if td else {}))
-      sc_=(len(why),bool(rk and rk<=8),f*om/BE if om else .9,h/len(L))  # most reasons, then a soft matchup, then the better price
+      form=h>=(4 if td else len(L)/2);n_=30 if sp=='nba' else 32
+      tier=0 if rk and n_+1-rk<=8 else 1 if not rk or rk>8 else 3 if form else 2  # tough matchup, average, good, good and he has hit it lately
+      sc_=(tier,len(why),f*om/BE if om else .9,h/len(L))  # matchup first, then most reasons, then the better price. Tested Dec 25, 2026, see CLAUDE.md
       if best is None or sc_>best[0]:best=(sc_,c)
     if best:C.append(best)
   return C
@@ -536,7 +538,7 @@ for sp in rows:
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
 def pickswing(C,z):
   C=sorted(C,key=lambda x:x[0],reverse=True);ng=len({c['g'] for _,c in C}) or 1;cap=max(1,-(-z//ng));L=[]
-  eb=next((c for k_,c in C if '@' in c['mk'] and len(c['why'])>1 and k_[3]>=.6),None) if z>3 else None  # 4 and 5 legs save one spot for the best early line: it cannot earn game script reasons, so a full-game line would always push it out
+  eb=next((c for k_,c in C if '@' in c['mk'] and len(c['why'])>1 and k_[3]>=.6 and k_[0]),None) if z>3 else None  # 4 and 5 legs save one spot for the best early line: it cannot earn game script reasons, so a full-game line would always push it out
   if eb:L.append(eb)
   for _,c in C:
     if len(L)==z:break
