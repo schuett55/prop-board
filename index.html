@@ -34,7 +34,7 @@ header{background:var(--top);color:#fff;padding:18px 0 22px}
 #nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #nav .wrap{display:flex;padding-inline:6px}#nav button{flex:1;border:0;border-radius:0;background:none;font-weight:600;font-size:12px;color:var(--mut);padding:8px 0 6px;min-height:56px;display:grid;justify-items:center;gap:3px}
 #nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#nav [aria-pressed=true]{color:var(--tab)}
-body{--tab:light-dark(#14532d,#5fd58d);padding-bottom:calc(72px + env(safe-area-inset-bottom))}body.nba{--tab:light-dark(#a8450f,#ff9c5c)}
+body{--tab:light-dark(#14532d,#5fd58d);padding-bottom:calc(72px + env(safe-area-inset-bottom));box-sizing:border-box;min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}/* a page too short to scroll makes iPhones push the bottom tabs up */body.nba{--tab:light-dark(#a8450f,#ff9c5c)}
 header{position:relative;overflow:hidden;padding-top:calc(18px + env(safe-area-inset-top))!important}header .wrap{position:relative}
 header::before{content:"";position:absolute;inset:0;opacity:.16;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 44px)}
 body.nba header::before{background:radial-gradient(circle at 50% 135%,transparent 0 98px,#fff 99px 101px,transparent 102px 158px,#fff 159px 161px,transparent 162px)}
