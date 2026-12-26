@@ -278,7 +278,7 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
       if sp=='nba' and hs is not None and gap_<=4.5 and mins>=28:why.append('Close game expected, so he should play his full minutes')
       if sp=='nba' and tot and tot>=236 and mk in('player_points','player_threes','player_points_rebounds_assists','player_points_rebounds','player_points_assists'):why.append(f'High-scoring game expected, {tot:g} points')
       if not own or ea and len(b)<3 and len(why)<2:continue  # always at least one real reason about the player; the more there are, the higher he ranks
-      c=dict(p=FULL.get((sp,pid),k),pid=pid,t=tm,o=op,m=lab,mk=mk,l=pt,s='o',f=round(f,3),n=len(b),g=g,d=date,why=why,x=om or round(TPAY/f,2),ud=int(bool(om)),**({'say':'Anytime TD'} if td else {}))
+      c=dict(p=FULL.get((sp,pid),k),pid=pid,t=tm,o=op,m=lab,mk=mk,l=pt,s='o',f=round(f,3),n=len(b),g=g,d=date,why=why,rk=rk,x=om or round(TPAY/f,2),ud=int(bool(om)),**({'say':'Anytime TD'} if td else {}))
       sc_=(len(why),bool(rk and rk<=8),f*om/BE if om else .9,h/len(L))  # most reasons, then a soft matchup, then the better price
       if best is None or sc_>best[0]:best=(sc_,c)
     if best:C.append(best)
