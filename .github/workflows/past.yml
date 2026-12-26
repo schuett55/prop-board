@@ -71,3 +71,8 @@ jobs:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
         run: python study.py
+      - name: Test Underdog's own numbers
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+        run: if [ -f past/ud.json ]; then python moves.py; fi
