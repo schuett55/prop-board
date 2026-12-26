@@ -111,8 +111,15 @@ def pick(P,z):
   for v,r in sorted(P,key=lambda x:-x[0]):
     if len(L)<z and all(q['p']!=r['p'] and q['g']!=r['g'] for q in L) and sum(q['mk']==r['mk'] for q in L)<2:L.append(r)
   return L
-W=collections.defaultdict(list);[W[r['d']].append(r) for r in full if r['known']]
+W=collections.defaultdict(list);[W[r['d']].append(r) for r in full if r['known'] and .46<=r['f']<=.54]  # near even, like Underdog's 1x lines
 for z in(3,5,8):
   for n,fn in(('old rules, overs',lambda Q:[(r['f']/.5373+old(r),r) for r in Q]),('new rules, overs',lambda Q:[(r['f']/.5373+new(r),r) for r in Q]),('new rules, plus running unders',lambda Q:[(r['f']/.5373+new(r),r) for r in Q]+[((1-r['f'])/.5373+.11,dict(r,f=1-r['f'],y=1-r['y'])) for r in Q if r['mk'] in RUN and r['mt']<0])):
     show(f'{n}, best {z} a day',[r for Q in W.values() for r in pick(fn(Q),z)])
+print('\n10 SAME RULES, the top slice of every near-even line each week (more bets, so a clearer answer)')
+for sh in(.1,.2,.33):
+  for n,fn in(('old rules, overs',lambda Q:[(r['f']/.5373+old(r),r) for r in Q]),('no good-matchup boost',lambda Q:[(r['f']/.5373+min(old(r),old(r)-.037*max(0,0 if r['pos']=='RB' else ez(r))),r) for r in Q]),('new rules, overs',lambda Q:[(r['f']/.5373+new(r),r) for r in Q]),('new, plus running unders',lambda Q:[(r['f']/.5373+new(r),r) for r in Q]+[((1-r['f'])/.5373+.11,dict(r,f=1-r['f'],y=1-r['y'])) for r in Q if r['mk'] in RUN and r['mt']<0])):
+    T_=[]
+    for Q in W.values():
+      p=sorted(fn(Q),key=lambda x:-x[0]);T_+=[r for _,r in p[:max(1,int(sh*len(Q)))]]
+    show(f'top {100*sh:.0f}%, {n}',T_)
 print('\nHOLDS = same direction in both halves and past the noise overall. With this many lines a few will hold by luck.')
