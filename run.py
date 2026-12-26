@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 from common import BOOKS,SP,LEFT,api,lock,unlock
 HERE=os.path.dirname(os.path.abspath(__file__));STATE=os.path.join(HERE,'history','history.json')
 MK={'basketball_nba':'player_points,player_rebounds,player_assists,player_threes,player_steals,player_blocks,player_turnovers,player_points_rebounds_assists,player_points_rebounds,player_points_assists,player_rebounds_assists,player_blocks_steals',
-'football_nfl':'player_anytime_td,player_pass_attempts,player_pass_completions,player_pass_yds,player_pass_interceptions,player_pass_tds,player_longest_completion,player_rush_attempts,player_rush_yds,player_rush_longest,player_rush_reception_yds,player_receptions,player_reception_targets,player_reception_yds,player_reception_longest,player_kicking_points,player_field_goals_made,player_extra_points_made,player_tackles_assists,player_solo_tackles,player_assists,player_sacks'}
+'football_nfl':'player_anytime_td,player_pass_attempts,player_pass_completions,player_pass_yds,player_pass_interceptions,player_pass_tds,player_longest_completion,player_rush_attempts,player_rush_yds,player_rush_longest,player_rush_reception_yds,player_receptions,player_reception_targets,player_reception_yds,player_reception_longest,player_kicking_points,player_field_goals_made,player_extra_points_made,player_tackles_assists,player_solo_tackles,player_assists,player_sacks,player_pass_rush_yds,player_1st_td'}
 PERIODS=('q1','h1')  # 1st quarter and 1st half
 MK={k:v+',h2h,spreads,totals' for k,v in MK.items()}
 W=os.path.join(HERE,'work');shutil.rmtree(W,ignore_errors=True);os.makedirs(W+'/log')
