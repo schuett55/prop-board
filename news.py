@@ -30,7 +30,7 @@ def learn(S,B,now):  # who matters: everyone with a line today, and which of tod
     G={g['k']:g for g in D['games']};P={}
     for s in D['rec']['slips']:
       if not s['res']:
-        for l in s['legs']:P.setdefault(key(l[0]),set()).add('Price + Hot' if s['z']>100 else LONG[sp] if s['z']>=9 else f"Best {s['z']}")
+        for l in s['legs']:P.setdefault(key(l[0]),set()).add('Game + Players' if s['z']>200 else 'Price + Hot' if s['z']>100 else LONG[sp] if s['z']>=9 else f"Best {s['z']}")
     for r in D['rows']:
       g=G.get(r['g'])
       if g and not r.get('tm') and ts(g['t'])>now:S['rel'][sp+'|'+key(r['p'])]=dict(n=r['p'],t=r['t'],g=g['n'],t0=ts(g['t']),k=sorted(P.get(key(r['p']),[])))
