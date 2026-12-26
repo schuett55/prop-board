@@ -38,6 +38,7 @@ jobs:
             mkdir -p past
             git show FETCH_HEAD:past.json > past/past.json
             git show FETCH_HEAD:ud.json > past/ud.json 2>/dev/null || rm -f past/ud.json
+            git show FETCH_HEAD:bk.json > past/bk.json 2>/dev/null || rm -f past/bk.json
           else
             code=$?
             if [ "$code" != "2" ]; then exit 1; fi
@@ -56,11 +57,11 @@ jobs:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
           FLOOR: ${{ inputs.floor || '1500' }}
-        run: python hist.py
+        run: python hist.py && python offs.py pull
       - name: Keep it
         if: ${{ !inputs.score_only }}
         run: |
-          rm -rf /tmp/h && mkdir /tmp/h && cp past/past.json /tmp/h/ && if [ -f past/ud.json ]; then cp past/ud.json /tmp/h/; fi
+          rm -rf /tmp/h && mkdir /tmp/h && cp past/past.json /tmp/h/ && if [ -f past/ud.json ]; then cp past/ud.json /tmp/h/; fi; if [ -f past/bk.json ]; then cp past/bk.json /tmp/h/; fi
           cd /tmp/h
           git init -q -b past
           git config user.name "board" && git config user.email "board@users.noreply.github.com"
@@ -75,4 +76,4 @@ jobs:
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-        run: if [ -f past/ud.json ]; then python moves.py; fi
+        run: if [ -f past/ud.json ]; then python moves.py; fi; if [ -f past/bk.json ]; then python offs.py; fi
