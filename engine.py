@@ -31,7 +31,9 @@ for sp_ in PMK:LAB[sp_].update({f'{m}@{q}':f'{PSH[q]} {LAB[sp_][m]}' for m in PM
 TEAM={'h2h':'Moneyline','spreads':'Spread','totals':'Game total','h2h@q1':'1Q winner','h2h@h1':'1H winner'}
 for sp_ in LAB:LAB[sp_].update(TEAM)
 ONEWAY=lambda b:.875 if b=='betmgm' else .92  # "2+ catches" prices have no under. Checked Dec 2026 on about 1,400 lines that had both: fair chance ran about 92% of the raw price, 87.5% at BetMGM.
-TPAY=.49    # Underdog does not send team prices to PropLine. Its player picks run about .49 / fair chance, so team payouts are estimated that way.
+TPAY=.49    # what a pick with no Underdog price is assumed to pay: .49 / fair chance, about what its player picks run
+GPAY=.514   # moneyline, spread and total: .514 / fair chance (96 cents back per $1). From the owner's Underdog screen, Dec 25, 2026: 12 prices in 2 games came to 94 to 98 cents. PropLine does not send these.
+GCUT=.953   # but a guessed price must not win a spot in a slip, so they are scored as if they paid .49. Same number in index.html
 OPP={};RZ=collections.defaultdict(dict);TDCUT=.95  # RZ: touches and targets inside the 10. TDCUT: most books post only a yes price; beside Pinnacle and Novig's two-way prices (Dec 2026) the fair chance ran .95 to .98 of it
 GS={};PER=set()  # (sport,team,date,'' or q1 or h1)->(points for,against); teams whose quarter-by-quarter stats are in
 DEFM={'player_tackles_assists','player_solo_tackles','player_assists'};KICK={'player_kicking_points','player_field_goals_made','player_extra_points_made'}
@@ -435,7 +437,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       if kind=='totals':say=dict(o=f'Over {pt} total points',u=f'Under {pt} total points')
       else:say=dict(o='To win'+wh if kind=='h2h' else f'{-l:+g} spread' if l else 'Pick, even spread')
       full=d['home_team' if hm else 'away_team'].split()[-1]
-      rows[sp].append(dict(g=g,p=games[sp][-1]['n'] if kind=='totals' else full,t=me,o=op,pos='',m=TEAM[mk],l=l,f=round(F,3),n=n,om=round(TPAY/F,2),um=round(TPAY/(1-F),2) if kind=='totals' else None,lg=[int(z) for z in V[-10:]],sn=[],rk=None,av=round(st.mean(V),1) if V else None,se=[sum(z>l for z in V),len(V)],ha=[0,0],vs=[],hm=hm,pid=me,mk=mk,d=date,tm=1,say=say,v=[int(z) for z in V],gi=glist(sp,[(z,*OPP[(sp,me,z)]) for z in TD])))
+      rows[sp].append(dict(g=g,p=games[sp][-1]['n'] if kind=='totals' else full,t=me,o=op,pos='',m=TEAM[mk],l=l,f=round(F,3),n=n,om=round(GPAY/F,3),um=round(GPAY/(1-F),3) if kind=='totals' else None,lg=[int(z) for z in V[-10:]],sn=[],rk=None,av=round(st.mean(V),1) if V else None,se=[sum(z>l for z in V),len(V)],ha=[0,0],vs=[],hm=hm,pid=me,mk=mk,d=date,tm=1,say=say,v=[int(z) for z in V],gi=glist(sp,[(z,*OPP[(sp,me,z)]) for z in TD])))
   SCR=script(sp,A,H,{A:d['away_team'].split()[-1],H:d['home_team'].split()[-1]},TB,TMN,games[sp][-1]['wx'])
   # teammates with a real line today who missed half or more of the recent games: new, or just back
   FAM={'player_rush_attempts':('rush',5),'player_rush_yds':('rush',20),'player_reception_yds':('rec',20),'player_points':('all',8)};NEW=collections.defaultdict(set)
@@ -508,7 +510,7 @@ for c,r in best.items():
 # --- pick slips (same rules as the page)
 f=lambda r,s:r['f'] if s=='o' else 1-r['f'];mu=lambda r,s:(r['om'] if s=='o' else r['um']) or 0
 def sc(r):
-  h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;return f(r,'o')*mu(r,'o')/BE+.04*(h-.5)
+  h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;return f(r,'o')*mu(r,'o')/BE*(GCUT if r.get('tm') else 1)+.04*(h-.5)
 def windy(r,G):return bool(r.get('wx'))
 def tied(a,b):  # a passer with his own team's catcher: Underdog cut this by 30% in the owner's Dec 25, 2026 test
   P,C=re.compile('pass (y|a|t)|completion',re.I),re.compile('recepti|receiving|targets|anytime',re.I);return a['t']==b['t'] and a['g']==b['g'] and bool(P.search(a['m']) and C.search(b['m']) or P.search(b['m']) and C.search(a['m']))
