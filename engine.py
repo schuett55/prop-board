@@ -42,6 +42,12 @@ def ranks(sp,m,tab):  # tab: DataFrame pos,opp,date,v
 TRK={}  # (sport,stat,team)->rank, 1 = gives up the most per game (pace: 1 = fastest). For the game script.
 def trank(sp,m,v,least):  # v: one number per game, indexed team,date
   n=v.groupby(level=0).size();a=v.groupby(level=0).mean()[n>=least].sort_values(ascending=False);TRK.update({(sp,m,t):i+1 for i,t in enumerate(a.index)})
+FORM={}  # (sport,team)->(points a game, rank, won of last 5)
+VEN={}  # (sport,team,home)->[won?] oldest first
+def form(sp,G,least):  # G: {(team,date):(for,against,home)}
+  T=collections.defaultdict(list)
+  for (t,d),(a,b,h) in sorted(G.items(),key=lambda z:z[0][1]):T[t].append((a,b));VEN.setdefault((sp,t,h),[]).append(a>b)
+  P={t:st.mean(a for a,b in v) for t,v in T.items() if len(v)>=least};o=sorted(P,key=lambda t:-P[t]);FORM.update({(sp,t):(round(P[t],1),o.index(t)+1,sum(a>b for a,b in T[t][-5:]),round(st.mean(b for a,b in T[t]),1)) for t in P})
 def load_nba():
   b=get(f'{SD}espn_nba_player_boxscores/player_box_{NBAY}.parquet',f'nba{NBAY}.parquet');b=b[(b.season_type.isin([2,3]))&(b.did_not_play!=True)].copy()
   b['min']=pd.to_numeric(b.minutes,errors='coerce');b=b[b['min']>0];b['d']=b.game_date.astype(str).str[:10];b['k']=b.athlete_display_name.map(key)
@@ -57,6 +63,7 @@ def load_nba():
   num=lambda c:b[c].astype(float).fillna(0);u=b.assign(poss=num('field_goals_attempted')+.44*num('free_throws_attempted')-num('offensive_rebounds')+num('turnovers'))
   for m,col in(('pts','points'),('th','three_point_field_goals_made'),('ast','assists'),('reb','rebounds')):trank('nba',m,u.assign(z=num(col)).groupby(['opponent_team_abbreviation','d']).z.sum(),10)
   x=u.groupby(['team_abbreviation','d']).poss.sum();y_=u.groupby(['opponent_team_abbreviation','d']).poss.sum();y_.index.names=x.index.names;trank('nba','pace',(x+y_)/2,10)
+  form('nba',{(r.team_abbreviation,r.d):(int(r.team_score),int(r.opponent_team_score),int(r.home_away=='home')) for r in b.drop_duplicates(['team_abbreviation','d']).itertuples()},10)
   try:nba_periods(b)
   except Exception as e:print('WARNING: no NBA quarter stats this run:',repr(e)[:200])
   return {t.split()[-1]:a for t,a in zip(b.team_display_name,b.team_abbreviation)}
@@ -83,6 +90,7 @@ def load_nfl():
   for q,hi in(('',99),('q1',1),('h1',2)):
     for g in p[p.qtr<=hi].groupby(['home_team','away_team','d'])[['total_home_score','total_away_score']].max().itertuples():
       h,a,d=g.Index;GS[('nfl',h,d,q)]=(int(g.total_home_score),int(g.total_away_score));GS[('nfl',a,d,q)]=(int(g.total_away_score),int(g.total_home_score));PER.update({('nfl',h,d),('nfl',a,d)});OPP[('nfl',h,d)]=(a,1);OPP[('nfl',a,d)]=(h,0)
+  form('nfl',{(k[1],k[2]):(*v,OPP[('nfl',k[1],k[2])][1]) for k,v in GS.items() if k[0]=='nfl' and k[3]==''},4)
   p=p[(p.two_point_attempt!=1)].copy()
   s=get(f'{NF}snap_counts/snap_counts_{NFLY}.parquet',f'snap{NFLY}.parquet');ro=get(f'{NF}rosters/roster_{NFLY}.parquet',f'ros{NFLY}.parquet')
   gm=p.drop_duplicates('game_id').set_index('game_id')[['d','home_team','away_team']]
@@ -96,6 +104,7 @@ def load_nfl():
   t=p[(p.pass_attempt==1)&p.receiver_player_id.notna()].copy();t['receiving_yards']=t.receiving_yards.fillna(0)
   r=p[(p.rush_attempt==1)&p.rusher_player_id.notna()];q=p[(p.pass_attempt==1)&(p.sack!=1)&p.passer_player_id.notna()]
   kk=p[p.kicker_player_id.notna()]
+  for m,x,c in(('opass',p[p.pass_attempt==1],'passing_yards'),('orun',p[p.rush_attempt==1],'rushing_yards')):trank('nfl',m,x.groupby(['posteam','d'])[c].sum(),4)
   trank('nfl','pass',p[p.pass_attempt==1].groupby(['defteam','d']).passing_yards.sum(),4);trank('nfl','run',p[p.rush_attempt==1].groupby(['defteam','d']).rushing_yards.sum(),4)
   def put(m,ser,rank=True):
     ser=ser.dropna();i=[z[0] for z in ser.index];d=[z[1] for z in ser.index];o=[z[2] for z in ser.index]
@@ -278,41 +287,81 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
 # NBA: top 5 / top 10 / last 10 / last 5 against points +5/+3/-2/-4%, threes +7/+4/-3/-5%, assists +8/+5/-2/-5%, rebounds +4/+2/-3/-5%; two fast teams +2 to +3% points. Starters play about 27 minutes in games decided by 20+, 32 in close ones.
 # "Underdogs throw more" did not hold: 2021-23 they threw less, so it is left out here.
 SCM={'run':{'player_rush_yds','player_rush_attempts'},'pass':{'player_pass_yds','player_pass_completions','player_receptions','player_reception_yds'},'pts':{'player_points'},'th':{'player_threes'},'ast':{'player_assists'},'reb':{'player_rebounds'}}
-def script(sp,A,H,NA,TB,TMN,wx):
+nth=lambda k:f"{k}{'th' if 10<k%100<14 else {1:'st',2:'nd',3:'rd'}.get(k%10,'th')}"
+most=lambda k,w:'the '+('' if k==1 else nth(k)+' ')+w
+def script(sp,A,H,NA,TB,TMN,wx):  # the facts, and which kinds of overs they help
   main=lambda mk:max(TB[mk],key=lambda z:(TMN[mk][z],len(TB[mk][z])),default=None) if mk in TB else None
-  hs,tot=main('spreads'),main('totals');say=[];lean={A:[],H:[]};n=30 if sp=='nba' else 32;rk=lambda m,t:TRK.get((sp,m,t));top=''
-  nth=lambda k:'' if k==1 else f"{k}{'th' if 10<k%100<14 else {1:'st',2:'nd',3:'rd'}.get(k%10,'th')} "
+  hs,tot=main('spreads'),main('totals');lean={A:set(),H:set()};rk=lambda m,t:TRK.get((sp,m,t));S=dict(tot=tot,sp=None,F=None,D=None,top='',NA=NA)
   if hs is not None and tot:
-    F,D=(H,A) if hs<=0 else (A,H);sp_=abs(hs);a,b=(tot+sp_)/2,(tot-sp_)/2;a,b=int(a+.5),int(b+.5)
-    top=f'About {NA[F]} {a}, {NA[D]} {b}' if a!=b else f'Close to even, about {a} each'
-    if sp=='nfl':
-      if sp_<=3.5:say.append('A close game. With a spread this small, about 6 in 10 finish within 8 points.')
-      elif sp_<7:say.append(f'{NA[F]} favored by {sp_:g}. Teams in that spot win about 7 in 10.')
-      else:say.append(f'{NA[F]} favored by {sp_:g}. Teams in that spot win about 8 in 10 and usually run a little more.');lean[F].append('run')
-      if tot<40:say.append(f'Low total ({tot:g}). Passing usually comes up short of normal in games like this.')
-    else:
-      if sp_>=12:say.append(f'{NA[F]} favored by {sp_:g}, so it could get out of hand. Starters play about 27 minutes in games decided by 20 or more, 32 in close ones.')
-      elif sp_<=4.5:say.append('A close game, so starters should play their full minutes.')
-      else:say.append(f'{NA[F]} favored by {sp_:g}.')
-  if sp=='nba':
-    p=[rk('pace',t) for t in(A,H)]
-    if all(p) and max(p)<=10:say.append('Both teams play fast, which adds a few extra shots.')
-    if all(p) and min(p)>20:say.append('Both teams play slow, so there are fewer shots to go around.')
+    F,D=(H,A) if hs<=0 else (A,H);q=abs(hs);a,b=int((tot+q)/2+.5),int((tot-q)/2+.5);S.update(sp=q,F=F,D=D,a=a,b=b,top=f'About {NA[F]} {a}, {NA[D]} {b}' if a!=b else f'Close to even, about {a} each')
+    if sp=='nfl' and q>=7:lean[F].add('run')
   for t,o in((A,H),(H,A)):
     if sp=='nfl':
       r,q=rk('run',o),rk('pass',o)
-      if r and r<=10:say.append(f'The {NA[t]} should be able to run. The {NA[o]} give up the {nth(r)}most rush yards.');lean[t].append('run')
-      if r and r>22:say.append(f'Tough night to run for the {NA[t]}. The {NA[o]} give up the {nth(33-r)}fewest rush yards.');lean[t]=[z for z in lean[t] if z!='run']
-      if q and q<=5:
-        say.append(f'The {NA[o]} give up the {nth(q)}most pass yards, which helps the {NA[t]} a little.')
-        if not wx and not(tot and tot<40):lean[t].append('pass')
-      if q and q>27:say.append(f'Tough night to pass for the {NA[t]}. The {NA[o]} give up the {nth(33-q)}fewest pass yards.')
+      if r and r<=10:lean[t].add('run')
+      if r and r>22:lean[t].discard('run')
+      if q and q<=5 and not wx and not(tot and tot<40):lean[t].add('pass')
+    else:lean[t]|={m for m in('pts','th','ast','reb') if (rk(m,o) or 99)<=10}
+  S['lean']=lean;return S
+def table(sp,A,H):  # season ranks for the page, 1 = best
+  n=30 if sp=='nba' else 32;rk=lambda m,t:TRK.get((sp,m,t));up=lambda m:[nth(v) if v else '-' for v in(rk(m,A),rk(m,H))];dn=lambda m:[nth(n+1-v) if v else '-' for v in(rk(m,A),rk(m,H))];F=[FORM.get((sp,t)) for t in(A,H)]
+  if not all(F):return []
+  T=[['Points a game']+[f'{f[0]:.1f}' for f in F],['Points allowed']+[f'{f[3]:.1f}' for f in F]]
+  if sp=='nfl':T+=[['Passing offense']+up('opass'),['Rushing offense']+up('orun'),['Pass defense']+dn('pass'),['Run defense']+dn('run')]
+  else:T+=[['Pace (1st = fastest)']+up('pace'),['Defending threes']+dn('th'),['Defending assists']+dn('ast'),['Defending rebounds']+dn('reb')]
+  return T+[['Last 5 games']+[f'{f[2]}-{5-f[2]}' for f in F]]
+def tale(sp,A,H,S,RW,inj):  # the same facts as a short write-up. Forecasts stay inside what was tested above; the rest is plain season facts.
+  NA=S['NA'];rk=lambda m,t:TRK.get((sp,m,t));T=[];F,D,q,tot=S['F'],S['D'],S['sp'],S['tot'];last=lambda n:nm(n).split(' ',1)[-1]
+  def star(t,mk,pos=None,k=1):
+    v={r['p']:r for r in sorted((r for r in RW if r['t']==t and r['mk']==mk and r['n']>=3 and not r.get('q') and (not pos or r['pos']==pos)),key=lambda r:r['l'])};return sorted(v.values(),key=lambda r:-r['l'])[:k]
+  hot=lambda t:(lambda f:f"have won {f[2]} of their last 5" if f else '')(FORM.get((sp,t)))
+  if F:
+    x=f"The sportsbooks have the {NA[F]} winning about {S['a']} to {S['b']}." if S['a']!=S['b'] else f"The sportsbooks see this one as a coin flip, about {S['a']} apiece."
+    if hot(F) and hot(D):x+=f" The {NA[F]} {hot(F)}, and the {NA[D]} {hot(D)}."
+    if sp=='nfl':
+      x+=' With a spread this small, about 6 in 10 games finish within 8 points, so it could come down to the 4th quarter.' if q<=3.5 else f' The {NA[F]} are {q:g}-point favorites, and teams in that spot win about 7 in 10.' if q<7 else f' The {NA[F]} are {q:g}-point favorites. Teams in that spot win about 8 in 10, and they usually run a little more than normal.'
+      if tot<40:x+=f' Points could be hard to find. The total is only {tot:g}, and passing games usually come up short of normal when it is that low.'
+      elif tot>=49.5:x+=f' The total is {tot:g}, so they expect plenty of points.'
     else:
-      W_=dict(pts='points',th='threes',ast='assists',reb='rebounds');K=[(rk(m,o),m) for m in W_ if rk(m,o)]
-      lo=sorted(z for z in K if z[0]<=10)[:2];hi=sorted((z for z in K if z[0]>25),reverse=True)[:1];lean[t]+=[m for z,m in K if z<=10]
-      if lo:say.append(f"The {NA[o]} give up the "+' and the '.join(f'{nth(z)}most {W_[m]}' for z,m in lo)+f', good for the {NA[t]}.')
-      if hi:say.append(f"The {NA[o]} are tough on {W_[hi[0][1]]}, {nth(31-hi[0][0])}fewest allowed.")
-  return dict(top=top,say=say,lean={t:sorted(set(v)) for t,v in lean.items() if v}) if top or say else None
+      x+=f' With a {q:g}-point spread, it could get out of hand. Starters play about 27 minutes in games decided by 20 or more, against 32 in close ones, so the big names may sit late.' if q>=12 else ' It should stay close, so the starters should play their full minutes.' if q<=4.5 else f' It is a {q:g}-point spread, so there is some room for it to swing either way.'
+    p=[rk('pace',t) for t in(A,H)] if sp=='nba' else []
+    if p and all(p) and max(p)<=10:x+=' Both teams play fast, which means a few extra shots for everybody.'
+    if p and all(p) and min(p)>20:x+=' Both teams play slow, so there are fewer shots to go around.'
+    T.append(['How it could go',x]);said=set();once=lambda k,w:'' if k in said or said.add(k) else w
+  if not F:said=set();once=lambda k,w:'' if k in said or said.add(k) else w
+  for t,o in((A,H),(H,A)):
+    f=FORM.get((sp,t));x=f"The {NA[t]} score {f[0]:g} a game, {nth(f[1])} in the league." if f else ''
+    if sp=='nfl':
+      r,p=rk('run',o),rk('pass',o);b=star(t,'player_rush_yds','RB');w=star(t,'player_reception_yds');qb=star(t,'player_pass_yds')
+      bl=f"{nm(b[0]['p'])}, whose line is {b[0]['l']:g} rush yards" if b else '';B=last(b[0]['p']) if b else 'the backs'
+      if r:
+        if r<=10:x+=f" There should be room to run. The {NA[o]} give up {most(r,'most')} rush yards"+once('r+',', and teams usually run for 7 to 10% more than normal against defenses like that')+'.'+(f" That sets up well for {bl}." if b else '')
+        elif r>22:x+=f" Running will be work. The {NA[o]} give up {most(33-r,'fewest')} rush yards"+once('r-',', and teams usually fall 4 to 10% short on the ground against defenses like that')+'.'+(f" Keep that in mind with {bl}." if b else '')
+        else:x+=f" The {NA[o]} are middle of the pack against the run, so nothing there helps or hurts {B} much."
+      if p:
+        c=f"{nm(qb[0]['p'])} ({qb[0]['l']:g} pass yards)" if qb else '';c+=(' and ' if qb else '')+f"{nm(w[0]['p'])} ({w[0]['l']:g} receiving)" if w else ''
+        if p<=5:x+=f" Through the air, the {NA[o]} give up {most(p,'most')} yards, which helps a little"+(f" for {c}." if c else '.')
+        elif p>27:x+=f" Through the air it is tougher. The {NA[o]} give up {most(33-p,'fewest')} pass yards"+once('p-',', and offenses usually land about 12% short of normal against a pass defense that good')+'.'+(f" That is the matchup for {c}." if c else '')
+        else:x+=f" Their pass defense is closer to average"+(f", so {c} should get a fair look." if c else '.')
+    else:
+      W_=dict(pts='points',th='threes',ast='assists',reb='rebounds');K=[(rk(m,o),m) for m in W_ if rk(m,o)];lo=sorted(z for z in K if z[0]<=10);hi=sorted((z for z in K if z[0]>20),reverse=True);J=lambda v:v[0] if len(v)<2 else ', '.join(v[:-1])+' and '+v[-1]
+      if lo:x+=f" The {NA[o]} are a good matchup for them. They give up "+J([f"{most(z,'most')} {W_[m]}" for z,m in lo])+'.'
+      if hi:x+=(' But they' if lo else f' The {NA[o]}')+f" are tough on {J([W_[m] for z,m in hi])}, "+(f"with {most(31-hi[0][0],'fewest')} allowed" if len(hi)==1 else f"among the {'10' if hi[-1][0]<26 else '5'} stingiest teams in each")+'.'
+      if K and not lo and not hi:x+=f" The {NA[o]} are about average on defense across the board, so there is no big edge or problem in the matchup."
+      c=star(t,'player_points',k=2)
+      if c:x+=' The scoring runs through '+J([f"{nm(r['p'])} ({r['l']:g} points)" for r in c])+'.'
+    g=[i['p'] for i in inj if i['t']==t and i['s']=='out'][:4];u=[i['p'] for i in inj if i['t']==t and i['s']=='q'][:4];J=lambda v:v[0] if len(v)<2 else ', '.join(v[:-1])+' and '+v[-1]
+    if g:x+=f" They are without {J(g)}, so other players pick up that work."
+    if u:x+=f" {J(u)} {'is' if len(u)==1 else 'are'} questionable, so check before you play anyone here."
+    if x.strip():T.append([f'{NA[t]} on offense',x.strip()])
+  if F and q>0:
+    run=lambda t,h:(lambda v:next((i for i,w in enumerate(v[::-1]) if w!=v[-1]),len(v))*(1 if v and v[-1] else -1))(VEN.get((sp,t,h),[]));fh=int(F==H);a,b=run(F,fh),run(D,1-fh);pl=lambda h:'home' if h else 'road';w=[]
+    if a<=-2:w.append(f"the {NA[F]} have lost {-a} straight {pl(fh)} games")
+    if b>=2:w.append(f"the {NA[D]} have won {b} straight {pl(1-fh)} games")
+    x=' and '.join(w);x=x[:1].upper()+x[1:]+'.' if x else ''
+    if sp=='nfl':x=(x+' ' if x else '')+f"Teams in the {NA[D]}' spot win about {4 if q<=3.5 else 3 if q<7 else 2} in 10."
+    if x:T.append(['Upset watch',x])
+  return T
 # --- price today's lines
 DFS={'prizepicks','underdog','sleeper','dabble','parlayplay','pick6','betr'};rows={'nfl':[],'nba':[]};games={'nfl':[],'nba':[]};miss=collections.Counter();IDX={(r['date'],r['sport'],r['pid'],r['market']):r for r in LOG}
 ONE={'player_receptions','player_reception_yds','player_reception_longest'};out={key(x) for x in notes.get('out',[])};qs={key(x) for x in notes.get('q',[])};skip={key(x) for x in notes.get('skip',[])};asof=None
@@ -389,7 +438,6 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       full=d['home_team' if hm else 'away_team'].split()[-1]
       rows[sp].append(dict(g=g,p=games[sp][-1]['n'] if kind=='totals' else full,t=me,o=op,pos='',m=TEAM[mk],l=l,f=round(F,3),n=n,om=round(TPAY/F,2),um=round(TPAY/(1-F),2) if kind=='totals' else None,lg=[int(z) for z in V[-10:]],sn=[],rk=None,av=round(st.mean(V),1) if V else None,se=[sum(z>l for z in V),len(V)],ha=[0,0],vs=[],hm=hm,pid=me,mk=mk,d=date,tm=1,say=say,v=[int(z) for z in V],gi=glist(sp,[(z,*OPP[(sp,me,z)]) for z in TD])))
   SCR=script(sp,A,H,{A:d['away_team'].split()[-1],H:d['home_team'].split()[-1]},TB,TMN,games[sp][-1]['wx'])
-  if SCR:games[sp][-1]['sc']=dict(top=SCR['top'],say=SCR['say'])
   # teammates with a real line today who missed half or more of the recent games: new, or just back
   FAM={'player_rush_attempts':('rush',5),'player_rush_yds':('rush',20),'player_reception_yds':('rec',20),'player_points':('all',8)};NEW=collections.defaultdict(set)
   for (pl,m,pt) in U:
@@ -438,6 +486,8 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     if SCR and any(m in SCM[c] and (c!='run' or pos=='RB') for c in SCR['lean'].get(tm,[])):r['gs']=1
     if '@' in m and om and SMALL(m,pt) and len(V)>=4 and not r.get('wx') and k not in qs and k not in skip and fr>=.45 and fr*om/BE>=.9:r['sm']=1
     rows[sp].append(r)
+  T_=tale(sp,A,H,SCR,[r for r in rows[sp] if r['g']==g and not r.get('tm') and not r.get('pd')],inj)
+  if T_:games[sp][-1]['sc']=dict(top=SCR['top'],say=T_,tb=table(sp,A,H),nm=[SCR['NA'][A],SCR['NA'][H]])
   for src in(ALT,B):
     for (k,m),v in src.items():
       for pt,b in v.items():PRICES[(sp,k,m)].setdefault(pt,{}).update(b)
