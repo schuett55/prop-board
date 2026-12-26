@@ -173,6 +173,8 @@ def leg(l,s):
   if a in('','void'):return a
   a=float(a);return 'push' if a==l['l'] else 'won' if (a>l['l'])==(l['s']=='o') else 'lost'
 for s in SL:
+  if s['res']=='lost':  # already graded, that never changes. This only fills in the legs that finished later, so Flex can be counted
+    for l in s['legs']:l['r']=l.get('r') or leg(l,s)
   if s['res']:continue
   for l in s['legs']:l['r']=l.get('r') or leg(l,s)
   R=[l['r'] for l in s['legs']];k=[l for l in s['legs'] if l['r']=='won']
@@ -182,6 +184,26 @@ for s in SL:
     if len(k)>1:
       for l in k:b*=l['x']
     s['res'],s['ret']=('won' if len(k)>1 else 'refund'),round(2*b,2)
+FLEX={3:(3.25,1.09),4:(6,1.4),5:(10,2.5)}  # all hit, one miss. Same as FLEX in index.html
+def flex(s):  # (legs missed, $2 back on Flex), or None until every leg is graded. Voids and pushes drop out, and a 2 leg slip has no Flex
+  R=[l.get('r') for l in s['legs']]
+  if not all(R):return None
+  k=[l for l in s['legs'] if l['r']=='won'];x=R.count('lost');n=len(k)+x
+  if not x:
+    b=FLEX[n][0] if n in FLEX else BASE.get(n,1)
+    if n>1:
+      for l in k:b*=l['x']
+    return 0,2*b
+  if x>1 or n not in FLEX:return x,0
+  b=FLEX[n][1]
+  for l in k:b*=min(1,l['x'])
+  return x,2*b
+def flexes(Q):  # by legs: slips, missed by one, Standard back, Flex back. Only slips with every leg graded, so both sides count the same ones
+  O=[]
+  for z in(3,4,5):
+    q=[(s,v) for s in Q if s['res'] and len(s['legs'])==z for v in [flex(s)] if v]
+    if q:O.append([z,len(q),sum(v[0]==1 for s,v in q),round(sum(s['ret'] for s,v in q),2),round(sum(v[1] for s,v in q),2)])
+  return O
 # --- injury bump: who gains when a regular sits. Weights fitted on past seasons (NBA 2024-26, NFL 2023-25), checked on the current one.
 # each weight list: same-position work left over, all work left over, what this player did in earlier games without the biggest absentee
 BW={'nba': {'player_points': [0.1018, 0.4317, 0.3913], 'player_rebounds': [0.1186, 0.3784, 0.4301], 'player_assists': [0.1666, 0.3513, 0.4403], 'player_threes': [0.1021, 0.3149, 0.3276]}, 'nfl': {'player_reception_targets': [0.3345, 0.1174, 0.6412], 'player_receptions': [0.3053, 0.149, 0.4687], 'player_reception_yds': [0.3162, 0.0594, 0.3544], 'player_rush_attempts': [0.4663, 0.108, 1.2119], 'player_rush_yds': [0.4976, -0.0522, 1.3286]}}
@@ -689,7 +711,7 @@ def record(sp):
   S=[s for s in SL if s['sport']==sp];D=[s for s in S if s['res']]
   SW9=[s for s in D if 9<=s['size']<100];H9=[s for s in D if 100<s['size']<200];M9=[s for s in D if s['size']>200];hl=list({(s['date'],l['pid'],l['mk'],l['l']):(l['r']=='won',l['f']) for s in H9 for l in s['legs'] if l.get('r') in('won','lost')}.values());sl=list({(s['date'],l['pid'],l['mk'],l['l']):(l['r']=='won',l['f']) for s in SW9 for l in s['legs'] if l.get('r') in('won','lost')}.values())  # a leg counts once even when it is in all three
   sme=rec((w,q) for r,w,q in Z if str(r.get('sm',''))[:1]=='1')
-  return dict(n=len(X),sme=sme,clv=beat(sp),hot=dict(legs=rec(hl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in H9 if s['size']==100+z]] if q]),mix=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in M9 if s['size']==200+z]] if q],swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1])+([['Anytime TD']+rec(TDS)] if TDS else []),edges=[['Price + Hot']+pv(lambda v,h:v>=.93 and h>=.6),['Best price']+pv(lambda v,h:v>=.96),['Hot but pricey']+pv(lambda v,h:v<.9 and h>=.6),['Fits the game script']+rec((w,q) for r,w,q in X if str(r.get('gs',''))[:1]=='1' and float(r['books'] or 0)>=3),['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
+  return dict(n=len(X),sme=sme,fx=[flexes([s for s in D if s['size']<9]),flexes([s for s in D if s['size']>=9])],clv=beat(sp),hot=dict(legs=rec(hl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in H9 if s['size']==100+z]] if q]),mix=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in M9 if s['size']==200+z]] if q],swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1])+([['Anytime TD']+rec(TDS)] if TDS else []),edges=[['Price + Hot']+pv(lambda v,h:v>=.93 and h>=.6),['Best price']+pv(lambda v,h:v>=.96),['Hot but pricey']+pv(lambda v,h:v<.9 and h>=.6),['Fits the game script']+rec((w,q) for r,w,q in X if str(r.get('gs',''))[:1]=='1' and float(r['books'] or 0)>=3),['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
    sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in D if s['size']==z]]],
    slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(S,key=lambda s:(s['date'],s['size']),reverse=True)[:36]])
 DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],rec=record(sp)) for sp in rows})
