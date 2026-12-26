@@ -871,7 +871,8 @@ for r in LOG:
   if r['date']!=TODAY or m not in ['player_'+x for x in LVM[sp]]:continue
   try:
     A_,B_=STAT.get((sp,m,r['pid']),{}),STAT.get((sp,m+'@h1',r['pid']),{});D_=[z for z in sorted(played(sp,r['pid'],m+'@h1')) if z<TODAY][-10:] if B_ else []
-    LIVE[sp][pk_(r['player'])+'|'+m]=dict(p=r['player'],t=r['team'],l=float(r['line']),v=[round(A_.get(z,0)-B_.get(z,0)) for z in D_],w='ru' if sp=='nfl' and m in RUNS and r['rank']!='' and float(r['rank'])>=25 else 'cu' if str(r.get('cu',''))[:1]=='1' else '')
+    G_=[z for z in sorted(played(sp,r['pid'],m)) if z<TODAY][-10:]
+    LIVE[sp][pk_(r['player'])+'|'+m]=dict(g=[round(A_.get(z,0)) for z in G_],o=r['opp'],k=int(float(r['rank'])) if r['rank']!='' else None,s=r.get('pos',''),p=r['player'],t=r['team'],l=float(r['line']),v=[round(A_.get(z,0)-B_.get(z,0)) for z in D_],w='ru' if sp=='nfl' and m in RUNS and r['rank']!='' and float(r['rank'])>=25 else 'cu' if str(r.get('cu',''))[:1]=='1' else '')
   except Exception as e:print('WARNING: live notes skipped one line:',type(e).__name__)
 DATA=dict(lv=LIVE,lg=LVG,asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],rec=record(sp)) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
