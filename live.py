@@ -43,8 +43,8 @@ def pace(on,G,left,now,reset=None):  # seconds between pulls: 2.5 to 15 minutes,
   except (TypeError,ValueError):reset=0
   if not now<reset<now+90000:reset=(now//86400+1)*86400  # PropLine resets at midnight UTC, 6 or 7 PM Central
   ct=datetime.now(ZoneInfo('America/Chicago'));boards=sum(9<=(ct.hour+h)%24<=21 for h in range(1,int((reset-now)/3600)+2))  # hourly boards still to come before the reset
-  spare=left-35*boards;end=min(reset,max(g['t']+LAST[g['s']]*40 for g in G.values()))  # games really end near two thirds of LAST
-  w=(2*len(on)+len({g['s'] for g in on}))*max(900,end-now)/max(spare,.1)
+  spare=left-25*boards;end=min(reset,max(g['t']+LAST[g['s']]*40 for g in G.values()))  # games really end near two thirds of LAST
+  N=collections.Counter(g['s'] for g in on);w=sum((n+1 if n>1 else 2)+1 for n in N.values())*max(900,end-now)/max(spare,.1)
   return None if spare<=0 or w>1500 else min(900,max(150,w))
 def key(x):  # same as pk() on the page
   x=re.sub(r' \([A-Z]+\)$','',x or '');x=unicodedata.normalize('NFKD',x).encode('ascii','ignore').decode().lower();return re.sub('[^a-z]','',re.sub(r' (jr|sr|ii|iii|iv|v)\.?$','',x))
@@ -95,11 +95,15 @@ def main():
         s=dict(st=x.get('status') or '',per=str(x.get('period') or ''),ck=str(x.get('clock') or ''),a=x.get('away_score'),h=x.get('home_score'))
         if s!=state.get(i):state[i]=s;change=True
         if s['st']=='final':over.add(i)
-    on=[g for g in on if g['id'] not in over]
+    on=[g for g in on if g['id'] not in over];bulk={}
     for g in on:
       s=state.get(g['id'],{});half='halftime' in s.get('per','').lower();gap=110 if half else 180 if not state and inhalf(g) else wait
       if gap is None or now-pulled.get(g['id'],0)<gap:continue
-      pulled[g['id']]=now;d=api(f"/sports/{KEYOF[g['s']]}/events/{g['id']}/odds",ok404=True,markets=MK[g['s']],bookmakers=BOOKS)
+      pulled[g['id']]=now;d=None
+      if sum(x['s']==g['s'] for x in on)>1:  # two or more games on: one request brings them all
+        if g['s'] not in bulk:bulk[g['s']]={str(x.get('id')):x for x in api(f"/sports/{KEYOF[g['s']]}/odds",ok404=True,markets=MK[g['s']],bookmakers=BOOKS) or []}
+        d=bulk[g['s']].get(g['id'])
+      if not d or not d.get('bookmakers'):d=api(f"/sports/{KEYOF[g['s']]}/events/{g['id']}/odds",ok404=True,markets=MK[g['s']],bookmakers=BOOKS)
       if d and d.get('bookmakers'):B=trim(d);was=lines.get(g['id']);lines[g['id']]=dict(at=stamp(time.time()),bookmakers=B,good=good(B),prev=was['good'] if was else [],has=sofar(g));change=True;pulls+=1
     if change:publish([dict(s=g['s'],id=g['id'],n=g['n'],a=g['a'],h=g['h'],t=stamp(g['t']),st=state.get(g['id'],{}),half='halftime' in state.get(g['id'],{}).get('per','').lower(),every=round((110 if 'halftime' in state.get(g['id'],{}).get('per','').lower() else wait or 900)/60),lines=lines.get(g['id'])) for g in on])
     time.sleep(TICK)
