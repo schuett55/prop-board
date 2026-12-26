@@ -6,6 +6,13 @@ on:
         description: Pull finished games (two requests a game)
         type: boolean
         default: false
+      close:
+        description: Pull closing prices (one request a game)
+        type: boolean
+        default: false
+      only:
+        description: Only these sports
+        default: ""
       floor:
         description: Leave at least this many requests
         default: "1200"
@@ -40,9 +47,10 @@ jobs:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
           FLOOR: ${{ inputs.floor }}
-        run: python sports.py ${{ inputs.pull && 'pull' || '' }}
+          ONLY: ${{ inputs.only }}
+        run: python sports.py ${{ inputs.pull && 'pull' || '' }} ${{ inputs.close && 'close' || '' }}
       - name: Keep it
-        if: ${{ inputs.pull }}
+        if: ${{ inputs.pull || inputs.close }}
         run: |
           rm -rf /tmp/h && mkdir /tmp/h && cp research/sports.json /tmp/h/
           cd /tmp/h
