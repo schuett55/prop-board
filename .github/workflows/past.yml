@@ -5,6 +5,10 @@ on:
       timezone: "America/Chicago"
   workflow_dispatch:
     inputs:
+      score_only:
+        description: Score what is saved, pull nothing
+        type: boolean
+        default: false
       floor:
         description: Leave at least this many requests
         default: "400"
@@ -35,12 +39,14 @@ jobs:
             echo "Nothing saved yet, starting fresh."
           fi
       - name: Pull games
+        if: ${{ !inputs.score_only }}
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
           FLOOR: ${{ inputs.floor || '400' }}
         run: python past.py
       - name: Keep it
+        if: ${{ !inputs.score_only }}
         run: |
           rm -rf /tmp/h && mkdir /tmp/h && cp past/past.json /tmp/h/
           cd /tmp/h
@@ -48,3 +54,8 @@ jobs:
           git config user.name "board" && git config user.email "board@users.noreply.github.com"
           git add past.json && git commit -qm "Saved finished games"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" past
+      - name: Score the rules
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+        run: python study.py
