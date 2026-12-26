@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       catch_only:
-        description: Only the small names 1st quarter catch test, pull nothing
+        description: Only the small names and mixed rules tests, pull nothing
         type: boolean
         default: false
       floor:
@@ -98,4 +98,4 @@ jobs:
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-        run: python catch.py
+        run: python catch.py && python mix.py
