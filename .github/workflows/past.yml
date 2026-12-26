@@ -1,0 +1,50 @@
+name: Pull finished games for testing
+on:
+  schedule:
+    - cron: "14 18 26,27,28 12 *"
+      timezone: "America/Chicago"
+  workflow_dispatch:
+    inputs:
+      floor:
+        description: Leave at least this many requests
+        default: "400"
+permissions:
+  contents: write
+concurrency:
+  group: past
+  cancel-in-progress: false
+jobs:
+  past:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pandas pyarrow cryptography numpy
+      - name: Load what was saved
+        run: |
+          if git ls-remote --exit-code origin refs/heads/past >/dev/null; then
+            git fetch -q --depth 1 origin past
+            mkdir -p past
+            git show FETCH_HEAD:past.json > past/past.json
+          else
+            code=$?
+            if [ "$code" != "2" ]; then exit 1; fi
+            echo "Nothing saved yet, starting fresh."
+          fi
+      - name: Pull games
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          FLOOR: ${{ inputs.floor || '400' }}
+        run: python past.py
+      - name: Keep it
+        run: |
+          rm -rf /tmp/h && mkdir /tmp/h && cp past/past.json /tmp/h/
+          cd /tmp/h
+          git init -q -b past
+          git config user.name "board" && git config user.email "board@users.noreply.github.com"
+          git add past.json && git commit -qm "Saved finished games"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" past
