@@ -458,6 +458,28 @@ for sp in rows:
     o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'])==(day,sp,SWSZ[z])),None)
     if o is None:SL.append(n)
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
+# --- Price + Hot: near a fair price AND over in 6+ of his last 10. The owner's idea after his son's Dec 25, 2026 ticket. A test: Record decides if it beats Best slips.
+HOT={};HOTP=lambda r:sum(v>r['l'] for v in r['lg'])/len(r['lg']) if len(r['lg'])>=8 else 0
+def hotslip(P,z):
+  ng=len({r['g'] for r in P}) or 1
+  for cap in range(-(-z//ng),z+1):
+    L=[]
+    for r in P:
+      if len(L)<z and all(q['p']!=r['p'] for q in L) and not any(tied(q,r) for q in L) and not (len(L)==z-1 and len({q['t'] for q in L+[r]})<2) and sum(q['g']==r['g'] for q in L)<cap and sum(q['m']==r['m'] for q in L)<2:L.append(r)
+    if len(L)==z:return L
+for sp in rows:
+  G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None);HOT[sp]={}
+  Q=sorted((r for r in rows[sp] if r['n']>=3 and r['om'] and not r.get('q') and not r.get('z') and not r.get('td') and not r.get('tm') and not windy(r,G) and HOTP(r)>=.6 and f(r,'o')*r['om']/BE>=.93),key=lambda r:-(f(r,'o')*r['om']/BE+.15*HOTP(r)))
+  for k in ['']+sorted({r['g'] for r in Q}):
+    P=[r for r in Q if (r['g']==k if k else r['d']==day)];v={z:L for z in(3,4,5) for L in [hotslip(P,z)] if L}
+    if v:HOT[sp][k]={z:[[r['p'],r['m'],r['l'],r['d']] for r in L] for z,L in v.items()}
+    for z,L in (v.items() if not k else ()):
+      pr=1;pay=BASE[z]
+      for r in L:pr*=r['f'];pay*=r['om']
+      n=dict(date=day,sport=sp,size=100+z,prob=round(pr,4),pay=round(pay,2),t0=min(G[r['g']]['t'] for r in L),legs=[dict(p=r['p'],pid=r['pid'],t=r['t'],m=r['m'],mk=r['mk'],l=r['l'],s='o',x=r['om'],f=r['f']) for r in L],res='',ret=0)
+      o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'])==(day,sp,100+z)),None)
+      if o is None:SL.append(n)
+      elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
 # --- did we beat the line: the sportsbooks' chance when a pick first showed up, next to the last check before its game, at the same number
 # Wins take months to mean much. Prices moving our way show sooner whether the picks are good. 'all' is every line with 3+ books, to compare with.
 CLV=rd('log/clv.json',[]);NW=NOW.timestamp();ROW={};START={};MAIN={}
@@ -479,14 +501,14 @@ def track(sp,d,kind,p,pid,mk,l,f0,x,b):
   f_=nowat(sp,pid,key(p),mk,l,b);f0=f0 if f_ is None else f_;SEEN_.add(c);CLV.append(dict(d=d,s=sp,k=kind,n=key(p),pid=pid,mk=mk,l=l,f0=f0,f1=f0,x=x,b=b,t=t,c=1,mv=0))
 for s in SL:
   if not s['res'] and pd.Timestamp(s['t0'])>NOW:
-    for l in s['legs']:track(s['sport'],s['date'],'long' if s['size']>=9 else 'best',l['p'],l['pid'],l['mk'],l['l'],l['f'],l['x'],3)
+    for l in s['legs']:track(s['sport'],s['date'],'hot' if s['size']>100 else 'long' if s['size']>=9 else 'best',l['p'],l['pid'],l['mk'],l['l'],l['f'],l['x'],3)
 for sp in rows:
   for r in rows[sp]:
     if r.get('sm'):track(sp,r['d'],'early',r['p'],r['pid'],r['mk'],r['l'],r['f'],r['om'],r['n'])
     if r['n']>=3 and r['om'] and not r.get('tm') and not r.get('q'):track(sp,r['d'],'all',r['p'],r['pid'],r['mk'],r['l'],r['f'],r['om'],r['n'])
 def beat(sp):  # [kind, picks, moved our way, moved against, average change in points]. Needs at least two checks before the game.
   O=[]
-  for k in('best','long','early','all'):
+  for k in('best','hot','long','early','all'):
     E=[e for e in CLV if e['s']==sp and e['k']==k and e['t']<=NW and e['c']>1]
     if not E:continue
     ch=[e['f1']-e['f0'] if e['f1'] is not None else None for e in E];up=sum(e['mv']>0 if c is None else c>=.0095 for e,c in zip(E,ch));dn=sum(e['mv']<0 if c is None else c<=-.0095 for e,c in zip(E,ch));C=[c for c in ch if c is not None]
@@ -533,14 +555,15 @@ def record(sp):
     FR+=[(x['w'] and y['w'],both(x['f'],y['f'],k),x['f']*y['f']) for x,y,k in fit(sp,Q) if k>0]
   fr=[len(FR)]+[round(100*sum(z[i] for z in FR)/len(FR)) for i in(0,1,2)] if FR else [0,0,0,0]
   hh=lambda lo,hi:rec((w,q) for r,w,q in X if r['hit10']!='' and lo<=float(r['hit10'])<=hi);rk=lambda c:rec((w,q) for r,w,q in X if r['rank']!='' and c(int(float(r['rank']))))
+  pv=lambda c:rec((w,q) for r,w,q in X if r['om']!='' and r['hit10']!='' and float(r['books'] or 0)>=3 and c(q*float(r['om'])/BE,float(r['hit10'])))
   mv=lambda s:rec((w,q) for r,w,q in X if (float(r['line'])-float(r['line0']))*s>0);top=30 if sp=='nba' else 32
   S=[s for s in SL if s['sport']==sp];D=[s for s in S if s['res']]
-  SW9=[s for s in D if s['size']>=9];sl=list({(s['date'],l['pid'],l['mk'],l['l']):(l['r']=='won',l['f']) for s in SW9 for l in s['legs'] if l.get('r') in('won','lost')}.values())  # a leg counts once even when it is in all three
+  SW9=[s for s in D if 9<=s['size']<100];H9=[s for s in D if s['size']>100];hl=list({(s['date'],l['pid'],l['mk'],l['l']):(l['r']=='won',l['f']) for s in H9 for l in s['legs'] if l.get('r') in('won','lost')}.values());sl=list({(s['date'],l['pid'],l['mk'],l['l']):(l['r']=='won',l['f']) for s in SW9 for l in s['legs'] if l.get('r') in('won','lost')}.values())  # a leg counts once even when it is in all three
   sme=rec((w,q) for r,w,q in Z if str(r.get('sm',''))[:1]=='1')
-  return dict(n=len(X),sme=sme,clv=beat(sp),swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1])+([['Anytime TD']+rec(TDS)] if TDS else []),edges=[['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
+  return dict(n=len(X),sme=sme,clv=beat(sp),hot=dict(legs=rec(hl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in H9 if s['size']==100+z]] if q]),swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1])+([['Anytime TD']+rec(TDS)] if TDS else []),edges=[['Price + Hot']+pv(lambda v,h:v>=.93 and h>=.6),['Best price']+pv(lambda v,h:v>=.96),['Hot but pricey']+pv(lambda v,h:v<.9 and h>=.6),['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
    sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in D if s['size']==z]]],
-   slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(S,key=lambda s:(s['date'],s['size']),reverse=True)[:18]])
-DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],rec=record(sp)) for sp in rows})
+   slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(S,key=lambda s:(s['date'],s['size']),reverse=True)[:24]])
+DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],rec=record(sp)) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
 json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));json.dump(CLV,open(W+'/log/clv.json','w'),separators=(',',':'))
 cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','sm','pos','res'];by=collections.defaultdict(list)
