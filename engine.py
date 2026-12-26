@@ -509,8 +509,12 @@ for c,r in best.items():
   if float(o['line0'])!=r['l']:r['mv']=float(o['line0'])
 # --- pick slips (same rules as the page)
 f=lambda r,s:r['f'] if s=='o' else 1-r['f'];mu=lambda r,s:(r['om'] if s=='o' else r['um']) or 0
+# Matchup nudge, Dec 25, 2026: +1 softest defense for this bet and position, -1 toughest. Worth 2 points of chance at most (.037 of value), a third of what 51 games of closing lines showed. Same number in score() in index.html.
+def ease(r):
+  n=30 if r['mk'] in LAB['nba'] and r['mk'] not in LAB['nfl'] else 32 if r['mk'] in LAB['nfl'] and r['mk'] not in LAB['nba'] else 30 if any(r is x for x in rows['nba']) else 32
+  return 0 if not r['rk'] or r.get('tm') else (n+1-2*r['rk'])/(n-1)
 def sc(r):
-  h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;return f(r,'o')*mu(r,'o')/BE*(GCUT if r.get('tm') else 1)+.04*(h-.5)
+  h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;return f(r,'o')*mu(r,'o')/BE*(GCUT if r.get('tm') else 1)+.04*(h-.5)+.037*ease(r)
 def windy(r,G):return bool(r.get('wx'))
 def tied(a,b):  # a passer with his own team's catcher: Underdog cut this by 30% in the owner's Dec 25, 2026 test
   P,C=re.compile('pass (y|a|t)|completion',re.I),re.compile('recepti|receiving|targets|anytime',re.I);return a['t']==b['t'] and a['g']==b['g'] and bool(P.search(a['m']) and C.search(b['m']) or P.search(b['m']) and C.search(a['m']))
