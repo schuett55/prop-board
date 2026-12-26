@@ -1,0 +1,34 @@
+name: Update the page only
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: board
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keep the lines, swap the page
+        run: python3 page.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: first
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before a second try
+        if: steps.first.outcome == 'failure'
+        run: sleep 25
+      - id: second
+        if: steps.first.outcome == 'failure'
+        uses: actions/deploy-pages@v4
