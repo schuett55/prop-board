@@ -358,7 +358,7 @@ function liveRows(d,sp,now){const U=[],B={};let ua=null;for(const b of d.bookmak
   for(const m of b.markets){if(m.suspended_at||m.period||!LMK[sp][m.key])continue;const G={};for(const o of m.outcomes)if((o.name=='Over'||o.name=='Under')&&o.point!=null)(G[pk(o.description)+'|'+m.key+'|'+o.point]??={})[o.name]=o;
    for(const k in G){const x=G[k];if(ud){const o=x.Over||x.Under;U.push({k,p:o.description.replace(/ \([A-Z]+\)$/,''),t:o.player_team||'',m:LMK[sp][m.key],l:o.point,om:x.Over?.payout_multiplier||0,um:x.Under?.payout_multiplier||0})}
     else if(x.Over&&x.Under){const u=imp(x.Over.price),v=imp(x.Under.price);if(u+v>=1&&u+v<1.2)(B[k]??=[]).push(u/(u+v))}}}}
- return{ua,all:U.length,rest:U.filter(r=>!(B[r.k]&&B[r.k].length>2)),rows:U.filter(r=>B[r.k]&&B[r.k].length>2).map(r=>({...r,f:med(B[r.k]),n:B[r.k].length,g:'live'}))}}
+ return{ua,all:U.length,rest:U.filter(r=>!(B[r.k]&&B[r.k].length>2)),rows:U.filter(r=>B[r.k]&&B[r.k].length>2).map(r=>({...r,f:med(B[r.k]),n:B[r.k].length,g:'live',id:'live|'+sp+'|'+r.k}))}}
 const lside=d=>S.ov?(d.om?'o':''):val(d,'o')>=val(d,'u')?'o':'u';
 const jump=x=>val(x.d,x.s)>=1&&!x.d.held.includes(x.s); // beats fair, but was not there one pull ago: most likely one side is behind
 // "has 4, needs 2 more", from the live box score. It can trail the game by a minute or two.
