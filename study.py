@@ -126,7 +126,8 @@ print('\n11 NEW IDEAS (each is the OVER unless it says under). HOLDS as below')
 PB=pd.read_parquet(f'{CDIR}/pbp{NFLY}.parquet') if os.path.exists(f'{CDIR}/pbp{NFLY}.parquet') else None
 WXD={}
 if PB is not None:
-  for (gd,h),q in PB.groupby([PB.game_date.astype(str).str[:10],'home_team']):WXD[gd,h]=(q.wind.dropna().iloc[0] if 'wind' in q and len(q.wind.dropna()) else None,q.temp.dropna().iloc[0] if 'temp' in q and len(q.temp.dropna()) else None,str(q.roof.iloc[0]) if 'roof' in q else '')
+  for (gd,h),q in PB.groupby([PB.game_date.astype(str).str[:10],'home_team']):
+    t_=next((str(z) for z in q.weather.dropna()),'');rf=next((str(z) for z in q.roof.dropna()),'');w_,c_=re.search(r'Wind:[^0-9]*(\d+)',t_),re.search(r'Temp:\s*(-?\d+)',t_);out_=rf in('outdoors','open');WXD[gd,h]=(int(w_[1]) if w_ and out_ else None,int(c_[1]) if c_ and out_ else None,rf,bool(re.search('rain|snow|shower',t_,re.I)) and out_)
 SPR={}
 for gid,g in S['g'].items():
   A,H=[TM.get(g[x].split()[-1]) for x in('a','h')];sp_,to_=collections.defaultdict(list),collections.defaultdict(list)
@@ -187,4 +188,31 @@ for sh in(.1,.2):
     for Q in W.values():
       p=[(wt(r,hw),r) for r in Q]+[(wt(r,hw,-1),dict(r,f=1-r['f'],y=1-r['y'])) for r in Q if r['mk'] in RUN and r['mt']<0];T_+=[r for _,r in sorted(p,key=lambda x:-x[0])[:max(1,int(sh*len(Q)))]]
     show(f'top {100*sh:.0f}%, hot nudge {hw}',T_)
+print('\n13 THE BEST OF THOSE WITHOUT THE TOUGH RUN DEFENSE BETS, as UNDERS (one bet per player on the last line of each)')
+one=lambda Q:list({(r['g'],r['p']):r for r in sorted(Q,key=lambda r:r['mk'])}.values());RU=[r for r in full if r['mk'] in RUSH and not(r['known'] and r['mt']<0)]
+dog=lambda r:r['fav'] is not None and r['fav']<=-3
+J={'rushing, underdog by 3+':[r for r in RU if dog(r)],'  backs':[r for r in RU if dog(r) and r['pos']=='RB'],'  quarterbacks':[r for r in RU if dog(r) and r['pos']=='QB'],'rushing, NOT underdog by 3+':[r for r in RU if not dog(r)],'rushing, road':[r for r in RU if not r['home']],'rushing, road and not underdog':[r for r in RU if not r['home'] and not dog(r)],'rushing, short week':[r for r in RU if r['rest'] and r['rest']<=5],'rushing, total 48+':[r for r in RU if r['tot'] and r['tot']>=48],'rushing, average well over the line':[r for r in RU if r['avg'] and r['avg']>=1.25],'QB rushing, all three':[r for r in RU if r['pos']=='QB'],'QB rush attempts':[r for r in RU if r['pos']=='QB' and r['mk']=='player_rush_attempts'],'QB rush attempts, not underdog':[r for r in RU if r['pos']=='QB' and r['mk']=='player_rush_attempts' and not dog(r)],
+ 'cold receiving yards':[r for r in full if r['mk']=='player_reception_yds' and r['h'] is not None and r['h']<=.3],'cold longest reception':[r for r in full if r['mk']=='player_reception_longest' and r['h'] is not None and r['h']<=.3],'cold receptions':[r for r in full if r['mk']=='player_receptions' and r['h'] is not None and r['h']<=.3],'first game back, catching':[r for r in full if r['mk'] in REC and r['back']],'first game back, everything':[r for r in full if r['back']]}
+for p_ in('RB','WR','TE'):J[f'cold receiving yards, {p_}']=[r for r in J['cold receiving yards'] if r['pos']==p_]
+for n,c in(('4 of 10 or fewer',lambda h:.3<h<=.4),('5 of 10',lambda h:.4<h<.6)):J[f'receiving yards, {n}']=[r for r in full if r['mk']=='player_reception_yds' and r['h'] is not None and c(r['h'])]
+for g_,K_ in(('passing',PASS),('catching',REC),('kicking',{'player_kicking_points','player_field_goals_made'}),('rushing',RUSH)):
+  for n,c in(('wind 15+',lambda w:w[0] is not None and w[0]>=15),('wind 10 to 14',lambda w:w[0] is not None and 10<=w[0]<15),('32 or colder',lambda w:w[1] is not None and w[1]<=32),('rain or snow',lambda w:w[3])):J[f'{g_}, {n}']=[r for r in full if r['mk'] in K_ and r['wx'] and c(r['wx'])]
+for n,Q in J.items():
+  show(n,un(Q))
+  if n in('rushing, underdog by 3+','QB rushing, all three','cold receiving yards','first game back, catching'):show('   one per player',un(one(Q)))
+print('\n14 ADDING THEM TO THE PICKS (near-even lines, three rules on, no hot nudge)')
+cold=lambda r:r['mk']=='player_reception_yds' and r['h'] is not None and r['h']<=.3;ntR=lambda r:r['mk'] in RUSH and r['mt']>=0
+SETS={'three rules only':[],'+ rushing unders for underdogs':[lambda r:ntR(r) and dog(r)],'+ QB rushing unders':[lambda r:ntR(r) and r['pos']=='QB'],'+ cold receiving yards unders':[cold],'+ skip first game back':[],'+ underdogs and cold':[lambda r:ntR(r) and dog(r),cold],'+ all':[lambda r:ntR(r) and (dog(r) or r['pos']=='QB'),cold]}
+for sh in(.1,.2):
+  for n,F in SETS.items():
+    T_=[]
+    for Q in W.values():
+      p=[]
+      for r in Q:
+        t=r['mk'] in RUN and r['mt']<0;x=any(c(r) for c in F)
+        if ('back' in n or n=='+ all') and r['back']:continue
+        p.append((wt(r,0)-(.07 if x else 0),r))
+        if t or x:p.append((wt(r,0,-1)+(.07 if x and not t else 0),dict(r,f=1-r['f'],y=1-r['y'])))
+      T_+=[r for _,r in sorted(p,key=lambda x:-x[0])[:max(1,int(sh*len(Q)))]]
+    show(f'top {100*sh:.0f}%, {n}',T_)
 print('\nHOLDS = same direction in both halves and past the noise overall. With this many lines a few will hold by luck.')
