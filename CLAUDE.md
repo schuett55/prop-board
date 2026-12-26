@@ -42,6 +42,7 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free tools onl
 - Live now shows "Has 4, needs 2 more" from the live box score, which can trail by a minute or two. Lines with fewer than 3 books sit in a folded list with no price check and cannot be added to a slip. No box score entry reads "Nothing yet". Sorts: Best price, Most likely, Closest to hitting (what he needs next to a normal full game, GAME in index.html) and Team that's behind (NFL passing and catching overs, labelled an untested hunch), plus a team menu. Live slips show the pass-under number.
 - PropLine cannot be called from the page (the owner's phone test failed Dec 25, 2026), so the key is never put in the board or the page. Keep it that way.
 - The slip rules exist twice, in `engine.py` (graded slips) and `index.html` (what is shown). Change both together.
+- "Did we beat the line?" (Record tab, beat() in engine.py, log/clv.json): the sportsbooks' chance when a pick first showed up in Best slips, a long shot or Small early lines, next to the last check before its game, at the same number. Under 1 point either way counts as no move. "Every line" is all lines with 3+ books and is the yardstick: picks should beat it. Checks are hourly, so the last one can be an hour before the game. Started Dec 25, 2026. Read it at 100+ picks.
 - Never edit or drop graded results, and never delete the `history` branch.
 - Test a new rule on past games first when the data exists. Keep it only if it beats what the books expected over 500+ graded lines. Change one rule at a time.
 - The injury bump was fitted on past seasons and is shown but does not affect picks yet. The Record tab tracks it.
@@ -49,4 +50,4 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free tools onl
 - Show honest odds. No profit promises. Small stakes.
 
 ## Ideas not built
-Beat-the-close check, Betr and PrizePicks payouts, own projections (last, only if tested). The owner does not want a personal slip log.
+Good price only button, Betr and PrizePicks payouts, own projections (last, only if tested). The owner does not want a personal slip log.

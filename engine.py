@@ -215,6 +215,7 @@ def badwx(lab,line,F):  # why this over is a poor idea in this weather, or ''
 # Early lines (1st quarter and half) can be legs too, two at most. They need an Underdog price, and two reasons when fewer than 3 books price them.
 SMALL=lambda m,l:not re.search('pass|completion|tackle|anytime',m) and l<=(9.5 if 'yds' in m or 'longest' in m or m.startswith('player_points') else 1.5)
 CY={'q1':(.89,.975),'h1':(.92,.98)}  # over .5 receiving yards = a catch that gained. Of players with a catch, this share had a yard or more by then (backs, everyone else). 2021-26, about 28,000 player games
+PRICES=collections.defaultdict(dict)
 SW={'nfl':[],'nba':[]};SWNO={'player_pass_tds','player_pass_interceptions','player_extra_points_made','player_assists','player_solo_tackles','player_turnovers'}
 def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
   if sp=='nfl':SWX=SWNO|{'player_tackles_assists'}
@@ -387,6 +388,9 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     if k in skip:r['z']=1
     if '@' in m and om and SMALL(m,pt) and len(V)>=4 and not r.get('wx') and k not in qs and k not in skip and fr>=.45 and fr*om/BE>=.9:r['sm']=1
     rows[sp].append(r)
+  for src in(ALT,B):
+    for (k,m),v in src.items():
+      for pt,b in v.items():PRICES[(sp,k,m)].setdefault(pt,{}).update(b)
   SW[sp]+=swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs|skip,gn,NEW,BU,inj)
 best={}
 for sp in rows:
@@ -454,6 +458,40 @@ for sp in rows:
     o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'])==(day,sp,SWSZ[z])),None)
     if o is None:SL.append(n)
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
+# --- did we beat the line: the sportsbooks' chance when a pick first showed up, next to the last check before its game, at the same number
+# Wins take months to mean much. Prices moving our way show sooner whether the picks are good. 'all' is every line with 3+ books, to compare with.
+CLV=rd('log/clv.json',[]);NW=NOW.timestamp();ROW={};START={};MAIN={}
+for sp in rows:
+  T_={g['k']:pd.Timestamp(g['t']).timestamp() for g in games[sp]}
+  for r in rows[sp]:ROW[(sp,r['pid'],r['mk'],r['l'])]=r['f'];START[(sp,r['pid'])]=T_[r['g']];MAIN[(sp,r['pid'],r['mk'])]=r['l']
+def nowat(sp,pid,n,mk,l,b):  # the chance at this number right now, read the same way every time
+  f_=ROW.get((sp,pid,mk,l));B_=PRICES.get((sp,n,mk),{}).get(l,{});return f_ if f_ is not None else round(st.median(B_.values()),3) if len(B_)>=min(3,b) else None
+for e in CLV:
+  if e['t']<=NW:continue
+  e['t']=START.get((e['s'],e['pid']),e['t'])
+  c=(e['s'],e['pid'],e['mk'],e['l']);f_=nowat(e['s'],e['pid'],e['n'],e['mk'],e['l'],e['b'])
+  if f_ is not None:e.update(f1=f_,mv=0,c=e['c']+1)
+  elif e['mk'] not in TEAM and c[:3] in MAIN:d_=MAIN[c[:3]]-e['l'];e.update(f1=None,mv=(d_>0)-(d_<0),c=e['c']+1)  # number gone everywhere: go by which way the main line went
+SEEN_={(e['d'],e['s'],e['k'],e['pid'],e['mk'],e['l']) for e in CLV}
+def track(sp,d,kind,p,pid,mk,l,f0,x,b):
+  c=(d,sp,kind,pid,mk,l);t=START.get((sp,pid))
+  if c in SEEN_ or not t or t<=NW:return
+  f_=nowat(sp,pid,key(p),mk,l,b);f0=f0 if f_ is None else f_;SEEN_.add(c);CLV.append(dict(d=d,s=sp,k=kind,n=key(p),pid=pid,mk=mk,l=l,f0=f0,f1=f0,x=x,b=b,t=t,c=1,mv=0))
+for s in SL:
+  if not s['res'] and pd.Timestamp(s['t0'])>NOW:
+    for l in s['legs']:track(s['sport'],s['date'],'long' if s['size']>=9 else 'best',l['p'],l['pid'],l['mk'],l['l'],l['f'],l['x'],3)
+for sp in rows:
+  for r in rows[sp]:
+    if r.get('sm'):track(sp,r['d'],'early',r['p'],r['pid'],r['mk'],r['l'],r['f'],r['om'],r['n'])
+    if r['n']>=3 and r['om'] and not r.get('tm') and not r.get('q'):track(sp,r['d'],'all',r['p'],r['pid'],r['mk'],r['l'],r['f'],r['om'],r['n'])
+def beat(sp):  # [kind, picks, moved our way, moved against, average change in points]. Needs at least two checks before the game.
+  O=[]
+  for k in('best','long','early','all'):
+    E=[e for e in CLV if e['s']==sp and e['k']==k and e['t']<=NW and e['c']>1]
+    if not E:continue
+    ch=[e['f1']-e['f0'] if e['f1'] is not None else None for e in E];up=sum(e['mv']>0 if c is None else c>=.0095 for e,c in zip(E,ch));dn=sum(e['mv']<0 if c is None else c<=-.0095 for e,c in zip(E,ch));C=[c for c in ch if c is not None]
+    O.append([k,len(E),round(100*up/len(E)),round(100*dn/len(E)),round(100*sum(C)/len(C),1) if C else 0])
+  return O
 # --- legs that fit: pairs on one team that hit together more than their separate chances say
 # Tested Dec 2026 on NFL 2021-26 and NBA 2022-27 box scores with stand-in lines, two halves checked apart. Each strength is the lower half's result.
 FIT={'nfl':[('player_pass_yds',{'QB'},'player_reception_yds',{'WR','TE'},1,.22),('player_pass_yds',{'QB'},'player_reception_yds',{'WR','TE'},3,.18),('player_pass_completions',{'QB'},'player_receptions',{'WR','TE'},1,.21),('player_rush_attempts',{'RB'},'player_kicking_points',{'K'},1,.09),('player_pass_yds',{'QB'},'player_receptions',{'RB'},9,.08),('player_pass_yds',{'QB'},'player_kicking_points',{'K'},1,.07),('player_pass_yds',{'QB'},'player_rush_yds',{'RB'},1,-.08)],
@@ -499,12 +537,12 @@ def record(sp):
   S=[s for s in SL if s['sport']==sp];D=[s for s in S if s['res']]
   SW9=[s for s in D if s['size']>=9];sl=list({(s['date'],l['pid'],l['mk'],l['l']):(l['r']=='won',l['f']) for s in SW9 for l in s['legs'] if l.get('r') in('won','lost')}.values())  # a leg counts once even when it is in all three
   sme=rec((w,q) for r,w,q in Z if str(r.get('sm',''))[:1]=='1')
-  return dict(n=len(X),sme=sme,swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1])+([['Anytime TD']+rec(TDS)] if TDS else []),edges=[['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
+  return dict(n=len(X),sme=sme,clv=beat(sp),swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1])+([['Anytime TD']+rec(TDS)] if TDS else []),edges=[['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
    sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in D if s['size']==z]]],
    slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(S,key=lambda s:(s['date'],s['size']),reverse=True)[:18]])
 DATA=dict(asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],rec=record(sp)) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
-json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'))
+json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));json.dump(CLV,open(W+'/log/clv.json','w'),separators=(',',':'))
 cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','sm','pos','res'];by=collections.defaultdict(list)
 for r in LOG:by[r['date'][:7]].append(r)
 for m,R in by.items():pd.DataFrame(R).reindex(columns=cols).fillna('').to_csv(f'{W}/log/lines-{m}.csv',index=False)
