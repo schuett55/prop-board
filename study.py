@@ -50,7 +50,7 @@ for gid,g in S['g'].items():
     C=[(pt,v) for pt,v in N.items() if len(v)>=3]
     if C:
       pt,v=min(C,key=lambda c:abs(st.median(c[1].values())-.5));f=st.median(v.values());rk=rank(mk,w[1],op,date) if base not in('player_1st_td','player_sacks') else None
-      r=dict(g=gid,mk=mk,pos=w[1],l=pt,f=f,y=int(a>pt),late=late,h=sum(z>pt for z in L)/len(L) if len(L)>=5 else None,rk=rk,mt=0 if not rk else 1 if rk<=8 else -1 if rk>=25 else 0,known=bool(rk),n=len(v));(TD if 'td' in base and 'pass' not in base else R).append(r);books.update(v)
+      r=dict(p=pid,d=date,g=gid,mk=mk,pos=w[1],l=pt,f=f,y=int(a>pt),late=late,h=sum(z>pt for z in L)/len(L) if len(L)>=5 else None,rk=rk,mt=0 if not rk else 1 if rk<=8 else -1 if rk>=25 else 0,known=bool(rk),n=len(v));(TD if 'td' in base and 'pass' not in base else R).append(r);books.update(v)
     if len(mn)>=4 and '@' not in mk and 'td' not in mk:  # the book furthest from the rest, once per bet
       best=None
       for b,(pt,q) in mn.items():
@@ -93,4 +93,26 @@ for m in('player_anytime_td','player_1st_td'):
   for lo,hi in((0,.1),(.1,.2),(.2,.35),(.35,.5),(.5,1)):show(f'  said {100*lo:.0f} to {100*hi:.0f}%',[r for r in Z if lo<=r['f']<hi])
   for p in('QB','RB','WR','TE'):show(f'  {p}',[r for r in Z if r['pos']==p])
   for n,t in(('good',1),('tough',-1)):show(f'  {n} matchup',[r for r in Z if r['known'] and r['mt']==t])
+print('\n8 RUNNING BETS AGAINST TOUGH RUN DEFENSES (rush yards, attempts, longest rush), UNDERS')
+RUN=('player_rush_yds','player_rush_attempts','player_rush_longest');fl=lambda Q:[dict(r,f=1-r['f'],y=1-r['y']) for r in Q];Z=[r for r in full if r['mk'] in RUN and r['known']]
+for n,lo,hi in(('toughest 1-4',29,32),('5-8',25,28),('9-12',21,24),('13-20',13,20),('softest 12',1,12)):show(n,fl([r for r in Z if lo<=r['rk']<=hi]))
+TR=[r for r in Z if r['mt']<0]
+for p in('QB','RB','WR'):show('  tough, '+p,fl([r for r in TR if r['pos']==p]))
+for n,c in(('cold',lambda h:h<=.3),('middle',lambda h:.3<h<.6),('hot',lambda h:h>=.6)):show('  tough, '+n,fl([r for r in TR if r['h'] is not None and c(r['h'])]))
+for lo,hi in((0,8),(8,15),(15,40),(40,200)):show(f'  tough, rush yards line {lo} to {hi}',fl([r for r in TR if r['mk']=='player_rush_yds' and lo<=r['l']<hi]))
+seen={};[seen.setdefault((r['g'],r['p']),r) for r in sorted(TR,key=lambda r:RUN.index(r['mk']))];show('one bet per player',fl(list(seen.values())))
+print('\n9 OLD AND NEW PICK RULES, best legs of each week (one per player, no two of one kind over 2, one per game)')
+OKB={'player_pass_tds','player_pass_interceptions'}
+def ez(r):return 0 if not r['rk'] else (33-2*r['rk'])/31
+def old(r):e=ez(r);return .04*((r['h'] if r['h'] is not None else .5)-.5)+.037*(min(0,e) if r['pos']=='RB' else e)
+def new(r):e=min(0,ez(r));return .04*((r['h'] if r['h'] is not None else .5)-.5)+.037*e-(.11 if r['mk'] in RUN and r['mt']<0 else 0)
+def pick(P,z):
+  L=[]
+  for v,r in sorted(P,key=lambda x:-x[0]):
+    if len(L)<z and all(q['p']!=r['p'] and q['g']!=r['g'] for q in L) and sum(q['mk']==r['mk'] for q in L)<2:L.append(r)
+  return L
+W=collections.defaultdict(list);[W[r['d']].append(r) for r in full if r['known']]
+for z in(3,5,8):
+  for n,fn in(('old rules, overs',lambda Q:[(r['f']/.5373+old(r),r) for r in Q]),('new rules, overs',lambda Q:[(r['f']/.5373+new(r),r) for r in Q]),('new rules, plus running unders',lambda Q:[(r['f']/.5373+new(r),r) for r in Q]+[((1-r['f'])/.5373+.11,dict(r,f=1-r['f'],y=1-r['y'])) for r in Q if r['mk'] in RUN and r['mt']<0])):
+    show(f'{n}, best {z} a day',[r for Q in W.values() for r in pick(fn(Q),z)])
 print('\nHOLDS = same direction in both halves and past the noise overall. With this many lines a few will hold by luck.')
