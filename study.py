@@ -215,4 +215,19 @@ for sh in(.1,.2):
         if t or x:p.append((wt(r,0,-1)+(.07 if x and not t else 0),dict(r,f=1-r['f'],y=1-r['y'])))
       T_+=[r for _,r in sorted(p,key=lambda x:-x[0])[:max(1,int(sh*len(Q)))]]
     show(f'top {100*sh:.0f}%, {n}',T_)
+print('\n15 EVERY OTHER BET THROUGH THE SAME SITUATIONS (overs)')
+OTH={'kicking':{'player_kicking_points','player_field_goals_made','player_extra_points_made'},'tackles':{'player_tackles_assists','player_solo_tackles','player_assists'},'solo tackles':{'player_solo_tackles'},'tackles + assists':{'player_tackles_assists'},'interceptions thrown':{'player_pass_interceptions'},'pass TDs':{'player_pass_tds'},'rush + rec yards':{'player_rush_reception_yds'},'pass + rush yards':{'player_pass_rush_yds'},'longest completion':{'player_longest_completion'}}
+SIT=(('all',lambda r:True),('favored by 3+',lambda r:r['fav'] is not None and r['fav']>=3),('underdog by 3+',lambda r:r['fav'] is not None and r['fav']<=-3),('total 48+',lambda r:r['tot'] and r['tot']>=48),('total under 42',lambda r:r['tot'] and r['tot']<42),('at home',lambda r:r['home']),('on the road',lambda r:not r['home']),('dome',lambda r:r['wx'] and r['wx'][2] in('dome','closed')),('good matchup',lambda r:r['known'] and r['mt']>0),('tough matchup',lambda r:r['known'] and r['mt']<0),('hot 6+ of 10',lambda r:(r['h'] or 0)>=.6),('cold 0 to 3',lambda r:r['h'] is not None and r['h']<=.3),('average well over the line',lambda r:r['avg'] and r['avg']>=1.25),('average well under the line',lambda r:r['avg'] and r['avg']<=.8),('went over last game',lambda r:r['last'] is True),('short week',lambda r:r['rest'] and r['rest']<=5),('lower line than usual, 1 or less',lambda r:r['l']<=1))
+c15=0;I=[]
+for g_,K_ in OTH.items():
+  Q=[r for r in full if r['mk'] in K_]
+  for n,c in SIT:
+    q=[r for r in Q if c(r)];I.append((n,q))
+    if len(q)>=40:c15+=1;show(f'{g_}, {n}',q,20)
+print('looked at',c15,', luck would hold about',round(st.mean(shuf() for _ in range(40)),1))
+print('\n16 ANYTIME TOUCHDOWNS through the same situations')
+for r in TD:
+  P_=PLAY['nfl',r['p']];x=P_[r['d']];A,H,sp_,to_=SPR[r['g']];tm=x[3];r['home']=tm==H;r['fav']=None if sp_ is None else (-sp_ if tm==H else sp_);r['tot']=to_;r['imp']=None if to_ is None or r['fav'] is None else (to_+r['fav'])/2
+Z=[r for r in TD if r['mk']=='player_anytime_td']
+for n,c in(('team expected 26+',lambda r:r['imp'] and r['imp']>=26),('team expected 20 to 26',lambda r:r['imp'] and 20<=r['imp']<26),('team expected under 20',lambda r:r['imp'] and r['imp']<20),('scored in 5+ of 10',lambda r:(r['h'] or 0)>=.5),('scored in 1 or fewer',lambda r:r['h'] is not None and r['h']<=.1),('running back favored by 3+',lambda r:r['pos']=='RB' and r['fav'] is not None and r['fav']>=3),('running back underdog 3+',lambda r:r['pos']=='RB' and r['fav'] is not None and r['fav']<=-3),('said 35%+, team expected 24+',lambda r:r['f']>=.35 and r['imp'] and r['imp']>=24),('said 35%+, team expected under 24',lambda r:r['f']>=.35 and r['imp'] and r['imp']<24),('quarterback',lambda r:r['pos']=='QB')):show(n,[r for r in Z if c(r)])
 print('\nHOLDS = same direction in both halves and past the noise overall. With this many lines a few will hold by luck.')
