@@ -25,6 +25,8 @@ def moved(sp,m,pt,N,have):  # N: number -> {book: chance}. Each book not in have
         if b not in have and .03<q<.97 and (b not in C or (d,abs(q-.5))<C[b][0]):C[b]=((d,abs(q-.5)),l,q)
   return {b:1/(1+math.exp(k*(lt(pt)-lt(l))-math.log(q/(1-q)))) for b,(_,l,q) in C.items()}
 
+RU={'player_rush_yds','player_rush_attempts','player_rush_longest'}
+skip=lambda r:(r['mk'] in RU and r['mt']<0) or (r['mk']=='player_reception_yds' and r['hh'] is not None and r['hh']<=.3)
 VL=[]
 for r in O:
   if early(r) or 'td' in r['mk'] or 'sacks' in r['mk']:continue
@@ -33,7 +35,7 @@ for r in O:
   h=dict(N.get(r['l'],{}));h.update(moved('nfl',r['mk'],r['l'],N,h))
   if len(h)<3:continue
   F_=st.median(h.values());v=F_*r['dec']*BEV
-  if skip(r) and r['mk']!='player_rush_attempts':v-=.07
+  if skip(r):v-=.07
   VL.append(dict(r,F=F_,v=v))
 print('Full game overs with 3+ books',len(VL))
 print('\nBY PRICE, what the books say it is worth');
