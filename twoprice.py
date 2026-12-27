@@ -20,6 +20,8 @@ for x in X:
     if pr is None or not mu_ or not .3<mu_<6:continue
     a,b=ip(pr),ip((o,u)[1-i]) if two_ else None;own=a/(a+b) if two_ else a*.93;L=x['L'];q=BQ.get((x['g'],x['p'],mk,sd,l))
     Z.append(dict(g=x['g'],b='underdog',p=x['p'],mk=mk,d=x['d'],s=sd,dec=1.87*mu_,page=dec(pr),own=own,f=own,bk=q['f'] if q else None,n=q['n'] if q else 0,y=int((x['a']>l)==(sd=='o')),l=l,m=mu_,hh=sum(z>l for z in L)/len(L) if len(L)>=5 else None,pos=x['pos'],t=PLAY['nfl',x['p']][x['d']][3],rk=x['rk'],ru=mk in RU and bool(x['rk']) and x['rk']>=25,two=two_,cu=False))
+if not Z:
+  c=collections.Counter(b for g in S['g'].values() for b,*_ in g['r']);print('DIAG books in the closing file',c.most_common(40));n=[g for i,g in S['g'].items() if any(r[0]=='underdog' for r in g['r'])];print('DIAG games with underdog',len(n),'of',len(S['g']),'dates',sorted(g['t'][:10] for g in n)[:1],sorted(g['t'][:10] for g in n)[-1:]);print('DIAG kinds of price',collections.Counter((type(r[4]).__name__,type(r[5]).__name__,round(r[4],2) if r[4] is not None else None) for g in n for r in g['r'] if r[0]=='underdog').most_common(12));print('DIAG history games',len(U),'in closing file',sum(i in S['g'] for i in U),'with underdog',sum(any(r[0]=='underdog' for r in S['g'][i]['r']) for i in U if i in S['g']),'have',have,'miss',miss);sys.exit()
 dd=sorted({(r['d'],r['g']) for r in Z});MID=dd[len(dd)//2][0]
 for r in Z:prep(r);r['cu']=r['cold'] and any(z>r['l'] for z in [v for v in []]) ;r['w']=r['own']*r['dec'];r['bw']=r['bk']*r['dec'] if r['bk'] else None
 for r in Z:
