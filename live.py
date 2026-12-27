@@ -106,7 +106,7 @@ def note(L,state,more,lines,first=False):  # title, words and link for the games
   P=sorted(x for g in L for x in picks(g,state[g['id']],lines.get(g['id'])))[:2];tip=' Close: '+'; '.join(x[2] for x in P)+'.' if P else ''
   if len(L)>1:return f"{len(L)} {'' if first else 'more '}games at the half",'; '.join(score(g,state[g['id']]) for g in L)+'.'+(f" {more} more {'is' if more==1 else 'are'} close behind." if more else '')+tip,'./?go=half&s=nfl'
   g=L[0];s=state[g['id']];m=int(s['h'])-int(s['a']);t=g['a'] if m>0 else g['h']
-  return 'Halftime: '+score(g,s),('All tied up.' if not m else f"The {t} are behind, so expect {'more' if abs(m)>=7 else 'a few more'} throws.")+(tip or ' Tap for the write-up.'),f"./?go=half&s=nfl&g={g['id']}"
+  return 'Halftime: '+score(g,s),('All tied up.' if not m else f"The {t} are down {abs(m)}. Teams in that spot throw more about {'7 times in 10' if abs(m)>=14 else '2 times in 3'}." if abs(m)>=7 else "Still close, so no strong lean.")+(tip or ' Tap for the write-up.'),f"./?go=half&s=nfl&g={g['id']}"
 def halves(G,state,BZ,now,lines={}):  # what to send now. BZ: ids already told, plus when each waiting game got there
   out=[];per=lambda g:state.get(g['id'],{}).get('per','').lower();at=lambda g:'halftime' in per(g);past=lambda g:at(g) or per(g)[:2] in('q3','q4','ot') or state.get(g['id'],{}).get('st')=='final'
   F=sorted((g for g in G.values() if g['s']=='nfl'),key=lambda g:g['t'])
