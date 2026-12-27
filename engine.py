@@ -741,9 +741,12 @@ def hotslip(P,z):
     if len(L)==z:return L
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None);HOT[sp]={}
-  Q=sorted((r for r in rows[sp] if r['n']>=3 and r['om'] and not r.get('q') and not r.get('z') and not r.get('td') and not r.get('tm') and not windy(r,G) and not r.get('ru') and not r.get('tp') and HOTP(r)>=.6 and f(r,'o')*r['om']/BE>=.93),key=lambda r:-(f(r,'o')*r['om']/BE+.15*HOTP(r)))
+  HQ=lambda a,b:sorted((r for r in rows[sp] if r['n']>=3 and r['om'] and not r.get('q') and not r.get('z') and not r.get('td') and not r.get('tm') and not windy(r,G) and not r.get('ru') and not r.get('tp') and HOTP(r)>=a and f(r,'o')*r['om']/BE>=b),key=lambda r:-(f(r,'o')*r['om']/BE+.15*HOTP(r)))
+  Q=HQ(.6,.93)
+  Q2=[r for a,b in((.5,.9),(.4,.88)) for r in HQ(a,b)]  # only fills one-game slips that come up short. The all-games ones are graded, so they keep the strict rule
   for k in ['']+sorted({r['g'] for r in Q}):
     P=[r for r in Q if (r['g']==k if k else r['d']==day)];v={z:L for z in(3,4,5) for L in [hotslip(P,z)] if L}
+    if k:v.update({z:L for z in(3,4,5) if z not in v for L in [hotslip(P+[r for r in Q2 if r['g']==k and not any(r is q for q in P)],z)] if L})
     if v:HOT[sp][k]={z:[[r['p'],r['m'],r['l'],r['d']] for r in L] for z,L in v.items()}
     for z,L in (v.items() if not k else ()):
       pr=1;pay=BASE[z]
