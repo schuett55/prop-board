@@ -145,6 +145,7 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 - Your picks bar (mine(), mybar(), mysheet(), S.card): the son's own picks, up to 5, both sports. Share is an icon that opens the phone's menu with the picture, no Send text.
 - Live now slip (livebest()): 3+ books at 40%+, then fewer books, then 25 to 40%, then just popped up, each marked. Summary bubble (hsum()): a few sentences, numbers folded. Leg cards: whyl(), lwhy(). `lv` and `lg` in the board carry each player's and game's pregame facts.
 - "Updated" is `at` in board.json. Refresh and pull down only check for a newer board, they never start one or use a request. Messages show in place of the Updated line.
+- Under every bar of a player graph is the team he faced, on H2H too (since Dec 27, 2026; his old team there confused the owner). Games with an old team are said in a line under the H2H graph (oldtm()).
 - History is this season only and counts games he played. "Careful" notes flag missed games and new teams and do not remove a pick.
 - Turned down, do not offer again: a personal slip log, typing in Underdog's payout, a live slip tracker, a price on each line, cents, circles for teams, a flame for hot players, a note for one player on two slips, a floating message bubble, "hit all / miss one" chances under Flex, fantasy points unless they can be accurate.
 
