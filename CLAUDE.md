@@ -43,7 +43,7 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 - Books on another number count after being moved to Underdog's (moved(), MVK, `mb`): full-game player lines only, not team bets, quarters, halves, TDs or sacks. Long shots use exact numbers.
 - One-way "2+" prices: x .92 (.875 at BetMGM). TD yes prices x .95 (TDCUT). Over .5 receiving yards in a quarter or half: 1+ catch odds times CY. First TD lists shrunk to 95% (fair1()).
 - BOOKS: never add a copy, it fakes the 3-book rule (Elabet, SevenBet = Bet99; LowVig = BetOnline; Bally, Unibet = BetRivers; Courtside = mostly DraftKings). No weighting, the average beats nearly every book. Kalshi and Polymarket held back: check on a full Sunday board, and TDCUT would cut their TDs too far.
-- PropLine does not send Underdog's moneyline, spread or total prices: shown as .514 / fair (GPAY), scored as .49 (GCUT). Use real ones if they show up. Its easier and harder numbers are not in the feed either. No NBA quarter or half lines from Underdog as of Dec 2026, so those cannot be added.
+- PropLine does not send Underdog's moneyline, spread or total prices: shown as .514 / fair (GPAY), scored as .49 (GCUT). Checked Dec 27, 2026: five team picks from five games paid 26.9x, GPAY said 26.4x, so the estimate is right and team-only slips from different games are not cut. Use real ones if they show up. Its easier and harder numbers are not in the feed either. No NBA quarter or half lines from Underdog as of Dec 2026, so those cannot be added.
 - With no book on a line (n = 0) the chance comes from Underdog's own prices: "No sportsbook price", sorted last, out of slips, Small early lines and Record's tables.
 
 ## Slip rules now
@@ -165,3 +165,4 @@ Good price only button, Betr and PrizePicks payouts, own projections (last, only
 
 ## Open
 - The owner's 12x targets slip: Jacobs and Parkinson unders hit; Adonai Mitchell (now a Jet) over 3.5 plays noon and Josh Downs (now a Chief) under 5.5 at 3:25, Sunday Dec 27, 2026.
+- The son's Dec 27, 2026 slip, $2.99 at 26.9x, all noon: Browns, Panthers, Jets, Falcons to win and Chargers at Dolphins over 42.5 (1 in 37, back about .73). Grade it with the noon test.
