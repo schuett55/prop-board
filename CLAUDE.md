@@ -1,6 +1,8 @@
 # Pops & Props: notes for editing
 
-Private-use NFL and NBA pick'em board for a parent and adult son. Free data and hosting plus PropLine Hobby ($9 a month), no AI in the daily run. The owner edits from an iPhone and has no computer, so make the changes for them and keep replies short.
+Private-use NFL and NBA pick'em board for a parent and adult son. Free data and hosting plus PropLine Hobby ($9 a month), no AI in the daily run. The owner edits from an iPhone and has no computer, so make the changes for them.
+
+**How to talk to him** (his ask, Dec 27, 2026: one chat was too quiet, he liked the one that explained). Talk like a friend who knows the numbers. Answer first, then why, in plain words with the real numbers ("hit 40%, needed 44%"). When he sends a slip, go leg by leg: good, fine or weak, and the reason. Say what you'd do. Say what is not sure and correct your own mistakes. While working, say what you're checking and why. About a screen or two on a phone, bold for the main points, a small table when comparing. No jargon, file names or code. End with one clear next step or question when there is one.
 
 This file is what is true now. The story behind each line (full numbers, dates, payouts, slips) is in `NOTES.md`: search it, do not read it all. Keep this file short: a new test gets one line here with its final result, the details go at the bottom of NOTES.md. When a result changes, replace the line here.
 
@@ -12,7 +14,7 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 - No real logos or player photos.
 
 ## Working rules
-- Slip rules exist twice, `engine.py` (graded) and `index.html` (shown). Change both together: score()/sc(), pool(), best(), options(), tied(), high(), lowfirst()/lows1(), shuf(), ease(), tdleg()/tdl(), FLEX, GCUT. LOWS and NAME in news.py match LOWS in engine.py.
+- Slip rules exist twice, `engine.py` (graded) and `index.html` (shown). Change both together: score()/sc(), pool(), best(), options(), tied(), high(), noc(), lowfirst()/lows1(), shuf(), ease(), tdleg()/tdl(), FLEX, GCUT. LOWS and NAME in news.py match LOWS in engine.py.
 - Test a new rule on past games first when the data exists. Keep it only if it beats what the books expected over 500+ graded lines. Change one rule at a time. A result must hold in both halves of the data; with 100 looks a few hold by luck. Month-only results flatter overs.
 - Show the owner a sample before a layout change. Write app text in plain sentences: contractions, last names, no labels like "Soft matchup:", "fewest" not "least", no cents (use Good, Normal or Low price). Prices show Underdog's way (px() = feed x 1.87).
 - Requests: 5,000 a day, resets midnight UTC (6 PM Central in winter). On game days leave at least 1,500 for the afternoon and night: research pulls ran it dry on Dec 26 and stopped everything. PropLine's chat tools spend the same requests, and big bulk answers break them, so run those in a workflow. If Hobby ends, the limit is 1,000.
@@ -52,7 +54,8 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 - `ru`, rushing overs (yards, attempts, longest) against a top 8 run defense: lose .07 (RUNW), out of long shots and Price + Hot; their unders gain .07 and may enter slips. Lines, Trends and Games never show that over (Injuries does).
 - `cu`, receiving yards for a player over in 3 or fewer of his last 10 (5+ games): the over loses .07 (COLDW), out of long shots. 1 = over in 1+ of his last 3, the under gains .07 and may enter slips. 2 = in none, no under and no Study pick tag.
 - `tp`, trap(): rush attempts overs when his share projects 25%+ over the line and catches overs when 25%+ under it stay out of every prebuilt slip.
-- high(), HICAP: football full-game player overs over 1.95x stay out of Best, Shuffle, One to add, Price + Hot and Game + Players unless a slip would come up short. Not early lines, team bets, unders or NBA.
+- high(), HICAP: football full-game player overs over 1.95x stay out of Best, Shuffle, One to add, Price + Hot and Game + Players unless a slip would come up short. Not other early lines, team bets, unders or NBA.
+- noc(): football 1Q catch overs that are not `uc` stay out of the same slips the same way (built Dec 27, 2026, the owner's yes). They can still be in Small early lines, Lines, Games and the Hail Mary.
 - Quarter and half player lines and team bets live in the Games tab, may enter Best under the same rules, and have their own Record tables.
 
 **Hail Mary (NFL), Buzzer Beater (NBA)**: swing(), pickswing(), one overall and one per game. The owner wants one whenever there are games, believable, not lottery tickets.
@@ -131,7 +134,7 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 
 ## Record: what to judge, and when
 - Best 5 easiest and toughest matchups, Fits the game script, Price + Hot (compare with Best at 500+), Best price, Hot but pricey, Flex or Standard (50+ slips a size), Did we beat the line (100+ picks; beat(), log/clv.json; "Every line" is the yardstick; under legs and Game + Players are not in it), Shuffles (150+ legs a row), Small early lines as a whole.
-- Drop the rule if, at 150+: Rushing under, tough defense is under 54%; Receiving yards under, cold, or Cold but over in his last 3, under 54%; Skipped for his share overs hit 50%+; Overs past 1.95x beat the books' number.
+- Drop the rule if, at 150+: Rushing under, tough defense is under 54%; Receiving yards under, cold, or Cold but over in his last 3, under 54%; Skipped for his share overs hit 50%+; Overs past 1.95x beat the books' number; 1Q catches, left out of slips, hit more than about 46%.
 - Judge at 150+: Underdog looks low; Looks low, last 3 hours; Early line far under a sportsbook; 1Q over .5 catches 1.7x+; 1H receiving yards under, tough; TD 2 to 2.6x (needs about 44%). Sack lines before any sack goes in the Hail Mary.
 - The injury bump is tracked, not used. Record counts every pair, tracks Standard with no boost, and grades the app's own choices only.
 
