@@ -490,7 +490,7 @@ if(navigator.standalone||matchMedia('(display-mode:standalone)').matches){let y0
 // Lines come from the "live" branch, which the watcher rewrites every few minutes. The API copy is about a minute behind at most; the raw copy is the backup.
 // The Live now button turns into Halftime while a game is at the half. live.json says which sports are, outside the lock, so this needs no passcode work.
 let HF=[],hc=0;function halfb(r){HF=r&&r.half&&Date.now()-Date.parse(r.at)<10*6e4?r.half:[];const b=$('lvb');b.textContent=HF.length?'Halftime':'Live now';b.classList.toggle('hb',!!HF.length)}
-async function halfcheck(){if(document.hidden||S.v=='live'||Date.now()-hc<17e4)return;hc=Date.now();try{const x=await fetch('https://api.github.com/repos/schuett55/prop-board/contents/live.json?ref=live',{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(x.ok)halfb(await x.json())}catch(e){}}
+async function halfcheck(){if(document.hidden||S.v=='live'||Date.now()-hc<17e4)return;hc=Date.now();for(const [u,h] of [['https://api.github.com/repos/schuett55/prop-board/contents/live.json?ref=live',{Accept:'application/vnd.github.raw+json'}],['https://raw.githubusercontent.com/schuett55/prop-board/live/live.json?'+Date.now(),{}]])try{const x=await fetch(u,{headers:h,cache:'no-store'});if(x.ok)return halfb(await x.json())}catch(e){}}
 async function getlive(force){if(lbusy||Date.now()-lf<(force?15e3:6e4))return;lbusy=1;lf=Date.now();const P='schuett55/prop-board';let r=null;if(!LJ)$('lm').textContent='Getting live lines...';
  for(const [u,o] of [[`https://api.github.com/repos/${P}/contents/live.json?ref=live`,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}],[`https://raw.githubusercontent.com/${P}/live/live.json?${Date.now()}`,{cache:'no-store'}]]){try{const x=await fetch(u,o);if(x.ok){r=await x.json();break}if(x.status==404){r=0;break}}catch(e){}}
  lbusy=0;if(r)halfb(r);if(r===null)lnote='Could not check for new lines. Check your signal.';else{lnote='';if(r&&r.at!=LJ?.at)try{const d=await unlock(PW,r);LJ={...d,at:r.at}}catch(e){lnote='Could not open the live lines. Reload the app.'}}
@@ -617,7 +617,7 @@ const gate=document.getElementById('gate'),msg=document.getElementById('gm'),b64
 const VER='PAGEVER';let box,PW='';
 async function unlock(pass,b_=box){const box=b_;const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(box.salt),iterations:box.iter,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
- return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(box.iv)},k,b64(box.data))))}
+ let d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(box.iv)},k,b64(box.data));if(box.z)d=await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return JSON.parse(new TextDecoder().decode(d))}
 // Phone alerts. The code is this phone's alert address, locked with the passcode, so only our sender can use it.
 const ALERTPUB='BLfBR2yCepM1IVIWqiFYvQVsphQc1oxnACBvQXB_IwUlllXkUg1q3iQgcd45tT3zsuz46xmDVq-Sn20rOX-0P8Y',e64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));let ALCODE='';
 async function lockUp(o){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(PW),'PBKDF2',false,['deriveKey']),

@@ -1,7 +1,8 @@
 """Follows games under way and publishes Underdog's live lines next to the sportsbooks, locked with the passcode. No AI involved.
 Started by .github/workflows/live.yml. It leaves at once when no game is on or close, and slows down when the day's free requests run low."""
-import os,re,json,time,subprocess,shutil,unicodedata,statistics as st,collections
+import os,re,json,gzip,time,subprocess,shutil,unicodedata,statistics as st,collections
 from datetime import datetime,timezone
+from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
 from common import BOOKS,SP,LEFT,api,lock
 MK={'nfl':'player_pass_attempts,player_pass_completions,player_pass_yds,player_pass_interceptions,player_pass_tds,player_rush_attempts,player_rush_yds,player_rush_reception_yds,player_receptions,player_reception_yds,player_kicking_points,player_field_goals_made,player_tackles_assists',
@@ -9,7 +10,7 @@ MK={'nfl':'player_pass_attempts,player_pass_completions,player_pass_yds,player_p
 STAT={'nfl':dict(player_pass_attempts='passing_attempts',player_pass_completions='passing_completions',player_pass_yds='passing_yards',player_pass_interceptions='interceptions',player_pass_tds='passing_tds',player_rush_attempts='rushing_attempts',player_rush_yds='rushing_yards',player_rush_reception_yds='rush_reception_yds',player_receptions='receptions',player_reception_yds='receiving_yards',player_kicking_points='kicking_points',player_field_goals_made='field_goals_made',player_tackles_assists='tackles_assists'),'nba':{m:m[7:] for m in MK['nba'].split(',')}}
 KEYOF={v:k for k,v in SP.items()};LAST={'nfl':270,'nba':210}     # minutes after the start when a game is surely over
 HALF={'nfl':(65,130),'nba':(45,95)}                             # minutes after the start when halftime can happen
-SOON=75*60;STOP=time.time()+float(os.environ.get('LIVE_HOURS','5.4'))*3600;TICK=float(os.environ.get('LIVE_TICK','20'));OUT=os.environ.get('LIVE_OUT','/tmp/live')
+RICH=1200;SOON=75*60;STOP=time.time()+float(os.environ.get('LIVE_HOURS','5.4'))*3600;TICK=float(os.environ.get('LIVE_TICK','20'));OUT=os.environ.get('LIVE_OUT','/tmp/live')
 stamp=lambda t:datetime.fromtimestamp(t,timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 def schedule():
   G={}
@@ -67,7 +68,7 @@ def good(B):  # sides that beat a fair price in this pull. The page trusts one o
   return out
 def publish(L):
   shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT);now=stamp(time.time())
-  json.dump(dict(lock(json.dumps(dict(at=now,games=L),separators=(',',':')).encode()),at=now,half=sorted({g['s'] for g in L if g['half']}),stats=sum(bool(g['lines'] and g['lines'].get('has')) for g in L)),open(OUT+'/live.json','w'))
+  json.dump(dict(lock(gzip.compress(json.dumps(dict(at=now,games=L),separators=(',',':')).encode(),6)),z=1,at=now,half=sorted({g['s'] for g in L if g['half']}),stats=sum(bool(g['lines'] and g['lines'].get('has')) for g in L)),open(OUT+'/live.json','w'))
   url=os.environ.get('LIVE_PUSH')
   if not url:return
   g=lambda *a:subprocess.run(['git','-C',OUT,'-c','user.name=board','-c','user.email=board@users.noreply.github.com',*a],check=True,capture_output=True,timeout=90)
@@ -95,16 +96,23 @@ def main():
         s=dict(st=x.get('status') or '',per=str(x.get('period') or ''),ck=str(x.get('clock') or ''),a=x.get('away_score'),h=x.get('home_score'))
         if s!=state.get(i):state[i]=s;change=True
         if s['st']=='final':over.add(i)
-    on=[g for g in on if g['id'] not in over];bulk={}
+    on=[g for g in on if g['id'] not in over];athalf=lambda g:'halftime' in state.get(g['id'],{}).get('per','').lower();rich=left is not None and left>RICH;due=[]
     for g in on:
-      s=state.get(g['id'],{});half='halftime' in s.get('per','').lower();gap=110 if half else 180 if not state and inhalf(g) else wait
-      if gap is None or now-pulled.get(g['id'],0)<gap:continue
-      pulled[g['id']]=now;d=None
-      if sum(x['s']==g['s'] for x in on)>1:  # two or more games on: one request brings them all
-        if g['s'] not in bulk:bulk[g['s']]={str(x.get('id')):x for x in api(f"/sports/{KEYOF[g['s']]}/odds",ok404=True,markets=MK[g['s']],bookmakers=BOOKS) or []}
-        d=bulk[g['s']].get(g['id'])
-      if not d or not d.get('bookmakers'):d=api(f"/sports/{KEYOF[g['s']]}/events/{g['id']}/odds",ok404=True,markets=MK[g['s']],bookmakers=BOOKS)
-      if d and d.get('bookmakers'):B=trim(d);was=lines.get(g['id']);lines[g['id']]=dict(at=stamp(time.time()),bookmakers=B,good=good(B),prev=was['good'] if was else [],has=sofar(g));change=True;pulls+=1
+      gap=(80 if rich else 110) if athalf(g) else 180 if not state and inhalf(g) else wait
+      if gap is not None and now-pulled.get(g['id'],0)>=gap:due.append(g)
+    if rich:due=[g for g in on if any(x['s']==g['s'] for x in due)]  # one odds request brings every game, so refresh them all together
+    if due:
+      t0=time.time();fresh={}
+      for sp in {g['s'] for g in due}:  # trim right away, while the prices are new: with six games on, waiting for each box score made the last ones too old to use
+        D=[g for g in due if g['s']==sp];B_={}
+        if sum(g['s']==sp for g in on)>1:B_={str(x.get('id')):x for x in api(f'/sports/{KEYOF[sp]}/odds',ok404=True,markets=MK[sp],bookmakers=BOOKS) or []}
+        for g in D:
+          pulled[g['id']]=now;d=B_.get(g['id'])
+          if not d or not d.get('bookmakers'):d=api(f"/sports/{KEYOF[sp]}/events/{g['id']}/odds",ok404=True,markets=MK[sp],bookmakers=BOOKS)
+          if d and d.get('bookmakers'):fresh[g['id']]=(g,trim(d),stamp(time.time()))
+      with ThreadPoolExecutor(4) as X:has=dict(zip(fresh,X.map(sofar,[v[0] for v in fresh.values()])))
+      for i,(g,B,at) in fresh.items():was=lines.get(i);lines[i]=dict(at=at,bookmakers=B,good=good(B),prev=was['good'] if was else [],has=has[i]);change=True;pulls+=1
+      print(f'{len(fresh)} games in {time.time()-t0:.0f} seconds')
     if change:publish([dict(s=g['s'],id=g['id'],n=g['n'],a=g['a'],h=g['h'],t=stamp(g['t']),st=state.get(g['id'],{}),half='halftime' in state.get(g['id'],{}).get('per','').lower(),every=round((110 if 'halftime' in state.get(g['id'],{}).get('per','').lower() else wait or 900)/60),lines=lines.get(g['id'])) for g in on])
     time.sleep(TICK)
   print('Done. Line pulls:',pulls,'| games seen:',len(pulled))
