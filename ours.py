@@ -53,7 +53,7 @@ def top(c,b,per):  # the best few a day for each game played, one bet per player
       seen.add(r['p']);o.append(r)
       if len(seen)==n:break
   return o
-RU_=(('as the app does now',lambda r:1,lambda r:0),('.02 extra for 1.6-1.85 and 1.95-2.1x',lambda r:1,lambda r:.02*good(r)),('.04 extra',lambda r:1,lambda r:.04*good(r)),('.08 extra',lambda r:1,lambda r:.08*good(r)),('only those prices',good,lambda r:0),('only 1.85-1.95x',lambda r:1.85<=r['dec']<1.95,lambda r:0),('nothing over 2.6x',lambda r:r['dec']<2.6,lambda r:0),('nothing over 2.1x',lambda r:r['dec']<2.1,lambda r:0),('no hot ones under 1.7x',lambda r:not(r['dec']<1.7 and (r['hh'] or 0)>=.7),lambda r:0))
+RU_=(('as the app does now',lambda r:1,lambda r:0),('.02 extra for 1.6-1.85 and 1.95-2.1x',lambda r:1,lambda r:.02*good(r)),('.04 extra',lambda r:1,lambda r:.04*good(r)),('.08 extra',lambda r:1,lambda r:.08*good(r)),('only those prices',good,lambda r:0),('only 1.85-1.95x',lambda r:1.85<=r['dec']<1.95,lambda r:0),('nothing over 2.6x',lambda r:r['dec']<2.6,lambda r:0),('nothing over 2.1x',lambda r:r['dec']<2.1,lambda r:0),('nothing over 1.95x',lambda r:r['dec']<1.95,lambda r:0),('nothing over 2x',lambda r:r['dec']<2,lambda r:0),('no hot ones under 1.7x',lambda r:not(r['dec']<1.7 and (r['hh'] or 0)>=.7),lambda r:0))
 for per in(1,2,4):
   print(f'\nTHE BEST {per} A GAME EACH DAY')
   for n,c,b in RU_:sv('  '+n,top(c,b,per),20)
