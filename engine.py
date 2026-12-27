@@ -79,7 +79,7 @@ DEFM={'player_tackles_assists','player_solo_tackles','player_assists','player_sa
 def ranks(sp,m,tab):  # tab: DataFrame pos,opp,date,v
   ng=collections.Counter(t for s,t,d in DONE if s==sp)
   for pos,x in tab.groupby('pos'):
-    v=x.groupby('opp').v.sum();v=pd.Series({t:v.get(t,0)/n for t,n in ng.items()}).sort_values(ascending=False);RK[(sp,m,pos)]={t:i+1 for i,t in enumerate(v.index)}
+    v=x.groupby('opp').v.sum();v=pd.Series({t:v.get(t,0)/n for t,n in sorted(ng.items())}).sort_values(ascending=False,kind='stable');RK[(sp,m,pos)]={t:i+1 for i,t in enumerate(v.index)}
 TRK={}  # (sport,stat,team)->rank, 1 = gives up the most per game (pace: 1 = fastest). For the game script.
 def trank(sp,m,v,least):  # v: one number per game, indexed team,date
   n=v.groupby(level=0).size();a=v.groupby(level=0).mean()[n>=least].sort_values(ascending=False);TRK.update({(sp,m,t):i+1 for i,t in enumerate(a.index)})
@@ -353,6 +353,7 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
       if not (.35<=f<=.55 if td else .4<=f<=.5):continue  # a stretch, but one that can hit. Real lines, Dec 2026: overs we had under 40% came in lower still
       if cold_(sp,mk,L,pt) or mk=='player_rush_yds@q1' and pt==.5 or sp=='nfl' and trap(mk,pid,tm,pt):continue
       h=sum(z>pt for z in L);why=[];x=N.get((k,mk,pt));om=(x.get('Over') or {}).get('payout_multiplier') if x else None
+      if sp=='nfl' and not td and not ea and om and f*om/BE<.9:continue  # pays too little for its chance: these did the worst of all (season.py, Dec 26, 2026)
       if td:
         z5=sum(RZ[pid].get(z,0) for z in D[-5:]);imp=(tot+fav(tm))/2 if tot else 0
         if h>=4:why.append(f'Scored in {h} of his last {len(L)}')
@@ -648,6 +649,10 @@ def ease(r,sp):
   n=30 if sp=='nba' else 32;e=0 if not r['rk'] or r.get('tm') else (n+1-2*r['rk'])/(n-1);return min(0,e) if r.get('ns') else e
 def sc(r,sp,s='o'):  # recent form counts in the NBA only: over the full 2026 season it made football picks a bit worse (58.9 against 60.1 without)
   h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;k=1 if s=='o' else -1;return f(r,s)*mu(r,s)/BE*(GCUT if r.get('tm') else 1)+(.04*k*(h-.5) if sp=='nba' else 0)+.037*k*ease(r,sp)-(RUNW*k if r.get('ru') else COLDW*k if r.get('cu')==1 or r.get('cu') and s=='o' else 0)
+HICAP=1.951/1.87  # full-game football player overs paying more than 1.95x stay out of the slips the app builds, unless a slip would come up short (season.py, ours.py, deep.py, Dec 26, 2026). Same as high() in index.html
+def high(r,sp,s='o'):return sp=='nfl' and s=='o' and '@' not in r['mk'] and not r.get('tm') and mu(r,'o')>HICAP
+def lows1(P,sp,s=lambda r:'o'):  # the pool without them, and the pool with them at the end
+  a=[r for r in P if not high(r,sp,s(r))];return a,a+[r for r in P if high(r,sp,s(r))]
 def windy(r,G):return bool(r.get('wx'))
 def tied(a,b):  # a passer with his own team's catcher: Underdog cut this by 30% in the owner's Dec 25, 2026 test
   P,C=re.compile(r'pass (y|a|t|\+)|completion',re.I),re.compile('recepti|receiving|targets|anytime|first td',re.I);return a['t']==b['t'] and a['g']==b['g'] and bool(P.search(a['m']) and C.search(b['m']) or P.search(b['m']) and C.search(a['m']))
@@ -655,9 +660,12 @@ for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None)
   pool=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and r['n']>=3 and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if mu(r,s) and (not windy(r,G) and not r.get('tp') if s=='o' else r.get('ru') or r.get('cu')==1)),key=lambda r:-sc(r,sp,r['s']));ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
   for z in(3,4,5):
+   L=[]
+   for pool_ in lows1(pool,sp,lambda r:r['s']):
+    if len(L)==z:break
     for cap in range(-(-z//ng),z+1):  # one pick per game when there are enough games: Underdog cuts slips with two from one game
       L=[]
-      for r in pool:
+      for r in pool_:
         if len(L)<z and all(q['p']!=r['p'] for q in L) and not (r.get('tm') and any(q.get('tm') and q['g']==r['g'] for q in L)) and not any(tied(q,r) for q in L) and not (len(L)==z-1 and len({q['t'] for q in L+[r]})<2) and sum(q['g']==r['g'] for q in L)<cap and sum(q['m']==r['m'] for q in L)<2:L.append(r)
       if len(L)==z:break
     if len(L)<z:continue
@@ -677,7 +685,8 @@ def shuf(P,z,ng,sp):
       for r in P:
         if len(L)<z and all(q['p']!=r['p'] for q in L) and not (r.get('tm') and any(q.get('tm') and q['g']==r['g'] for q in L)) and not any(tied(q,r) for q in L) and not (len(L)==z-1 and len({q['t'] for q in L+[r]})<2) and sum(q['g']==r['g'] for q in L)<cap and sum(q['m']==r['m'] for q in L)<2 and ok(L,r):L.append(r)
       if len(L)==z:return L
-  A=[fill(P,lambda L,r:True)]
+  P,more=lows1(P,sp,lambda r:r['s']);A=[fill(P,lambda L,r:True)]
+  if not A[0]:P=more;A=[fill(P,lambda L,r:True)]
   if not A[0]:return []
   V=[(sc(r,sp,r['s']),r) for r in P];top=list(dict.fromkeys(r['p'] for v,r in V if v>=SHF))[:SHC];V=[(v,r) for v,r in V if v>=SHF and r['p'] in top]
   while len(A)<=SHN:
@@ -701,10 +710,16 @@ for sp in rows:
         o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'],s.get('k'),s.get('ov'))==(day,sp,300+z,k,ov)),None)
         if o is None:SL.append(n)
         elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
+def tdleg(c):return c['mk']=='player_anytime_td' and c['ud'] and 1.995<=c['x']*1.87<=2.605 and any(w.startswith('Scored in') for w in c['why'])
 def pickswing(C,z):
   C=sorted(C,key=lambda x:x[0],reverse=True);ng=len({c['g'] for _,c in C}) or 1;cap=max(1,-(-z//ng));L=[]
   eb=next((c for k_,c in C if '@' in c['mk'] and len(c['why'])>1 and k_[3]>=.6 and k_[0]),None) if z>3 else None  # 4 and 5 legs save one spot for the best early line: it cannot earn game script reasons, so a full-game line would always push it out
-  if eb:L.append(eb)
+  # Football saves spots for touchdowns paying 2x to 2.6x by someone who scored in 4+ of his last 10, one on the 3 leg slip and two on the others, so it pays like a long shot (tds.py, Dec 26, 2026)
+  T=[c for k_,c in C if tdleg(c)];nt=1 if z==3 else 2
+  for most in(1,cap):  # different games first
+    for c in T:
+      if len(L)<nt and all(q['p']!=c['p'] for q in L) and sum(q['g']==c['g'] for q in L)<most:L.append(c)
+  if eb and (z>4 or not L) and all(q['p']!=eb['p'] for q in L) and sum(q['g']==eb['g'] for q in L)<cap:L.append(eb)
   for _,c in C:
     if len(L)==z:break
     if any(q['p']==c['p'] or tied(q,c) for q in L) or sum(q['m']==c['m'] for q in L)>=(1 if z==3 and ng>1 else 2) or sum(q['g']==c['g'] for q in L)>=cap or '@' in c['mk'] and sum('@' in q['mk'] for q in L)>1 or len(L)==z-1 and len({q['t'] for q in L+[c]})<2:continue
@@ -718,7 +733,8 @@ def swlist(C):  # best leg per player, strongest research first, for swapping on
   O=[]
   for _,c in sorted(C,key=lambda x:x[0],reverse=True):
     if all(q['p']!=c['p'] or ('@' in q['mk'])!=('@' in c['mk']) for q in O):O.append(c)
-  n=collections.Counter();return [c for c in O if not n.update([(c['g'],'@' in c['mk'])]) and n[(c['g'],'@' in c['mk'])]<=(6 if '@' in c['mk'] else 12)]
+  O+=[c for c in {c['p']:c for _,c in sorted(C,key=lambda x:x[0]) if tdleg(c)}.values() if not any(c is q for q in O)]  # touchdowns that can fill the saved spots, also when he has a better leg
+  n=collections.Counter();return [c for c in O if tdleg(c) or not n.update([(c['g'],'@' in c['mk'])]) and n[(c['g'],'@' in c['mk'])]<=(6 if '@' in c['mk'] else 12)]
 SWING={};SWSZ={3:9,4:94,5:95}  # how the 3, 4 and 5 leg long shots are marked in slips.json
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None);SWING[sp]={}
@@ -741,9 +757,9 @@ def hotslip(P,z):
     if len(L)==z:return L
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None);HOT[sp]={}
-  HQ=lambda a,b:sorted((r for r in rows[sp] if r['n']>=3 and r['om'] and not r.get('q') and not r.get('z') and not r.get('td') and not r.get('tm') and not windy(r,G) and not r.get('ru') and not r.get('tp') and HOTP(r)>=a and f(r,'o')*r['om']/BE>=b),key=lambda r:-(f(r,'o')*r['om']/BE+.15*HOTP(r)))
+  HQ=lambda a,b,hi=False:sorted((r for r in rows[sp] if high(r,sp)==hi and r['n']>=3 and r['om'] and not r.get('q') and not r.get('z') and not r.get('td') and not r.get('tm') and not windy(r,G) and not r.get('ru') and not r.get('tp') and HOTP(r)>=a and f(r,'o')*r['om']/BE>=b),key=lambda r:-(f(r,'o')*r['om']/BE+.15*HOTP(r)))
   Q=HQ(.6,.93)
-  Q2=[r for a,b in((.5,.9),(.4,.88)) for r in HQ(a,b)]  # only fills one-game slips that come up short. The all-games ones are graded, so they keep the strict rule
+  Q2=[r for a,b,hi in((.5,.9,False),(.4,.88,False),(.4,.88,True)) for r in HQ(a,b,hi)]  # only fills one-game slips that come up short. The all-games ones are graded, so they keep the strict rule
   for k in ['']+sorted({r['g'] for r in Q}):
     P=[r for r in Q if (r['g']==k if k else r['d']==day)];v={z:L for z in(3,4,5) for L in [hotslip(P,z)] if L}
     if k:v.update({z:L for z in(3,4,5) if z not in v for L in [hotslip(P+[r for r in Q2 if r['g']==k and not any(r is q for q in P)],z)] if L})
@@ -763,7 +779,7 @@ for sp in rows:
   for k in ['']+sorted({r['g'] for r in T}):
     P=[r for r in Q if (r['g']==k if k else r['d']==day)];B=[r for r in T if (r['g']==k if k else r['d']==day)];v={}
     for z in (3,4,5) if B else ():
-      L=hotslip(P,z-1)
+      L=next((L for q in lows1(P,sp) for L in [hotslip(q,z-1)] if L),None)
       if L:v[z]=[min(B,key=lambda b:(sum(r['g']==b['g'] for r in L),-b['n'],abs(b['f']-.5)))]+L  # a game the players are not in, when there is one
     if v:MIX[sp][k]={z:[[r['p'],r['m'],r['l'],r['d']] for r in L] for z,L in v.items()}
     for z,L in (v.items() if not k else ()):
@@ -883,4 +899,4 @@ json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));json.dump(CLV,o
 cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','sm','gs','lo','tp','cu','pos','res'];by=collections.defaultdict(list)
 for r in LOG:by[r['date'][:7]].append(r)
 for m,R in by.items():pd.DataFrame(R).reindex(columns=cols).fillna('').to_csv(f'{W}/log/lines-{m}.csv',index=False)
-print('long shots',{k:list(v.get('',{})) for k,v in SWING.items()});print('as of',asof,'| rows',{k:len(v) for k,v in rows.items()},'| graded now',new,'| waiting',sum(r['res']=='' for r in LOG),'| names not matched',len(miss))
+print('long shots',{k:list(v.get('',{})) for k,v in SWING.items()});print('touchdown legs in them',[sum(tdleg(c) for c in b['legs']) for b in SWING.get('nfl',{}).get('',{}).values()],'| slip overs past the cutoff',sum(high(r,'nfl') for v in HOT.get('nfl',{}).values() for q in v.values() for r in rows['nfl'] if [r['p'],r['m'],r['l'],r['d']] in q));print('as of',asof,'| rows',{k:len(v) for k,v in rows.items()},'| graded now',new,'| waiting',sum(r['res']=='' for r in LOG),'| names not matched',len(miss))
