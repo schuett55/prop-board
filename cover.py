@@ -1,6 +1,10 @@
-"""What the saved season holds of Underdog's own closing lines, by month. Prints totals only."""
-import collections,past
-S=past.load();C=collections.defaultdict(collections.Counter)
-for i,g in S['g'].items():
-  m=g['t'][:7];C[m]['games']+=1;u=[r for r in g['r'] if r[0]=='underdog'];C[m]['games with Underdog']+=bool(u);C[m]['lines']+=len(u);C[m]['has over price']+=sum(r[4] is not None for r in u);C[m]['has under price']+=sum(r[5] is not None for r in u);C[m]['over not 1x']+=sum(r[4] not in(None,1,1.0) for r in u);C[m]['over 1.12x+ in feed']+=sum((r[4] or 0)>=1.12 for r in u);C[m]['early']+=sum('@' in r[1] for r in u);C[m]['td']+=sum('td' in r[1] for r in u);C[m]['books']=max(C[m]['books'],len({r[0] for r in g['r']}))
-for m in sorted(C):print('SEASON',m,dict(C[m]))
+"""Can the paid plan give Underdog's closing lines from before the 30 days? Prints totals only."""
+import json,collections
+from common import api,LEFT
+ids=sorted(json.load(open('pastids.json')),key=lambda x:x[1])
+for i,t in (ids[5],ids[60],ids[120],ids[-8]):
+  d=api(f'/sports/football_nfl/events/{i}/odds/closing',ok404=True,bookmakers='underdog',markets='player_receptions,player_reception_yds,player_rush_yds,player_receptions,player_anytime_td',period='all')
+  if not d:print('CLOSE',t[:10],'nothing');continue
+  o=[(m['key'],m.get('period'),z) for b in d['bookmakers'] for m in b['markets'] for z in m['outcomes']]
+  print('CLOSE',t[:10],'outcomes',len(o),'hidden',sum(bool(z.get('redacted')) for _,_,z in o),'with closing price',sum((z.get('price') is not None) for _,_,z in o),'early',sum(bool(p) for _,p,_ in o),'age hours',sorted(round((z.get('closing_age_seconds') or 0)/3600,1) for _,_,z in o)[::max(1,len(o)//6)],'fields',sorted(o[0][2])[:30] if o else '','has multiplier',sum(z.get('payout_multiplier') is not None for _,_,z in o))
+print('CLOSE left',LEFT)
