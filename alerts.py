@@ -19,11 +19,11 @@ def phones():
     try:P.append((n,json.loads(unlock(json.loads(base64.b64decode(c.removeprefix('PP1.')))))))
     except Exception:print(f'Phone {n}: the saved code does not open. Copy it again from the app.')
   return P
-def send(path,title,body,tag='',url='./'):  # returns how many phones took it. Never prints the message, the code or the address
+def send(path,title,body,tag='',url='./',ttl=3600):  # returns how many phones took it. Never prints the message, the code or the address
   from pywebpush import webpush,WebPushException
   k=unlock(json.load(open(path))['key']).decode();ok=0
   for n,s in phones():
-    try:webpush(s,json.dumps(dict(title=title,body=body,tag=tag,url=url)),vapid_private_key=k,vapid_claims={'sub':HOME},ttl=3600,timeout=20,headers={'Urgency':'high'});ok+=1;print(f'Phone {n}: sent.')
+    try:webpush(s,json.dumps(dict(title=title,body=body,tag=tag,url=url)),vapid_private_key=k,vapid_claims={'sub':HOME},ttl=ttl,timeout=20,headers={'Urgency':'high'});ok+=1;print(f'Phone {n}: sent.')
     except WebPushException as e:
       c=getattr(e.response,'status_code',None);print(f'Phone {n}: '+('alerts were turned off there. Turn them on again in the app and save the new code.' if c in(404,410) else f'not sent, code {c}.'))
     except Exception as e:print(f'Phone {n}: not sent, {type(e).__name__}.')

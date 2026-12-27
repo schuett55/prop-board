@@ -66,16 +66,75 @@ def good(B):  # sides that beat a fair price in this pull. The page trusts one o
     if len(F[k])<3:continue
     f=st.median(F[k]);out+=[k+'|'+s for s,n,q in(('o','Over',f),('u','Under',1-f)) if q*((x.get(n) or {}).get('payout_multiplier') or 0)/.5373>=1]
   return out
-def publish(L):
+def publish(L,bz=None):
   shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT);now=stamp(time.time())
-  json.dump(dict(lock(gzip.compress(json.dumps(dict(at=now,games=L),separators=(',',':')).encode(),6)),z=1,at=now,half=sorted({g['s'] for g in L if g['half']}),stats=sum(bool(g['lines'] and g['lines'].get('has')) for g in L)),open(OUT+'/live.json','w'))
+  json.dump(dict(lock(gzip.compress(json.dumps(dict(at=now,games=L),separators=(',',':')).encode(),6)),z=1,at=now,half=sorted({g['s'] for g in L if g['half']}),bz=bz or {},stats=sum(bool(g['lines'] and g['lines'].get('has')) for g in L)),open(OUT+'/live.json','w'))
   url=os.environ.get('LIVE_PUSH')
   if not url:return
   g=lambda *a:subprocess.run(['git','-C',OUT,'-c','user.name=board','-c','user.email=board@users.noreply.github.com',*a],check=True,capture_output=True,timeout=90)
   try:g('init','-q','-b','live');g('add','live.json');g('commit','-qm','Live lines');g('push','-qf',url,'live')
   except Exception as e:print('could not publish this time:',type(e).__name__)   # never print the address, it holds a token
+# Halftime alerts, NFL only (Dec 26, 2026, owner's ask). Games that kick off within half an hour of each other share two buzzes at most: the first one to reach the half, then the rest together.
+WAS=os.environ.get('LIVE_WAS','/tmp/was/live.json');KEYFILE=os.environ.get('ALERT_KEY','/tmp/a/alerts.json')
+def score(g,s):
+  a,h=int(s['a']),int(s['h']);return f"{g['a']} {a}, {g['h']} {h}" if a>h else f"{g['h']} {h}, {g['a']} {a}"
+SAY=dict(player_pass_attempts=('throws',33),player_pass_completions=('completions',21),player_pass_yds=('pass yards',225),player_rush_attempts=('carries',14),player_rush_yds=('rush yards',60),player_rush_reception_yds=('rush + receiving yards',75),player_receptions=('catches',5),player_reception_yds=('receiving yards',55))  # words and a normal full game (GAME in index.html)
+def picks(g,s,L):  # overs close to hitting at a decent price, closest first: (how much of a normal game he still needs, name, words). 3+ sportsbooks, 45 to 75%, he has some already, and a price over fair must have held for two checks. Live picks are not tested, so the words only say what he needs
+  U={};F=collections.defaultdict(list);ip=lambda a:-a/(100-a) if a<0 else 100/(a+100);out=[]
+  if not L or time.time()-datetime.fromisoformat(L['at'].replace('Z','+00:00')).timestamp()>240:return []
+  for b in L['bookmakers']:
+    if b['pregame_only']:continue
+    for m in b['markets']:
+      if m['key'] not in SAY:continue
+      G=collections.defaultdict(dict)
+      for o in m['outcomes']:G[(key(o['description']),m['key'],o['point'])][o['name']]=o
+      for k,x in G.items():
+        if b['key']=='underdog':U[k]=x
+        elif len(x)==2:
+          u,v=ip(x['Over']['price']),ip(x['Under']['price'])
+          if 1<=u+v<1.2:F[k].append(u/(u+v))
+  has=L.get('has') or {}
+  for (p,mk,l),x in U.items():
+    o=x.get('Over');n=has.get(f'{p}|{mk}',0)
+    if not o or len(F[(p,mk,l)])<3 or not 0<n<=l:continue
+    f=st.median(F[(p,mk,l)]);v=f*(o.get('payout_multiplier') or 0)/.5373
+    if not .45<=f<=.75 or v<.9 or v>=1 and f'{p}|{mk}|{l:g}|o' not in L['prev']:continue
+    k=int(l)+1-int(n);many,full=SAY[mk];who=re.sub(r' (Jr|Sr|II|III|IV)[.]?$','',o['description'])
+    out.append((k/full,who,f"{who} over {l:g} {many}, needs {k} more ({f:.0%})"))
+  got=set();return [x for x in sorted(out) if not (x[1] in got or got.add(x[1]))]
+def note(L,state,more,lines,first=False):  # title, words and link for the games in L
+  P=sorted(x for g in L for x in picks(g,state[g['id']],lines.get(g['id'])))[:2];tip=' Close: '+'; '.join(x[2] for x in P)+'.' if P else ''
+  if len(L)>1:return f"{len(L)} {'' if first else 'more '}games at the half",'; '.join(score(g,state[g['id']]) for g in L)+'.'+(f" {more} more {'is' if more==1 else 'are'} close behind." if more else '')+tip,'./?go=half&s=nfl'
+  g=L[0];s=state[g['id']];m=int(s['h'])-int(s['a']);t=g['a'] if m>0 else g['h']
+  return 'Halftime: '+score(g,s),('All tied up.' if not m else f"The {t} are behind, so expect {'more' if abs(m)>=7 else 'a few more'} throws.")+(tip or ' Tap for the write-up.'),f"./?go=half&s=nfl&g={g['id']}"
+def halves(G,state,BZ,now,lines={}):  # what to send now. BZ: ids already told, plus when each waiting game got there
+  out=[];per=lambda g:state.get(g['id'],{}).get('per','').lower();at=lambda g:'halftime' in per(g);past=lambda g:at(g) or per(g)[:2] in('q3','q4','ot') or state.get(g['id'],{}).get('st')=='final'
+  F=sorted((g for g in G.values() if g['s']=='nfl'),key=lambda g:g['t'])
+  for g in F:
+    if not at(g) or g['id'] in BZ['told'] or state[g['id']]['a'] is None or state[g['id']]['h'] is None:continue
+    W=[x for x in F if abs(x['t']-g['t'])<=1800];told=[x for x in W if x['id'] in BZ['told']]
+    if not told:
+      L=[x for x in W if at(x) and state[x['id']]['a'] is not None]
+      for x in L:BZ['told'].add(x['id']);BZ['n'][x['id']]=1
+      out.append(note(L,state,0,lines,True));continue
+    BZ['since'].setdefault(g['id'],now)
+    if any(BZ['n'].get(x['id'])==2 for x in told):BZ['told'].add(g['id']);continue  # this group had its two
+    L=[x for x in W if at(x) and x['id'] not in BZ['told'] and state[x['id']]['a'] is not None];left=[x for x in W if not past(x)]
+    if left and now-min(BZ['since'].get(x['id'],now) for x in L)<360:continue  # wait for the rest, 6 minutes at most
+    for x in L:BZ['told'].add(x['id']);BZ['n'][x['id']]=2
+    out.append(note(L,state,len(left),lines))
+  return out
+def buzz(M):
+  if not os.path.exists(KEYFILE):return
+  try:
+    import alerts
+    for t,b,u in M:alerts.send(KEYFILE,t,b,'half'+str(int(time.time())),u,900)
+  except Exception as e:print('Halftime alert not sent:',type(e).__name__)
 def main():
-  G=schedule();got=time.time();seen={};pulls=0;state={};lines={};over=set();pulled={}
+  G=schedule();got=time.time();BZ=dict(told=set(),n={},since={})
+  try:BZ['n']=dict(json.load(open(WAS)).get('bz') or {});BZ['told']=set(BZ['n'])  # a new watcher must not repeat what the last one sent
+  except Exception:pass
+  seen={};pulls=0;state={};lines={};over=set();pulled={}
   while time.time()<STOP:
     now=time.time()
     if now-got>3600:G=schedule() or G;got=now
@@ -113,7 +172,9 @@ def main():
       with ThreadPoolExecutor(4) as X:has=dict(zip(fresh,X.map(sofar,[v[0] for v in fresh.values()])))
       for i,(g,B,at) in fresh.items():was=lines.get(i);lines[i]=dict(at=at,bookmakers=B,good=good(B),prev=was['good'] if was else [],has=has[i]);change=True;pulls+=1
       print(f'{len(fresh)} games in {time.time()-t0:.0f} seconds')
-    if change:publish([dict(s=g['s'],id=g['id'],n=g['n'],a=g['a'],h=g['h'],t=stamp(g['t']),st=state.get(g['id'],{}),half='halftime' in state.get(g['id'],{}).get('per','').lower(),every=round((110 if 'halftime' in state.get(g['id'],{}).get('per','').lower() else wait or 900)/60),lines=lines.get(g['id'])) for g in on])
+    M=halves(G,state,BZ,now,lines)
+    if change or M:publish([dict(s=g['s'],id=g['id'],n=g['n'],a=g['a'],h=g['h'],t=stamp(g['t']),st=state.get(g['id'],{}),half='halftime' in state.get(g['id'],{}).get('per','').lower(),every=round((110 if 'halftime' in state.get(g['id'],{}).get('per','').lower() else wait or 900)/60),lines=lines.get(g['id'])) for g in on],{k:v for k,v in BZ['n'].items() if k in G})
+    if M:buzz(M)
     time.sleep(TICK)
   print('Done. Line pulls:',pulls,'| games seen:',len(pulled))
 if __name__=='__main__':main()

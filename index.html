@@ -514,7 +514,7 @@ function liveview(){getlive();const G=(LJ?.games||[]).filter(g=>g.s==S.sp&&Date.
  +(LV.rest.length?`<details id="lo" ${lopen?'open':''}><summary style="display:block"><b style="display:block">Other Underdog lines (${LV.rest.length}), tap to see</b><span>Too few sportsbooks to check the price</span></summary><div class="in">${LV.rest.filter(d=>d.om||!S.ov).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:a.p<b.p?-1:1).map(d=>`<p><b style="color:var(--ink)">${esc(d.p)}</b>, ${esc(tmn(d))}<br>Over ${d.l} ${low(d.m)}, ${d.om?px(d,'o')+'x':'over not offered'}${need(d,'o')?'<br>'+need(d,'o'):''}</p>`).join('')}</div></details>`:'')}
 // A tapped alert lands here: ?go=early, picks or injuries, with s=nfl or nba. Loads the page fresh so the lines are current.
 function openAt(){const q=new URLSearchParams(location.search),go=q.get('go'),s=q.get('s');if(!go)return;history.replaceState(null,'',location.pathname);
- if(s=='nfl'||s=='nba')S.sp=s;S.v=go=='injuries'?'injuries':'picks';if(S.g)delete S.g[S.sp];draw(1);const el=$(go=='low'&&!$('lw').hidden?'lw':go=='early'||go=='low'?'sm':go=='injuries'?'ij':'slip');
+ if(s=='nfl'||s=='nba')S.sp=s;if(go=='half'){S.v='live';S.lg=q.get('g')||'';lsum=true;draw(1);scrollTo(0,0);return}S.v=go=='injuries'?'injuries':'picks';if(S.g)delete S.g[S.sp];draw(1);const el=$(go=='low'&&!$('lw').hidden?'lw':go=='early'||go=='low'?'sm':go=='injuries'?'ij':'slip');
  if((go=='early'||go=='low')&&el.hidden){el.hidden=false;$('sml').innerHTML='<p class="empty">Those lines have moved or the games have started. There is nothing good left on this list right now.</p>'}
  setTimeout(()=>scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-90)}),60)}
 function injuries(){const L=cur(),un=S.sp=='nba'?'points':'targets or carries',room=d=>!d.nc&&d.bu[1]>=d.l*1.05&&d.bu[1]>=d.l+.5;
@@ -626,7 +626,7 @@ async function lockUp(o){const salt=crypto.getRandomValues(new Uint8Array(16)),i
 const alsay=t=>document.getElementById('alt').textContent=t;
 function alinit(){const b=document.getElementById('alb'),c=document.getElementById('alc'),can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
  if(!can){b.hidden=true;return alsay('To use alerts, open the app from its icon on your Home Screen, not from Safari.')}
- alsay(Notification.permission=='granted'?'Alerts are allowed on this phone. Tap below if you need the code again.':'Get a buzz when a player is ruled out, a good early line goes up or a line looks off.');b.textContent=Notification.permission=='granted'?'Show my code':'Turn on alerts';
+ alsay(Notification.permission=='granted'?'Alerts are allowed on this phone. Tap below if you need the code again.':'Get a buzz when a player is ruled out, a good early line goes up, a line looks off or an NFL game hits halftime.');b.textContent=Notification.permission=='granted'?'Show my code':'Turn on alerts';
  b.onclick=async()=>{b.disabled=true;try{if(await Notification.requestPermission()!='granted'){alsay('Alerts are blocked. Turn them on in iPhone Settings, Notifications, Pops & Props, then try again.');return}
    alsay('Setting up...');await navigator.serviceWorker.register('sw.js',{scope:'./'});const r=await navigator.serviceWorker.ready,key=Uint8Array.from(atob(ALERTPUB.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
    const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});ALCODE=await lockUp(s.toJSON());c.hidden=false;alsay('This phone is ready. Send or copy its code, then save it in GitHub to finish.')

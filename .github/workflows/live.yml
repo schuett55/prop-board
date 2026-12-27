@@ -18,10 +18,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q cryptography
+      - run: pip install -q cryptography pywebpush
+      - name: Load the alert key and the last live file
+        run: |
+          mkdir -p /tmp/a /tmp/was
+          git fetch -q --depth 1 origin alerts && git show FETCH_HEAD:alerts.json > /tmp/a/alerts.json || rm -f /tmp/a/alerts.json
+          git fetch -q --depth 1 origin live && git show FETCH_HEAD:live.json > /tmp/was/live.json || rm -f /tmp/was/live.json
       - name: Follow the games
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          ALERT_PHONE_1: ${{ secrets.ALERT_PHONE_1 }}
+          ALERT_PHONE_2: ${{ secrets.ALERT_PHONE_2 }}
+          ALERT_PHONE_3: ${{ secrets.ALERT_PHONE_3 }}
+          ALERT_PHONE_4: ${{ secrets.ALERT_PHONE_4 }}
           LIVE_PUSH: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: python -u live.py
