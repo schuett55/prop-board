@@ -326,6 +326,9 @@ RUNS=('player_rush_yds','player_rush_attempts','player_rush_longest');RUNW=.07;C
 # .11 of value is 6 points of chance, half of what the season showed
 # cu: 1 = cold and over in 1 or more of his last 3, the under may enter slips (63.6% of 154 at the sportsbooks, 62.7% of 134 on Underdog, needed 54.1). 2 = under in all of his last 3: no edge (52.3% of 65, 42.2% of 45), so the under gets nothing and stays out; the over is still pushed down. Dec 26, 2026, mix.py
 def cold_(sp,mk,L,l):return sp=='nfl' and mk=='player_reception_yds' and len(L)>=5 and sum(v>l for v in L)<=.3*len(L)
+LONGC=.425  # football overs Underdog itself gives less than this chance pay far too little on a slip: 39.4%, needed 48.6 (1,100 at 36 to 42.5%), 23.6 and 37.0 (1,178 under that), both halves of the month (twoprice.py, Dec 27, 2026). Touchdowns were not in that test and keep their own rules
+def longc(x):  # x: Underdog's over and under on one number, with its own American price
+  a,b=[((x or {}).get(z) or {}).get('price') for z in('Over','Under')];return bool(a and b and ip(a)/(ip(a)+ip(b))<LONGC)
 def nosoft(sp,mk,pos):
   return sp=='nfl'
 def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
@@ -353,6 +356,7 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
       if not (.35<=f<=.55 if td else .4<=f<=.5):continue  # a stretch, but one that can hit. Real lines, Dec 2026: overs we had under 40% came in lower still
       if cold_(sp,mk,L,pt) or mk=='player_rush_yds@q1' and pt==.5 or sp=='nfl' and trap(mk,pid,tm,pt):continue
       h=sum(z>pt for z in L);why=[];x=N.get((k,mk,pt));om=(x.get('Over') or {}).get('payout_multiplier') if x else None
+      if sp=='nfl' and not td and longc(x):continue  # early lines too, which the next rule leaves alone
       if sp=='nfl' and not td and not ea and om and f*om/BE<.9:continue  # pays too little for its chance: these did the worst of all (season.py, Dec 26, 2026)
       if td:
         z5=sum(RZ[pid].get(z,0) for z in D[-5:]);imp=(tot+fav(tm))/2 if tot else 0
@@ -616,6 +620,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     if k in skip:r['z']=1
     if SCR and any(m in SCM[c] and (c!='run' or pos=='RB') for c in SCR['lean'].get(tm,[])):r['gs']=1
     if sp=='nfl' and m=='player_receptions@q1' and pt==.5 and len(L)>=6 and st.median(L)>=1 and (om or 0)*1.87>=1.695:r['uc']=1  # he usually has a 1st quarter catch, and it pays 1.7x or more. On Underdog's own numbers: 63.6% of 118, needs 48.0; under 1.7x 57.6% of 85, needs 64.8 (mixes.py, Dec 26, 2026)
+    if sp=='nfl' and not r.get('td') and not r.get('uc') and longc(x):r['lc']=1  # long and poorly paid, see LONGC. Left out like high()
     if sp=='nfl' and m in LOWS and om and not wb and k not in qs and k not in skip and not r.get('ru') and not r.get('cu'):  # Underdog looks low, see low()
       z_=low([min(v)[1] for v in TW[(k,m)].values() if min(v)[0]<=.1],pt,'@' in m,games[sp][-1]['t'])
       if z_:r['lo']=z_
@@ -651,7 +656,7 @@ def sc(r,sp,s='o'):  # recent form counts in the NBA only: over the full 2026 se
   h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;k=1 if s=='o' else -1;return f(r,s)*mu(r,s)/BE*(GCUT if r.get('tm') else 1)+(.04*k*(h-.5) if sp=='nba' else 0)+.037*k*ease(r,sp)-(RUNW*k if r.get('ru') else COLDW*k if r.get('cu')==1 or r.get('cu') and s=='o' else 0)
 HICAP=1.951/1.87  # full-game football player overs paying more than 1.95x stay out of the slips the app builds, unless a slip would come up short (season.py, ours.py, deep.py, Dec 26, 2026). Same as high() in index.html
 def noc(r):return r['mk']=='player_receptions@q1' and not r.get('uc')  # 1st quarter catch overs outside the `uc` rule: 39.9%, needed 44.4 (213 at .93+, check1q.py, Dec 27, 2026). Left out the same way. Same as noc() in index.html
-def high(r,sp,s='o'):return sp=='nfl' and s=='o' and not r.get('tm') and (noc(r) or '@' not in r['mk'] and mu(r,'o')>HICAP)
+def high(r,sp,s='o'):return sp=='nfl' and s=='o' and not r.get('tm') and (noc(r) or bool(r.get('lc')) or '@' not in r['mk'] and mu(r,'o')>HICAP)
 def lows1(P,sp,s=lambda r:'o'):  # the pool without them, and the pool with them at the end
   a=[r for r in P if not high(r,sp,s(r))];return a,a+[r for r in P if high(r,sp,s(r))]
 def windy(r,G):return bool(r.get('wx'))
