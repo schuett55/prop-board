@@ -98,4 +98,4 @@ jobs:
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-        run: python deep.py
+        run: python tds.py
