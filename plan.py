@@ -41,6 +41,10 @@ BODY='''  import random as RN_
    'TWO, alt prices 6% worse':[('s',1,4),('s',0,4),.06]}
   print('  PAIR',tag,'days',len({k[0] for k in D}))
   rnd=RN_.Random(7)
+  gm=collections.defaultdict(set)
+  for k,q in D.items():gm[k[0]]|={r['g'] for r in q}
+  PL['SIX: overs and both by turns']=[('s',1,4),('s',0,4)]*3
+  PL['TWO: both, both']=[('s',0,4)]*2
   for n,pl in PL.items():
     cut=next((x for x in pl if isinstance(x,float)),0);rp='rep' in pl;by=collections.defaultdict(list);nth=collections.defaultdict(lambda:collections.defaultdict(list))
     for k,q in D.items():
@@ -54,6 +58,12 @@ BODY='''  import random as RN_
     ds=sorted(by)
     if len(ds)<5:print('  PAIR',n,'few');continue
     d1=lambda f,t=None:st.mean(st.mean(f(R) for R in by[d]) for d in ds if t is None or (d<MID)==t)
+    def big(f):
+      z_=[d for d in ds if f(len(gm[d]))]
+      if len(z_)<4:return 'few'
+      m_=lambda g:st.mean(st.mean(g(R) for R in by[d]) for d in z_)
+      return f"{100*m_(lambda R:any(a for a,_,_ in R)):.0f}% {m_(lambda R:sum(a*b for a,b,_ in R))/m_(len):.2f} ({len(z_)})"
+    print(f"  PAIR   {n:42} days with 8+ games {big(lambda x:x>=8)}, 2 to 7 {big(lambda x:2<=x<8)}, 1 game {big(lambda x:x<2)}")
     bk=lambda t=None:d1(lambda R:sum(a*b for a,b,_ in R),t)/d1(lambda R:len(R),t)
     runs=[];cold=[];nw=[]
     for _ in range(3000):
