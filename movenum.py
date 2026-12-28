@@ -46,6 +46,36 @@ NEW='''  CNT={'player_rush_attempts','player_receptions','player_pass_attempts',
       b=lambda z:st.mean(y*d for _,_,y,d in z);A=[z for z in o if z[0]<MID];B=[z for z in o if z[0]>=MID]
       t.append(f"{'reg' if not k else ('easier ' if k>0 else 'harder ')+str(abs(k))}: said {100*st.mean(z[1] for z in o):.0f} hit {100*st.mean(z[2] for z in o):.0f} pays {1/st.mean(1/z[3] for z in o):.2f}x back {b(o):.2f} ({b(A) if A else 0:.2f} {b(B) if B else 0:.2f})")
     print(f"  MOVE {n:42} {len(q):5} | "+' | '.join(t))
+  import random
+  rng=random.Random(5)
+  def slips(n,c,k,moves):
+    D=collections.defaultdict(list)
+    for r in R:
+      if c(r):
+        o=look([r],moves);
+        if o:D[r['d']].append((r['g'],r['p'],o[0][2],o[0][3]))
+    w=[];pay=[];per=[]
+    for d,v in sorted(D.items()):
+      if len({z[0] for z in v})<k:continue
+      a_=[]
+      for _ in range(400):
+        by=collections.defaultdict(list);[by[z[0]].append(z) for z in v];gs=rng.sample(sorted(by),k);L=[rng.choice(by[g]) for g in gs]
+        a_.append((all(z[2] for z in L),__import__('math').prod(z[3] for z in L)))
+      w.append(st.mean(x for x,_ in a_));pay.append(st.mean(y for _,y in a_));per.append((d,[x*y for x,y in a_]))
+    if len(per)<5:print(f'  SLIP {n} {k} legs move {moves}: too few days ({len(per)})');return
+    b=lambda P:st.mean(st.mean(z) for _,z in P) if P else 0
+    T=[];cold=[]
+    for _ in range(1500):
+      t=0;c_=m=0
+      for d,z in per:
+        x=rng.choice(z);t+=5*x-5;c_=0 if x else c_+1;m=max(m,c_)
+      T.append(t);cold.append(m)
+    T.sort();print(f"  SLIP {n:34} {k} legs move {moves}: days {len(per)} hit {100*st.mean(w):.1f}% pays {st.mean(pay):.2f}x back {b(per):.2f} ({b([p for p in per if p[0]<MID]):.2f} {b([p for p in per if p[0]>=MID]):.2f}) | $5 a day: middle {T[750]:+.0f} bad {T[150]:+.0f} good {T[1350]:+.0f} up in {100*st.mean(t>0 for t in T):.0f}% cold {st.median(cold):.0f}")
+  su=lambda r:not OV(r) and (r['ru'] or r['cu']);lc_=lambda r:OV(r) and r['mk']=='player_receptions' and r['l']<=2.5
+  gd=lambda r:OV(r) and r['sc']>=.95 and not r['ru'] and not r['cold'] and not r['tp'] and not r['few'] and not r['sml']
+  for n,c in(('study unders',su),('low catches over',lc_),('low catches over scored .95+',lambda r:lc_(r) and gd(r)),('all good overs',gd)):
+    for k in(2,3,4):
+      for mv in(0,1,2) if c is su else (0,1):slips(n,c,k,mv)
   sys.exit()
 '''
 exec(compile(S_.replace(a,NEW+a),'twoleg.py','exec'))
