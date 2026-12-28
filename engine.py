@@ -256,7 +256,7 @@ for s in SL+QL:  # QL: the quiet test slips, see below
     if len(k)>1:
       for l in k:b*=l['x']
     s['res'],s['ret']=('won' if len(k)>1 else 'refund'),round(2*b,2)
-FLEX={3:(3,1),4:(6,1.5),5:(10,2,.4)} if PP else {3:(3.25,1.09),4:(6,1.4),5:(10,2.5)}  # all hit, one miss, and on PrizePicks two misses. Same as FLEX in index.html
+FLEX={3:(3,.75),4:(6,1.5),5:(10,2,.4)} if PP else {3:(3.25,1.09),4:(6,1.4),5:(10,2.5)}  # all hit, one miss, and on PrizePicks two misses. Same as FLEX in index.html
 def flex(s):  # (legs missed, $2 back on Flex), or None until every leg is graded. Voids and pushes drop out, and a 2 leg slip has no Flex
   R=[l.get('r') for l in s['legs']]
   if not all(R):return None

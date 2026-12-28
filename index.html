@@ -142,7 +142,7 @@ const B0=BOARD||{sports:{nfl:{rows:[],games:[],rec:null},nba:{rows:[],games:[],r
 const modal=D=>{D.tabIndex=-1;D.showModal();D.focus()}; // focus the sheet, or iPhone draws a ring around its first button
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),pc=x=>Math.round(x*100)+'%';
 // Two apps, one page (Dec 28, 2026). AP is the one showing, S.ap the one picked. PrizePicks payouts are its help center's standard ones; BE is what a pick needs there. Same numbers in engine.py
-const APPS={ud:{n:'Underdog',s:'Standard',BE:.5373,B:{1:0,2:3.5,3:6.5,4:12,5:20,6:0},F:{3:[3.25,1.09],4:[6,1.4],5:[10,2.5]}},pp:{n:'PrizePicks',s:'Power',BE:.55,B:{1:0,2:3,3:6,4:10,5:20,6:0},F:{3:[3,1],4:[6,1.5],5:[10,2,.4]}}};
+const APPS={ud:{n:'Underdog',s:'Standard',BE:.5373,B:{1:0,2:3.5,3:6.5,4:12,5:20,6:0},F:{3:[3.25,1.09],4:[6,1.4],5:[10,2.5]}},pp:{n:'PrizePicks',s:'Power',BE:.55,B:{1:0,2:3,3:6,4:10,5:20,6:0},F:{3:[3,.75],4:[6,1.5],5:[10,2,.4]}}};
 let AP='',AN,STD,BE,BASE,FLEX;const all={},FT={};
 const nth=n=>n+(n%100>10&&n%100<14?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th');
 function book(a){AP=a;const A=APPS[a],D=(a=='pp'?B0.pp:B0).sports;AN=A.n;STD=A.s;BE=A.BE;BASE=A.B;FLEX=A.F;for(const k in all)delete all[k];
