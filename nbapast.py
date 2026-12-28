@@ -12,7 +12,9 @@ def load(n):
 def save(n,S):os.makedirs(D,exist_ok=True);json.dump(lock(gzip.compress(json.dumps(S,separators=(',',':')).encode())),open(f'{D}/{n}.json','w'))
 def ids():
   I={str(i):t for i,t in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'nbaids.json')))}
-  for x in api('/sports/basketball_nba/scores',ok404=True,days_from=10) or []:I[str(x['id'])]=x['commence_time']
+  last=max(I.values())
+  for x in api('/sports/basketball_nba/scores',ok404=True,days_from=10) or []:
+    if x['commence_time']>last:I[str(x['id'])]=x['commence_time']  # the list in nbaids.json already left out duplicates
   return sorted(((i,t) for i,t in I.items() if T(t)<NOW-timedelta(hours=5)),key=lambda z:T(z[1]))
 def run(name,W,one,S,mins):
   t=time.time();n=e=0
