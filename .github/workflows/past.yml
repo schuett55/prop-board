@@ -98,4 +98,4 @@ jobs:
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-        run: git fetch -q --depth 1 origin history && mkdir -p history && git show FETCH_HEAD:history.json > history/history.json; python twoprice.py month
+        run: git fetch -q --depth 1 origin history && mkdir -p history && git show FETCH_HEAD:history.json > history/history.json; python yesterday.py nfl 2026-12-27; python yesterday.py nba 2026-12-27
