@@ -34,7 +34,7 @@ for z_,n in K.items():
   for s in D:
     if s['size']==z_:print(f"  {n}: {s['res'] or 'open'}, legs won {sum(l.get('r')=='won' for l in s['legs'])} of {len(s['legs'])}, void {sum(l.get('r')=='void' for l in s['legs'])}, chance 1 in {1/s['prob']:.0f}")
 for ov in(0,1):
-  q=[s for s in D if s['size']>300 and s.get('ov',0)==ov];g=collections.defaultdict(list);[g[s['size']-300].append(s) for s in q]
+  q=[s for s in D if 300<s['size']<400 and s.get('ov',0)==ov];g=collections.defaultdict(list);[g[s['size']-300].append(s) for s in q]
   for k,v in sorted(g.items()):print(f"  Shuffles {'overs only' if ov else 'both'} {k} legs: {len(v)}, won {sum(s['res']=='won' for s in v)}, missed by one {sum(sum(l.get('r')=='lost' for l in s['legs'])==1 for s in v)}")
   u={(l['pid'],l['mk'],l['l'],l['s']):(l.get('r'),l['f']) for s in q for l in s['legs']};u=[x for x in u.values() if x[0] in('won','lost')]
   if u:print(f"  different legs in them: {len(u)}, said {100*st.mean(f for _,f in u):.1f}, hit {100*st.mean(r=='won' for r,_ in u):.1f}")
