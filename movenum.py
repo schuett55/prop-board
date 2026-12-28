@@ -46,8 +46,8 @@ NEW='''  CNT={'player_rush_attempts','player_receptions','player_pass_attempts',
       b=lambda z:st.mean(y*d for _,_,y,d in z);A=[z for z in o if z[0]<MID];B=[z for z in o if z[0]>=MID]
       t.append(f"{'reg' if not k else ('easier ' if k>0 else 'harder ')+str(abs(k))}: said {100*st.mean(z[1] for z in o):.0f} hit {100*st.mean(z[2] for z in o):.0f} pays {1/st.mean(1/z[3] for z in o):.2f}x back {b(o):.2f} ({b(A) if A else 0:.2f} {b(B) if B else 0:.2f})")
     print(f"  MOVE {n:42} {len(q):5} | "+' | '.join(t))
-  import random
-  rng=random.Random(5)
+  import random as rnd_
+  rng=rnd_.Random(5)
   def slips(n,c,k,moves):
     D=collections.defaultdict(list)
     for r in R:
