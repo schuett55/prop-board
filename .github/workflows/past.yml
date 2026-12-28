@@ -98,4 +98,4 @@ jobs:
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-        run: for y in season month; do python blend30.py $y || echo FAILED $y; done
+        run: for y in season month; do python pairing5.py $y || echo FAILED $y; done
