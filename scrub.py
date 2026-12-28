@@ -7,7 +7,7 @@ NEW='''  import math,textwrap,numpy as np
   if PART=='season':
     src=open(HERE_+'/check.py').read();i=src.index("  H_=[];sp_t=");j=src.index("  DH=collections");exec(compile(textwrap.dedent(src[i:j]),'td','exec'),globals())
     for r in H_:
-      if r['td']:TDS[r['d'],r['b']].append(r)
+      if r['td']:TDS[r['d'],r['b']].append(dict(r,raw=r['f']*r['dec'],ea=False,tp=0,cold=False))
   real=lambda r:STAT.get(('nfl',r['mk'],r['p']),{}).get(r['d'],0)
   BM=collections.defaultdict(dict)
   for r in Q0:
@@ -42,9 +42,11 @@ NEW='''  import math,textwrap,numpy as np
     return o
   W_=.02
   def solve(P,z,lo,hi,alts):  # best chance in the payout band, one leg a game
-    by=collections.defaultdict(list)
+    by=collections.defaultdict(list);kf=lambda r:r['g']
+    if len({kf(r) for r in P})<z:kf=lambda r:(r['g'],r['t'])
+    if len({kf(r) for r in P})<z:kf=lambda r:(r['g'],r['p'])
     for r in P:
-      for o in opts(r,alts):by[r['g']].append((o,r))
+      for o in opts(r,alts):by[kf(r)].append((o,r))
     if len(by)<z:return None
     nb=int(math.log(hi)/W_)+2;A=np.full((z+1,nb),-1e9);A[0,0]=0;back=[]
     for g,O_ in by.items():
