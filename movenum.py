@@ -9,7 +9,7 @@ NEW='''  CNT={'player_rush_attempts','player_receptions','player_pass_attempts',
   for r in Q0:U[r['d'],r['g'],r['p'],r['mk'],r['l']]=(r['mk'],r['l'],real(r))
   BM=collections.defaultdict(list);[BM[m].append((l,v)) for m,l,v in U.values()];GP={}
   def over_gain(m,l,d):  # how much likelier the over gets when the number drops by d (d below 0: rises)
-    c=(m,round(l),d)
+    c=(m,l,d)
     if c not in GP:
       B=BM.get(m,[]);q=[x for x in B if .7*l<=x[0]<=1.4*l];q=q if len(q)>=80 else B
       GP[c]=st.mean((v>a-d)-(v>a) for a,v in q) if len(q)>=80 else None

@@ -15,7 +15,7 @@ NEW='''  CNT={'player_rush_attempts','player_receptions','player_pass_attempts',
     if not fixed(r):BM[r['mk']][r['d'],r['p'],r['l']]=(r['l'],real(r))
   BM={m:list(v.values()) for m,v in BM.items()};GP={}
   def gain(m,l,d):
-    c=(m,round(l),d)
+    c=(m,l,d)
     if c not in GP:
       B=BM.get(m,[]);q=[x for x in B if .7*l<=x[0]<=1.4*l];q=q if len(q)>=80 else B
       GP[c]=st.mean((v>a-d)-(v>a) for a,v in q) if len(q)>=80 else None

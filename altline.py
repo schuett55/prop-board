@@ -12,7 +12,7 @@ NEW='''  CNT={'player_rush_attempts','player_receptions','player_pass_attempts',
   for r in Q0:U[r['d'],r['g'],r['p'],r['mk'],r['l']]=(r['mk'],r['l'],real(r))
   BM=collections.defaultdict(list);[BM[m].append((l,v)) for m,l,v in U.values()];GAP={}
   def gap(r,n):  # chance his number lands between the line and n steps easier
-    c=(r['mk'].partition('@')[0],round(r['l']),n,OV(r))
+    c=(r['mk'].partition('@')[0],r['l'],n,OV(r))
     if c not in GAP:
       B=BM.get(c[0],[]);d=step(r)*n;q=[x for x in B if .7*r['l']<=x[0]<=1.4*r['l']];q=q if len(q)>=80 else B
       GAP[c]=st.mean((l-d<v<=l) if OV(r) else (l<v<l+d) for l,v in q) if len(q)>=80 else None
