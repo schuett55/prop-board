@@ -87,6 +87,7 @@ def check():
         M=collections.defaultdict(dict)
         for b,m,p,l,o,u in q['r']:
           if l is not None and o is not None and u is not None:M[b,m,norm(p)][l]=(o,u)
+        A=lambda f:{f(k) for k in M};E={norm(x[1] or '') for x in v};print('CHECK names',len(E),'in ours',len(E&A(lambda k:k[2])),'| our names',len(A(lambda k:k[2])),'| books both have',sorted({x[3] for x in v}&A(lambda k:k[0])),'| bets both have',sorted({x[2] for x in v}&A(lambda k:k[1])),'| shape of a name, ours',sorted({''.join('a' if c.isalpha() else c for c in k[2])[:3] for k in list(M)[:50]})[:5],'spaces in theirs',collections.Counter((x[1] or '').count(' ') for x in v).most_common(3),'spaces in ours',collections.Counter(x[2].count(' ') for x in q['r']).most_common(3))
         for p,n,m,b,l,o,u,t in v:
           z=M.get((b,m,norm(n or '')))
           if l is not None and o and u:tot[bool(z)]+=1
