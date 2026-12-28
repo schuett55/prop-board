@@ -489,6 +489,7 @@ def standard(d):  # {(name, bet, number)} of its demons and goblins, taken out o
         elif o['name']=='Over' and o.get('point') is not None and not m.get('suspended_at'):Z.add((nm(o['description']),mk,o['point']))
       m['outcomes']=K
   return Z
+SYI={}  # what the Game story reasons need for each game
 seen=set()
 for d in sorted(OD,key=lambda d:d['commence_time']):
   if d['id'] in seen:continue
@@ -509,6 +510,10 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
         g2=sorted(((v[1]-b_.get(z,(0,0))[1],z,v) for z,v in b2.items() if z[1] in ('player_points','player_reception_targets','player_rush_attempts') and v[0]>=2),key=lambda z:-z[0])[:3]
         inj.append(dict(p=disp[NM[p]],t=tm,s='q',a=me[0][3],miss=me[0][1],of=me[0][2],up=[[FULL.get((sp,z[0]),NM[z[0]]),LAB[sp][z[1]],round(v[0],1),round(v[0]+v[1],1)] for d_,z,v in g2 if d_>=.05*v[0]]))
   games[sp][-1]['inj']=inj
+  if sp=='nfl':  # for the Game story reasons: who is out by position, the wind (None = not known) and each team's days since its last game
+    ps_=lambda tm,W_:sum(1 for (z_,k_,t_),v_ in WHO.items() if z_=='nfl' and t_==tm and k_ in out and v_[1] in W_)
+    dz=lambda tm:max((x[2] for x in OPP if x[0]=='nfl' and x[1]==tm and x[2]<date),default=None);dy=lambda tm:(pd.Timestamp(date)-pd.Timestamp(dz(tm))).days if dz(tm) else None
+    SYI[g]={'home':H,'wind':0 if 'ndoors' in gn.get('x','') else gn.get('wind') if gn else None,'rest':{t:dy(t) for t in(A,H)},'rb':{t:ps_(t,{'RB','FB'}) for t in(A,H)},'db':{t:ps_(t,{'CB','S','FS','SS','DB'}) for t in(A,H)},'front':{t:ps_(t,{'DT','DE','NT','DL','LB','ILB','OLB','MLB'}) for t in(A,H)}}
   TW=collections.defaultdict(lambda:collections.defaultdict(list));B=collections.defaultdict(lambda:collections.defaultdict(dict));U={};DN={};OW=[];ALT=collections.defaultdict(lambda:collections.defaultdict(dict));TB=collections.defaultdict(lambda:collections.defaultdict(dict));TMN=collections.defaultdict(collections.Counter);FT_=collections.defaultdict(dict)
   for b in d['bookmakers']:
     if b['key']==OWN:asof=max(asof or '',b['last_update'])
@@ -692,39 +697,55 @@ def windy(r,G):return bool(r.get('wx'))
 def tied(a,b):  # a passer with his own team's catcher: Underdog cut this by 30% in the owner's Dec 25, 2026 test
   P,C=re.compile(r'pass (y|a|t|\+)|completion',re.I),re.compile('recepti|receiving|targets|anytime|first td',re.I);return a['t']==b['t'] and a['g']==b['g'] and bool(P.search(a['m']) and C.search(b['m']) or P.search(b['m']) and C.search(a['m']))
 szs=lambda sp,ng:(2,3,4,5) if sp=='nfl' and ng>1 and not PP else (3,4,5)  # 2 legs since Dec 28, 2026: football with two or more games. Same as szs() in index.html
+# --- The picky list, football on Underdog, Overs + unders only (rebuild5.py and rebuild6.py, Dec 28, 2026). Full-game unders plus pass yards overs, ranked by price alone, nothing over 1.95x, every leg worth .97+.
+# Three seasons, back per $1, before to picky: 3 legs 1.07 to 1.27, 4 legs .99 to 1.26, up in 2024, 2025 and 2026. 2024 and 2025 alone, same days: 3 legs .83 to 1.21, 4 .71 to 1.23, 5 .59 to 1.51. Underdog's own month (16 days) did not settle it.
+# When too few reach .97 the same kinds fill in and the page says to sit it out; then the old list. ks on a row = the sides that belong here. pickylist() and shuf() match pools() and shuf() in index.html
+PKM={'player_pass_yds','player_pass_attempts','player_pass_completions','player_pass_tds','player_pass_interceptions','player_longest_completion','player_rush_yds','player_rush_attempts','player_rush_longest','player_reception_yds','player_receptions','player_reception_longest','player_rush_reception_yds'};PKF,PKS=.97,.95
+if not PP:
+  for r in rows.get('nfl',[]):
+    k_=('u' if r['mk'] in PKM and r['um'] and r['um']<=HICAP else '')+('o' if r['mk']=='player_pass_yds' and r['om'] and r['om']<=HICAP and not r.get('wx') else '')
+    if k_ and r['n']>=3:r['ks']=k_
+worth_=lambda r:f(r,r['s'])*mu(r,r['s'])/BE
+def pickylist(sp,day):
+  K=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if s in r.get('ks','')),key=lambda r:-worth_(r));return [[r for r in K if worth_(r)>=PKF],K] if K else []
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None)
   pool=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and r['n']>=3 and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if mu(r,s) and (not windy(r,G) and not r.get('tp') if s=='o' else r.get('ru') or r.get('cu')==1)),key=lambda r:-sc(r,sp,r['s']));ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
-  for z in szs(sp,ng):
-   L=[]
-   for pool_ in lows1(nosy(pool,0,z),sp,lambda r:r['s'])+lows1(pool,sp,lambda r:r['s']):
-    if len(L)==z:break
-    for cap in range(-(-z//ng),2 if z==2 else z+1):  # one pick per game when there are enough games: Underdog cuts slips with two from one game. A 2 is always from two games
-      L=[]
-      for r in pool_:
-        if len(L)<z and all(q['p']!=r['p'] for q in L) and not (r.get('tm') and any(q.get('tm') and q['g']==r['g'] for q in L)) and not any(tied(q,r) for q in L) and not (len(L)==z-1 and len({q['t'] for q in L+[r]})<2) and sum(q['g']==r['g'] for q in L)<cap and sum(q['m']==r['m'] for q in L)<2:L.append(r)
-      if len(L)==z:break
-    if len(L)<z:continue
+  def fillup(lists,z):
+    for pool_ in lists:
+      for cap in range(-(-z//ng),2 if z==2 else z+1):  # one pick per game when there are enough games: Underdog cuts slips with two from one game. A 2 is always from two games
+        L=[]
+        for r in pool_:
+          if len(L)<z and all(q['p']!=r['p'] for q in L) and not (r.get('tm') and any(q.get('tm') and q['g']==r['g'] for q in L)) and not any(tied(q,r) for q in L) and not (len(L)==z-1 and len({q['t'] for q in L+[r]})<2) and sum(q['g']==r['g'] for q in L)<cap and sum(q['m']==r['m'] for q in L)<2:L.append(r)
+        if len(L)==z:return L
+  def keepslip(S_,z,L,**more):
     pr=1;pay=BASE[z]
     for r in L:pr*=f(r,r['s']);pay*=mu(r,r['s'])
-    n=dict(date=day,sport=sp,size=z,prob=round(pr,4),pay=round(pay,2),t0=min(G[r['g']]['t'] for r in L),legs=[dict(p=r['p'],pid=r['pid'],t=r['t'],m=r['m'],mk=r['mk'],l=r['l'],s=r['s'],x=mu(r,r['s']),f=round(f(r,r['s']),3),**({'say':r['say']['o']} if r.get('tm') else {})) for r in L],res='',ret=0)
-    o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'])==(day,sp,z)),None)
-    if o is None:SL.append(n)
-    elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
+    n=dict(date=day,sport=sp,size=z,**more,prob=round(pr,4),pay=round(pay,2),t0=min(G[r['g']]['t'] for r in L),legs=[dict(p=r['p'],pid=r['pid'],t=r['t'],m=r['m'],mk=r['mk'],l=r['l'],s=r['s'],x=mu(r,r['s']),f=round(f(r,r['s']),3),**({'say':r['say']['o']} if r.get('tm') else {})) for r in L],res='',ret=0)
+    o=next((i for i,s in enumerate(S_) if (s['date'],s['sport'],s['size'],s.get('k'))==(day,sp,z,more.get('k'))),None)
+    if o is None:S_.append(n)
+    elif not S_[o]['res'] and pd.Timestamp(S_[o]['t0'])>NOW:S_[o]=n
+  K_=pickylist(sp,day)
+  for z in szs(sp,ng):
+    before=lows1(nosy(pool,0,z),sp,lambda r:r['s'])+lows1(pool,sp,lambda r:r['s']);L=fillup(K_+list(before),z)
+    if L:keepslip(SL,z,L,**({'pk':sum(r['s'] in r.get('ks','') and worth_(r)>=PKF for r in L)} if K_ else {}))  # pk: how many legs are on the picky list at a good price
+    if K_:
+      L=fillup(before,z)
+      if L:keepslip(QL,z,L,k=8)  # the list from before Dec 28, 2026, graded where nobody sees it, to compare
 # --- Shuffle button: up to 6 more slips after the best one, mixing the top 24 players. Someone already used drops .03 of value each time, and no two slips share more than all but two of their players. Same as shuf() in index.html.
 # Every one is graded, tapped or not. Sizes 302 to 305 in slips.json, k = which one, ov = 1 for the Overs only box (there k 0 is its best slip).
 SHN,SHP,SHF,SHC=6,.03,.88,24
-def shuf(P,z,ng,sp,ov=0,val=None,most=SHN):  # val: another score, for the quiet test
+def shuf(P,z,ng,sp,ov=0,val=None,most=SHN,first=None,least=SHF):  # val: another score, for the quiet test
   def fill(P,ok):
     for cap in range(-(-z//ng),2 if z==2 else z+1):
       L=[]
       for r in P:
         if len(L)<z and all(q['p']!=r['p'] for q in L) and not (r.get('tm') and any(q.get('tm') and q['g']==r['g'] for q in L)) and not any(tied(q,r) for q in L) and not (len(L)==z-1 and len({q['t'] for q in L+[r]})<2) and sum(q['g']==r['g'] for q in L)<cap and sum(q['m']==r['m'] for q in L)<2 and ok(L,r):L.append(r)
       if len(L)==z:return L
-  P,more=lows1(P,sp,lambda r:r['s']);A=[fill(P,lambda L,r:True)]
+  P,more=lows1(P,sp,lambda r:r['s']);A=[first or fill(P,lambda L,r:True)]
   if not A[0]:P=more;A=[fill(P,lambda L,r:True)]
   if not A[0]:return []
-  V=[(val(r) if val else scv(r,sp,r['s'],ov),r) for r in P];top=list(dict.fromkeys(r['p'] for v,r in V if v>=SHF))[:SHC];V=[(v,r) for v,r in V if v>=SHF and r['p'] in top]
+  V=[(val(r) if val else scv(r,sp,r['s'],ov),r) for r in P];top=list(dict.fromkeys(r['p'] for v,r in V if v>=least))[:SHC];V=[(v,r) for v,r in V if v>=least and r['p'] in top]
   while len(A)<=most:
     use=collections.Counter(q['p'] for L in A for q in L);old=[{q['p'] for q in L} for L in A]
     L=fill([r for v,r in sorted(V,key=lambda x:-round(x[0]-SHP*use[x[1]['p']],8))],lambda L,r:all(r['p'] not in o or sum(q['p'] in o for q in L)<z-2 for o in old))
@@ -739,7 +760,12 @@ for sp in rows:
     if ov and len(Q)==len(P) and not any(r.get('tx') for r in Q):continue  # nothing to leave out, so it would be the same slips
     if ov:Q=sorted(Q,key=lambda r:-scv(r,sp,r['s'],1))
     for z in szs(sp,ng):
-      for k,L in enumerate(shuf(nosy(Q,ov,z),z,ng,sp,ov) or shuf(Q,z,ng,sp,ov)):
+      K_=[] if ov else pickylist(sp,day);A_=[]
+      if K_:
+        for P_ in K_:
+          A_=A_ or shuf(P_,z,ng,sp,0,worth_,0)
+        if A_:A_=shuf(K_[1],z,ng,sp,0,worth_,SHN,A_[0],PKS)
+      for k,L in enumerate(A_ or shuf(nosy(Q,ov,z),z,ng,sp,ov) or shuf(Q,z,ng,sp,ov)):
         if not k and not ov:continue  # that one is the Best slip
         pr=1;pay=BASE[z]
         for r in L:pr*=f(r,r['s']);pay*=mu(r,r['s'])
@@ -846,19 +872,42 @@ for sp in rows:
 # --- Game story, football on Underdog only: a favorite of 3 to 7 gets ahead and runs, the other team has to throw. His lead back's carries, his kicker's points and the other quarterback's attempts, all overs.
 # The owner's yes, Dec 28, 2026. 21 seasons on stand-in lines: 3 legs hit 17 to 22% and need about 16. Sizes 403 (one a game, g = which), 404 and 405 (two games) in slips.json. STP, STC and the order are read by the page too: change STP and STC there as well.
 STORY={sp:[] for sp in rows};STP={3:.19,4:.1,5:.06};STC=.986  # how often each size has hit, a bit under the best seasons. STC: what Underdog kept back on the one slip we saw, 6.41x of 6.5x
+# Twelve reasons (storystack.py, Dec 28, 2026, his ask: trends, matchup, weather, injuries and script together). 1,759 games of 2006-26 on stand-in lines: 7 or more hit 26.7% (191 games), fewer about 18, needs 15.6. A lead, so it only sorts the games, says so and is graded (rs in slips.json). 15+ mph wind hit 14.5%, so those games go last.
+def lately(mk,pid,k):  # his last 3 games against his last 8
+  v=[x for d_,x in sorted(STAT.get(('nfl',mk,pid),{}).items()) if d_<TODAY][-8:];return len(v)>3 and st.mean(v[-3:])>=k*st.mean(v)>0
+SYG={}
+def gave(mk):  # by defense: the most one player had against it, last 8 games, then the middle team
+  if mk not in SYG:
+    M_=collections.defaultdict(dict)
+    for (z_,m_,p_),V_ in STAT.items():
+      if z_=='nfl' and m_==mk:
+        for d_,x in V_.items():
+          o_=PLAY.get(('nfl',p_),{}).get(d_,(None,))[0]
+          if o_ and d_<TODAY:M_[o_][d_]=max(M_[o_].get(d_,0),x)
+    T_={t:st.mean([x for _,x in sorted(q.items())][-8:]) for t,q in M_.items() if len(q)>3};SYG[mk]=(T_,st.median(T_.values()) if T_ else 0)
+  return SYG[mk]
+def reasons(g,F_,O_,L):
+  i=SYI.get(g['k'],{});N_=lambda t:g['n'].split(' at ')[g['k'].split('@').index(t)];ln=lambda r:r['p'].split(' ',1)[-1];W=[];w=i.get('wind');c,k,q=L
+  def big(mk,t):T_,m_=gave(mk);return T_.get(t,0)>m_>0
+  for ok,say in((lately('player_rush_attempts',c['pid'],1.1),f"{ln(c)} has been running more lately"),(lately('player_pass_attempts',q['pid'],1.1),f"{ln(q)} has been throwing more lately"),(lately('player_kicking_points',k['pid'],1.2),f"{ln(k)} has been scoring more lately"),
+    (big('player_rush_attempts',O_),f"Lead backs run a lot against the {N_(O_)}"),(big('player_kicking_points',O_),f"Kickers score a lot against the {N_(O_)}"),(big('player_pass_attempts',F_),f"Teams throw a lot against the {N_(F_)}"),
+    (w is not None and w<8,'Indoors or not much wind'),(i.get('home')==F_,f"The {N_(F_)} are at home"),(g['fv'][2]<=47,f"About {g['fv'][2]:g} points expected, not a shootout"),
+    (i.get('rb',{}).get(F_,0)>0,f"Another {N_(F_)} back is out"),(i.get('front',{}).get(O_,0)>1,f"The {N_(O_)} are missing {i.get('front',{}).get(O_,0)} players up front"),(i.get('db',{}).get(F_,0)>0,f"The {N_(F_)} are missing a defensive back")):
+    if ok:W.append(say)
+  a_,b_=i.get('rest',{}).get(F_),i.get('rest',{}).get(O_);return dict(n=len(W),say=W,rest=(a_-b_ if a_ and b_ else 0),windy=int((w or 0)>=15))
 if not PP and 'nfl' in rows:
   for g in games['nfl']:
     if not g.get('fv') or not 3<=g['fv'][1]<=7 or pd.Timestamp(g['t'])<=NOW:continue
     F_=g['fv'][0];O_=next(t for t in g['k'].split('@') if t!=F_)
     top_=lambda t,mk,pos:max((r for r in rows['nfl'] if r['g']==g['k'] and r['t']==t and r['mk']==mk and r['om'] and (not pos or r['pos']==pos)),key=lambda r:(r['l'],r['p']),default=None)
     L=[top_(F_,'player_rush_attempts','RB'),top_(F_,'player_kicking_points',None),top_(O_,'player_pass_attempts','QB')]
-    if all(L):STORY['nfl'].append(dict(k=g['k'],d=L[0]['d'],fv=g['fv'],R=L))
-  STORY['nfl'].sort(key=lambda x:(x['d'],x['fv'][2]>47,x['R'][2]['l']>=34,abs(x['fv'][2]-44.5),x['k']))  # best kind of game first: 4 and 5 legs start from it
+    if all(L):STORY['nfl'].append(dict(k=g['k'],d=L[0]['d'],fv=g['fv'],R=L,rs=reasons(g,F_,O_,L)))
+  STORY['nfl'].sort(key=lambda x:(x['d'],x['rs']['windy'],x['rs']['n']<7,x['fv'][2]>47,x['R'][2]['l']>=34,abs(x['fv'][2]-44.5),x['k']))  # best kind of game first: 4 and 5 legs start from it
   G={g['k']:g for g in games['nfl']};TWO=[x for x in STORY['nfl'] if x['d']==STORY['nfl'][0]['d']][:2]
   for z,g_,d_,L in [(3,x['k'],x['d'],x['R']) for x in STORY['nfl']]+([(z,'',TWO[0]['d'],(TWO[0]['R'] if z==5 else TWO[0]['R'][::2])+TWO[1]['R'][::2]) for z in(4,5)] if len(TWO)==2 else []):
     pay=BASE[z]*STC
     for r in L:pay*=r['om']
-    n=dict(date=d_,sport='nfl',size=400+z,g=g_,prob=STP[z],pay=round(pay,2),cut=STC,t0=min(G[r['g']]['t'] for r in L),legs=[dict(p=r['p'],pid=r['pid'],t=r['t'],m=r['m'],mk=r['mk'],l=r['l'],s='o',x=r['om'],f=r['f']) for r in L],res='',ret=0)
+    n=dict(date=d_,sport='nfl',size=400+z,g=g_,rs=next((x['rs']['n'] for x in STORY['nfl'] if x['k']==g_),None),prob=STP[z],pay=round(pay,2),cut=STC,t0=min(G[r['g']]['t'] for r in L),legs=[dict(p=r['p'],pid=r['pid'],t=r['t'],m=r['m'],mk=r['mk'],l=r['l'],s='o',x=r['om'],f=r['f']) for r in L],res='',ret=0)
     o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'],s.get('g'))==(d_,'nfl',400+z,g_)),None)
     if o is None:SL.append(n)
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
