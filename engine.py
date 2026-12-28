@@ -557,7 +557,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       if kind=='totals':say=dict(o=f'Over {pt} total points',u=f'Under {pt} total points')
       else:say=dict(o='To win'+wh if kind=='h2h' else f'{-l:+g} spread' if l else 'Pick, even spread')
       full=d['home_team' if hm else 'away_team'].split()[-1]
-      rows[sp].append(dict(g=g,p=games[sp][-1]['n'] if kind=='totals' else full,t=me,o=op,pos='',m=TEAM[mk],l=l,f=round(F,3),n=n,om=round(GPAY/F,3),um=round(GPAY/(1-F),3) if kind=='totals' else None,lg=[int(z) for z in V[-10:]],sn=[],rk=None,av=round(st.mean(V),1) if V else None,se=[sum(z>l for z in V),len(V)],ha=[0,0],vs=[],hm=hm,pid=me,mk=mk,d=date,tm=1,say=say,v=[int(z) for z in V],gi=glist(sp,[(z,*OPP[(sp,me,z)]) for z in TD])))
+      rows[sp].append(dict(**({'tx':-.0165} if sp=='nfl' else {}),g=g,p=games[sp][-1]['n'] if kind=='totals' else full,t=me,o=op,pos='',m=TEAM[mk],l=l,f=round(F,3),n=n,om=round(GPAY/F,3),um=round(GPAY/(1-F),3) if kind=='totals' else None,lg=[int(z) for z in V[-10:]],sn=[],rk=None,av=round(st.mean(V),1) if V else None,se=[sum(z>l for z in V),len(V)],ha=[0,0],vs=[],hm=hm,pid=me,mk=mk,d=date,tm=1,say=say,v=[int(z) for z in V],gi=glist(sp,[(z,*OPP[(sp,me,z)]) for z in TD])))
   SCR=script(sp,A,H,{A:d['away_team'].split()[-1],H:d['home_team'].split()[-1]},TB,TMN,games[sp][-1]['wx'])
   # teammates with a real line today who missed half or more of the recent games: new, or just back
   FAM={'player_rush_attempts':('rush',5),'player_rush_yds':('rush',20),'player_reception_yds':('rec',20),'player_points':('all',8)};NEW=collections.defaultdict(set)
