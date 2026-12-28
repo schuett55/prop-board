@@ -1,10 +1,13 @@
 """Prop board engine. python3 -I engine.py WORKDIR ODDS_JSON...  Reads WORKDIR/notes.json, log/*.csv. Writes data.js and log/*.csv."""
 import sys,os,json,re,glob,time,math,collections,unicodedata,statistics as st,urllib.request
 import pandas as pd
-W=sys.argv[1];FILES=sys.argv[2:];C=os.path.join(W,'cache');os.makedirs(C,exist_ok=True);os.makedirs(W+'/log',exist_ok=True)
+# APP=pp prices the board for PrizePicks instead of Underdog: its own numbers, payouts, slips and record, in its own work folder (Dec 28, 2026). Everything the sportsbooks and box scores say is the same.
+PP=os.environ.get('APP')=='pp';OWN='prizepicks' if PP else 'underdog'
+W=sys.argv[1];FILES=sys.argv[2:];C=os.environ.get('CACHE') or os.path.join(W,'cache');os.makedirs(C,exist_ok=True);os.makedirs(W+'/log',exist_ok=True)
 NOW=pd.Timestamp.now(tz='UTC');ET='America/New_York';TODAY=NOW.tz_convert(ET).strftime('%Y-%m-%d')
 y,mo=map(int,TODAY.split('-')[:2]);NFLY=y if mo>=8 else y-1;NBAY=y+1 if mo>=9 else y
 SWN={'nfl':'The Hail Mary','nba':'The Buzzer Beater'};BE=.5373;BASE={2:3.5,3:6.5,4:12,5:20}
+if PP:BE=.55;BASE={2:3,3:6,4:10,5:20}  # its help center's standard payouts, checked Dec 28, 2026. BE: what a pick needs on 3 and 5 legs (4 needs 56.2)
 def rd(p,d):
   try:return json.load(open(os.path.join(W,p)))
   except FileNotFoundError:return d
@@ -253,7 +256,7 @@ for s in SL+QL:  # QL: the quiet test slips, see below
     if len(k)>1:
       for l in k:b*=l['x']
     s['res'],s['ret']=('won' if len(k)>1 else 'refund'),round(2*b,2)
-FLEX={3:(3.25,1.09),4:(6,1.4),5:(10,2.5)}  # all hit, one miss. Same as FLEX in index.html
+FLEX={3:(3,1),4:(6,1.5),5:(10,2,.4)} if PP else {3:(3.25,1.09),4:(6,1.4),5:(10,2.5)}  # all hit, one miss, and on PrizePicks two misses. Same as FLEX in index.html
 def flex(s):  # (legs missed, $2 back on Flex), or None until every leg is graded. Voids and pushes drop out, and a 2 leg slip has no Flex
   R=[l.get('r') for l in s['legs']]
   if not all(R):return None
@@ -263,8 +266,8 @@ def flex(s):  # (legs missed, $2 back on Flex), or None until every leg is grade
     if n>1:
       for l in k:b*=l['x']
     return 0,2*b
-  if x>1 or n not in FLEX:return x,0
-  b=FLEX[n][1]
+  if n not in FLEX or x>=len(FLEX[n]):return x,0
+  b=FLEX[n][x]
   for l in k:b*=min(1,l['x'])
   return x,2*b
 def flexes(Q):  # by legs: slips, missed by one, Standard back, Flex back. Only slips with every leg graded, so both sides count the same ones
@@ -357,7 +360,7 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
     V=[S.get(z,0) for z in D];L=V[-10:];use=[P[z][2] if sp=='nba' else P[z][2][0] for z in D];best=None;mins=st.mean(use[-10:]);gap_=abs(fav(H))
     if sp=='nba' and gap_>=12 and mins>=28:continue  # likely blowout, starters may sit
     for pt,b in v.items():
-      if len(b)<(1 if ea else 3):continue
+      if len(b)<(1 if ea else 3) or PP and (k,mk,pt) not in N:continue  # PrizePicks: only numbers it really has up, demons included
       f=st.median(b.values())
       td=mk=='player_anytime_td'
       if not (.35<=f<=.55 if td else .4<=f<=.5):continue  # a stretch, but one that can hit. Real lines, Dec 2026: overs we had under 40% came in lower still
@@ -475,6 +478,17 @@ def tale(sp,A,H,S,RW,inj):  # the same facts as a short write-up. Forecasts stay
 # --- price today's lines
 DFS={'prizepicks','underdog','sleeper','dabble','parlayplay','pick6','betr'};rows={'nfl':[],'nba':[]};games={'nfl':[],'nba':[]};miss=collections.Counter();IDX={(r['date'],r['sport'],r['pid'],r['market']):r for r in LOG}
 ONE={'player_receptions','player_reception_yds','player_reception_longest'};out={key(x) for x in notes.get('out',[])};qs={key(x) for x in notes.get('q',[])};skip={key(x) for x in notes.get('skip',[])};asof=None
+def standard(d):  # {(name, bet, number)} of its demons and goblins, taken out of the board
+  Z=set()
+  for b in d['bookmakers']:
+    if b['key']!=OWN:continue
+    for m in b['markets']:
+      mk=m['key']+('@'+m['period'] if m.get('period') else '');K=[]
+      for o in m['outcomes']:
+        if o.get('dfs_odds_type')=='standard':K.append(dict(o,payout_multiplier=1))
+        elif o['name']=='Over' and o.get('point') is not None and not m.get('suspended_at'):Z.add((nm(o['description']),mk,o['point']))
+      m['outcomes']=K
+  return Z
 seen=set()
 for d in sorted(OD,key=lambda d:d['commence_time']):
   if d['id'] in seen:continue
@@ -482,6 +496,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
   A,H=[TM[sp].get(d[x].split()[-1]) for x in('away_team','home_team')];g=f'{A}@{H}';gn=notes.get('games',{}).get(g) or notes.get('games',{}).get(d['away_team']+'|'+d['home_team'],{});started=T<=NOW
   games[sp].append(dict(k=g,n=f"{d['away_team'].split()[-1]} at {d['home_team'].split()[-1]}",t=T.tz_convert('UTC').strftime('%Y-%m-%dT%H:%M:%SZ'),x=gn.get('x',''),w=gn.get('wind',0),wx=weather(gn) if sp=='nfl' else []))
   if started:continue
+  POST=standard(d) if PP else set()
   NS=notes.get(sp,notes);out={key(x) for x in NS.get('out',[])};qs={key(x) for x in NS.get('q',[])}
   NM={v[0]:z[1] for z,v in WHO.items() if z[0]==sp and v[2] in(A,H)};disp={key(x):x for x in NS.get('out',[])+NS.get('q',[])};BU={};inj=[]
   for tm in(A,H):
@@ -496,7 +511,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
   games[sp][-1]['inj']=inj
   TW=collections.defaultdict(lambda:collections.defaultdict(list));B=collections.defaultdict(lambda:collections.defaultdict(dict));U={};DN={};OW=[];ALT=collections.defaultdict(lambda:collections.defaultdict(dict));TB=collections.defaultdict(lambda:collections.defaultdict(dict));TMN=collections.defaultdict(collections.Counter);FT_=collections.defaultdict(dict)
   for b in d['bookmakers']:
-    if b['key']=='underdog':asof=max(asof or '',b['last_update'])
+    if b['key']==OWN:asof=max(asof or '',b['last_update'])
     for m in b['markets']:
       mk=m['key']+('@'+m['period'] if m.get('period') else '')
       if m.get('suspended_at') or mk not in LAB[sp]:continue
@@ -513,7 +528,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
         for o in m['outcomes']:
           if o['name'] in('No','Under'):continue
           pl=o.get('description') or o['name']
-          if b['key']=='underdog':U[(nm(pl),mk,.5)]={'Over':o}
+          if b['key']==OWN:U[(nm(pl),mk,.5)]={'Over':o}
           elif b['key'] not in DFS:FT_[b['key']][key(pl)]=ip(o['price']);DN[key(pl)]=pl
         continue
       if mk=='player_anytime_td' and b['key'] not in DFS:
@@ -535,7 +550,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
         if n1:OW.append((key(o['description']),mk,int(n1[1])-.5,b['key'],ip(o['price'])*ONEWAY(b['key'])));DN[key(o['description'])]=o['description']
         if o['name'] in('Over','Under') and o.get('point') is not None:G[(o['description'],o['point'])][o['name']]=o
       for (pl,pt),x in G.items():
-        if b['key']=='underdog':U[(nm(pl),mk,pt)]=x
+        if b['key']==OWN:U[(nm(pl),mk,pt)]=x
         elif b['key'] not in DFS and len(x)==2:
           u,v=ip(x['Over']['price']),ip(x['Under']['price'])
           if 1<=u+v<1.2:B[(key(pl),mk)][pt][b['key']]=u/(u+v);DN[key(pl)]=pl;TW[(key(pl),mk)][b['key']].append((abs(u/(u+v)-.5),pt))
@@ -543,13 +558,13 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     if len(v)>=15:
       for k,q in fair1(v).items():B[(k,'player_1st_td')][.5][bb]=q
   for k,mk,pt,bb,q in OW:B[(k,mk)][pt].setdefault(bb,q)
-  on={(key(pl),mk) for pl,mk,pt in U}  # quarter and half lines Underdog has not posted: show the number most books use, no payout
+  on={(key(pl),mk) for pl,mk,pt in U} if not PP else set(B)  # quarter and half lines Underdog has not posted: show the number most books use, no payout
   for (k,mk),v in B.items():
     if '@' in mk and (k,mk) not in on:
       pt=min(v,key=lambda z:(-len(v[z]),abs(st.median(v[z].values())-.5)))
       if len(v[pt])>1:U[(nm(DN[k]),mk,pt)]={}
   # team bets
-  for mk,v in TB.items():
+  for mk,v in ({} if PP else TB).items():  # no game lines from PrizePicks in the feed
     kind,_,q=mk.partition('@');pt=max(v,key=lambda z:(TMN[mk][z],len(v[z])));fh=st.median(v[pt].values());n=len(v[pt]);wh=' the '+PNM[q] if q else ''
     for me,op,F,hm in([(H,A,fh,1)] if kind=='totals' else [(H,A,fh,1),(A,H,1-fh,0)]):
       if not me:continue
@@ -595,6 +610,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       if len(bk)+len(C_)>=3:bk.update(C_);mv=len(C_)
     if not bk and m not in('player_1st_td','player_anytime_td'):  # no sportsbook on this number: work the chance out of Underdog's own prices, so he can still be looked up
       o_,u_=[(x.get(z) or {}).get('payout_multiplier') for z in('Over','Under')];own=u_/(o_+u_) if o_ and u_ else (.5 if o_<1.5 else .4)/o_ if o_ else None
+      if PP and own:own=.5  # no price of its own to read, so this is only a guess
     if not bk and not own:continue
     P=played(sp,pid,m);S=STAT.get((sp,m,pid),{});D=sorted(P);V=[S.get(z,0) for z in D];i=1 if m in DEFM else 0;L=[num(v) for v in V[-10:]]
     hv=[S.get(z,0) for z in D if P[z][1]==(tm==H)];vs=[num(S.get(z,0)) for z in D if P[z][0]==op]
@@ -612,7 +628,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       if sh_ and sh_[0]+sh_[1]>0:r['sh']=sh_
     if m=='player_sacks':
       r['sk']=list(SKA.get(op,()))
-    if own and not um:r['rg']=1
+    if own and (PP or not um):r['rg']=1
     if mv:r['mb']=mv  # not mv, that is the opening line
     if '@' in m:r['pd']=m.partition('@')[2]
     if cy:r['cy']=1
@@ -633,7 +649,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     if sp=='nfl' and not r.get('td') and not r.get('uc') and longc(x):r['lc']=1  # long and poorly paid, see LONGC. Left out like high()
     if sp=='nfl' and m in LOWS and om and not wb and k not in qs and k not in skip and not r.get('ru') and not r.get('cu'):  # Underdog looks low, see low()
       z_=low([min(v)[1] for v in TW[(k,m)].values() if min(v)[0]<=.1],pt,'@' in m,games[sp][-1]['t'])
-      if z_:r['lo']=z_
+      if z_ and (not PP or '@' not in m and r['f']>=.55):r['lo']=z_  # on PrizePicks a low number alone only broke even (55.6, needed 55, 144), but plain picks the books give 55%+ hit 60.7 of 191 (pplow.py)
     # not on this list since Dec 26, 2026: over .5 rushing yards in the 1st quarter (hit 28% at sportsbook lines, 38% when Underdog dropped to it), and 1st half receiving yards against a tough defense
     if '@' in m and not own and om and SMALL(m,pt) and not (sp=='nfl' and (m=='player_rush_yds@q1' and pt==.5 or m=='player_reception_yds@h1' and r['rk'] and r['rk']>=25)) and len(V)>=4 and not r.get('wx') and k not in qs and k not in skip and fr>=.45 and fr*om/BE>=.9:r['sm']=1
     rows[sp].append(r)
@@ -642,7 +658,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
   for src in(ALT,B):
     for (k,m),v in src.items():
       for pt,b in v.items():PRICES[(sp,k,m)].setdefault(pt,{}).update(b)
-  SW[sp]+=swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs|skip,gn,NEW,BU,inj)
+  SW[sp]+=swing(sp,A,H,g,date,ALT,{**{k:{} for k in POST},**U},TB,TMN,out,qs|skip,gn,NEW,BU,inj)
 best={}
 for sp in rows:
   for r in rows[sp]:
@@ -674,7 +690,7 @@ def lows1(P,sp,s=lambda r:'o'):  # the pool without them, and the pool with them
 def windy(r,G):return bool(r.get('wx'))
 def tied(a,b):  # a passer with his own team's catcher: Underdog cut this by 30% in the owner's Dec 25, 2026 test
   P,C=re.compile(r'pass (y|a|t|\+)|completion',re.I),re.compile('recepti|receiving|targets|anytime|first td',re.I);return a['t']==b['t'] and a['g']==b['g'] and bool(P.search(a['m']) and C.search(b['m']) or P.search(b['m']) and C.search(a['m']))
-szs=lambda sp,ng:(2,3,4,5) if sp=='nfl' and ng>1 else (3,4,5)  # 2 legs since Dec 28, 2026: football with two or more games. Same as szs() in index.html
+szs=lambda sp,ng:(2,3,4,5) if sp=='nfl' and ng>1 and not PP else (3,4,5)  # 2 legs since Dec 28, 2026: football with two or more games. Same as szs() in index.html
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None)
   pool=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and r['n']>=3 and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if mu(r,s) and (not windy(r,G) and not r.get('tp') if s=='o' else r.get('ru') or r.get('cu')==1)),key=lambda r:-sc(r,sp,r['s']));ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
@@ -734,7 +750,7 @@ for sp in rows:
 # On past games (winmore.py) 5 legs all hit went from 5.5% to 8.5% and 4 legs from 12.1% to 13.1%. The two slips here (k 0 and 1) go against the Best slip and the first Shuffle of the same size. python quietlog.py shows the score.
 QUN,QLEAN=.97,1
 try:
-  for sp in ('nfl',) if 'nfl' in rows else ():
+  for sp in ('nfl',) if 'nfl' in rows and not PP else ():
     G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None);ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
     val=lambda r:sc(r,sp,r['s'])+QLEAN*(f(r,r['s'])-.5)
     P=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and r['n']>=3 and not r.get('q') and not r.get('z') and not r.get('td') and not r.get('tm') and '@' not in r['mk'] for s in('o','u') if mu(r,s) and (not windy(r,G) and not r.get('tp') if s=='o' else r.get('ru') or r.get('cu')==1 or f(r,s)*mu(r,s)/BE>=QUN)),key=lambda r:-val(r))
@@ -779,7 +795,7 @@ for sp in rows:
     C=[x for x in SW[sp] if (x[1]['g']==k if k else x[1]['d']==day)];v={z:b for z in(3,4,5) for b in [pickswing(C,z)] if b}
     if v:SWING[sp][k]=v
   for z,b in SWING[sp].get('',{}).items():
-    n=dict(date=day,sport=sp,size=SWSZ[z],prob=b['prob'],pay=round(1/b['prob'],1),up=b['pay'],t0=min(G[c['g']]['t'] for c in b['legs']),legs=[{k:c[k] for k in('p','pid','t','m','mk','l','s','x','f','say') if k in c} for c in b['legs']],res='',ret=0)
+    n=dict(date=day,sport=sp,size=SWSZ[z],prob=b['prob'],pay=round(1/b['prob'],1),up=b['pay'] if not PP or all(c['ud'] for c in b['legs']) else 0,t0=min(G[c['g']]['t'] for c in b['legs']),legs=[{k:c[k] for k in('p','pid','t','m','mk','l','s','x','f','say') if k in c} for c in b['legs']],res='',ret=0)
     o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'])==(day,sp,SWSZ[z])),None)
     if o is None:SL.append(n)
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n

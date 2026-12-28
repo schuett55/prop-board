@@ -19,10 +19,12 @@ def phones():
     try:P.append((n,json.loads(unlock(json.loads(base64.b64decode(c.removeprefix('PP1.')))))))
     except Exception:print(f'Phone {n}: the saved code does not open. Copy it again from the app.')
   return P
-def send(path,title,body,tag='',url='./',ttl=3600):  # returns how many phones took it. Never prints the message, the code or the address
+def ppphones():return {int(x) for x in os.environ.get('PP_PHONES','').replace(',',' ').split() if x.isdigit()}  # phones that also want PrizePicks alerts, like "1". Only one of the two people here plays there
+def send(path,title,body,tag='',url='./',ttl=3600,only=None):  # only: phone numbers, None = all. returns how many phones took it. Never prints the message, the code or the address
   from pywebpush import webpush,WebPushException
   k=unlock(json.load(open(path))['key']).decode();ok=0
   for n,s in phones():
+    if only is not None and n not in only:continue
     try:webpush(s,json.dumps(dict(title=title,body=body,tag=tag,url=url)),vapid_private_key=k,vapid_claims={'sub':HOME},ttl=ttl,timeout=20,headers={'Urgency':'high'});ok+=1;print(f'Phone {n}: sent.')
     except WebPushException as e:
       c=getattr(e.response,'status_code',None);print(f'Phone {n}: '+('alerts were turned off there. Turn them on again in the app and save the new code.' if c in(404,410) else f'not sent, code {c}.'))

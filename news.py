@@ -36,6 +36,15 @@ def learn(S,B,now):  # who matters: everyone with a line today, and which of tod
     for r in D['rows']:
       g=G.get(r['g'])
       if g and not r.get('tm') and ts(g['t'])>now:S['rel'][sp+'|'+key(r['p'])]=dict(n=r['p'],t=r['t'],g=g['n'],t0=ts(g['t']),k=sorted(P.get(key(r['p']),[])))
+  # PrizePicks: which of its slips he is in, and players only it has a line on. Those alerts go to PP_PHONES only
+  for sp,D in ((B.get('pp') or {}).get('sports') or {}).items():
+    G={g['k']:g for g in D['games']};P={}
+    for s in D['rec']['slips']:
+      if not s['res']:
+        for l in s['legs']:P.setdefault(key(l[0]),set()).add('Price + Hot' if s['z']>100 else LONG[sp] if s['z']>=9 else f"Best {s['z']}")
+    for r in D['rows']:
+      g=G.get(r['g']);i=sp+'|'+key(r['p'])
+      if g and ts(g['t'])>now:S['rel'].setdefault(i,dict(n=r['p'],t=r['t'],g=g['n'],t0=ts(g['t']),k=[],po=1))['pk']=sorted(P.get(key(r['p']),[]))
   S['rel']={k:v for k,v in S['rel'].items() if v['t0']>now}
 def why(p):
   o=p.get('official_reason') or ''
@@ -56,7 +65,7 @@ def changes(S,sp,R,now):  # injury list: what is new since the last look. The ve
   for k,(c,y,since) in (R.items() if was is not None else ()):
     m=S['rel'].get(sp+'|'+k);o=was.get(k)
     if not m or o==c or (o=='out' and c=='q') or (since and now-ts(since)>30*3600):continue
-    if c=='out' or m['k']:A.append(dict(m,c=c,y=y,key=k,sp=sp))
+    if c=='out' or m['k'] or m.get('pk'):A.append(dict(m,c=c,y=y,key=k,sp=sp))
   S['st'][sp]={k:v[0] for k,v in R.items()}
   if sp=='nfl':S['st'][sp].update({x.split('|')[1]:'out' for x in S['ina']})
   return A
@@ -78,14 +87,18 @@ def redo(S,now):  # ask GitHub for a fresh board, at most every 25 minutes
   try:urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{REPO}/actions/workflows/refresh.yml/dispatches',data=b'{"ref":"main"}',method='POST',headers={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','User-Agent':'prop-board'}),timeout=30);S['redo']=now;return True
   except Exception as e:print('no fresh board this time:',type(e).__name__);return False
 def tell(S,A,now,B=None):
-  live={key(l[0]) for D in (B or {'sports':{}})['sports'].values() for s in D['rec']['slips'] if not s['res'] for l in s['legs']}
-  picks=[a for a in A if a['k']];rest=[a for a in A if not a['k']];again=bool([a for a in picks if a['c']=='out' and a['key'] in live]) and redo(S,now);n=0
+  inn=lambda Z:{key(l[0]) for D in Z.values() for s in D['rec']['slips'] if not s['res'] for l in s['legs']}
+  live=inn((B or {'sports':{}})['sports']);plive=inn(((B or {}).get('pp') or {}).get('sports') or {});PH=alerts.ppphones()
+  picks=[a for a in A if a['k']];pp=[a for a in A if a.get('pk') and not a['k']];rest=[a for a in A if not a['k'] and a['c']=='out' and not a.get('po')];again=bool([a for a in picks+pp if a['c']=='out' and a['key'] in live|plive]) and redo(S,now);n=0
   ln=lambda a:f"{a['g']}, {when(a['t0'])}."+(f" {a['y']}." if a['y'] else '')
   for a in picks:
     w=' and '.join(a['k'][:2]);out=a['c']=='out'
-    alerts.send(KEYFILE,f"{a['n']} is {'out' if out else 'questionable'}",ln(a)+f" He {'was' if out else 'is'} in our {w.replace('the ','')}."+(' The app already swapped him out.' if a['key'] not in live else ' A new one is on the way.' if out and again else ' Check the app before you play it.'),a['key'],'./?go=picks&s='+a['sp']);n+=1
-  if len(rest)==1:alerts.send(KEYFILE,f"{rest[0]['n']} is out",ln(rest[0]),rest[0]['key'],'./?go=injuries&s='+rest[0]['sp']);n+=1
-  elif rest:alerts.send(KEYFILE,f'{len(rest)} players ruled out',', '.join(f"{a['n']} ({a['t']})" for a in rest[:8])+(f' and {len(rest)-8} more' if len(rest)>8 else ''),'outs'+str(int(now)),'./?go=injuries&s='+rest[0]['sp']);n+=1
+    alerts.send(KEYFILE,f"{a['n']} is {'out' if out else 'questionable'}",ln(a)+f" He {'was' if out else 'is'} in our {w.replace('the ','')}."+(' The app already swapped him out.' if a['key'] not in live else ' A new one is on the way.' if out and again else ' Check the app before you play it.'),a['key'],'./?go=picks&b=ud&s='+a['sp']);n+=1
+  for a in pp if PH else ():
+    out=a['c']=='out';alerts.send(KEYFILE,f"{a['n']} is {'out' if out else 'questionable'}",ln(a)+f" He {'was' if out else 'is'} in our PrizePicks {' and '.join(a['pk'][:2]).replace('the ','')}."+(' The app already swapped him out.' if a['key'] not in plive else ' A new one is on the way.' if out and again else ' Check the app before you play it.'),'pp'+a['key'],'./?go=picks&b=pp&s='+a['sp'],only=PH);n+=1
+  not_={1,2,3,4}-PH if PH and rest and all(a in pp for a in rest) else None  # that phone just got the PrizePicks one
+  if len(rest)==1:alerts.send(KEYFILE,f"{rest[0]['n']} is out",ln(rest[0]),rest[0]['key'],'./?go=injuries&s='+rest[0]['sp'],only=not_);n+=1
+  elif rest:alerts.send(KEYFILE,f'{len(rest)} players ruled out',', '.join(f"{a['n']} ({a['t']})" for a in rest[:8])+(f' and {len(rest)-8} more' if len(rest)>8 else ''),'outs'+str(int(now)),'./?go=injuries&s='+rest[0]['sp'],only=not_);n+=1
   return n
 def early(S,B,now):  # only the two kinds that beat Underdog's price in testing (Dec 26, 2026): Underdog looks low, and 1st quarter over .5 catches for a player who usually has one: buzz for ones not sent yet today, or sent and since dropped to a lower number. 3 buzzes a day at most.
   d=datetime.fromtimestamp(now,CT).date();E=S['early']
@@ -98,7 +111,7 @@ def early(S,B,now):  # only the two kinds that beat Underdog's price in testing 
   R=sorted((r for r in D['rows'] if (r.get('lo') or r.get('sm') and r.get('uc')) and r['om'] and r['g'] in G and r['l']<E['sent'].get(k(r),1e9)),key=lambda r:-r['f']*r['om'])
   if not R:return 0
   R.sort(key=lambda r:not r.get('lo'));n=len(R);E['n']+=1;E['sent'].update({k(r):r['l'] for r in R})
-  alerts.send(KEYFILE,f"{n} line{'s' if n>1 else ''} worth a look",'; '.join(f"{r['p']} over {r['l']:g} {r['m'][:2]+r['m'][2:].lower()}"+(f" (books near {r['lo'][0]:g})" if r.get('lo') else '') for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+'. They move fast.','early','./?go=low&s=nfl');return 1
+  alerts.send(KEYFILE,f"{n} line{'s' if n>1 else ''} worth a look",'; '.join(f"{r['p']} over {r['l']:g} {r['m'][:2]+r['m'][2:].lower()}"+(f" (books near {r['lo'][0]:g})" if r.get('lo') else '') for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+'. They move fast.','early','./?go=low&b=ud&s=nfl');return 1
 def gaps(S,L,O,now):  # O: every NFL game's odds. Returns lines where Underdog just fell out of step. L keeps the last look, in memory only.
   F=[]
   for d in O:
@@ -145,7 +158,7 @@ def lows(S,F,now):  # buzz once per line, again only if it falls lower. 5 buzzes
   S['low']=E;R=sorted((f for f in F if f['l']<E['sent'].get(f['i'],1e9)),key=lambda f:-f['g'])
   if not R or E['n']>=5:return 0
   E['n']+=1;E['sent'].update({f['i']:f['l'] for f in R});nm=lambda f:f"{f['p']} over {f['l']:g} "+({'q1':'1Q ','h1':'1H '}.get(f['mk'].partition('@')[2],''))+NAME[f['mk'].partition('@')[0]]+f" ({'books' if f['n']>1 else 'a book'} at {f['z']:g})"
-  alerts.send(KEYFILE,f"{len(R)} line{'s' if len(R)>1 else ''} that look{'' if len(R)>1 else 's'} off",'; '.join(map(nm,R[:3]))+(f'; and {len(R)-3} more' if len(R)>3 else '')+'. Check the number in Underdog first.','low','./?go=low&s=nfl');redo(S,now);return 1
+  alerts.send(KEYFILE,f"{len(R)} line{'s' if len(R)>1 else ''} that look{'' if len(R)>1 else 's'} off",'; '.join(map(nm,R[:3]))+(f'; and {len(R)-3} more' if len(R)>3 else '')+'. Check the number in Underdog first.','low','./?go=low&b=ud&s=nfl');redo(S,now);return 1
 def main():
   L={};lt=looks=faces=0
   S=load();B=None;bt=0;seen={};sent=0;ina=0
