@@ -70,7 +70,7 @@ def everything(tag):
   import itertools
   X_=lambda r:r['dec']/1.87
   def fee(L):z=len(L);return PAY[z][0]*math.prod(X_(r) for r in L)*all(r['y'] for r in L)
-  def flex(L):return grade(L,len(L))[3]
+  def flex(L):return grade(L,len(L))[2]
   def rr(L,k):return st.mean(fee(list(c)) for c in itertools.combinations(L,k) if len({r['t'] for r in c})>1) if any(len({r['t'] for r in c})>1 for c in itertools.combinations(L,k)) else 0
   def boot(rows):  # rows (day, back) -> range over whole days
     G=collections.defaultdict(lambda:[0,0]);[(G[d].__setitem__(0,G[d][0]+v),G[d].__setitem__(1,G[d][1]+1)) for d,v in rows];v=list(G.values());return two([(lambda s:sum(a for a,_ in s)/sum(b for _,b in s))(random.choices(v,k=len(v))) for _ in range(300)])
