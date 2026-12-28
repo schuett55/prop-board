@@ -27,7 +27,7 @@ else:
 print('RC',Y,'games',len(S_))
 m=types.ModuleType('past');m.load=lambda:dict(ids=[],g=S_);sys.modules['past']=m
 T=open('twoleg.py').read();a="""  VER=[('now',{})""";assert T.count(a)==1
-BODY='''  import random as RN_
+BODY='''  import random as RN_,os
   rnd=RN_.Random(3);U=collections.defaultdict(list);U0=[q for v in D.values() for q in v]
   def show(n,f,least=40):
     G_=collections.defaultdict(list)
@@ -39,6 +39,7 @@ BODY='''  import random as RN_
     b=sorted((lambda s:sum(p for p,_ in s)/sum(q for _,q in s))(rnd.choices(c,k=len(c))) for _ in range(400));h=lambda t:(lambda q:f"{st.mean(x[4] for x in q):.2f}" if len(q)>19 else 'few')([x for x in v if (x[5]<MID)==t])
     print(f"  RC {YR} RULE {n:46} bets {len(v):5} said {100*st.mean(x[3] for x in v):.1f} needed {100*st.mean(x[2] for x in v):.1f} hit {100*st.mean(x[1] for x in v):.1f} back {st.mean(x[4] for x in v):.2f} [{b[20]:.2f} to {b[-21]:.2f}] halves {h(True)} {h(False)}")
   R3=lambda r:r['mk'] in('player_rush_yds','player_rush_attempts','player_rush_longest');o_=OV;u_=lambda r:not OV(r)
+  exec(open('/tmp/exphook.py').read()) if os.environ.get('EXP') else None
   show('all overs',o_);show('all unders',u_)
   for s,f in(('overs',o_),('unders',u_)):
     show(f'{s} worth .95+ on price',lambda r:f(r) and r['raw']>=.95);show(f'{s} worth .91 to .95',lambda r:f(r) and .91<=r['raw']<.95);show(f'{s} worth under .91',lambda r:f(r) and r['raw']<.91)
