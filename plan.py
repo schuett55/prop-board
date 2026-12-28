@@ -13,7 +13,7 @@ rep("for a,v in q) if","for a,v,_ in q) if")
 rep("gain(r['mk'],r['l'],r['l']-n)","gain(r['mk'],r['l'],r['l']-n,r['d']<MID)")
 rep("(.865 if any(h in r['mk'] for h in HARD) else .93)/f","((.865 if any(h in r['mk'] for h in HARD) else .93)-CUT)/f")
 rep("  W_=.02\n","  W_=.02\n  CUT=0\n")
-BODY='''  import random
+BODY='''  import random as RN_
   def norules(q,oo):
     return [dict(r,v=r['raw'],few=0,sml=0,hi=0) for r in q if OV(r) or not oo]
   def scr(k,q,oo,z,used,cut,raw=0,lo=8,hi=10.5):
@@ -40,7 +40,7 @@ BODY='''  import random
    'TWO, alt prices 3% worse':[('s',1,4),('s',0,4),.03],
    'TWO, alt prices 6% worse':[('s',1,4),('s',0,4),.06]}
   print('  PAIR',tag,'days',len({k[0] for k in D}))
-  rnd=random.Random(7)
+  rnd=RN_.Random(7)
   for n,pl in PL.items():
     cut=next((x for x in pl if isinstance(x,float)),0);rp='rep' in pl;by=collections.defaultdict(list);nth=collections.defaultdict(lambda:collections.defaultdict(list))
     for k,q in D.items():
