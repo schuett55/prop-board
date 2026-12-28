@@ -7,7 +7,7 @@ NEW='''  CNT={'player_rush_attempts','player_receptions','player_pass_attempts',
   real=lambda r:STAT.get(('nfl',r['mk'],r['p']),{}).get(r['d'],0)
   fixed=lambda r:'@' in r['mk'] or 'td' in r['mk'] or 'sacks' in r['mk'] or 'interception' in r['mk'] or 'tackle' in r['mk']
   for r in Q0:
-    if 'raw' not in r:prep(r)
+    if 'ea' not in r or 'hi' not in r:prep(r)
     if 'few' not in r:r['few']=few(r);r['sml']=sml(r)
   H0=list(Q0)+([r for r in Q if r['ea']] if Q is not Q0 else [])
   BM=collections.defaultdict(dict)
