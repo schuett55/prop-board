@@ -24,8 +24,9 @@ def ask(key,body):
       r=urllib.request.urlopen(urllib.request.Request(URL,data=json.dumps(body).encode(),headers={'x-api-key':key,'Content-Type':'application/json','User-Agent':'prop-board/1.0'}),timeout=90);d=json.loads(r.read());return d.get('data',d),200
     except urllib.error.HTTPError as e:
       if e.code in(401,403):sys.exit(f'EndzoneAPI did not accept the key (HTTP {e.code}). Check the ENDZONE_KEY secret and that the email is verified.')
-      if e.code in(402,429) and n:return None,e.code
-      code=e.code
+      code=e.code;print('Answer',code,'wait',e.headers.get('Retry-After'))
+      if code==402:return None,code
+      if code==429:time.sleep(min(90,int(e.headers.get('Retry-After') or 65)));continue
     except Exception as e:code=type(e).__name__
     time.sleep(8)
   return None,code
@@ -40,7 +41,7 @@ def pull():
       print('Stopped, answer',c);bad+=1
       if c in(402,429) or bad>2:break
       continue
-    S[i]=[[p.get('gsis_id'),p.get('player_name'),p.get('market'),p.get('bookmaker'),p.get('line'),p.get('over_odds'),p.get('under_odds'),p.get('minutes_before_scheduled_start')] for p in d.get('props') or []];n+=1
+    time.sleep(4);S[i]=[[p.get('gsis_id'),p.get('player_name'),p.get('market'),p.get('bookmaker'),p.get('line'),p.get('over_odds'),p.get('under_odds'),p.get('minutes_before_scheduled_start')] for p in d.get('props') or []];n+=1
   save(S);print('Games pulled now',n,'saved',len(S),'lines',sum(map(len,S.values())))
 ip=lambda a:100/(a+100) if a>0 else -a/(100-a)
 COL={'player_pass_yds':'passing_yards','player_rush_yds':'rushing_yards','player_reception_yds':'receiving_yards','player_receptions':'receptions','player_pass_tds':'passing_tds','player_pass_attempts':'attempts','player_pass_completions':'completions','player_rush_attempts':'carries','player_pass_interceptions':'passing_interceptions'}
@@ -76,7 +77,7 @@ def check():
   # this season's two games against the lines we saved from PropLine
   import past
   from datetime import datetime
-  P=past.load();norm=lambda s:''.join(c for c in s.lower().replace(' jr.','').replace(' iii','').replace(' ii','') if c.isalpha());X=[]
+  P=past.load();norm=lambda s:''.join(c for c in s.lower().replace(' jr.','').replace(' iii','').replace(' ii','') if c.isalpha());X=[];tot=collections.Counter()
   nick={'ARI':'Cardinals','ATL':'Falcons','BAL':'Ravens','BUF':'Bills','CAR':'Panthers','CHI':'Bears','CIN':'Bengals','CLE':'Browns','DAL':'Cowboys','DEN':'Broncos','DET':'Lions','GB':'Packers','HOU':'Texans','IND':'Colts','JAX':'Jaguars','KC':'Chiefs','LA':'Rams','LAC':'Chargers','LV':'Raiders','MIA':'Dolphins','MIN':'Vikings','NE':'Patriots','NO':'Saints','NYG':'Giants','NYJ':'Jets','PHI':'Eagles','PIT':'Steelers','SEA':'Seahawks','SF':'49ers','TB':'Buccaneers','TEN':'Titans','WAS':'Commanders'}
   for i,v in S.items():
     if i[:4]!='2026':continue
@@ -88,6 +89,7 @@ def check():
           if l is not None and o is not None and u is not None:M[b,m,norm(p)][l]=(o,u)
         for p,n,m,b,l,o,u,t in v:
           z=M.get((b,m,norm(n or '')))
+          if l is not None and o and u:tot[bool(z)]+=1
           if z and l is not None and o and u:X.append((l in z,abs(ip(o)-ip(z[l][0]))<.02 if l in z else False))
-  print('CHECK against our own saved lines, this season: compared',len(X),'same number',sum(a for a,_ in X),'and same price',sum(b for _,b in X))
+  print('CHECK against our own saved lines, this season: compared',len(X),'same number',sum(a for a,_ in X),'and same price',sum(b for _,b in X),'| not in ours',tot[False])
 if __name__=='__main__':{'pull':pull,'check':check}[sys.argv[1]]()
