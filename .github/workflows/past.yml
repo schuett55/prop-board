@@ -98,4 +98,4 @@ jobs:
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-        run: mkdir -p apps && git fetch -q --depth 1 origin apps && git show FETCH_HEAD:apps.json > apps/apps.json && python pplow.py
+        run: for y in season month; do python altline.py $y || echo FAILED $y; done
