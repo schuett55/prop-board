@@ -1,0 +1,29 @@
+name: Rules on other seasons
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Script and season
+        default: "rulecheck.py 2025"
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pandas pyarrow cryptography numpy
+      - name: Load what was saved
+        run: |
+          git fetch -q --depth 1 origin past && mkdir -p past && git show FETCH_HEAD:past.json > past/past.json
+          git fetch -q --depth 1 origin lastyear && mkdir -p lastyear && git show FETCH_HEAD:lines.json > lastyear/lines.json
+      - name: Test
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          RUN: ${{ inputs.run }}
+        run: python $RUN
