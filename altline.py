@@ -60,7 +60,7 @@ NEW='''  CNT={'player_rush_attempts','player_receptions','player_pass_attempts',
             E_.append(t);C_.append(m)
           E_.sort();C_.sort();ex.append((E_[500],E_[100],C_[500],100*st.mean(e>0 for e in E_)))
         hv=lambda V,t:st.mean(x[2] for x in V if (x[0]<MID)==t) if sum((x[0]<MID)==t for x in V)>5 else 0
-        print(f"    {n:32} all hit {100*h:.1f}%, pays {st.mean(x[4] for x in X):.1f}x, back {bk:.2f} (worse price {st.mean(x[2] for x in Y):.2f}), halves {hv(X,True):.2f} {hv(X,False):.2f} | ok if it still pays {100*h0/h:.0f}% of the regular slip | $5 a day, {len(days)} days: {ex[0][0]:+.0f}, bad run {ex[0][1]:+.0f}, up in {ex[0][3]:.0f}%, cold spell {ex[0][2]}; worse price {ex[1][0]:+.0f}, up in {ex[1][3]:.0f}%")
+        print(f"    {n:32} all hit {100*h:.1f}%, pays {st.mean(x[4] for x in X):.1f}x, back {bk:.2f} (worse price {st.mean(x[2] for x in Y):.2f}), halves {hv(X,True):.2f} {hv(X,False):.2f} | ok if it still pays {100*h0/h if h else 0:.0f}% of the regular slip | $5 a day, {len(days)} days: {ex[0][0]:+.0f}, bad run {ex[0][1]:+.0f}, up in {ex[0][3]:.0f}%, cold spell {ex[0][2]}; worse price {ex[1][0]:+.0f}, up in {ex[1][3]:.0f}%")
   sys.exit()
 '''
 exec(compile(S_.replace(a,NEW+a),'twoleg.py','exec'))
