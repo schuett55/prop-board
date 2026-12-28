@@ -45,12 +45,15 @@ def feats(k,d,mk,l,sp_,tot):
     a,b=[IN[k,z] for z in D[-3:]],[IN[k,z] for z in D[-10:]];o.update(mn=st.mean(x['m'] for x in b),m3=st.mean(x['m'] for x in a),u10=st.mean(x['u'] for x in b),u3=st.mean(x['u'] for x in a),f10=st.mean(x['f'] for x in b),f3=st.mean(x['f'] for x in a),st=sum(x['s'] for x in a))
   T=sorted(z for z in TG[tm] if z<d);DT=pd.Timestamp(d);o['b2b']=bool(T) and (DT-pd.Timestamp(T[-1])).days==1;o['rest']=(DT-pd.Timestamp(T[-1])).days if T else None;o['back']=len(T)>=3 and bool(D) and D[-1]<T[-2] ;OT=sorted(z for z in TG[op] if z<d);o['ob2b']=bool(OT) and (DT-pd.Timestamp(OT[-1])).days==1;o['out'],o['outu']=outs(tm,d);return o
 lt=lambda x:math.log(x+.5);dec=lambda a:1+(a/100 if a>0 else 100/-a)
-def books(g):  # (player,bet)->{book:{number:(chance,over dec,under dec)}}
+MAINB={'draftkings','fanduel','betmgm','betrivers','fanatics','hardrock','thescorebet','bovada','novig','pinnacle'}
+def books(g,gid=None):  # (player,bet)->{book:{number:(chance,over dec,under dec)}}. The big books keep NBA lines up during games, so their closing lines are missing; the last 30 days get them from the number history
   P=collections.defaultdict(lambda:collections.defaultdict(dict))
   for b,mk,p,pt,o,u in g['r']:
     if b in SKIPB or mk.endswith('+') or mk in('spreads','totals') or o is None or u is None or pt is None or not pt%1:continue
     a,z=ip(o),ip(u)
     if 1<=a+z<1.2:P[key(p),mk][GR.get(b,b)].setdefault(pt,(a/(a+z),dec(o),dec(u)))
+  for p,mk,b,seg in (MV.get(gid) or {}).get('b') or []:
+    if b in MAINB:P[key(p),mk][b]={seg[-1][1]:(seg[-1][2],0,0)}
   return P
 def chance(B,l,mk,skip=None):  # the books' chance at number l, moved there from close numbers
   o=[]
@@ -69,18 +72,18 @@ for gid,g in C.items():
   for b,mk,p,pt,o,u in g['r']:
     if mk=='spreads' and pt is not None and o is not None and abs(ip(o)-.52)<.03:S_[TM.get(p.split()[-1])].append(pt)
     if mk=='totals' and pt is not None and o is not None and u is not None and abs(ip(o)-.52)<.03:T_.append(pt)
-  hs=-st.median(S_[H]) if S_[H] else None;tot=st.median(T_) if T_ else None;GM[gid]=(d,A,H,hs,tot);P=books(g)
+  hs=-st.median(S_[H]) if S_[H] else None;tot=st.median(T_) if T_ else None;GM[gid]=(d,A,H,hs,tot);P=books(g,gid)
   for (k,mk),B in P.items():
     if d not in PLAY.get(('nba',k),{}):continue
     N=collections.Counter(p for v in B.values() for p in v);C_=[p for p in N if N[p]>=3]
     tm=PLAY['nba',k][d][3];fv=None if hs is None else hs if tm==H else -hs;a=STAT.get(('nba',mk,k),{}).get(d,0)
     if C_:
       l=min(C_,key=lambda p:abs(st.median(v[p][0] for v in B.values() if p in v)-.5));v=[x[l][0] for x in B.values() if l in x];R.append(dict(feats(k,d,mk,l,fv,tot),g=gid,d=d,p=k,mk=mk,l=l,f=st.median(v),n=len(v),y=int(a>l)))
-    if len(B)>=4:  # each sportsbook's own main number stands in for Underdog, judged by the others
+    if len(B)>=3:  # each sportsbook's own main number stands in for Underdog, judged by the others
       F=None
       for b,N_ in B.items():
         l=min(N_,key=lambda p:abs(N_[p][0]-.5));q,n=chance(B,l,mk,b)
-        if n>=3 and N_[l][1]>1.2 and N_[l][2]>1.2:
+        if n>=2 and b not in MAINB and N_[l][1]>1.2 and N_[l][2]>1.2:
           F=feats(k,d,mk,l,fv,tot);E.append(dict(F,g=gid,d=d,p=k,mk=mk,l=l,b=b,f=q,n=n,o=N_[l][1],u=N_[l][2],y=int(a>l)))
 DD=sorted({(r['d'],r['g']) for r in R});CUT=DD[len(DD)//2][0]
 for r in R+E:r['late']=r['d']>=CUT
@@ -128,12 +131,13 @@ for s,sn in(('o','over'),('u','under')):
   for m in MS:pay(f'  {sn}, worth .97+, {LB(m)}',[r for r in G_ if r['mk']==m],s)
   for a,b in((1.2,1.75),(1.75,1.85),(1.85,1.95),(1.95,2.1),(2.1,9)):pay(f'  {sn}, worth .97+, paying {a} to {b}x',[r for r in G_ if a<=r[s]<b],s)
   for n,c in(('soft',lambda r:mt(r)==1),('tough',lambda r:mt(r)==-1),('hot 6+',lambda r:(r['h'] or 0)>=.6),('cold 0-3',lambda r:nn(r['h']) and r['h']<=.3),('5+ books',lambda r:r['n']>=5),('7+ books',lambda r:r['n']>=7)):pay(f'  {sn}, worth .97+, {n}',[r for r in G_ if c(r)],s)
+SMB={'bet99','tonybet','betonlineag','onexbet','stoiximan','superbet_ro'}
 print('\n7 WHAT THE APP ADDS: best 10% of near-even overs each day, by scoring rule')
 ez=lambda r:0 if not r['rk'] else (31-2*r['rk'])/29
 RU={'price only':lambda r:0,'+ matchup .037 (now)':lambda r:.037*ez(r),'+ form .04 (now)':lambda r:.04*((r['h'] if nn(r['h']) else .5)-.5),'+ both (the app now)':lambda r:.037*ez(r)+.04*((r['h'] if nn(r['h']) else .5)-.5),'+ tough only':lambda r:.037*min(0,ez(r)),'+ double matchup':lambda r:.074*ez(r),'- form (cold better)':lambda r:-.04*((r['h'] if nn(r['h']) else .5)-.5)}
 for top in(.05,.1,.2):
   for n,w in RU.items():
-    O=[];Dd=collections.defaultdict(list);[Dd[r['d']].append(r) for r in E if .45<=r['f']<=.6 and r['b'] in('draftkings','fanduel','betmgm','pinnacle','betrivers','fanatics')]
+    O=[];Dd=collections.defaultdict(list);[Dd[r['d']].append(r) for r in E if .45<=r['f']<=.6 and r['b'] in SMB]
     for d,q in Dd.items():
       q=sorted(q,key=lambda r:-(val(r)+w(r)));sn=set();k=0
       for r in q:
@@ -142,6 +146,7 @@ for top in(.05,.1,.2):
         if k>=max(3,int(top*len({(z['p'],z['mk']) for z in q}))):break
     pay(f'top {int(100*top)}% a day, {n}',O)
 print('\n8 WHOLE SLIPS, one player a game, six sportsbooks standing in, Standard')
+SMB={'bet99','tonybet','betonlineag','onexbet','stoiximan','superbet_ro'}
 BP={3:6.5/1.87**3,4:12/1.87**4,5:20/1.87**5}
 def slip(q,z,sc,cap=1):
   L=[]
@@ -151,7 +156,7 @@ def slip(q,z,sc,cap=1):
 for z in(3,4,5):
   for n,w,flt in(('price only',RU['price only'],lambda r:1),('the app now',RU['+ both (the app now)'],lambda r:1),('now, nothing over 1.95x',RU['+ both (the app now)'],lambda r:r['o']<=1.95),('price only, nothing over 1.95x',RU['price only'],lambda r:r['o']<=1.95),('matchup only',RU['+ matchup .037 (now)'],lambda r:1),('form only',RU['+ form .04 (now)'],lambda r:1)):
     T=[]
-    for (d,b) in sorted({(r['d'],r['b']) for r in E if r['b'] in('draftkings','fanduel','betmgm','pinnacle','betrivers','fanatics')}):
+    for (d,b) in sorted({(r['d'],r['b']) for r in E if r['b'] in SMB}):
       q=sorted(((val(r)+w(r),i,r) for i,r in enumerate(E) if 0),key=lambda x:-x[0]) if 0 else sorted(((val(r)+w(r),r) for r in BYD[d,b] if flt(r)),key=lambda x:-x[0]) if 'BYD' in globals() else None
       if q is None:
         BYD=collections.defaultdict(list);[BYD[r['d'],r['b']].append(r) for r in E];q=sorted(((val(r)+w(r),r) for r in BYD[d,b] if flt(r)),key=lambda x:-x[0])
@@ -165,7 +170,7 @@ print('Looks so far, and how many held:',LOOKS)
 print('\n9 UNDERDOG, last price before the game');BEV=1/.5373/1.87;X=[]
 for gid,g in MV.items():
   if not g.get('r') or gid not in GM:continue
-  d,A,H,hs,tot=GM[gid];P=books(C[gid]);BH=collections.defaultdict(list)
+  d,A,H,hs,tot=GM[gid];P=books(C[gid],gid);BH=collections.defaultdict(list)
   for p,mk,b,seg in g.get('b') or []:BH[key(p),mk].append((GR.get(b,b),seg))
   for p,mk,seg in g['r']:
     k=key(p)
@@ -219,4 +224,40 @@ for sd,sn in(('o','Underdog low, over'),('u','Underdog high, under')):
   for a,b,n in((0,1,'last hour'),(1,3,'1 to 3 hours before'),(3,8,'3 to 8 hours'),(8,99,'earlier')):pay(f'  {sn}, 3+ books 5%+, {n}',one([q for q in A_ if a<=q['h_']<b]),sd,40)
   pay(f'  {sn}, Underdog moved',one([q for q in A_ if q['ud']]),sd,40);pay(f'  {sn}, the books moved, Underdog late',one([q for q in A_ if not q['ud'] and q['h_']<q['seg'][0][0]]),sd,40)
   for m in MS:pay(f'  {sn}, 3+ books 5%+, {LB(m)}',one([q for q in A_ if q['mk']==m]),sd,40)
+print('\n11 THE SEASON FINDINGS ON UNDERDOG (its second half overlaps the season test, so not new evidence)')
+CD={'rebounds, favored by 10+':lambda r:r['mk']=='player_rebounds' and nn(r['fav']) and r['fav']>=10,'rebounds, starters, spread 12+':lambda r:r['mk']=='player_rebounds' and nn(r['fav']) and abs(r['fav'])>=12 and r.get('st')==3,'anything, favored by 10+':lambda r:nn(r['fav']) and r['fav']>=10,'anything, starters, spread 12+':lambda r:nn(r['fav']) and abs(r['fav'])>=12 and r.get('st')==3,'rebounds, tough':lambda r:r['mk']=='player_rebounds' and mt(r)==-1,'rebounds, soft':lambda r:r['mk']=='player_rebounds' and mt(r)==1,'any with rebounds, tough':lambda r:'rebounds' in r['mk'] and mt(r)==-1,'rebounds, home':lambda r:r['mk']=='player_rebounds' and r['home'],'rebounds, 30+ minutes, second night':lambda r:r['mk']=='player_rebounds' and r['b2b'] and r.get('mn',0)>=30,'any with rebounds, second night, 30+ min':lambda r:'rebounds' in r['mk'] and r['b2b'] and r.get('mn',0)>=30,'reb + ast':lambda r:r['mk']=='player_rebounds_assists','assists, a regular out':lambda r:r['mk']=='player_assists' and r['out']>=1,'threes, tough':lambda r:r['mk']=='player_threes' and mt(r)==-1,'shots up 20%+':lambda r:'f3' in r and r['f3']>=1.2*r['f10'],'points, shots up 20%+':lambda r:r['mk']=='player_points' and 'f3' in r and r['f3']>=1.2*r['f10'],'any with points, shots up 20%+':lambda r:'points' in r['mk'] and 'f3' in r and r['f3']>=1.2*r['f10'],'minutes up 20%+':lambda r:'mn' in r and r['m3']>=1.2*r['mn'],'C, soft':lambda r:r['pos']=='C' and mt(r)==1}
+for n,c in CD.items():
+  for s_,sn in(('o','over'),('u','under')):pay(f'{sn}, {n}',UQ(s_,c),s_,40)
+print('\n12 SLIPS ON UNDERDOG PRICES, the app picking for NBA: 3+ books, one pick a game, two of a kind at most. Best slip plus six more a day built by moving down the list')
+def sc12(r,s_,m,h):
+  k=1 if s_=='o' else -1;return v9(r,s_)+(.037*k*ez(r) if m else 0)+(.04*k*((r['h'] if nn(r['h']) else .5)-.5) if h else 0)
+def days12(pool):
+  G=collections.defaultdict(list);[G[r['d']].append((s_,r)) for s_,r in pool];return G
+OV=[('o',r) for r in X if r['o'] and r['n']>=3];UN=[('u',r) for r in X if r['u'] and r['n']>=3]
+bad=lambda r:CD['anything, starters, spread 12+'](r) or 'mn' in r and r['m3']>=1.1*r['mn'] or r['mk']=='player_rebounds' and mt(r)==-1
+VAR={'overs, price only':(OV,0,0,None),'overs, the app now':(OV,1,1,None),'overs, matchup only':(OV,1,0,None),'overs, form only':(OV,0,1,None),'overs now, nothing over 1.95x':(OV,1,1,lambda s_,r:r[s_]*1.87/1.86<=1.951),'overs price only, nothing over 1.95x':(OV,0,0,lambda s_,r:r[s_]*1.87/1.86<=1.951),'overs now, no blowouts, minutes jumps, tough reb':(OV,1,1,lambda s_,r:not bad(r)),'both sides, price only':(OV+UN,0,0,None),'both sides, now':(OV+UN,1,1,None),'both sides now, nothing over 1.95x':(OV+UN,1,1,lambda s_,r:r[s_]*1.87/1.86<=1.951),'unders, price only':(UN,0,0,None),'unders, matchup':(UN,1,0,None),'unders matchup, nothing over 1.95x':(UN,1,0,lambda s_,r:r[s_]*1.87/1.86<=1.951)}
+for n,(pool,m,h,c) in VAR.items():
+  G=days12([(s_,r) for s_,r in pool if (c is None or c(s_,r))]);TOP=[]
+  for d,q in G.items():
+    q=sorted(q,key=lambda z:-sc12(z[1],z[0],m,h));sn=set()
+    for s_,r in q:
+      if r['p'] in sn:continue
+      sn.add(r['p']);TOP.append(dict(r,o=r[s_],y=r['y'] if s_=='o' else 1-r['y']))
+      if len(sn)==8:break
+  pay(f'legs, best 8 a day, {n}',TOP)
+  for z in(3,4,5):
+    T=[]
+    for d,q in sorted(G.items()):
+      q=sorted(q,key=lambda z_:-sc12(z_[1],z_[0],m,h));used_=collections.Counter()
+      for t in range(7):
+        w=sorted(q[:150],key=lambda z_:-(sc12(z_[1],z_[0],m,h)-.03*used_[z_[1]['p']]));L=[]
+        for s_,r in w:
+          if all(x['p']!=r['p'] and x['g']!=r['g'] for _,x in L) and sum(x['mk']==r['mk'] for _,x in L)<2:L.append((s_,r))
+          if len(L)==z:break
+        if len(L)<z:break
+        for _,x in L:used_[x['p']]+=1
+        T.append((d,t,[x['y'] if s_=='o' else 1-x['y'] for s_,x in L],math.prod(x[s_] for s_,x in L)*BP[z]*(1/BEV)**z))
+    if not T:continue
+    f=lambda q:f"legs {100*st.mean(y for t in q for y in t[2]):.1f} all hit {100*st.mean(all(t[2]) for t in q):.1f}% back {st.mean(all(t[2])*t[3] for t in q):.2f}" if q else '-'
+    print(f"  {z} legs, {n:46} slips {len(T)} days {len({t[0] for t in T})} pays {st.median(t[3] for t in T):.1f}x {f(T)} | best slip only {f([t for t in T if t[1]==0])} | early {f([t for t in T if t[0]<CX])} | late {f([t for t in T if t[0]>=CX])}")
 print('Looks in all',LOOKS[0])
