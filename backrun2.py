@@ -76,6 +76,8 @@ BODY='''  import random as RN_
    'TWO, alt prices 6% worse':[('s',1,4),('s',0,4),.06]}
   print('  PAIR',tag,'days',len({k[0] for k in D}))
   rnd=RN_.Random(7)
+  gm=collections.defaultdict(set)
+  for k,q in D.items():gm[k[0]]|={r['g'] for r in q}
   def show2(n,f):
     by=collections.defaultdict(list);uu=[]
     for k,q in D.items():
