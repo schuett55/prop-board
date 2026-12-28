@@ -188,7 +188,7 @@ def load_nfl():
 # --- what is needed
 LOG=[]
 for f in sorted(glob.glob(W+'/log/lines-*.csv')):LOG+=pd.read_csv(f,dtype=str,keep_default_na=False).to_dict('records')
-SL=rd('log/slips.json',[]);OD=[json.load(open(f)) for f in FILES]
+SL=rd('log/slips.json',[]);QL=rd('log/quiet.json',[]);OD=[json.load(open(f)) for f in FILES]
 sp_of=lambda d:'nba' if 'nba' in d['sport_key'] else 'nfl'
 need={sp_of(d) for d in OD}|{r['sport'] for r in LOG if r['res']==''}
 TM={}
@@ -241,7 +241,7 @@ def leg(l,s):
   a=actual(s['sport'],l['pid'],l['mk'],l['t'],s['date']) or ('void' if stale(s['date']) else '')
   if a in('','void'):return a
   a=float(a);return 'push' if a==l['l'] else 'won' if (a>l['l'])==(l['s']=='o') else 'lost'
-for s in SL:
+for s in SL+QL:  # QL: the quiet test slips, see below
   if s['res']=='lost':  # already graded, that never changes. This only fills in the legs that finished later, so Flex can be counted
     for l in s['legs']:l['r']=l.get('r') or leg(l,s)
   if s['res']:continue
@@ -696,7 +696,7 @@ for sp in rows:
 # --- Shuffle button: up to 6 more slips after the best one, mixing the top 24 players. Someone already used drops .03 of value each time, and no two slips share more than all but two of their players. Same as shuf() in index.html.
 # Every one is graded, tapped or not. Sizes 303, 304 and 305 in slips.json, k = which one, ov = 1 for the Overs only box (there k 0 is its best slip).
 SHN,SHP,SHF,SHC=6,.03,.88,24
-def shuf(P,z,ng,sp,ov=0):
+def shuf(P,z,ng,sp,ov=0,val=None,most=SHN):  # val: another score, for the quiet test
   def fill(P,ok):
     for cap in range(-(-z//ng),z+1):
       L=[]
@@ -706,8 +706,8 @@ def shuf(P,z,ng,sp,ov=0):
   P,more=lows1(P,sp,lambda r:r['s']);A=[fill(P,lambda L,r:True)]
   if not A[0]:P=more;A=[fill(P,lambda L,r:True)]
   if not A[0]:return []
-  V=[(scv(r,sp,r['s'],ov),r) for r in P];top=list(dict.fromkeys(r['p'] for v,r in V if v>=SHF))[:SHC];V=[(v,r) for v,r in V if v>=SHF and r['p'] in top]
-  while len(A)<=SHN:
+  V=[(val(r) if val else scv(r,sp,r['s'],ov),r) for r in P];top=list(dict.fromkeys(r['p'] for v,r in V if v>=SHF))[:SHC];V=[(v,r) for v,r in V if v>=SHF and r['p'] in top]
+  while len(A)<=most:
     use=collections.Counter(q['p'] for L in A for q in L);old=[{q['p'] for q in L} for L in A]
     L=fill([r for v,r in sorted(V,key=lambda x:-round(x[0]-SHP*use[x[1]['p']],8))],lambda L,r:all(r['p'] not in o or sum(q['p'] in o for q in L)<z-2 for o in old))
     if not L:break
@@ -729,6 +729,23 @@ for sp in rows:
         o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'],s.get('k'),s.get('ov'))==(day,sp,300+z,k,ov)),None)
         if o is None:SL.append(n)
         elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
+# --- Quiet test, Dec 28, 2026: slips for football that nobody sees, saved in log/quiet.json and graded like the others. Full-game player picks only, like the past games. They also let in any under worth .97+ and lean to the safer legs (1 x the chance over 50%).
+# On past games (winmore.py) 5 legs all hit went from 5.5% to 8.5% and 4 legs from 12.1% to 13.1%. The two slips here (k 0 and 1) go against the Best slip and the first Shuffle of the same size. python quietlog.py shows the score.
+QUN,QLEAN=.97,1
+try:
+  for sp in ('nfl',) if 'nfl' in rows else ():
+    G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None);ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
+    val=lambda r:sc(r,sp,r['s'])+QLEAN*(f(r,r['s'])-.5)
+    P=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and r['n']>=3 and not r.get('q') and not r.get('z') and not r.get('td') and not r.get('tm') and '@' not in r['mk'] for s in('o','u') if mu(r,s) and (not windy(r,G) and not r.get('tp') if s=='o' else r.get('ru') or r.get('cu')==1 or f(r,s)*mu(r,s)/BE>=QUN)),key=lambda r:-val(r))
+    for z in(3,4,5):
+      for k,L in enumerate(shuf(nosy(P,0,z),z,ng,sp,0,val,1) or shuf(P,z,ng,sp,0,val,1)):
+        pr=1;pay=BASE[z]
+        for r in L:pr*=f(r,r['s']);pay*=mu(r,r['s'])
+        n=dict(date=day,sport=sp,size=z,k=k,prob=round(pr,4),pay=round(pay,2),t0=min(G[r['g']]['t'] for r in L),legs=[dict(p=r['p'],pid=r['pid'],t=r['t'],m=r['m'],mk=r['mk'],l=r['l'],s=r['s'],x=mu(r,r['s']),f=round(f(r,r['s']),3)) for r in L],res='',ret=0)
+        o=next((i for i,s in enumerate(QL) if (s['date'],s['sport'],s['size'],s['k'])==(day,sp,z,k)),None)
+        if o is None:QL.append(n)
+        elif not QL[o]['res'] and pd.Timestamp(QL[o]['t0'])>NOW:QL[o]=n
+except Exception as e:print('WARNING: quiet test skipped:',type(e).__name__)  # never stops the board
 def tdleg(c):return c['mk']=='player_anytime_td' and c['ud'] and 1.995<=c['x']*1.87<=2.605 and any(w.startswith('Scored in') for w in c['why'])
 def pickswing(C,z):
   C=sorted(C,key=lambda x:x[0],reverse=True);ng=len({c['g'] for _,c in C}) or 1;cap=max(1,-(-z//ng));L=[]
@@ -914,8 +931,8 @@ for r in LOG:
   except Exception as e:print('WARNING: live notes skipped one line:',type(e).__name__)
 DATA=dict(lv=LIVE,lg=LVG,asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],rec=record(sp)) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
-json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));json.dump(CLV,open(W+'/log/clv.json','w'),separators=(',',':'))
+json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));json.dump(QL,open(W+'/log/quiet.json','w'),separators=(',',':'));json.dump(CLV,open(W+'/log/clv.json','w'),separators=(',',':'))
 cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','sm','gs','lo','tp','cu','pos','res'];by=collections.defaultdict(list)
 for r in LOG:by[r['date'][:7]].append(r)
 for m,R in by.items():pd.DataFrame(R).reindex(columns=cols).fillna('').to_csv(f'{W}/log/lines-{m}.csv',index=False)
-print('long shots',{k:list(v.get('',{})) for k,v in SWING.items()});print('touchdown legs in them',[sum(tdleg(c) for c in b['legs']) for b in SWING.get('nfl',{}).get('',{}).values()],'| slip overs past the cutoff',sum(high(r,'nfl') for v in HOT.get('nfl',{}).values() for q in v.values() for r in rows['nfl'] if [r['p'],r['m'],r['l'],r['d']] in q));print('as of',asof,'| rows',{k:len(v) for k,v in rows.items()},'| graded now',new,'| waiting',sum(r['res']=='' for r in LOG),'| names not matched',len(miss))
+print('long shots',{k:list(v.get('',{})) for k,v in SWING.items()});print('touchdown legs in them',[sum(tdleg(c) for c in b['legs']) for b in SWING.get('nfl',{}).get('',{}).values()],'| slip overs past the cutoff',sum(high(r,'nfl') for v in HOT.get('nfl',{}).values() for q in v.values() for r in rows['nfl'] if [r['p'],r['m'],r['l'],r['d']] in q));print('quiet test slips',len(QL),'graded',sum(bool(s['res']) for s in QL));print('as of',asof,'| rows',{k:len(v) for k,v in rows.items()},'| graded now',new,'| waiting',sum(r['res']=='' for r in LOG),'| names not matched',len(miss))
