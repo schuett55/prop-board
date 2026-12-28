@@ -127,6 +127,11 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 
 - 5 AGAINST 4 (betteras.py, Dec 27, 2026, 1,091 slips): 5 legs 5.0% all hit, back .94; without the lowest chance leg 10.6%, 1.16; Overs only 4.5%, .82 to 9.2%, .98; both halves. Underdog's month (112 slips): hits more, but all slips together made less (1.65 to 1.27). A fifth leg needs about 60% at a normal price.
 
+- DEEP DIVE (overtax.py, Dec 28, 2026, 239 games): overs run 1.65 points under the books' chance (7,745 bets), by bet type -4.2 to about 0. Learned from earlier days only, taking that out by bet type helps the OVERS ONLY box: season back 3 legs .95 to 1.01, 4 .88 to .98, 5 .91 to 1.02; Underdog's month .96 to 1.21, 1.16 to 1.19, .51 to 1.45 (same days, same number of slips; most ranges still include no change). Not steady for the normal box: leave it. Heavier cuts (1.5, 2) are noisier. PROPOSED, NOT built.
+- Backs with under 3 carries a game in his last 4: rush YARDS overs 35.6, needed 52.1 (99) and Underdog 38.6, 52.0 (70), both halves of both. Not attempts or longest. Under 500, so a guardrail only. PROPOSED, NOT built.
+- What drags Overs only: yards lines under 20 hit 46.3, needed 53.9 (359 bets, both halves). Pass yards overs still best, 68.9, 53.8 (132). A line far from his usual number means nothing.
+- Our rules on games they were not found on (Dec 26 and 27, 11 games): tough run defense overs 42.6, unders 57.4; cold receiving overs 31.8, unders 66.7: held. Share trap overs hit 60.5 (25 bets): ran backwards, watch it.
+
 **NBA (22 games only, Dec 20 to 23, 2026)**
 - Good matchup 49.4 said, 55.2 hit (576); tough 48.9, 44.7 (488). Threes 47.7, 63.7 (80), forwards 59.9, guards 49.2, points 50.0. So the NBA keeps the nudge. More playing time: nothing. Hot streaks: not settled.
 - PENDING: a scheduled message on Mon Dec 28, 2026, 9:10 AM Central starts the full-season NBA test. If it finds rules, add them to why() and WHY.
