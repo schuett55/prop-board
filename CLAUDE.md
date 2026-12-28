@@ -34,6 +34,7 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 - `alerts.py`, `sw.js`, `alerts.yml`: web push, Home Screen app only, iOS 16.4+. Each phone's code is a secret, ALERT_PHONE_1 to 4. The public key is ALERTPUB in index.html. Tapped alerts open ./?go=early, low, picks, injuries or half with &s=nfl or nba (openAt()).
 - `past.yml` (Tuesdays 5:44 AM, or by hand): saves finished NFL games, Underdog's number history and the books' history in the `past` branch, then tests. PropLine drops number history after about 30 days, so do not skip weeks. hist.py ids() finds new games. `score_only`, `share_only`, `catch_only` pull nothing; catch_only runs whichever one-off script its last step names (now twoprice.py). trial.py builds today's board with two engines and compares the slips without publishing (needs main's engine saved as engine_old.py). Finished box scores carry quarters and halves.
 - Test scripts: past, study, hist, moves, offs, share, catch, mix, safe, mixes, allmix, ours, season, deep, tds, q1td, q1own, q1first, q1rush, check, check1q, safer, legs28, dive, twoprice, betteras, tackle, yesterday (one day's totals: python yesterday.py nfl DATE). Nothing in them reaches the app.
+- `nbapast.yml` by hand (`pull` uses requests): nbapast.py saves finished NBA games in the `nbapast` branch, nbastudy.py tests them. Underdog's NBA history also drops after about 30 days.
 - `scout.yml` (9:23 AM, 1:23, 5:23 PM, `research` branch): hockey, college basketball, esports. `esports.yml` and `sports.yml` by hand, own branches.
 - `h2h.py` builds h2h.json.gz: run it each summer with the new last seasons, and fix the "last 5 seasons" wording if the span changes.
 - slips.json sizes: 3, 4, 5 Best; 9, 94, 95 long shots; 103 to 105 Price + Hot; 203 to 205 Game + Players; 303 to 305 Shuffle (`k` which one, `ov` Overs only).
@@ -149,9 +150,17 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 - What drags Overs only: yards lines under 20 hit 46.3, needed 53.9 (359 bets, both halves). Pass yards overs still best, 68.9, 53.8 (132). A line far from his usual number means nothing.
 - Our rules on games they were not found on (Dec 26 and 27, 11 games): tough run defense overs 42.6, unders 57.4; cold receiving overs 31.8, unders 66.7: held. Share trap overs hit 60.5 (25 bets): ran backwards, watch it.
 
-**NBA (22 games only, Dec 20 to 23, 2026)**
-- Good matchup 49.4 said, 55.2 hit (576); tough 48.9, 44.7 (488). Threes 47.7, 63.7 (80), forwards 59.9, guards 49.2, points 50.0. So the NBA keeps the nudge. More playing time: nothing. Hot streaks: not settled.
-- PENDING: a scheduled message on Mon Dec 28, 2026, 9:10 AM Central starts the full-season NBA test. If it finds rules, add them to why() and WHY.
+**NBA, full season to Dec 27, 2026 (478 games, nbastudy.py; Underdog's own prices for the last 30 days, 196 games, 21,057 bets). Replaces the 22-game look, about 500 looks in all**
+- All overs 49.7 said, 49.1 hit (28,569). On Underdog overs are worth .92 (hit 47.5, needed 51.9), unders .97 (52.1, 53.8).
+- Matchup in general: nothing. Soft 49.7, 49.8; tough 49.7, 49.0. The threes finding did not hold (soft 48.6, 48.3). Rebounds are the exception: overs against the 8 toughest 49.2, 44.5 (1,123, both halves), Underdog 42.9, needed 51.3 (736).
+- Recent form: nothing. 6+ of 10 51.4, 50.8; 3 or fewer 47.7, 47.1. On Underdog hot 50.6, needed 54.9.
+- Starters with a spread of 12+: overs 49.7, 44.6 (1,541, both halves), Underdog 44.2, needed 52.3 (997). Their rebounds 41.9, Underdog 34.4, needed 50.8 (122).
+- Rebounds overs, 30+ minutes, second night in a row: 49.7, 41.3 (230), Underdog 38.7, needed 51.9 (155). Small.
+- Playing more lately is NOT a reason: minutes up 10%+ 49.7, 47.8, Underdog 45.0, needed 51.8 (3,695). Shots up 20%+ 48.0, points only 46.2.
+- Assists with a regular out 49.6, 52.5 (1,563, both halves), but Underdog has it priced: 50.5, needed 51.2.
+- The matchup and form nudges on the best 5% of picks: 51.9 with both, 50.0 without, inside the noise. The 1.95x cutoff wins more often (3 legs 19.9 against 16.1%, Underdog 11.8 and 8.1) but pays less, no better for money.
+- Underdog out of step: overs under every book 54.3, needed 56.4 (1,250): no NBA low line alert. Lead only: Underdog 5%+ over every book in the last hour, the under 62.4, needed 56.2 (348).
+- OFFERED, not built, needs his yes: keep NBA overs out of every prebuilt slip for starters with a spread of 12+ and for rebounds against the 8 toughest; drop more playing time as a Buzzer Beater reason; drop the form nudge. Taking those overs out did not improve rebuilt slips (161 slips, too few to tell).
 
 **Live and halftime** (live lines are untested and not graded, so never call them good bets or an edge)
 - Down 7 to 13 threw more than usual after the half 66% of the time, down 14+ 72; ahead 7 to 13 ran more 64, ahead 14+ 70. Down but run heavy before the half only 57. So say "about 2 times in 3" and that it can flip.

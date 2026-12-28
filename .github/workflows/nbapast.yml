@@ -47,4 +47,4 @@ jobs:
           git add . && git commit -qm "NBA test data"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nbapast
       - name: Test
-        run: python nbacount.py && python nbastudy.py
+        run: python nbastudy.py
