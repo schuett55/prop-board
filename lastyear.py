@@ -57,6 +57,7 @@ def check():
       if t is not None:late.append(t)
       if p and l is not None and o and u:L[i,p,m,l][b]=(ip(o)/(ip(o)+ip(u)),ip(o)+ip(u))
   print('CHECK kinds of bets',dict(mk.most_common()));print('CHECK books',dict(bk.most_common()));print('CHECK no player id',noid,'only one side priced',one)
+  for y in sorted({i[:4] for i in S}):print('CHECK books in',y,{b:round(sum(any(x[3]==b for x in v) for i,v in S.items() if i[:4]==y)/sum(i[:4]==y for i in S),2) for b in bk})
   if late:late.sort();print('CHECK minutes before kickoff the line was saved: middle',late[len(late)//2],'latest 10%',late[len(late)//10],'earliest 10%',late[-len(late)//10],'after kickoff',sum(x<0 for x in late))
   B=collections.defaultdict(list);cut=[]
   for (i,p,m,l),v in L.items():
@@ -77,7 +78,7 @@ def check():
   # this season's two games against the lines we saved from PropLine
   import past
   from datetime import datetime
-  P=past.load();norm=lambda s:''.join(c for c in s.lower().replace(' jr.','').replace(' iii','').replace(' ii','') if c.isalpha());X=[];tot=collections.Counter()
+  P=past.load();norm=lambda s:''.join(c for c in s.lower().replace(' jr.','').replace(' iii','').replace(' ii','') if c.isalpha());X=[];Y=[];tot=collections.Counter()
   nick={'ARI':'Cardinals','ATL':'Falcons','BAL':'Ravens','BUF':'Bills','CAR':'Panthers','CHI':'Bears','CIN':'Bengals','CLE':'Browns','DAL':'Cowboys','DEN':'Broncos','DET':'Lions','GB':'Packers','HOU':'Texans','IND':'Colts','JAX':'Jaguars','KC':'Chiefs','LA':'Rams','LAC':'Chargers','LV':'Raiders','MIA':'Dolphins','MIN':'Vikings','NE':'Patriots','NO':'Saints','NYG':'Giants','NYJ':'Jets','PHI':'Eagles','PIT':'Steelers','SEA':'Seahawks','SF':'49ers','TB':'Buccaneers','TEN':'Titans','WAS':'Commanders'}
   for i,v in S.items():
     if i[:4]!='2026':continue
@@ -87,10 +88,20 @@ def check():
         M=collections.defaultdict(dict)
         for b,m,p,l,o,u in q['r']:
           if l is not None and o is not None and u is not None:M[b,m,norm(p)][l]=(o,u)
-        A=lambda f:{f(k) for k in M};E={norm(x[1] or '') for x in v};print('CHECK names',len(E),'in ours',len(E&A(lambda k:k[2])),'| our names',len(A(lambda k:k[2])),'| books both have',sorted({x[3] for x in v}&A(lambda k:k[0])),'| bets both have',sorted({x[2] for x in v}&A(lambda k:k[1])),'| shape of a name, ours',sorted({''.join('a' if c.isalpha() else c for c in k[2])[:3] for k in list(M)[:50]})[:5],'spaces in theirs',collections.Counter((x[1] or '').count(' ') for x in v).most_common(3),'spaces in ours',collections.Counter(x[2].count(' ') for x in q['r']).most_common(3))
+        print('CHECK this season, their books',dict(collections.Counter(x[3] for x in v)),'| ours',dict(collections.Counter(b for b,_,_ in M).most_common(14)))
+        O=collections.defaultdict(dict);H=collections.defaultdict(dict);mid=lambda d:min(d.items(),key=lambda a:(abs(a[1]-.5),a[0]))
+        for (b,m,n),L_ in M.items():
+          if b in('underdog','prizepicks'):continue
+          f={l:ip(o)/(ip(o)+ip(u)) for l,(o,u) in L_.items()};O[m,n][b]=mid(f)
+        for p,n,m,b,l,o,u,t in v:
+          if l is not None and o and u:H[m,norm(n or '')].setdefault(b,{})[l]=ip(o)/(ip(o)+ip(u))
+        for k,d in H.items():
+          if k in O:
+            d={b:mid(f) for b,f in d.items()};a,b=st.median(x[0] for x in d.values()),st.median(x[0] for x in O[k].values());Y.append((k[0],a,b))
         for p,n,m,b,l,o,u,t in v:
           z=M.get((b,m,norm(n or '')))
           if l is not None and o and u:tot[bool(z)]+=1
           if z and l is not None and o and u:X.append((l in z,abs(ip(o)-ip(z[l][0]))<.02 if l in z else False))
+  if Y:print('CHECK same player and bet in both:',len(Y),'| middle number exactly the same',sum(a==b for _,a,b in Y),'| within 1 or 5%',sum(abs(a-b)<=max(1,.05*b) for _,a,b in Y),'| off by more than 15%',sum(abs(a-b)>max(1,.15*b) for _,a,b in Y))
   print('CHECK against our own saved lines, this season: compared',len(X),'same number',sum(a for a,_ in X),'and same price',sum(b for _,b in X),'| not in ours',tot[False])
 if __name__=='__main__':{'pull':pull,'check':check}[sys.argv[1]]()
