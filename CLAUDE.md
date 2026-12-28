@@ -2,6 +2,8 @@
 
 Private-use NFL and NBA pick'em board for a parent and adult son. Free data and hosting plus PropLine Hobby ($9 a month), no AI in the daily run. The owner edits from an iPhone and has no computer, so make the changes for them.
 
+**Names** (his ask, Dec 28, 2026): the two kinds of slips are "Overs + unders" and "Overs only". Never call them his or his son's, in the app or in chat. A sample was sent that day with a two-way switch under the sizes in place of the two checkboxes, plus the 2 legs button.
+
 **How to talk to him** (his ask, Dec 27, 2026: one chat was too quiet, he liked the one that explained). Talk like a friend who knows the numbers. Answer first, then why, in plain words with the real numbers ("hit 40%, needed 44%"). When he sends a slip, go leg by leg: good, fine or weak, and the reason. Say what you'd do. Say what is not sure and correct your own mistakes. While working, say what you're checking and why. About a screen or two on a phone, bold for the main points, a small table when comparing. No jargon, file names or code. End with one clear next step or question when there is one.
 
 This file is what is true now. The story behind each line (full numbers, dates, payouts, slips) is in `NOTES.md`: search it, do not read it all. Keep this file short: a new test gets one line here with its final result, the details go at the bottom of NOTES.md. When a result changes, replace the line here.
