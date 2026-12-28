@@ -674,14 +674,15 @@ def lows1(P,sp,s=lambda r:'o'):  # the pool without them, and the pool with them
 def windy(r,G):return bool(r.get('wx'))
 def tied(a,b):  # a passer with his own team's catcher: Underdog cut this by 30% in the owner's Dec 25, 2026 test
   P,C=re.compile(r'pass (y|a|t|\+)|completion',re.I),re.compile('recepti|receiving|targets|anytime|first td',re.I);return a['t']==b['t'] and a['g']==b['g'] and bool(P.search(a['m']) and C.search(b['m']) or P.search(b['m']) and C.search(a['m']))
+szs=lambda sp,ng:(2,3,4,5) if sp=='nfl' and ng>1 else (3,4,5)  # 2 legs since Dec 28, 2026: football with two or more games. Same as szs() in index.html
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None)
   pool=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and r['n']>=3 and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if mu(r,s) and (not windy(r,G) and not r.get('tp') if s=='o' else r.get('ru') or r.get('cu')==1)),key=lambda r:-sc(r,sp,r['s']));ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
-  for z in(3,4,5):
+  for z in szs(sp,ng):
    L=[]
    for pool_ in lows1(nosy(pool,0,z),sp,lambda r:r['s'])+lows1(pool,sp,lambda r:r['s']):
     if len(L)==z:break
-    for cap in range(-(-z//ng),z+1):  # one pick per game when there are enough games: Underdog cuts slips with two from one game
+    for cap in range(-(-z//ng),2 if z==2 else z+1):  # one pick per game when there are enough games: Underdog cuts slips with two from one game. A 2 is always from two games
       L=[]
       for r in pool_:
         if len(L)<z and all(q['p']!=r['p'] for q in L) and not (r.get('tm') and any(q.get('tm') and q['g']==r['g'] for q in L)) and not any(tied(q,r) for q in L) and not (len(L)==z-1 and len({q['t'] for q in L+[r]})<2) and sum(q['g']==r['g'] for q in L)<cap and sum(q['m']==r['m'] for q in L)<2:L.append(r)
@@ -694,11 +695,11 @@ for sp in rows:
     if o is None:SL.append(n)
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
 # --- Shuffle button: up to 6 more slips after the best one, mixing the top 24 players. Someone already used drops .03 of value each time, and no two slips share more than all but two of their players. Same as shuf() in index.html.
-# Every one is graded, tapped or not. Sizes 303, 304 and 305 in slips.json, k = which one, ov = 1 for the Overs only box (there k 0 is its best slip).
+# Every one is graded, tapped or not. Sizes 302 to 305 in slips.json, k = which one, ov = 1 for the Overs only box (there k 0 is its best slip).
 SHN,SHP,SHF,SHC=6,.03,.88,24
 def shuf(P,z,ng,sp,ov=0,val=None,most=SHN):  # val: another score, for the quiet test
   def fill(P,ok):
-    for cap in range(-(-z//ng),z+1):
+    for cap in range(-(-z//ng),2 if z==2 else z+1):
       L=[]
       for r in P:
         if len(L)<z and all(q['p']!=r['p'] for q in L) and not (r.get('tm') and any(q.get('tm') and q['g']==r['g'] for q in L)) and not any(tied(q,r) for q in L) and not (len(L)==z-1 and len({q['t'] for q in L+[r]})<2) and sum(q['g']==r['g'] for q in L)<cap and sum(q['m']==r['m'] for q in L)<2 and ok(L,r):L.append(r)
@@ -720,7 +721,7 @@ for sp in rows:
     Q=[r for r in P if not r.get('ru') and not r.get('cu')] if ov else P
     if ov and len(Q)==len(P) and not any(r.get('tx') for r in Q):continue  # nothing to leave out, so it would be the same slips
     if ov:Q=sorted(Q,key=lambda r:-scv(r,sp,r['s'],1))
-    for z in(3,4,5):
+    for z in szs(sp,ng):
       for k,L in enumerate(shuf(nosy(Q,ov,z),z,ng,sp,ov) or shuf(Q,z,ng,sp,ov)):
         if not k and not ov:continue  # that one is the Best slip
         pr=1;pay=BASE[z]
@@ -905,14 +906,14 @@ def record(sp):
   S=[s for s in SL if s['sport']==sp and s['size']<300];D=[s for s in S if s['res']]
   SH=[s for s in SL if s['sport']==sp and s['size']>300];SD=[s for s in SH if s['res']]  # shuffles stay out of every other table
   shl=lambda c:rec({(s['date'],l['pid'],l['mk'],l['l'],l['s']):(l['r']=='won',l['f']) for s in SH for l in s['legs'] if l.get('r') in('won','lost') and c(s,l)}.values())
-  shr=dict(sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in SD if s['size']==300+z]] if q],
+  shr=dict(sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(2,3,4,5) for q in [[s for s in SD if s['size']==300+z]] if q],
    legs=[[n]+shl(c) for n,c in(('First two shuffles',lambda s,l:s['k'] in(1,2) and not s['ov']),('Third and fourth',lambda s,l:s['k'] in(3,4) and not s['ov']),('Fifth and sixth',lambda s,l:s['k']>4 and not s['ov']),('Overs only box',lambda s,l:s['ov']),('Overs',lambda s,l:l['s']=='o'),('Unders',lambda s,l:l['s']=='u'))],
    slips=[dict(d=s['date'],z=s['size'],k=s['k'],ov=s['ov'],pay=s['pay'],res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(SH,key=lambda s:(s['size'],s['ov'],s['k'])) if s['date'] in sorted({q['date'] for q in SH})[-4:]])
   SW9=[s for s in D if 9<=s['size']<100];H9=[s for s in D if 100<s['size']<200];M9=[s for s in D if s['size']>200];hl=list({(s['date'],l['pid'],l['mk'],l['l']):(l['r']=='won',l['f']) for s in H9 for l in s['legs'] if l.get('r') in('won','lost')}.values());sl=list({(s['date'],l['pid'],l['mk'],l['l']):(l['r']=='won',l['f']) for s in SW9 for l in s['legs'] if l.get('r') in('won','lost')}.values())  # a leg counts once even when it is in all three
   UQ=list({(s['date'],l['pid'],l['mk'],l['l'],l['s']):(l['r']=='won',l['f']) for s in S for l in s['legs'] if l.get('r') in('won','lost')}.values());MY=[s for s in D if not 9<=s['size']<100]  # every app slip leg once; money leaves out the long shots, their payout is only a fair-price guess
   sme=rec((w,q) for r,w,q in Z if str(r.get('sm',''))[:1]=='1')
   return dict(n=len(X),shuf=shr,top=[len(UQ),sum(a for a,_ in UQ),round(sum(b for _,b in UQ),1),len(MY),sum(s['res']=='won' for s in MY),2*len(MY),round(sum(s['ret'] for s in MY),2)],sme=sme,fx=[flexes([s for s in D if s['size']<9]),flexes([s for s in D if s['size']>=9])],clv=beat(sp),hot=dict(legs=rec(hl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in H9 if s['size']==100+z]] if q]),mix=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in M9 if s['size']==200+z]] if q],swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1])+([['Anytime TD']+rec(TDS)] if TDS else [])+([['First TD']+rec(TD1)] if TD1 else []),edges=[['Price + Hot']+pv(lambda v,h:v>=.93 and h>=.6),['Best price']+pv(lambda v,h:v>=.96),['Hot but pricey']+pv(lambda v,h:v<.9 and h>=.6),['Fits the game script']+rec((w,q) for r,w,q in X if str(r.get('gs',''))[:1]=='1' and float(r['books'] or 0)>=3),['Rushing under, tough defense']+rec((not w,1-q) for r,w,q in X if sp=='nfl' and r['market'] in RUNS and r['rank']!='' and int(float(r['rank']))>=25 and float(r['books'] or 0)>=3),['Receiving yards under, cold']+rec((not w,1-q) for r,w,q in X if sp=='nfl' and r['market']=='player_reception_yds' and r['hit10']!='' and float(r['hit10'])<=.3 and float(r['books'] or 0)>=3),['Cold, but over in his last 3, under']+rec((not w,1-q) for r,w,q in X if str(r.get('cu',''))[:1]=='1' and float(r['books'] or 0)>=3),['Skipped for his share, over']+rec((w,q) for r,w,q in X if str(r.get('tp',''))[:1]=='1'),['Skipped, hardly runs it, rush yards over']+rec((w,q) for r,w,q in X if str(r.get('tp',''))[:1]=='2'),['Yards overs, line under 20']+rec((w,q) for r,w,q in X if sp=='nfl' and 'yds' in r['market'] and '@' not in r['market'] and float(r['line'])<20 and float(r['books'] or 0)>=3),['Early line far under a sportsbook']+rec((float(r['res'])>float(r['line']),float(r['fair'])) for r in LOG if r['sport']==sp and '@' in r['market'] and str(r.get('lo',''))[:1]=='1' and r['res'] not in('','void') and float(r['res'])!=float(r['line'])),['Looks low, last 3 hours']+rec((w,q) for r,w,q in X if str(r.get('lo',''))[:1]=='1'),['1Q over .5 catches, usually has one']+rec((w,q) for r,w,q in Z if sp=='nfl' and r['market']=='player_receptions@q1' and float(r['line'])==.5 and r['hit10']!='' and float(r['hit10'])>.5),['1Q over .5 catches, usually has one, 1.7x+']+rec((w,q) for r,w,q in Z if sp=='nfl' and r['market']=='player_receptions@q1' and float(r['line'])==.5 and r['hit10']!='' and float(r['hit10'])>.5 and r['om']!='' and float(r['om'])*1.87>=1.695),['1Q catches, left out of slips']+rec((w,q) for r,w,q in Z if sp=='nfl' and r['market']=='player_receptions@q1' and r['om']!='' and r['hit10']!='' and q*float(r['om'])/BE>=.93 and not(float(r['hit10'])>.5 and float(r['om'])*1.87>=1.695)),['Overs past 1.95x, left out']+rec((w,q) for r,w,q in X if sp=='nfl' and r['om']!='' and float(r['om'])>HICAP and float(r['books'] or 0)>=3),['Touchdown, 2 to 2.6x, scored in 4+ of 10']+rec((w,q) for r,w,q in Z if r['market']=='player_anytime_td' and r['om']!='' and 1.995<=float(r['om'])*1.87<=2.605 and r['hit10']!='' and float(r['hit10'])>=.395),['1H receiving yards under, tough']+rec((not w,1-q) for r,w,q in Z if sp=='nfl' and r['market']=='player_reception_yds@h1' and r['rank']!='' and int(float(r['rank']))>=25),['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
-   sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in D if s['size']==z]]],
+   sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(2,3,4,5) for q in [[s for s in D if s['size']==z]] if q or z>2],
    slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],up=s.get('up',0),res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']]) for s in sorted(S,key=lambda s:(s['date'],s['size']),reverse=True)[:120]])
 # For Live now, once a game is on and off the board: the last line before the game, what he usually adds after halftime (last 10), and whether a tested under applied.
 LVM={'nfl':('pass_attempts','pass_completions','pass_yds','pass_tds','rush_attempts','rush_yds','rush_reception_yds','receptions','reception_yds'),'nba':('points','rebounds','assists','points_rebounds_assists')}
