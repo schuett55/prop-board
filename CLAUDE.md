@@ -107,6 +107,14 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 - A mixed slip needs a team pick plus two or more players from different teams.
 
 ## Test results (final). "said" = books' chance, or "needed" = break-even, then what hit
+**READ THIS FIRST: OUR RULES ON SEASONS THEY WERE NOT FOUND ON (rulecheck.py, rulecheck.yml, Dec 28, 2026, 4:20 PM).** He paid the $19: 524 games saved locked in `lastyear` (285 of 2025, 136 of 2024 from week 6, 103 thin games of 2026), credits used up, he can cancel. Closing prices, 8 big books, each book's turn as the stand-in. Season replays of 2026 below run too rosy, because the rules came from those games: quote 2025 and 2024 when he asks what to expect.
+- SLIPS, best of the day, won and back per $1, 2025 (64 days) / 2024 (30) / 2026 filled in (51): both types 2 legs 26 / 24 / 39%, .95 / .86 / 1.37; 3 legs 15.6 / 8.8 / 24.9%, 1.03 / .61 / 1.61; 4 legs 7.6 / 2.9 / 14.7%, .88 / .37 / 1.70; 5 legs 3.1 / 2.5 / 7.9%, .59 / .48 / 1.46. Overs only 2 legs .81 / .86 / 1.04; 3 legs 13.5 / 12.1 / 20.4%, .84 / .77 / 1.20; 4 legs .80 / .59 / 1.06; 5 legs .85 / .42 / .89. Two fresh seasons together: 3 legs both types about 13%, .90. Random picks 3 legs .82 / .91 / .86. So no proven profit; the smaller sizes lose least.
+- HOLDS on both fresh seasons: price (overs worth .95+ .91 / .94, under .91 .83 / .85; unders .95+ 1.02 / 1.00, under .91 .97 / .92). Unders beat overs (all 1.00 / .97 against .88 / .91). Hardly runs it, rush yards over .80 / .77. Star catches 5.5+ over .79 / .93. Pass yards overs worth .95+ are the best overs, about even (.98 / 1.01).
+- SHRINKS: rushing under against a top 8 run defense 54.1 and 52.8 hit, needed 53.4 and 53.8, 1.01 / .98, not 1.10, no better than other rushing unders (.99 / .98); top 4 .99 / .93. Its over loses like every rushing over (.86 / .89, others .89 / .89). Cold receiving under 58.1 / 52.1, 1.09 / .98: the only one still ahead on average; not over in his last 3 .79 / 1.00.
+- DOES NOT HOLD: the 1.95x cutoff (.87 against .88, .92 against .92), yards lines under 20 (.90 against .88, .86 against .94), share traps (.86 / .90, like any over).
+- Our list after every rule: overs .93 / .96 / 1.01, unders 1.04 / .98 / 1.11.
+- NEXT, offered: refit the rules on two seasons and grade them on the third, all three ways round, and test letting in any good-price under. Change nothing live before that and his yes.
+
 **Football, full season 2026 (228 games, 10,155 closing overs) unless noted**
 - All overs 49.5 said, 47.6 hit. Good matchup 49.8, 49.1: no boost. Tough 49.3, 44.5.
 - Rushing overs against a top 8 run defense: yards 48.9, 34.5; attempts 49.6, 36.9; longest 49.9, 39.1. Unders on Underdog's numbers 54.3, needed 53.0 (293; attempts alone 49.0). KEPT at .07. Good form or a dropped line does not change it (dropped 10%+: 50.0). Top 4 defense and 5 or fewer of 10: 66 to 67.
