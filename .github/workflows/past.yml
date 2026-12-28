@@ -98,4 +98,8 @@ jobs:
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-        run: git fetch -q --depth 1 origin history && mkdir -p history && git show FETCH_HEAD:history.json > history/history.json; for y in season month; do python audit2.py $y || echo FAILED $y; done
+        run: |
+          mkdir -p apps; if git fetch -q --depth 1 origin apps 2>/dev/null; then git show FETCH_HEAD:apps.json > apps/apps.json; fi
+          python shop.py pull
+          rm -rf /tmp/ap && mkdir /tmp/ap && cp apps/apps.json /tmp/ap/ && (cd /tmp/ap && git init -q -b apps && git config user.name board && git config user.email board@users.noreply.github.com && git add -A && git commit -qm "Saved app lines" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apps)
+          python shop.py test
