@@ -49,4 +49,4 @@ jobs:
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-        run: python lastyear.py check
+        run: python lastyear.py check && python lastyear.py gaps

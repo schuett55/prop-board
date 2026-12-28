@@ -104,4 +104,12 @@ def check():
           if z and l is not None and o and u:X.append((l in z,abs(ip(o)-ip(z[l][0]))<.02 if l in z else False))
   if Y:print('CHECK same player and bet in both:',len(Y),'| middle number exactly the same',sum(a==b for _,a,b in Y),'| within 1 or 5%',sum(abs(a-b)<=max(1,.05*b) for _,a,b in Y),'| off by more than 15%',sum(abs(a-b)>max(1,.15*b) for _,a,b in Y))
   print('CHECK against our own saved lines, this season: compared',len(X),'same number',sum(a for a,_ in X),'and same price',sum(b for _,b in X),'| not in ours',tot[False])
-if __name__=='__main__':{'pull':pull,'check':check}[sys.argv[1]]()
+def gaps():  # which of our own saved games lack the big books' player lines
+  import past
+  P=past.load();BIG=('draftkings','fanduel','betmgm','bovada','pinnacle','betrivers','fanatics','hardrock','thescorebet','novig','betonlineag');W=collections.defaultdict(list)
+  for g in P['g'].values():
+    c=collections.Counter(b for b,m,p,l,o,u in g.get('r') or [] if m in('player_rush_yds','player_reception_yds','player_receptions','player_pass_yds') and o is not None and u is not None)
+    W[g['t'][:10]].append((sum(c[b]>5 for b in BIG),len(c)))
+  for d,v in sorted(W.items()):print('CHECK our games',d,len(v),'big books per game',sorted(x[0] for x in v),'any book',round(st.mean(x[1] for x in v),1))
+  A=[x for v in W.values() for x in v];print('CHECK our games in all',len(A),'with 3+ big books',sum(x[0]>=3 for x in A),'with none',sum(x[0]==0 for x in A))
+if __name__=='__main__':{'pull':pull,'check':check,'gaps':gaps}[sys.argv[1]]()
