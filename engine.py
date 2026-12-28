@@ -703,12 +703,13 @@ szs=lambda sp,ng:(2,3,4,5) if sp=='nfl' and ng>1 and not PP else (3,4,5)  # 2 le
 PKM={'player_pass_yds','player_pass_attempts','player_pass_completions','player_pass_tds','player_pass_interceptions','player_longest_completion','player_rush_yds','player_rush_attempts','player_rush_longest','player_reception_yds','player_receptions','player_reception_longest','player_rush_reception_yds'};PKF,PKS=.97,.95
 if not PP:
   for r in rows.get('nfl',[]):
-    k_=('u' if r['mk'] in PKM and r['um'] and r['um']<=HICAP else '')+('o' if r['mk']=='player_pass_yds' and r['om'] and r['om']<=HICAP and not r.get('wx') else '')
+    # under .5 catches is bench players, and past seasons hardly had it
+    k_=('u' if r['mk'] in PKM and r['um'] and r['um']<=HICAP and not(r['mk']=='player_receptions' and r['l']<1) else '')+('o' if r['mk']=='player_pass_yds' and r['om'] and r['om']<=HICAP and not r.get('wx') else '')
     if k_ and r['n']>=3:r['ks']=k_
 worth_=lambda r:f(r,r['s'])*mu(r,r['s'])/BE
-LKF=.56  # 2 legs, the bigger bet (bigtwo.py, Dec 28, 2026, his ask): each leg likely to hit too. 42% at about 3x, back 1.23 over three seasons, but the versions next to it gave 1.06 to 1.13, so expect about 1.1. Same as LKF in index.html
+LKF,LKW=.58,.93  # 2 legs, the bigger bet (bigtwo.py, usage2.py, Dec 28, 2026, his ask): each leg 58%+ and worth .93+. Yards and carries unders first, 47% at 2.75x, back 1.27 on 42 days of three seasons, then catches too, 42 to 47%, 1.10 to 1.20. Expect about 1.1. Same as LKF and LKW in index.html
 def pickylist(sp,day,z=3):
-  K=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if s in r.get('ks','')),key=lambda r:-worth_(r));return ([[r for r in K if f(r,r['s'])>=LKF and worth_(r)>=w_] for w_ in(PKF,.93)] if z==2 else [])+[[r for r in K if worth_(r)>=PKF],K] if K else []
+  K=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if s in r.get('ks','')),key=lambda r:-worth_(r));return ([[r for r in K if f(r,r['s'])>=LKF and worth_(r)>=LKW and(c_ or r['mk']!='player_receptions')] for c_ in(0,1)] if z==2 else [])+[[r for r in K if worth_(r)>=PKF],K] if K else []
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None)
   pool=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and r['n']>=3 and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if mu(r,s) and (not windy(r,G) and not r.get('tp') if s=='o' else r.get('ru') or r.get('cu')==1)),key=lambda r:-sc(r,sp,r['s']));ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
@@ -765,7 +766,7 @@ for sp in rows:
       if K_:
         for P_ in K_:
           A_=A_ or shuf(P_,z,ng,sp,0,worth_,0)
-        if A_:A_=shuf(K_[1] if z==2 and all(f(r,r['s'])>=LKF for r in A_[0]) else K_[-1],z,ng,sp,0,worth_,SHN,A_[0],.93 if z==2 else PKS)
+        if A_:A_=shuf(K_[1] if z==2 and all(f(r,r['s'])>=LKF for r in A_[0]) else K_[-1],z,ng,sp,0,worth_,SHN,A_[0],LKW if z==2 else PKS)
       for k,L in enumerate(A_ or shuf(nosy(Q,ov,z),z,ng,sp,ov) or shuf(Q,z,ng,sp,ov)):
         if not k and not ov:continue  # that one is the Best slip
         pr=1;pay=BASE[z]
