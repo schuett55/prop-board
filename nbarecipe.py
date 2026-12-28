@@ -1,9 +1,9 @@
 """The football recipe (good unders in, lean to safer legs) and 2 leg slips on the NBA, games it was never built on. Totals only. python nbarecipe.py"""
 import os
 HERE_=os.path.dirname(os.path.abspath(__file__));SRC=open(HERE_+'/nbastudy.py').read()
-a=SRC.index("LB=lambda m:LAB");b=SRC.index("print('\\n9 UNDERDOG, last price before the game')");c=SRC.index("UQ=lambda s,c=lambda r:1:")
-exec(compile(SRC[:a],'nbastudy.py','exec'));LB=lambda m:LAB['nba'].get(m,m);nn=lambda x:x is not None;ez=lambda r:0 if not r['rk'] else (31-2*r['rk'])/29
-exec(compile(SRC[b:c],'nbastudy.py','exec'))
+PT1,PT2=SRC.index("LB=lambda m:LAB"),SRC[SRC.index("print('\\n9 UNDERDOG, last price before the game')"):SRC.index("UQ=lambda s,c=lambda r:1:")]
+exec(compile(SRC[:PT1],'nbastudy.py','exec'));LB=lambda m:LAB['nba'].get(m,m);nn=lambda x:x is not None;ez=lambda r:0 if not r['rk'] else (31-2*r['rk'])/29
+exec(compile(PT2,'nbastudy.py','exec'))
 SMB={'bet99','tonybet','betonlineag','onexbet','stoiximan','superbet_ro'};PAYZ={2:3.5,3:6.5,4:12,5:20}
 def rows(Q,ud):
   o=[]
