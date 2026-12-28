@@ -3,6 +3,7 @@ Saved locked with the passcode in the "lastyear" branch. The log is public: tota
 import os,sys,json,gzip,time,random,collections,urllib.request,urllib.error,statistics as st
 import pandas as pd
 F='lastyear/lines.json';NV='https://github.com/nflverse/nflverse-data/releases/download/';URL='https://mcp.endzoneapi.com/v1/get_player_props'
+NICK={'ARI':'Cardinals','ATL':'Falcons','BAL':'Ravens','BUF':'Bills','CAR':'Panthers','CHI':'Bears','CIN':'Bengals','CLE':'Browns','DAL':'Cowboys','DEN':'Broncos','DET':'Lions','GB':'Packers','HOU':'Texans','IND':'Colts','JAX':'Jaguars','KC':'Chiefs','LA':'Rams','LAC':'Chargers','LV':'Raiders','MIA':'Dolphins','MIN':'Vikings','NE':'Patriots','NO':'Saints','NYG':'Giants','NYJ':'Jets','PHI':'Eagles','PIT':'Steelers','SEA':'Seahawks','SF':'49ers','TB':'Buccaneers','TEN':'Titans','WAS':'Commanders'}
 def games():
   g=pd.read_csv(NV+'schedules/games.csv',low_memory=False);return g[g.season.isin([2024,2025,2026])&g.home_score.notna()]
 def plan(g):  # 22 games spread over last season, then 2 from this one to hold against what we saved
@@ -11,7 +12,17 @@ def plan(g):  # 22 games spread over last season, then 2 from this one to hold a
     for k in wk:
       z=sorted(set(a[a.week==k].game_id)-set(w))
       if z:w.append(r.choice(z))
-  b=sorted(g[(g.season==2026)&(g.week.between(8,14))].game_id);return w[:20]+r.sample(b,2)+w[20:]
+  b=sorted(g[(g.season==2026)&(g.week.between(8,14))].game_id);first=w[:20]+r.sample(b,2)
+  return first+list(g[g.season==2025].sort_values(['week','game_id'],ascending=[False,True]).game_id)+thin(g)+list(g[(g.season==2024)&(g.week>=6)].sort_values(['week','game_id']).game_id)  # whole weeks of 2024, from week 6 on
+def thin(g):  # this season's games where we saved fewer than 3 big books
+  import past
+  P=past.load();o=[];BIG=('draftkings','fanduel','betmgm','bovada','pinnacle','betrivers','fanatics','hardrock','thescorebet','novig','betonlineag');B={}
+  for q in P['g'].values():
+    if q.get('r'):
+      c=collections.Counter(b for b,m,p,l,o_,u in q['r'] if m in('player_rush_yds','player_reception_yds','player_receptions','player_pass_yds') and o_ is not None and u is not None);B[q['a'].split()[-1],q['h'].split()[-1],q['t'][:4]]=sum(c[b]>5 for b in BIG)
+  for r in g[(g.season==2026)&(g.week>=5)].sort_values(['week','game_id']).itertuples():
+    if B.get((NICK[r.away_team],NICK[r.home_team],'2026'),0)<3:o.append(r.game_id)
+  return o
 def load():
   from common import unlock
   return json.loads(gzip.decompress(unlock(json.load(open(F))))) if os.path.exists(F) else {}
@@ -41,8 +52,9 @@ def pull():
       print('Stopped, answer',c);bad+=1
       if c in(402,429) or bad>2:break
       continue
-    time.sleep(4);S[i]=[[p.get('gsis_id'),p.get('player_name'),p.get('market'),p.get('bookmaker'),p.get('line'),p.get('over_odds'),p.get('under_odds'),p.get('minutes_before_scheduled_start')] for p in d.get('props') or []];n+=1
-  save(S);print('Games pulled now',n,'saved',len(S),'lines',sum(map(len,S.values())))
+    time.sleep(3.2);S[i]=[[p.get('gsis_id'),p.get('player_name'),p.get('market'),p.get('bookmaker'),p.get('line'),p.get('over_odds'),p.get('under_odds'),p.get('minutes_before_scheduled_start')] for p in d.get('props') or []];n+=1
+    if n%25==0:save(S)
+  save(S);print('By season',dict(collections.Counter(i[:4] for i in S)));print('Games pulled now',n,'saved',len(S),'lines',sum(map(len,S.values())))
 ip=lambda a:100/(a+100) if a>0 else -a/(100-a)
 COL={'player_pass_yds':'passing_yards','player_rush_yds':'rushing_yards','player_reception_yds':'receiving_yards','player_receptions':'receptions','player_pass_tds':'passing_tds','player_pass_attempts':'attempts','player_pass_completions':'completions','player_rush_attempts':'carries','player_pass_interceptions':'passing_interceptions'}
 def check():
@@ -79,12 +91,11 @@ def check():
   import past
   from datetime import datetime
   P=past.load();norm=lambda s:''.join(c for c in s.lower().replace(' jr.','').replace(' iii','').replace(' ii','') if c.isalpha());X=[];Y=[];tot=collections.Counter()
-  nick={'ARI':'Cardinals','ATL':'Falcons','BAL':'Ravens','BUF':'Bills','CAR':'Panthers','CHI':'Bears','CIN':'Bengals','CLE':'Browns','DAL':'Cowboys','DEN':'Broncos','DET':'Lions','GB':'Packers','HOU':'Texans','IND':'Colts','JAX':'Jaguars','KC':'Chiefs','LA':'Rams','LAC':'Chargers','LV':'Raiders','MIA':'Dolphins','MIN':'Vikings','NE':'Patriots','NO':'Saints','NYG':'Giants','NYJ':'Jets','PHI':'Eagles','PIT':'Steelers','SEA':'Seahawks','SF':'49ers','TB':'Buccaneers','TEN':'Titans','WAS':'Commanders'}
   for i,v in S.items():
     if i[:4]!='2026':continue
     g=G.loc[i]
     for q in P['g'].values():
-      if q.get('r') and q['a'].endswith(nick[g.away_team]) and q['h'].endswith(nick[g.home_team]) and abs((pd.Timestamp(q['t'][:10])-pd.Timestamp(g.gameday)).days)<=1:
+      if q.get('r') and q['a'].endswith(NICK[g.away_team]) and q['h'].endswith(NICK[g.home_team]) and abs((pd.Timestamp(q['t'][:10])-pd.Timestamp(g.gameday)).days)<=1:
         M=collections.defaultdict(dict)
         for b,m,p,l,o,u in q['r']:
           if l is not None and o is not None and u is not None:M[b,m,norm(p)][l]=(o,u)

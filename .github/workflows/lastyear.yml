@@ -13,7 +13,7 @@ concurrency:
 jobs:
   lastyear:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,7 +38,7 @@ jobs:
           MOST: ${{ inputs.most }}
         run: python lastyear.py pull
       - name: Keep it
-        if: ${{ inputs.most != '0' }}
+        if: ${{ always() && inputs.most != '0' }}
         run: |
           rm -rf /tmp/h && mkdir /tmp/h && cp lastyear/lines.json /tmp/h/ && cd /tmp/h
           git init -q -b lastyear
