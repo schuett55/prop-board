@@ -59,6 +59,8 @@ def share(m,pos,pid,tm):  # his part of the team's targets or carries, in percen
   v=[100*SHR[z].get((pid,tm,d),0)/SHR[z+'n'][tm,d] for d in D];return [round(st.mean(v)),round(st.mean(v[-3:])),z]
 # How far football overs run from the books' chance by bet type, full game lines, 7,745 bets this season (overtax.py, Dec 28, 2026). Only the Overs only box ranks by it. Rerun it now and then and update these.
 TAX={'player_pass_rush_yds':-.042,'player_reception_longest':-.04,'player_solo_tackles':-.036,'player_rush_yds':-.031,'player_rush_longest':-.03,'player_rush_attempts':-.03,'player_rush_reception_yds':-.02,'player_pass_interceptions':-.02,'player_pass_attempts':-.019,'player_extra_points_made':-.018,'player_pass_completions':-.017,'player_reception_yds':-.017,'player_tackles_assists':-.014,'player_longest_completion':-.008,'player_receptions':-.005,'player_assists':0,'player_field_goals_made':.008,'player_kicking_points':.014,'player_pass_yds':.014}
+TAXE={'player_reception_yds@h1':-.043,'player_rush_yds@h1':-.043,'player_rush_yds@q1':-.044,'player_pass_yds@q1':-.04,'player_receptions@q1':0,'player_reception_yds@q1':0}  # early lines measured on their own, Dec 26, 2026 (study.py part 17, mostly 1 book). Any other early line: its full game number or -.0165 (all overs), whichever is lower
+def tax(m):b,_,e=m.partition('@');return TAXE[m] if m in TAXE else min(-.0165,TAX.get(b,0)) if e else TAX.get(b,-.0165)
 def fewrun(m,pid):  # rush yards for someone with under 3 carries a game in his last 4, mostly quarterbacks: overs hit 35.6%, needed 52.1 (99), and 38.6, 52.0 (70) on Underdog
   if m!='player_rush_yds':return 0
   D=sorted(PLAY[('nfl',pid)])[-4:];C=STAT.get(('nfl','player_rush_attempts',pid),{});return int(len(D)==4 and sum(C.get(z,0) for z in D)<12)
@@ -604,7 +606,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
     if sp=='nfl':
       if trap(m,pid,tm,pt):r['tp']=1
       elif fewrun(m,pid):r['tp']=2
-      if TAX.get(m):r['tx']=TAX[m]
+      if tax(m):r['tx']=tax(m)
       sh_=share(m,pos,pid,tm)
       if sh_ and sh_[0]+sh_[1]>0:r['sh']=sh_
     if m=='player_sacks':
@@ -705,7 +707,7 @@ def shuf(P,z,ng,sp,ov=0):
   V=[(scv(r,sp,r['s'],ov),r) for r in P];top=list(dict.fromkeys(r['p'] for v,r in V if v>=SHF))[:SHC];V=[(v,r) for v,r in V if v>=SHF and r['p'] in top]
   while len(A)<=SHN:
     use=collections.Counter(q['p'] for L in A for q in L);old=[{q['p'] for q in L} for L in A]
-    L=fill([r for v,r in sorted(V,key=lambda x:-(x[0]-SHP*use[x[1]['p']]))],lambda L,r:all(r['p'] not in o or sum(q['p'] in o for q in L)<z-2 for o in old))
+    L=fill([r for v,r in sorted(V,key=lambda x:-round(x[0]-SHP*use[x[1]['p']],8))],lambda L,r:all(r['p'] not in o or sum(q['p'] in o for q in L)<z-2 for o in old))
     if not L:break
     A.append(L)
   return A

@@ -169,7 +169,7 @@ const onday=d=>gset().length>1||d.d==day(); // checked games can be on different
 const day=()=>once('d'+S.sp+gset().join('+'),()=>open_().reduce((a,d)=>!a||d.d<a?d.d:a,'')),ngames=()=>once('n'+S.sp+gset().join('+'),()=>new Set(open_().filter(onday).map(d=>d.g)).size||1);
 const tm=t=>new Date(t).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});
 function pool(){const o=[],dy=day(),any=gset().length>1;for(const d of open_()){if(!any&&d.d!=dy||d.q||d.used||d.n<3||d.td||S.oo&&(d.ru||d.cu))continue;for(const s of S.ov&&!d.ru&&d.cu!=1?['o']:['o','u'])if(mu(d,s)&&!((d.wind||d.tp)&&s=='o'))o.push({d,s})}
- return o.sort((a,b)=>pscore(b.d,b.s)-pscore(a.d,a.s))}
+ return o.sort((a,b)=>pscore(b.d,b.s)-pscore(a.d,a.s)||score(b.d,b.s)-score(a.d,a.s))}
 const PASSM=/pass (y|a|t|\+)|completion/i,CATCHM=/recepti|receiving|targets|anytime|first td/i; // Dec 25, 2026 test: Allen pass yards + Moore receiving yards paid 4.54x, not 6.5x. Unrelated legs in the same game paid in full.
 const tied=(a,b)=>a.d.t==b.d.t&&a.d.g==b.d.g&&a.d.p!=b.d.p&&(PASSM.test(a.d.m)&&CATCHM.test(b.d.m)||PASSM.test(b.d.m)&&CATCHM.test(a.d.m)),anytied=L=>L.some((x,i)=>L.slice(i+1).some(y=>tied(x,y)));
 function fits(L,x,size,more=0){if(L.some(y=>tied(x,y)))return false;const cap=Math.ceil(size/ngames())+more;if(L.length==size-1&&new Set([...L,x].map(y=>y.d.t)).size<2)return false;if(gm()){if(FT[S.sp].some(z=>z.k<0&&(z.a==x.d||z.b==x.d)&&L.some(y=>(y.d==z.a||y.d==z.b)&&y.s==x.s)))return false}
@@ -180,7 +180,7 @@ function options(L,size,skip){for(const Q of lowfirst(pool()))for(let more=0;mor
 // Shuffle: up to 6 more slips after the best one, mixing the top 24 players. Same as shuf() in engine.py, which grades them. SHX says which one is showing, and only holds while the sport, games, size and boxes stay the same.
 const SHN=6,SHP=.03,SHF=.88,SHC=24,shk=()=>[ok(),S.sz,S.ov?1:0,S.oo?1:0].join('~');let SHX={c:'',n:0};const shn=()=>SHX.c==shk()?SHX.n:0;
 function shuf(size){return once('sh'+shk()+size,()=>{const A=[best(size)];if(A[0].length<size)return A;const V=lowfirst(pool())[A[0].some(x=>high(x.d,x.s))?1:0].map(x=>({x,v:pscore(x.d,x.s)})).filter(y=>y.v>=SHF),top=[...new Set(V.map(y=>y.x.d.p))].slice(0,SHC),W=V.filter(y=>top.includes(y.x.d.p));
- while(A.length<=SHN){const use={};A.flat().forEach(x=>use[x.d.p]=(use[x.d.p]||0)+1);const k=y=>y.v-SHP*(use[y.x.d.p]||0),P=[...W].sort((a,b)=>k(b)-k(a)),old=A.map(L=>new Set(L.map(x=>x.d.p)));let L;
+ while(A.length<=SHN){const use={};A.flat().forEach(x=>use[x.d.p]=(use[x.d.p]||0)+1);const k=y=>Math.round((y.v-SHP*(use[y.x.d.p]||0))*1e8),P=[...W].sort((a,b)=>k(b)-k(a)),old=A.map(L=>new Set(L.map(x=>x.d.p)));let L;
   for(let more=0;more<=size;more++){L=[];for(const {x} of P){if(L.length>=size)break;if(fits(L,x,size,more)&&old.every(o=>!o.has(x.d.p)||L.filter(y=>o.has(y.d.p)).length<size-2))L.push(x)}if(L.length>=size)break}
   if(L.length<size)break;A.push(L)}return A})}
 const shares=G=>new Set(G).size<G.length;
