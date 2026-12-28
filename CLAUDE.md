@@ -56,7 +56,7 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 - PrizePicks: standard picks only (standard() in engine.py), all at one price. Power 3, 6, 10, 20x for 2 to 5; Flex 3/1, 6/1.5, 10/2/.4 (PrizePicks' own help page, Dec 28, 2026). Picks that share a team or game can pay less, its page says so. Never copy a payout off a slip with a shared game into the table. Needs 55.0 a leg on 3, 56.2 on 4, 54.9 on 5, 5 Flex 54.3. No 2 legs there.
 - Not in the feed: game lines, football quarters and halves, what demons and goblins pay, live lines (not checked during a game yet). Demons only show in the long shots, with a fair price in place of a payout. No sportsbook on a number = 50%, marked as a guess.
 - PrizePicks payout cuts, read off his phone Dec 28, 2026: the SAME PLAYER twice is what cuts (Bey PRA + Bey points on a 5 pick: Power 12x of 20x, Flex 5/1.75/.4; a 6 pick with him twice 22.5x of 37.5x, Flex 13/1.75/.4). With Bey on once, the 5 pick paid the full 20x even with players from one Pelicans at Raptors game on it. 3 pick with two Pelicans: Power full 6x, Flex .75x on a miss, not 1x. Its page says teammates and same-game players can pay less, so keep "up to" with a pass-under number. Football same-game not seen yet.
-- Alerts: injuries cover both apps. A player only in a PrizePicks slip buzzes only phones listed in the PP_PHONES repo variable (like 1), empty for now. Line buzzes are Underdog only.
+- Alerts: injuries cover both apps. A player only in a PrizePicks slip buzzes only the owner's phone, phone 1 (set in news.yml, PP_PHONES; the repo variable cannot be set from here). Line buzzes are Underdog only.
 
 ## Slip rules now
 **Best 2, 3, 4, 5** (keep all sizes)

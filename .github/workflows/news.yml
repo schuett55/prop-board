@@ -40,7 +40,7 @@ jobs:
           ALERT_PHONE_2: ${{ secrets.ALERT_PHONE_2 }}
           ALERT_PHONE_3: ${{ secrets.ALERT_PHONE_3 }}
           ALERT_PHONE_4: ${{ secrets.ALERT_PHONE_4 }}
-          PP_PHONES: ${{ vars.PP_PHONES }}
+          PP_PHONES: ${{ vars.PP_PHONES || '1' }}
           GH_TOKEN: ${{ github.token }}
           NEWS_PUSH: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: python -u news.py
