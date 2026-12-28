@@ -1,0 +1,93 @@
+"""Last season's closing player lines from EndzoneAPI, first the free 24 games to see if the data is clean. Nothing here reaches the app.
+Saved locked with the passcode in the "lastyear" branch. The log is public: totals only, never names, lines or odds. python lastyear.py pull|check"""
+import os,sys,json,gzip,time,random,collections,urllib.request,urllib.error,statistics as st
+import pandas as pd
+F='lastyear/lines.json';NV='https://github.com/nflverse/nflverse-data/releases/download/';URL='https://mcp.endzoneapi.com/v1/get_player_props'
+def games():
+  g=pd.read_csv(NV+'schedules/games.csv',low_memory=False);return g[g.season.isin([2024,2025,2026])&g.home_score.notna()]
+def plan(g):  # 22 games spread over last season, then 2 from this one to hold against what we saved
+  r=random.Random(5);a=g[(g.season==2025)&(g.game_type=='REG')];w=[];wk=sorted(a.week.unique())
+  for n in range(40):
+    for k in wk:
+      z=sorted(set(a[a.week==k].game_id)-set(w))
+      if z:w.append(r.choice(z))
+  b=sorted(g[(g.season==2026)&(g.week.between(8,14))].game_id);return w[:20]+r.sample(b,2)+w[20:]
+def load():
+  from common import unlock
+  return json.loads(gzip.decompress(unlock(json.load(open(F))))) if os.path.exists(F) else {}
+def save(S):
+  from common import lock
+  os.makedirs('lastyear',exist_ok=True);json.dump(lock(gzip.compress(json.dumps(S,separators=(',',':')).encode())),open(F,'w'))
+def ask(key,body):
+  for n in range(3):
+    try:
+      r=urllib.request.urlopen(urllib.request.Request(URL,data=json.dumps(body).encode(),headers={'x-api-key':key,'Content-Type':'application/json','User-Agent':'prop-board/1.0'}),timeout=90);d=json.loads(r.read());return d.get('data',d),200
+    except urllib.error.HTTPError as e:
+      if e.code in(401,403):sys.exit(f'EndzoneAPI did not accept the key (HTTP {e.code}). Check the ENDZONE_KEY secret and that the email is verified.')
+      if e.code in(402,429) and n:return None,e.code
+      code=e.code
+    except Exception as e:code=type(e).__name__
+    time.sleep(8)
+  return None,code
+def pull():
+  key=os.environ.get('ENDZONE_KEY','').strip()
+  if not key:sys.exit('Add the ENDZONE_KEY secret first (Settings, Secrets and variables, Actions).')
+  most=int(os.environ.get('MOST') or 24);S=load();n=bad=0
+  for i in plan(games()):
+    if i in S or n>=most:continue
+    d,c=ask(key,dict(game_id=i,snapshot_type='closing',limit=2000))
+    if d is None:
+      print('Stopped, answer',c);bad+=1
+      if c in(402,429) or bad>2:break
+      continue
+    S[i]=[[p.get('gsis_id'),p.get('player_name'),p.get('market'),p.get('bookmaker'),p.get('line'),p.get('over_odds'),p.get('under_odds'),p.get('minutes_before_scheduled_start')] for p in d.get('props') or []];n+=1
+  save(S);print('Games pulled now',n,'saved',len(S),'lines',sum(map(len,S.values())))
+ip=lambda a:100/(a+100) if a>0 else -a/(100-a)
+COL={'player_pass_yds':'passing_yards','player_rush_yds':'rushing_yards','player_reception_yds':'receiving_yards','player_receptions':'receptions','player_pass_tds':'passing_tds','player_pass_attempts':'attempts','player_pass_completions':'completions','player_rush_attempts':'carries','player_pass_interceptions':'passing_interceptions'}
+def check():
+  S=load();G=games().set_index('game_id');T={}
+  for y in {i[:4] for i in S}:
+    d=pd.read_parquet(f'{NV}stats_player/stats_player_week_{y}.parquet')
+    for r in d.to_dict('records'):T[y,int(r['week']),r['player_id']]=r
+  print('CHECK games',len(S),'with nothing in them',sum(not v for v in S.values()));L=collections.defaultdict(dict);mk=collections.Counter();bk=collections.Counter();late=[];noid=one=0
+  for i,v in S.items():
+    for p,n,m,b,l,o,u,t in v:
+      mk[m]+=1;bk[b]+=1;noid+=not p;one+=u is None
+      if t is not None:late.append(t)
+      if p and l is not None and o and u:L[i,p,m,l][b]=(ip(o)/(ip(o)+ip(u)),ip(o)+ip(u))
+  print('CHECK kinds of bets',dict(mk.most_common()));print('CHECK books',dict(bk.most_common()));print('CHECK no player id',noid,'only one side priced',one)
+  if late:late.sort();print('CHECK minutes before kickoff the line was saved: middle',late[len(late)//2],'latest 10%',late[len(late)//10],'earliest 10%',late[-len(late)//10],'after kickoff',sum(x<0 for x in late))
+  B=collections.defaultdict(list);cut=[]
+  for (i,p,m,l),v in L.items():
+    B[i,p,m].append((len(v),l,v));cut+=[x[1] for x in v.values()]
+  R=[];miss=0
+  for (i,p,m),z in B.items():
+    if m not in COL:continue
+    n,l,v=max(z,key=lambda a:a[0]);r=T.get((i[:4],int(G.loc[i].week),p))
+    if r is None:miss+=1;continue
+    a=r.get(COL[m]);a=0 if a is None or a!=a else a
+    if a!=l:R.append((m,n,st.median(x[0] for x in v.values()),int(a>l),i))
+  print('CHECK the books cut, middle',round(st.median(cut),3) if cut else None,'| players with a line and no stat line',miss,'of',len(B))
+  if R:
+    print(f"CHECK overs: {len(R)} bets, said {100*st.mean(r[2] for r in R):.1f}, hit {100*st.mean(r[3] for r in R):.1f}, with 4+ books {sum(r[1]>=4 for r in R)}")
+    for m in COL:
+      q=[r for r in R if r[0]==m]
+      if q:print(f"CHECK   {m:28} {len(q):4} books on the number {st.mean(r[1] for r in q):.1f} said {100*st.mean(r[2] for r in q):.1f} hit {100*st.mean(r[3] for r in q):.1f}")
+  # this season's two games against the lines we saved from PropLine
+  import past
+  from datetime import datetime
+  P=past.load();norm=lambda s:''.join(c for c in s.lower().replace(' jr.','').replace(' iii','').replace(' ii','') if c.isalpha());X=[]
+  nick={'ARI':'Cardinals','ATL':'Falcons','BAL':'Ravens','BUF':'Bills','CAR':'Panthers','CHI':'Bears','CIN':'Bengals','CLE':'Browns','DAL':'Cowboys','DEN':'Broncos','DET':'Lions','GB':'Packers','HOU':'Texans','IND':'Colts','JAX':'Jaguars','KC':'Chiefs','LA':'Rams','LAC':'Chargers','LV':'Raiders','MIA':'Dolphins','MIN':'Vikings','NE':'Patriots','NO':'Saints','NYG':'Giants','NYJ':'Jets','PHI':'Eagles','PIT':'Steelers','SEA':'Seahawks','SF':'49ers','TB':'Buccaneers','TEN':'Titans','WAS':'Commanders'}
+  for i,v in S.items():
+    if i[:4]!='2026':continue
+    g=G.loc[i]
+    for q in P['g'].values():
+      if q.get('r') and q['a'].endswith(nick[g.away_team]) and q['h'].endswith(nick[g.home_team]) and abs((pd.Timestamp(q['t'][:10])-pd.Timestamp(g.gameday)).days)<=1:
+        M=collections.defaultdict(dict)
+        for b,m,p,l,o,u in q['r']:
+          if l is not None and o is not None and u is not None:M[b,m,norm(p)][l]=(o,u)
+        for p,n,m,b,l,o,u,t in v:
+          z=M.get((b,m,norm(n or '')))
+          if z and l is not None and o and u:X.append((l in z,abs(ip(o)-ip(z[l][0]))<.02 if l in z else False))
+  print('CHECK against our own saved lines, this season: compared',len(X),'same number',sum(a for a,_ in X),'and same price',sum(b for _,b in X))
+if __name__=='__main__':{'pull':pull,'check':check}[sys.argv[1]]()
