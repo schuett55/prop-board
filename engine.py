@@ -706,8 +706,9 @@ if not PP:
     k_=('u' if r['mk'] in PKM and r['um'] and r['um']<=HICAP else '')+('o' if r['mk']=='player_pass_yds' and r['om'] and r['om']<=HICAP and not r.get('wx') else '')
     if k_ and r['n']>=3:r['ks']=k_
 worth_=lambda r:f(r,r['s'])*mu(r,r['s'])/BE
-def pickylist(sp,day):
-  K=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if s in r.get('ks','')),key=lambda r:-worth_(r));return [[r for r in K if worth_(r)>=PKF],K] if K else []
+LKF=.56  # 2 legs, the bigger bet (bigtwo.py, Dec 28, 2026, his ask): each leg likely to hit too. 42% at about 3x, back 1.23 over three seasons, but the versions next to it gave 1.06 to 1.13, so expect about 1.1. Same as LKF in index.html
+def pickylist(sp,day,z=3):
+  K=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if s in r.get('ks','')),key=lambda r:-worth_(r));return ([[r for r in K if f(r,r['s'])>=LKF and worth_(r)>=w_] for w_ in(PKF,.93)] if z==2 else [])+[[r for r in K if worth_(r)>=PKF],K] if K else []
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None)
   pool=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and r['n']>=3 and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if mu(r,s) and (not windy(r,G) and not r.get('tp') if s=='o' else r.get('ru') or r.get('cu')==1)),key=lambda r:-sc(r,sp,r['s']));ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
@@ -725,8 +726,8 @@ for sp in rows:
     o=next((i for i,s in enumerate(S_) if (s['date'],s['sport'],s['size'],s.get('k'))==(day,sp,z,more.get('k'))),None)
     if o is None:S_.append(n)
     elif not S_[o]['res'] and pd.Timestamp(S_[o]['t0'])>NOW:S_[o]=n
-  K_=pickylist(sp,day)
   for z in szs(sp,ng):
+    K_=pickylist(sp,day,z)
     before=lows1(nosy(pool,0,z),sp,lambda r:r['s'])+lows1(pool,sp,lambda r:r['s']);L=fillup(K_+list(before),z)
     if L:keepslip(SL,z,L,**({'pk':sum(r['s'] in r.get('ks','') and worth_(r)>=PKF for r in L)} if K_ else {}))  # pk: how many legs are on the picky list at a good price
     if K_:
@@ -760,11 +761,11 @@ for sp in rows:
     if ov and len(Q)==len(P) and not any(r.get('tx') for r in Q):continue  # nothing to leave out, so it would be the same slips
     if ov:Q=sorted(Q,key=lambda r:-scv(r,sp,r['s'],1))
     for z in szs(sp,ng):
-      K_=[] if ov else pickylist(sp,day);A_=[]
+      K_=[] if ov else pickylist(sp,day,z);A_=[]
       if K_:
         for P_ in K_:
           A_=A_ or shuf(P_,z,ng,sp,0,worth_,0)
-        if A_:A_=shuf(K_[1],z,ng,sp,0,worth_,SHN,A_[0],PKS)
+        if A_:A_=shuf(K_[1] if z==2 and all(f(r,r['s'])>=LKF for r in A_[0]) else K_[-1],z,ng,sp,0,worth_,SHN,A_[0],.93 if z==2 else PKS)
       for k,L in enumerate(A_ or shuf(nosy(Q,ov,z),z,ng,sp,ov) or shuf(Q,z,ng,sp,ov)):
         if not k and not ov:continue  # that one is the Best slip
         pr=1;pay=BASE[z]
