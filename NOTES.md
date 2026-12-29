@@ -2284,3 +2284,5 @@ LKP big underdog starters,1509 bets,241 players,said 50.5,hit 54.8 [48.2 60.6],n
 LKP locked,8 bets, too few to grade, hit 7
 LKP out,431 bets,67 players,said 50.4,hit 49.0 [37.2 82.1],needed 54.8,over needed -5.9 p 0.257 | under half his snaps 9.5%, under 75% 16.2% (431) | 2025 49.0 (431)
 LKP week 17-18, still playing, 60%+ snaps,687 bets,108 players,said 50.4,hit 59.0 [52.6 63.9],needed 54.9,over needed +4.1 p 0.905 | under half his snaps 1.7%, under 75% 6.7% (687) | 2025 59.0 (687)
+
+- GEMINI AS A SECOND READER (Dec 29, 2026, 12:10 AM, his ask). Its GitHub import (public repos too) works only on a computer, then the chat goes on by phone; it cannot run our tests or change the repo. He got a text file to upload instead: rules, results, already tested list, the pick code. No key, lines or picks in it. Make a fresh one when the rules change.
