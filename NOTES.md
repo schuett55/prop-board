@@ -1685,3 +1685,148 @@ LK SEASON UD NEW overs only 5 legs $2: 9 days, bet $18, back $42, wins 1.0, a wi
 - LATE POSTED PLAYERS (late.py, late2.py, Dec 28, 2026, his ask, 11 PM; Underdog's own number history, 74 games Nov 26 to Dec 27, slip prices, first number posted; late = first posted 24+ hours after the middle teammate). A first run matched names wrongly and measured late BETS; fixed, these are the fixed numbers. OVERS on late players lose badly: all kinds .77 [.71 .83] (1,479), catches and yards .62 [.52 .71]. UNDERS on their catches, receiving yards and longest catch: 66.7 hit, 56.8 needed, 1.18 [1.09 1.27], halves 1.18 / 1.18, 408 bets but only 138 PLAYERS (the three bets on one player are nearly one bet). Receiving yards alone 66.7, 56.5, 1.18 (135). By week 1.24, 1.01, 1.26, 1.22, 1.10. Tight ends 74.3, 54.9 (34 players), backs 74.1, 60.2 (39), receivers 56.0, 55.4 (62, nothing). Mostly numbers under 10 yards, middle 4.5; 54% of the bets finished on ZERO, middle snap share 30%. It is the lateness, not the small number: on time numbers under 10 yards, unders 46.6, .84 (205). Snaps confirmed only: 1.17. With 3+ books at kickoff the books said 50.5, hit 61.0, 1.11 (136), so books miss it too. Two thirds never had 3 books, so today's board can't use them. Late RUSHING: unders 1.02, overs .84, no use. Picky list priced bets by lateness: no real change. Cannot be checked on older seasons (Underdog's history only goes back 30 days). About 2 players a game.
 - OUTSIDE AUDIT OF THE SLIP RULES (gem.py, Dec 28, 2026, 11 PM; he pasted a Gemini audit asking for no matchup points, all unders, a price floor, only EV over 1). Three seasons, 65 days, real Underdog slip prices, back per $1 for 3 / 4 / 5 legs. As now .95 / 1.00 / .85. No matchup points alone .89 / .76 / .68, capped at .01 .91 / .81 / .84: WORSE, because those points are what let unders win places (76% unders to 14%). All unders in, points kept 1.01 / 1.14 / .77; both together 1.03 / 1.00 / .96. Floor alone .87 / .77 / .75. All of it with the floor .89 / 1.16 / 1.73 (wide), a slip on only 32, 24, 17 of 65 days. EV shown over 1: 1.06 / 1.15 / 1.85, also wide. OVERS with a floor .67 / .42 / .66 while showing EV 1.11 to 1.14: EV shown is not real for overs. Our picky list (unders + pass yards overs) 1.20 / 1.39 / 1.59, with reasons 1.44 / 1.58 / 1.54, 83% unders; picky with the floor 1.47 / 2.08 / 2.02 but only 17, 10, 6 days. Legs worth 1.03+: unders hit 1.5 to 5 points OVER the books' chance all three seasons, overs 8 to 0 UNDER. Rushing unders against a top 8 run defense 1.04 / 1.07 / 1.21, cold receiver unders .99 / 1.08 / 1.20, so the .07 is too big but the direction is right. Dec 27, app's own prices, closing: 4 of 1,216 sides worth 1.00+, 2 hit; every version lost all its slips; top 15 as now 8 of 15, audit without the floor 8, picky with reasons 11. NOT LIVE.
 - LATE POSTED PLAYERS, FAIR RERUN (late3.py, late5.py, Dec 28, 2026, 10:35 PM): the 1.18 above compared him with teammates who were posted AFTER him, which nobody can know at the time. With only what was up at that moment: receiving yards unders 57.6, needed 55.4, 1.04 [.96 1.12] (344), overs .80; 9+ teammates already up 64.9, 1.15 (168); posted inside a day of kickoff 67.8, 1.19 (87). Older seasons stand-in (late4.py, small numbers with 1 or 2 books): tight ends' unders 7 to 8 points over the books, backs nothing. 1,361 looks at every prop, side and cut: 0 stand out, luck alone gives about 4. The "under 40% of snaps" finds used that game's own snaps.
+
+- FAIR HELD OUT TEST (walk.py, Dec 28, 2026, 11 PM, his ask with an outside idea). Bias, pool, floor and reasons chosen on 2024 and 2025, then 2026 graded once. The chosen versions on 2026: 3 legs all unders, bias .015, floor 1.16; 4 legs unders + pass yards overs, bias .015, floor 1.34 on 14 days; 5 legs unders + pass yards overs, no bias 1.28. 18 reasons passed on 2024 + 2025, only a few pointed the same way in 2026. Only 20 days in 2026; the 150 slips a size are the same day seen through different sportsbooks. Full output:
+LK 2024 ok
+LK 2025 ok
+LK 2026 ok
+LK month ok
+LK legs with a game found {2024: (96526, 96526), 2025: (201432, 201432), 2026: (94290, 94290), 'UD': (10878, 10862)}
+LK REASONS found on 2024+2025: [('u', 'run', 'USAGE work says 15%+ under'), ('u', 'run', 'USAGE a regular is out'), ('u', 'run', 'SITUATION favored by 7+'), ('u', 'run', 'SITUATION behind by 3 to 6.5'), ('u', 'catch', 'USAGE snaps under 50'), ('u', 'catch', 'USAGE snaps down 8 points'), ('u', 'catch', 'USAGE work says 15%+ over the line'), ('u', 'catch', 'SITUATION behind by 7+'), ('u', 'catch', 'SITUATION away'), ('u', 'pass', 'USAGE work says 5 to 15 over'), ('u', 'pass', 'SITUATION within 3'), ('u', 'pass', 'SITUATION behind by 7+'), ('u', 'pass', 'SITUATION his team under 19'), ('u', 'pass', 'SITUATION away'), ('u', 'pass', 'SITUATION wind 13+'), ('o', 'pass', 'USAGE work says about the line'), ('o', 'pass', 'SITUATION behind by 3 to 6.5'), ('o', 'pass', 'SITUATION total 41 or less')] | avoid [('u', 'pass', 'SITUATION favored by 7+'), ('u', 'pass', 'SITUATION behind by 3 to 6.5'), ('u', 'pass', 'SITUATION total 41 or less'), ('o', 'run', 'USAGE work says 15%+ under'), ('o', 'run', 'USAGE a regular is out'), ('o', 'run', 'SITUATION favored by 7+'), ('o', 'catch', 'USAGE less work lately'), ('o', 'catch', 'USAGE snaps under 50'), ('o', 'catch', 'USAGE snaps down 8 points'), ('o', 'catch', 'USAGE out and more work'), ('o', 'catch', 'SITUATION behind by 7+'), ('o', 'catch', 'SITUATION wind 13+'), ('o', 'pass', 'SITUATION behind by 7+')]
+LK REASONS the same ones on 2026, points over the books: [(('u', 'run', 'USAGE a regular is out'), 2.7, 214), (('u', 'run', 'SITUATION behind by 3 to 6.5'), 9.1, 230), (('u', 'catch', 'USAGE snaps under 50'), 3.0, 329), (('u', 'catch', 'USAGE work says 15%+ over the line'), -1.3, 484), (('u', 'catch', 'SITUATION behind by 7+'), -1.7, 168), (('u', 'catch', 'SITUATION away'), 3.2, 759), (('u', 'pass', 'SITUATION away'), -4.6, 215), (('o', 'pass', 'USAGE work says about the line'), 6.0, 152), (('o', 'pass', 'SITUATION behind by 3 to 6.5'), 4.0, 132)] | avoid [(('u', 'pass', 'SITUATION behind by 3 to 6.5'), -7.5, 123), (('o', 'run', 'USAGE a regular is out'), 0.5, 236), (('o', 'catch', 'USAGE less work lately'), 5.8, 302), (('o', 'catch', 'USAGE snaps under 50'), 1.6, 347), (('o', 'catch', 'SITUATION behind by 7+'), -2.8, 203)]
+LK LEAN overs under the books by (2024,) [0.85, -0.95, 3.25] 14708
+LK LEAN overs under the books by (2025,) [2.78, 1.3, 4.1] 32011
+LK LEAN overs under the books by (2024, 2025) [2.17, 1.06, 3.18] 46719
+LK LEAN overs under the books by (2026,) [1.23, -0.29, 2.8] 19657
+LK LEAN overs under the books by ('UD',) [0.48, -1.49, 2.13] 5439
+LK LEAN longest_completion   2024+2025 +2.4 (1729) used +2.4 | 2026 -5.6 [-12.6 +1.8] (314)
+LK LEAN pass_attempts        2024+2025 +2.9 (1529) used +2.7 | 2026 -0.1 [-5.2 +5.9] (564)
+LK LEAN pass_completions     2024+2025 +1.9 (1375) used +2.0 | 2026 +1.4 [-3.8 +5.8] (537)
+LK LEAN pass_interceptions   2024+2025 +2.3 (817) used +2.3 | 2026 -0.6 [-6.4 +4.1] (358)
+LK LEAN pass_yds             2024+2025 -1.1 (3694) used -0.8 | 2026 -5.5 [-10.3 -0.0] (1410)
+LK LEAN reception_longest    2024+2025 +1.3 (7113) used +1.3 | 2026 +3.1 [+0.7 +5.8] (1896)
+LK LEAN reception_yds        2024+2025 +2.7 (13910) used +2.6 | 2026 +1.0 [-1.3 +2.9] (6148)
+LK LEAN receptions           2024+2025 +3.7 (5243) used +3.6 | 2026 +0.9 [-1.0 +2.7] (2909)
+LK LEAN rush_attempts        2024+2025 +2.7 (2037) used +2.6 | 2026 +4.9 [+1.6 +8.3] (867)
+LK LEAN rush_longest         2024+2025 +1.3 (2453) used +1.5 | 2026 +0.9 [-3.9 +4.9] (527)
+LK LEAN rush_yds             2024+2025 +2.6 (6819) used +2.6 | 2026 +4.1 [+1.1 +7.0] (2814)
+LK == STEP 1, choose on 2024+2025 only
+LK CHOSEN 3 ('all unders only', 0.015, 1.0) 1.28
+LK CHOSEN 4 ('full unders + pass yards overs', 0.015, 1.0) 1.44
+LK CHOSEN 5 ('full unders + pass yards overs', 0, None) 1.72
+LK == STEP 2, 2026 once, nothing changed
+LK 2026 3 legs, as now                                        days 20 slips 155 (different 150, won 30) | won 21.8% legs 60.8 unders 65% pays 6.3x | back 1.36 [0.81 1.99] chance it really loses 11% | per slip strength +0.112 | books with one 95%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 0.76
+LK 2026 3 legs, CHOSEN all unders only bias 0.015 floor 1.0   days 17 slips 98 (different 94, won 15) | won 17.8% legs 53.3 unders 100% pays 6.6x | back 1.16 [0.62 1.74] chance it really loses 29% | per slip strength -0.003 | books with one 60%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 0.72
+LK 2026 3 legs, all sides, bias 0                             days 20 slips 155 (different 152, won 28) | won 18.7% legs 56.7 unders 51% pays 6.3x | back 1.17 [0.80 1.57] chance it really loses 18% | per slip strength +0.056 | books with one 95%
+LK     UNDERDOG'S OWN MONTH: days 9 won 3 back 1.95
+LK 2026 3 legs, all sides, bias 0.015                         days 20 slips 155 (different 151, won 28) | won 17.9% legs 54.0 unders 90% pays 6.4x | back 1.13 [0.71 1.62] chance it really loses 28% | per slip strength +0.057 | books with one 95%
+LK     UNDERDOG'S OWN MONTH: days 9 won 3 back 1.95
+LK 2026 3 legs, all sides, bias 0.02                          days 20 slips 155 (different 151, won 28) | won 18.0% legs 54.1 unders 94% pays 6.5x | back 1.14 [0.68 1.70] chance it really loses 27% | per slip strength +0.059 | books with one 95%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 0.72
+LK 2026 3 legs, all sides, bias 0.025                         days 20 slips 155 (different 151, won 28) | won 18.1% legs 53.9 unders 96% pays 6.5x | back 1.16 [0.73 1.63] chance it really loses 24% | per slip strength +0.063 | books with one 95%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 0.72
+LK 2026 3 legs, all sides, bias .02, floor 1.00               days 20 slips 125 (different 121, won 23) | won 20.7% legs 56.2 unders 94% pays 6.5x | back 1.32 [0.77 2.06] chance it really loses 17% | per slip strength +0.069 | books with one 77%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 0.72
+LK 2026 3 legs, all sides, bias by bet type                   days 20 slips 156 (different 151, won 28) | won 18.5% legs 54.4 unders 95% pays 6.4x | back 1.19 [0.73 1.73] chance it really loses 24% | per slip strength +0.076 | books with one 96%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 0.72
+LK 2026 3 legs, all unders only                               days 20 slips 155 (different 151, won 24) | won 15.2% legs 52.9 unders 100% pays 6.5x | back 0.98 [0.51 1.49] chance it really loses 54% | per slip strength -0.000 | books with one 95%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 0.72
+LK 2026 3 legs, full unders + pass yards overs (ours)         days 20 slips 155 (different 152, won 32) | won 21.2% legs 59.1 unders 93% pays 6.2x | back 1.34 [0.85 1.90] chance it really loses 10% | per slip strength +0.119 | books with one 95%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 0.72
+LK 2026 3 legs, ours, bias .02                                days 20 slips 155 (different 151, won 30) | won 19.5% legs 56.9 unders 100% pays 6.3x | back 1.24 [0.78 1.70] chance it really loses 17% | per slip strength +0.091 | books with one 95%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 0.72
+LK 2026 3 legs, ours, bias by bet type                        days 20 slips 156 (different 149, won 27) | won 18.5% legs 56.8 unders 99% pays 6.2x | back 1.18 [0.72 1.66] chance it really loses 24% | per slip strength +0.059 | books with one 96%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 0.72
+LK 2026 3 legs, ours + reasons FROM 2024+2025                 days 20 slips 156 (different 149, won 30) | won 20.3% legs 55.7 unders 97% pays 6.2x | back 1.25 [0.83 1.77] chance it really loses 14% | per slip strength +0.105 | books with one 96%
+LK     UNDERDOG'S OWN MONTH: days 9 won 2 back 1.44
+LK 2026 3 legs, ours + reasons, first list (peeked)           days 20 slips 156 (different 149, won 37) | won 24.2% legs 59.8 unders 84% pays 6.2x | back 1.51 [1.03 1.99] chance it really loses 2% | per slip strength +0.194 | books with one 96%
+LK     UNDERDOG'S OWN MONTH: days 9 won 2 back 1.47
+LK 2026 4 legs, as now                                        days 20 slips 151 (different 146, won 14) | won 10.3% legs 57.9 unders 64% pays 11.4x | back 1.18 [0.54 1.91] chance it really loses 35% | per slip strength +0.038 | books with one 93%
+LK     UNDERDOG'S OWN MONTH: days 9 won 0 back 0.00
+LK 2026 4 legs, CHOSEN full unders + pass yards overs bias 0.015 floor 1.0 days 14 slips 76 (different 74, won 9) | won 11.8% legs 59.9 unders 100% pays 11.7x | back 1.34 [0.34 2.47] chance it really loses 29% | per slip strength +0.094 | books with one 47%
+LK     UNDERDOG'S OWN MONTH: days 8 won 1 back 1.56
+LK 2026 4 legs, all sides, bias 0                             days 20 slips 152 (different 150, won 13) | won 9.0% legs 55.1 unders 52% pays 11.4x | back 1.03 [0.55 1.56] chance it really loses 46% | per slip strength -0.008 | books with one 93%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 1.18
+LK 2026 4 legs, all sides, bias 0.015                         days 20 slips 152 (different 149, won 13) | won 8.5% legs 54.3 unders 91% pays 11.9x | back 0.97 [0.47 1.49] chance it really loses 56% | per slip strength -0.006 | books with one 93%
+LK     UNDERDOG'S OWN MONTH: days 9 won 2 back 2.57
+LK 2026 4 legs, all sides, bias 0.02                          days 20 slips 152 (different 149, won 14) | won 9.2% legs 54.1 unders 94% pays 11.9x | back 1.06 [0.50 1.70] chance it really loses 44% | per slip strength +0.018 | books with one 93%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 1.39
+LK 2026 4 legs, all sides, bias 0.025                         days 20 slips 152 (different 149, won 15) | won 9.8% legs 54.9 unders 97% pays 12.0x | back 1.14 [0.52 1.84] chance it really loses 36% | per slip strength +0.044 | books with one 93%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 1.39
+LK 2026 4 legs, all sides, bias .02, floor 1.00               days 18 slips 109 (different 106, won 12) | won 10.9% legs 56.5 unders 94% pays 11.9x | back 1.26 [0.48 2.14] chance it really loses 25% | per slip strength +0.074 | books with one 67%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 1.39
+LK 2026 4 legs, all sides, bias by bet type                   days 20 slips 152 (different 149, won 18) | won 11.5% legs 54.7 unders 95% pays 11.9x | back 1.34 [0.74 2.06] chance it really loses 15% | per slip strength +0.100 | books with one 93%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 1.39
+LK 2026 4 legs, all unders only                               days 20 slips 152 (different 149, won 16) | won 10.2% legs 54.9 unders 100% pays 12.0x | back 1.20 [0.60 1.88] chance it really loses 29% | per slip strength +0.065 | books with one 93%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 1.39
+LK 2026 4 legs, full unders + pass yards overs (ours)         days 20 slips 152 (different 150, won 20) | won 12.9% legs 59.3 unders 94% pays 11.3x | back 1.46 [0.85 2.13] chance it really loses 8% | per slip strength +0.128 | books with one 93%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 1.39
+LK 2026 4 legs, ours, bias .02                                days 20 slips 152 (different 150, won 19) | won 12.3% legs 57.1 unders 100% pays 11.3x | back 1.41 [0.78 2.01] chance it really loses 10% | per slip strength +0.114 | books with one 93%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 1.39
+LK 2026 4 legs, ours, bias by bet type                        days 20 slips 152 (different 149, won 15) | won 10.4% legs 56.6 unders 98% pays 11.3x | back 1.20 [0.63 1.78] chance it really loses 27% | per slip strength +0.059 | books with one 93%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 1.39
+LK 2026 4 legs, ours + reasons FROM 2024+2025                 days 20 slips 152 (different 147, won 13) | won 9.3% legs 54.4 unders 96% pays 11.2x | back 1.04 [0.36 2.00] chance it really loses 50% | per slip strength +0.008 | books with one 93%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 1.33
+LK 2026 4 legs, ours + reasons, first list (peeked)           days 20 slips 152 (different 148, won 23) | won 15.8% legs 60.4 unders 84% pays 11.3x | back 1.74 [1.00 2.71] chance it really loses 3% | per slip strength +0.181 | books with one 93%
+LK     UNDERDOG'S OWN MONTH: days 9 won 2 back 2.58
+LK 2026 5 legs, as now                                        days 20 slips 150 (different 148, won 8) | won 5.6% legs 56.4 unders 60% pays 18.9x | back 1.04 [0.41 1.84] chance it really loses 46% | per slip strength -0.003 | books with one 92%
+LK     UNDERDOG'S OWN MONTH: days 9 won 0 back 0.00
+LK 2026 5 legs, CHOSEN full unders + pass yards overs bias 0 floor None days 20 slips 148 (different 146, won 11) | won 7.1% legs 59.6 unders 94% pays 18.7x | back 1.28 [0.60 2.00] chance it really loses 23% | per slip strength +0.069 | books with one 91%
+LK     UNDERDOG'S OWN MONTH: days 9 won 0 back 0.00
+LK 2026 5 legs, all sides, bias 0                             days 20 slips 150 (different 149, won 8) | won 5.5% legs 55.1 unders 53% pays 19.0x | back 1.08 [0.42 1.85] chance it really loses 42% | per slip strength +0.012 | books with one 92%
+LK     UNDERDOG'S OWN MONTH: days 9 won 0 back 0.00
+LK 2026 5 legs, all sides, bias 0.015                         days 20 slips 150 (different 149, won 8) | won 5.3% legs 55.9 unders 92% pays 19.9x | back 1.03 [0.37 1.92] chance it really loses 46% | per slip strength +0.010 | books with one 92%
+LK     UNDERDOG'S OWN MONTH: days 9 won 0 back 0.00
+LK 2026 5 legs, all sides, bias 0.02                          days 20 slips 150 (different 149, won 7) | won 4.6% legs 55.4 unders 95% pays 19.9x | back 0.90 [0.25 1.75] chance it really loses 62% | per slip strength -0.018 | books with one 92%
+LK     UNDERDOG'S OWN MONTH: days 9 won 0 back 0.00
+LK 2026 5 legs, all sides, bias 0.025                         days 20 slips 150 (different 149, won 8) | won 5.1% legs 55.0 unders 97% pays 20.1x | back 1.00 [0.35 1.78] chance it really loses 51% | per slip strength +0.010 | books with one 92%
+LK     UNDERDOG'S OWN MONTH: days 9 won 0 back 0.00
+LK 2026 5 legs, all sides, bias .02, floor 1.00               days 16 slips 94 (different 93, won 4) | won 5.9% legs 57.4 unders 94% pays 20.2x | back 1.25 [0.15 2.66] chance it really loses 36% | per slip strength -0.019 | books with one 58%
+LK     UNDERDOG'S OWN MONTH: days 9 won 0 back 0.00
+LK 2026 5 legs, all sides, bias by bet type                   days 20 slips 150 (different 148, won 13) | won 8.4% legs 55.7 unders 96% pays 20.1x | back 1.70 [0.85 2.65] chance it really loses 6% | per slip strength +0.130 | books with one 92%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 2.31
+LK 2026 5 legs, all unders only                               days 20 slips 150 (different 150, won 9) | won 5.7% legs 55.7 unders 100% pays 20.1x | back 1.14 [0.35 2.02] chance it really loses 40% | per slip strength +0.042 | books with one 92%
+LK     UNDERDOG'S OWN MONTH: days 9 won 0 back 0.00
+LK 2026 5 legs, full unders + pass yards overs (ours)         days 20 slips 148 (different 146, won 11) | won 7.1% legs 59.6 unders 94% pays 18.7x | back 1.28 [0.60 2.07] chance it really loses 22% | per slip strength +0.069 | books with one 91%
+LK     UNDERDOG'S OWN MONTH: days 9 won 0 back 0.00
+LK 2026 5 legs, ours, bias .02                                days 20 slips 149 (different 148, won 12) | won 7.9% legs 57.6 unders 100% pays 18.9x | back 1.49 [0.70 2.40] chance it really loses 12% | per slip strength +0.101 | books with one 91%
+LK     UNDERDOG'S OWN MONTH: days 9 won 0 back 0.00
+LK 2026 5 legs, ours, bias by bet type                        days 20 slips 149 (different 146, won 10) | won 6.7% legs 58.1 unders 98% pays 18.7x | back 1.30 [0.63 1.95] chance it really loses 21% | per slip strength +0.062 | books with one 91%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 2.31
+LK 2026 5 legs, ours + reasons FROM 2024+2025                 days 20 slips 149 (different 144, won 7) | won 5.3% legs 53.5 unders 96% pays 18.5x | back 0.96 [0.15 2.19] chance it really loses 60% | per slip strength -0.010 | books with one 91%
+LK     UNDERDOG'S OWN MONTH: days 9 won 0 back 0.00
+LK 2026 5 legs, ours + reasons, first list (peeked)           days 20 slips 148 (different 145, won 15) | won 10.5% legs 61.2 unders 84% pays 18.6x | back 1.82 [0.95 2.71] chance it really loses 3% | per slip strength +0.143 | books with one 91%
+LK     UNDERDOG'S OWN MONTH: days 9 won 1 back 2.08
+LK == STEP 3, every season held out in turn (rules from the other two)
+LK HELD OUT 2024 3 legs: picked full unders + pass yards overs, bias 0.03, back 1.25 (days 13, won 20%) | ours 1.26 | ours + reasons from the others 1.15 | as now 0.55
+LK HELD OUT 2025 3 legs: picked full unders + pass yards overs, bias 0, back 1.08 (days 32, won 17%) | ours 1.08 | ours + reasons from the others 0.82 | as now 0.87
+LK HELD OUT 2026 3 legs: picked all unders only, bias 0.015, back 0.98 (days 20, won 15%) | ours 1.34 | ours + reasons from the others 1.25 | as now 1.36
+LK HELD OUT 2024 4 legs: picked full unders + pass yards overs, bias 0, back 1.25 (days 13, won 12%) | ours 1.25 | ours + reasons from the others 0.94 | as now 0.64
+LK HELD OUT 2025 4 legs: picked full unders + pass yards overs, bias 0, back 1.39 (days 32, won 12%) | ours 1.39 | ours + reasons from the others 1.10 | as now 1.03
+LK HELD OUT 2026 4 legs: picked all unders only, bias 0.01, back 1.12 (days 20, won 10%) | ours 1.46 | ours + reasons from the others 1.04 | as now 1.18
+LK HELD OUT 2024 5 legs: picked full unders + pass yards overs, bias 0.03, back 1.62 (days 13, won 9%) | ours 1.93 | ours + reasons from the others 0.84 | as now 0.56
+LK HELD OUT 2025 5 legs: picked full unders + pass yards overs, bias 0.03, back 1.65 (days 32, won 9%) | ours 1.64 | ours + reasons from the others 1.02 | as now 0.84
+LK HELD OUT 2026 5 legs: picked full unders + pass yards overs, bias 0, back 1.28 (days 20, won 7%) | ours 1.28 | ours + reasons from the others 0.96 | as now 1.04
+LK == LEGS, the 5 best a day, 2026 (many more bets than slips)
+LK TOP5 as now (2024,) picks 1200 hit 53.3 needed 54.1 back 0.99 [0.90 1.07]
+LK TOP5 as now (2025,) picks 2546 hit 54.7 needed 53.6 back 1.02 [0.95 1.10]
+LK TOP5 as now (2026,) picks 1885 hit 58.6 needed 54.1 back 1.09 [1.02 1.15]
+LK TOP5 as now ('UD',) picks 90 hit 56.7 needed 53.3 back 1.07 [0.90 1.23]
+LK TOP5 all sides, bias .02 (2024,) picks 1200 hit 53.2 needed 53.2 back 1.00 [0.92 1.07]
+LK TOP5 all sides, bias .02 (2025,) picks 2547 hit 52.4 needed 52.9 back 0.99 [0.94 1.05]
+LK TOP5 all sides, bias .02 (2026,) picks 1891 hit 53.7 needed 53.5 back 1.00 [0.94 1.06]
+LK TOP5 all sides, bias .02 ('UD',) picks 90 hit 54.4 needed 53.6 back 1.01 [0.83 1.18]
+LK TOP5 all unders only (2024,) picks 1200 hit 53.8 needed 53.4 back 1.01 [0.93 1.09]
+LK TOP5 all unders only (2025,) picks 2547 hit 52.9 needed 53.0 back 1.00 [0.95 1.06]
+LK TOP5 all unders only (2026,) picks 1891 hit 54.0 needed 53.6 back 1.01 [0.94 1.07]
+LK TOP5 all unders only ('UD',) picks 90 hit 50.0 needed 53.6 back 0.93 [0.72 1.13]
+LK TOP5 ours (2024,) picks 1200 hit 54.4 needed 54.1 back 1.01 [0.93 1.09]
+LK TOP5 ours (2025,) picks 2545 hit 53.7 needed 53.9 back 1.00 [0.94 1.06]
+LK TOP5 ours (2026,) picks 1888 hit 56.0 needed 54.3 back 1.03 [0.97 1.10]
+LK TOP5 ours ('UD',) picks 90 hit 51.1 needed 54.2 back 0.94 [0.71 1.17]
+LK TOP5 ours + reasons from 2024+2025 (2024,) picks 1200 hit 57.7 needed 54.2 back 1.06 [0.94 1.17]
+LK TOP5 ours + reasons from 2024+2025 (2025,) picks 2545 hit 62.2 needed 53.9 back 1.16 [1.07 1.23]
+LK TOP5 ours + reasons from 2024+2025 (2026,) picks 1888 hit 53.1 needed 54.3 back 0.98 [0.90 1.07]
+LK TOP5 ours + reasons from 2024+2025 ('UD',) picks 90 hit 47.8 needed 54.2 back 0.88 [0.64 1.10]
