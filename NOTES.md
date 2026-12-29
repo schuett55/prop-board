@@ -754,3 +754,84 @@ http.https://github.com/.extraheader
 
 ```
 Easier number guesses checked on his screens Dec 28: C. Brown u49.5 guess 1.60x, real 1.60x; Henry u59.5 guess 1.44x, real 1.40x. Idea dropped, no Apify needed.
+
+- LOCKS AS A DOUBLE UP (locks2x.py run 52436493939, Dec 28, 2026, 9 PM).
+
+```
+LK 2024 ok
+LK 2025 ok
+LK 2026 ok
+LK month ok
+LK UD PAYS o 0.5 n 2352 chance x payout 0.942
+LK UD PAYS o 0.53 n 313 chance x payout 0.903
+LK UD PAYS o 0.56 n 190 chance x payout 0.895
+LK UD PAYS o 0.59 n 75 chance x payout 0.895
+LK UD PAYS o 0.62 n 26 chance x payout 0.896
+LK UD PAYS o 0.66 n 4 chance x payout 0.964
+LK UD PAYS o 0.72 n 0 chance x payout -
+LK UD PAYS o 0.8 n 0 chance x payout -
+LK UD PAYS u 0.5 n 2371 chance x payout 0.941
+LK UD PAYS u 0.53 n 353 chance x payout 0.904
+LK UD PAYS u 0.56 n 203 chance x payout 0.895
+LK UD PAYS u 0.59 n 99 chance x payout 0.89
+LK UD PAYS u 0.62 n 49 chance x payout 0.896
+LK UD PAYS u 0.66 n 20 chance x payout 0.894
+LK UD PAYS u 0.72 n 11 chance x payout 0.892
+LK UD PAYS u 0.8 n 0 chance x payout -
+LK LEG unders, no catches or ints 0.56 to 0.6 | 2024 65 said 58 hit 60 back 0.93 | 2025 192 said 57 hit 62 back 0.97 | 2026 217 said 58 hit 66 back 1.03 | UD 66 said 58 hit 73 back 1.16 | APP 10 said 58 hit 100 back 1.55
+LK LEG unders, no catches or ints 0.6 to 0.65 | 2024 16 said 62 hit 62 back 0.90 | 2025 29 said 62 hit 55 back 0.80 | 2026 87 said 62 hit 78 back 1.12 | UD 15 said 62 hit 73 back 1.11 | APP 6 said 62 hit 83 back 1.21
+LK LEG unders, no catches or ints 0.65 to 0.75 | 2024 5 said 69 hit 60 back 0.76 | 2025 5 said 67 hit 40 back 0.52 | 2026 23 said 68 hit 91 back 1.21 | UD 13 said 67 hit 69 back 0.91 | APP 5 said 66 hit 100 back 1.34
+LK LEG all unders 0.56 to 0.6 | 2024 359 said 58 hit 60 back 0.93 | 2025 879 said 58 hit 63 back 0.97 | 2026 770 said 58 hit 63 back 0.97 | UD 261 said 58 hit 66 back 1.01 | APP 34 said 58 hit 71 back 1.10
+LK LEG all unders 0.6 to 0.65 | 2024 126 said 62 hit 69 back 0.99 | 2025 342 said 62 hit 62 back 0.90 | 2026 338 said 62 hit 64 back 0.92 | UD 78 said 62 hit 72 back 1.04 | APP 20 said 62 hit 65 back 0.95
+LK LEG all unders 0.65 to 0.75 | 2024 42 said 67 hit 79 back 1.05 | 2025 106 said 67 hit 67 back 0.89 | 2026 108 said 67 hit 78 back 1.03 | UD 36 said 68 hit 75 back 1.01 | APP 9 said 67 hit 100 back 1.36
+LK LEG overs 0.56 to 0.6 | 2024 372 said 58 hit 55 back 0.85 | 2025 776 said 58 hit 54 back 0.84 | 2026 587 said 58 hit 60 back 0.93 | UD 234 said 58 hit 56 back 0.88 | APP 40 said 58 hit 52 back 0.81
+LK LEG overs 0.6 to 0.65 | 2024 94 said 62 hit 61 back 0.88 | 2025 267 said 62 hit 58 back 0.84 | 2026 238 said 62 hit 65 back 0.93 | UD 51 said 62 hit 61 back 0.88 | APP 19 said 62 hit 89 back 1.30
+LK LEG overs 0.65 to 0.75 | 2024 32 said 67 hit 62 back 0.85 | 2025 96 said 67 hit 55 back 0.74 | 2026 92 said 68 hit 78 back 1.03 | UD 10 said 67 hit 90 back 1.24 | APP 5 said 67 hit 60 back 0.82
+LK LEG any side 0.56 to 0.6 | 2024 731 said 58 hit 57 back 0.89 | 2025 1655 said 58 hit 59 back 0.91 | 2026 1357 said 58 hit 62 back 0.95 | UD 495 said 58 hit 61 back 0.95 | APP 74 said 58 hit 61 back 0.94
+LK LEG any side 0.6 to 0.65 | 2024 220 said 62 hit 65 back 0.94 | 2025 609 said 62 hit 60 back 0.87 | 2026 576 said 62 hit 64 back 0.93 | UD 129 said 62 hit 67 back 0.98 | APP 39 said 62 hit 77 back 1.12
+LK LEG any side 0.65 to 0.75 | 2024 74 said 67 hit 72 back 0.96 | 2025 202 said 67 hit 61 back 0.82 | 2026 200 said 68 hit 78 back 1.03 | UD 46 said 67 hit 78 back 1.06 | APP 14 said 67 hit 86 back 1.16
+LK LEG rushing unders 0.56 to 0.6 | 2024 41 said 58 hit 59 back 0.90 | 2025 145 said 57 hit 61 back 0.96 | 2026 104 said 58 hit 69 back 1.08 | UD 21 said 58 hit 71 back 1.15 | APP 2 said 57 hit 100 back 1.58
+LK LEG rushing unders 0.6 to 0.65 | 2024 16 said 62 hit 62 back 0.90 | 2025 27 said 62 hit 56 back 0.80 | 2026 44 said 62 hit 89 back 1.27 | UD 2 said 62 hit 100 back 1.65 | APP 0
+LK LEG rushing unders 0.65 to 0.75 | 2024 5 said 69 hit 60 back 0.76 | 2025 4 said 67 hit 50 back 0.65 | 2026 15 said 68 hit 93 back 1.24 | UD 0 | APP 0
+LK LEG receiving yards unders 0.56 to 0.6 | 2024 21 said 58 hit 67 back 1.03 | 2025 28 said 57 hit 54 back 0.84 | 2026 71 said 58 hit 69 back 1.06 | UD 21 said 58 hit 81 back 1.32 | APP 1 said 58 hit 100 back 1.53
+LK LEG receiving yards unders 0.6 to 0.65 | 2024 0 | 2025 2 said 62 hit 50 back 0.72 | 2026 26 said 61 hit 73 back 1.06 | UD 12 said 62 hit 67 back 0.99 | APP 1 said 61 hit 0 back 0.00
+LK LEG receiving yards unders 0.65 to 0.75 | 2024 0 | 2025 1 said 65 hit 0 back 0.00 | 2026 1 said 66 hit 100 back 1.35 | UD 13 said 67 hit 69 back 0.91 | APP 0
+LK LEG catches unders 0.56 to 0.6 | 2024 277 said 58 hit 60 back 0.92 | 2025 622 said 58 hit 63 back 0.98 | 2026 512 said 58 hit 62 back 0.96 | UD 195 said 58 hit 63 back 0.97 | APP 22 said 57 hit 59 back 0.92
+LK LEG catches unders 0.6 to 0.65 | 2024 107 said 62 hit 69 back 0.99 | 2025 285 said 62 hit 64 back 0.91 | 2026 239 said 62 hit 59 back 0.85 | UD 63 said 62 hit 71 back 1.02 | APP 12 said 62 hit 58 back 0.85
+LK LEG catches unders 0.65 to 0.75 | 2024 37 said 67 hit 81 back 1.09 | 2025 100 said 67 hit 68 back 0.90 | 2026 84 said 67 hit 74 back 0.98 | UD 23 said 68 hit 78 back 1.07 | APP 4 said 67 hit 100 back 1.37
+LK LEG unders + pass yards overs 0.56 to 0.6 | 2024 73 said 58 hit 60 back 0.93 | 2025 195 said 57 hit 62 back 0.96 | 2026 226 said 58 hit 67 back 1.04 | UD 67 said 58 hit 73 back 1.17 | APP 10 said 58 hit 100 back 1.55
+LK LEG unders + pass yards overs 0.6 to 0.65 | 2024 16 said 62 hit 62 back 0.90 | 2025 29 said 62 hit 55 back 0.80 | 2026 91 said 62 hit 79 back 1.14 | UD 15 said 62 hit 73 back 1.11 | APP 6 said 62 hit 83 back 1.21
+LK LEG unders + pass yards overs 0.65 to 0.75 | 2024 5 said 69 hit 60 back 0.76 | 2025 5 said 67 hit 40 back 0.52 | 2026 29 said 68 hit 90 back 1.18 | UD 13 said 67 hit 69 back 0.91 | APP 5 said 66 hit 100 back 1.34
+LK TWO unders, no catches or ints likely 1.8-2.2: 38 days won 50.0 said 40.2 pays 2.00 back 0.98 [0.69 1.25] | 2024 10 of 13 won 60 back 1.18 | 2025 12 of 32 won 25 back 0.52 | 2026 16 of 20 won 62 back 1.20 | UD 7 of 9 won 29 back 0.58 | APP 1 of 3 won 100 back 1.81
+LK TWO unders, no catches or ints likely 1.9-9: 65 days won 40.0 said 36.5 pays 2.22 back 0.89 [0.65 1.12] | 2024 13 of 13 won 46 back 1.04 | 2025 32 of 32 won 38 back 0.87 | 2026 20 of 20 won 40 back 0.82 | UD 9 of 9 won 44 back 0.97 | APP 3 of 3 won 67 back 1.47
+LK TWO unders, no catches or ints likely 2.2-2.8: 64 days won 39.1 said 34.7 pays 2.32 back 0.91 [0.68 1.11] | 2024 13 of 13 won 31 back 0.75 | 2025 32 of 32 won 38 back 0.89 | 2026 19 of 20 won 47 back 1.06 | UD 9 of 9 won 67 back 1.62 | APP 3 of 3 won 33 back 0.83
+LK TWO unders, no catches or ints value 1.8-2.4: 51 days won 41.2 said 35.6 pays 2.27 back 0.92 [0.66 1.18] | 2024 11 of 13 won 45 back 0.95 | 2025 23 of 32 won 48 back 1.11 | 2026 17 of 20 won 29 back 0.63 | UD 8 of 9 won 38 back 0.81 | APP 2 of 3 won 50 back 1.20
+LK TWO all unders likely 1.8-2.2: 63 days won 58.7 said 43.2 pays 1.86 back 1.09 [0.91 1.27] | 2024 12 of 13 won 75 back 1.41 | 2025 31 of 32 won 45 back 0.84 | 2026 20 of 20 won 70 back 1.30 | UD 9 of 9 won 44 back 0.90 | APP 3 of 3 won 100 back 1.96
+LK TWO all unders likely 1.9-9: 65 days won 43.1 said 41.3 pays 1.94 back 0.84 [0.63 1.04] | 2024 13 of 13 won 77 back 1.52 | 2025 32 of 32 won 31 back 0.60 | 2026 20 of 20 won 40 back 0.78 | UD 9 of 9 won 56 back 1.14 | APP 3 of 3 won 100 back 1.97
+LK TWO all unders likely 2.2-2.8: 64 days won 35.9 said 36.5 pays 2.21 back 0.79 [0.59 1.00] | 2024 13 of 13 won 38 back 0.85 | 2025 32 of 32 won 34 back 0.76 | 2026 19 of 20 won 37 back 0.81 | UD 9 of 9 won 33 back 0.79 | APP 3 of 3 won 33 back 0.82
+LK TWO all unders value 1.8-2.4: 65 days won 44.6 said 37.6 pays 2.16 back 0.96 [0.74 1.17] | 2024 13 of 13 won 54 back 1.21 | 2025 32 of 32 won 38 back 0.81 | 2026 20 of 20 won 50 back 1.04 | UD 9 of 9 won 56 back 1.22 | APP 3 of 3 won 33 back 0.72
+LK TWO overs likely 1.8-2.2: 61 days won 32.8 said 42.7 pays 1.88 back 0.61 [0.42 0.79] | 2024 11 of 13 won 27 back 0.51 | 2025 30 of 32 won 30 back 0.56 | 2026 20 of 20 won 40 back 0.73 | UD 7 of 9 won 71 back 1.40 | APP 3 of 3 won 0 back 0.00
+LK TWO overs likely 1.9-9: 65 days won 26.2 said 40.9 pays 1.97 back 0.51 [0.33 0.68] | 2024 13 of 13 won 23 back 0.44 | 2025 32 of 32 won 22 back 0.43 | 2026 20 of 20 won 35 back 0.67 | UD 9 of 9 won 44 back 0.88 | APP 3 of 3 won 0 back 0.00
+LK TWO overs likely 2.2-2.8: 65 days won 24.6 said 36.4 pays 2.21 back 0.54 [0.34 0.75] | 2024 13 of 13 won 23 back 0.51 | 2025 32 of 32 won 9 back 0.21 | 2026 20 of 20 won 50 back 1.10 | UD 9 of 9 won 44 back 1.04 | APP 3 of 3 won 0 back 0.00
+LK TWO overs value 1.8-2.4: 64 days won 37.5 said 36.7 pays 2.21 back 0.81 [0.60 1.04] | 2024 12 of 13 won 33 back 0.74 | 2025 32 of 32 won 22 back 0.48 | 2026 20 of 20 won 65 back 1.38 | UD 8 of 9 won 50 back 1.18 | APP 3 of 3 won 33 back 0.78
+LK TWO any side likely 1.8-2.2: 65 days won 44.6 said 43.6 pays 1.84 back 0.83 [0.63 1.00] | 2024 13 of 13 won 46 back 0.86 | 2025 32 of 32 won 38 back 0.70 | 2026 20 of 20 won 55 back 1.01 | UD 9 of 9 won 44 back 0.89 | APP 3 of 3 won 100 back 1.86
+LK TWO any side likely 1.9-9: 65 days won 43.1 said 41.7 pays 1.92 back 0.83 [0.65 1.03] | 2024 13 of 13 won 62 back 1.19 | 2025 32 of 32 won 38 back 0.72 | 2026 20 of 20 won 40 back 0.77 | UD 9 of 9 won 56 back 1.14 | APP 3 of 3 won 100 back 1.93
+LK TWO any side likely 2.2-2.8: 63 days won 25.4 said 36.5 pays 2.20 back 0.56 [0.35 0.77] | 2024 13 of 13 won 23 back 0.51 | 2025 32 of 32 won 28 back 0.62 | 2026 18 of 20 won 22 back 0.49 | UD 9 of 9 won 44 back 1.09 | APP 3 of 3 won 67 back 1.50
+LK TWO any side value 1.8-2.4: 65 days won 44.6 said 39.5 pays 2.05 back 0.89 [0.70 1.09] | 2024 13 of 13 won 54 back 1.09 | 2025 32 of 32 won 22 back 0.43 | 2026 20 of 20 won 75 back 1.50 | UD 9 of 9 won 44 back 0.97 | APP 3 of 3 won 67 back 1.51
+LK TWO rushing unders likely 1.8-2.2: 35 days won 54.3 said 39.8 pays 2.02 back 1.08 [0.83 1.35] | 2024 10 of 13 won 60 back 1.18 | 2025 12 of 32 won 25 back 0.52 | 2026 13 of 20 won 77 back 1.51 | UD 0 of 9 | APP 0 of 3
+LK TWO rushing unders likely 1.9-9: 63 days won 46.0 said 36.0 pays 2.25 back 1.03 [0.78 1.26] | 2024 13 of 13 won 46 back 1.04 | 2025 32 of 32 won 38 back 0.88 | 2026 18 of 20 won 61 back 1.30 | UD 7 of 9 won 43 back 1.18 | APP 3 of 3 won 33 back 0.83
+LK TWO rushing unders likely 2.2-2.8: 61 days won 41.0 said 34.6 pays 2.33 back 0.95 [0.73 1.21] | 2024 12 of 13 won 25 back 0.58 | 2025 31 of 32 won 39 back 0.92 | 2026 18 of 20 won 56 back 1.26 | UD 7 of 9 won 57 back 1.51 | APP 2 of 3 won 100 back 2.60
+LK TWO rushing unders value 1.8-2.4: 44 days won 45.5 said 35.7 pays 2.27 back 1.03 [0.73 1.30] | 2024 11 of 13 won 36 back 0.74 | 2025 19 of 32 won 58 back 1.35 | 2026 14 of 20 won 36 back 0.81 | UD 3 of 9 won 0 back 0.00 | APP 0 of 3
+LK TWO receiving yards unders likely 1.8-2.2: 5 days won 40.0 said 37.8 pays 2.11 back 0.80 [0.00 1.60] | 2024 0 of 13 | 2025 0 of 32 | 2026 5 of 20 won 40 back 0.80 | UD 6 of 9 won 50 back 1.06 | APP 0 of 3
+LK TWO receiving yards unders likely 1.9-9: 57 days won 35.1 said 32.1 pays 2.53 back 0.87 [0.63 1.13] | 2024 12 of 13 won 33 back 0.80 | 2025 27 of 32 won 37 back 0.96 | 2026 18 of 20 won 33 back 0.78 | UD 8 of 9 won 25 back 0.52 | APP 1 of 3 won 100 back 3.16
+LK TWO receiving yards unders likely 2.2-2.8: 53 days won 39.6 said 32.2 pays 2.52 back 0.99 [0.69 1.24] | 2024 11 of 13 won 36 back 0.88 | 2025 24 of 32 won 42 back 1.08 | 2026 18 of 20 won 39 back 0.92 | UD 6 of 9 won 33 back 0.78 | APP 0 of 3
+LK TWO receiving yards unders value 1.8-2.4: 12 days won 58.3 said 34.5 pays 2.32 back 1.35 [0.77 1.93] | 2024 4 of 13 won 50 back 1.15 | 2025 1 of 32 won 100 back 2.37 | 2026 7 of 20 won 57 back 1.32 | UD 7 of 9 won 43 back 0.89 | APP 0 of 3
+LK TWO catches unders likely 1.8-2.2: 63 days won 57.1 said 43.0 pays 1.87 back 1.07 [0.86 1.25] | 2024 12 of 13 won 75 back 1.43 | 2025 31 of 32 won 55 back 1.02 | 2026 20 of 20 won 50 back 0.93 | UD 9 of 9 won 44 back 0.90 | APP 3 of 3 won 100 back 2.03
+LK TWO catches unders likely 1.9-9: 65 days won 47.7 said 41.1 pays 1.95 back 0.94 [0.75 1.14] | 2024 13 of 13 won 77 back 1.54 | 2025 32 of 32 won 38 back 0.74 | 2026 20 of 20 won 45 back 0.87 | UD 9 of 9 won 56 back 1.13 | APP 3 of 3 won 100 back 2.03
+LK TWO catches unders likely 2.2-2.8: 65 days won 40.0 said 36.4 pays 2.22 back 0.89 [0.66 1.13] | 2024 13 of 13 won 46 back 1.03 | 2025 32 of 32 won 50 back 1.12 | 2026 20 of 20 won 20 back 0.44 | UD 9 of 9 won 44 back 0.99 | APP 3 of 3 won 33 back 0.74
+LK TWO catches unders value 1.8-2.4: 64 days won 50.0 said 36.5 pays 2.22 back 1.11 [0.87 1.33] | 2024 13 of 13 won 46 back 1.04 | 2025 31 of 32 won 58 back 1.30 | 2026 20 of 20 won 40 back 0.86 | UD 9 of 9 won 56 back 1.23 | APP 3 of 3 won 33 back 0.72
+LK TWO unders + pass yards overs likely 1.8-2.2: 39 days won 46.2 said 40.2 pays 2.00 back 0.91 [0.64 1.18] | 2024 10 of 13 won 50 back 1.00 | 2025 13 of 32 won 23 back 0.48 | 2026 16 of 20 won 62 back 1.20 | UD 7 of 9 won 29 back 0.58 | APP 1 of 3 won 100 back 1.81
+LK TWO unders + pass yards overs likely 1.9-9: 65 days won 40.0 said 36.6 pays 2.21 back 0.89 [0.69 1.12] | 2024 13 of 13 won 46 back 1.03 | 2025 32 of 32 won 38 back 0.87 | 2026 20 of 20 won 40 back 0.82 | UD 9 of 9 won 44 back 0.97 | APP 3 of 3 won 67 back 1.47
+LK TWO unders + pass yards overs likely 2.2-2.8: 64 days won 39.1 said 34.7 pays 2.32 back 0.91 [0.68 1.14] | 2024 13 of 13 won 31 back 0.74 | 2025 32 of 32 won 38 back 0.89 | 2026 19 of 20 won 47 back 1.06 | UD 9 of 9 won 67 back 1.62 | APP 3 of 3 won 33 back 0.83
+LK TWO unders + pass yards overs value 1.8-2.4: 51 days won 41.2 said 35.6 pays 2.27 back 0.92 [0.67 1.21] | 2024 11 of 13 won 45 back 0.95 | 2025 23 of 32 won 48 back 1.11 | 2026 17 of 20 won 29 back 0.64 | UD 8 of 9 won 38 back 0.81 | APP 2 of 3 won 50 back 1.20
+```
