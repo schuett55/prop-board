@@ -8,7 +8,7 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free data and 
 
 This file is what is true now. The story behind each line (full numbers, dates, payouts, slips) is in `NOTES.md`: search it, do not read it all. KEEP THIS FILE UNDER 45,000 CHARACTERS (check before each push). A new test gets ONE line here with its final result, the write-up goes at the bottom of NOTES.md. When a result changes, replace the line, do not add under it.
 
-**How they bet** (his words, Dec 28, 2026): mostly $2 to $5 a slip, now and then $6 to $15 on ones they like or build themselves, with the app as their compass. Goal: $3 to $5 in, $30 to $50 back (first said $20 to $70), so 3 legs at $5 or 4 legs at $3 to $4. No payout target on any slip. The 2 pick Locks is where he'd bet $10 to $25.
+**How they bet** (his words, Dec 28, 2026): mostly $2 to $5 a slip, now and then $6 to $15 on ones they like or build themselves, with the app as their compass. Goal: $3 to $5 in, $30 to $50 back; $2 to $3 for $20 to $30 is fine too (Dec 29), so 3 legs at $5 or 4 legs at $3 to $4. No payout target on any slip. The 2 pick Locks is where he'd bet $10 to $25.
 
 **One chat changes the app at a time** (Dec 28, 2026): one chat does slips and fixes, another does research only and does not touch the app. Pull before every push.
 
