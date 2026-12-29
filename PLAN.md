@@ -270,7 +270,22 @@ That one is on purpose: Flex with two misses now uses the links like the rest, i
 | Limited history note | from 30% up |
 **Found and fixed on the way:** the slider took .9 s a move on a big NBA night; a locked player whose game started stayed locked when too few games were left; the slider text quoted another slip after a lock.
 **Not real boards:** the nine game board is one real practice game copied with nudged numbers. "20 saved boards" in the plan is met with thinned out copies of real ones, not 20 different nights. The full football board on Jan 3 still counts.
-**Still to do:** step 4, replaying Customize as built on saved games.
+## Step 4 result (Dec 29, 2026, about 4 PM). NBA passes check 7, FOOTBALL FAILS IT. Nothing changed because of it
+The copy's real page (22eaa6a) on past nights: 537 boards, every slider stop, 3 to 5 legs, both kinds, first slip, against Auto on the same board. All payouts SIMULATED. Corrections off. Driver on branch `step4-replay`, file sent as Audit 6. Each night counts once, ranges from redrawing nights. 0 sums that did not match, every outcome found in the box scores agrees.
+| | Nights | Slips | Said | Hit | Back | Auto back |
+|---|---|---|---|---|---|---|
+| NFL, sportsbook prices | 50 | 34,065 | 12.3 | 10.3 [8.6 to 12.0] | .68 [.58 to .80] | 1.03 |
+| same, 2024 + 2025 only | 32 | 23,759 | 12.1 | 9.0 [7.3 to 10.7] | .59 | .91 |
+| NFL, Underdog's month | 6 | 705 | 13.1 | 16.9 [6.7 to 28.4] | .85 | 2.05, too few |
+| NBA, sportsbook prices | 30 | 18,844 | 12.2 | 14.5 [12.1 to 17.0] | 1.09 [.88 to 1.33] | 2.02, 1.39 without its best 2 nights |
+| NBA, Underdog's month | 23 | 3,729 | 11.9 | 10.5 [7.0 to 14.4] | .83 [.51 to 1.20] | .48 |
+- PICKS, check 7: NFL overs + unders 52.0 said, 50.0 hit [gap -3.4 to -.7], allowed 1 point: FAIL. Overs only 52.0, 49.6, cannot be judged as written while the correction is off. NBA 51.9, 52.4 and 51.0, 51.1: PASS.
+- WHY football: overs + unders is still 90% overs, since only the two tested unders may enter. Its overs 51.8 said, 49.2 hit [-4.0 to -1.1], worst at 40 to 50% (47.9, 43.7), its unders 50.6, 54.9.
+- MODES (NFL / NBA, sportsbook prices): Hit chance .66 / 1.02, Payout .70 / 1.16. Sizes 3, 4, 5: .75 .73 .61 / 1.07 1.17 1.01. Kinds: overs + unders .71 / 1.19, overs only .66 / .96.
+- Set near Auto's own chance, football 3 legs did the same as Auto (1.06, 1.05). Stops worth .90+ gave .81, all stops .68: much of the loss is far ends of the slider at a poor price.
+- ODD RESULTS: NFL 60 of 72 is GONE: slips said 30%+ 89, said 33, won 35 (39%), picks 63.4 said, 65.3 hit. The prototype took any under, the real one does not. NBA 0 of 19 is SMALLER BUT THERE: 128 slips, said 33, won 25 (20%), by night 17.7 [9.7 to 26.1], 136 picks 65.2 said, 56.6 hit, 9 dates, some the same nights, so a re-check and not new proof. Keep the 30% note.
+- NBA stand-in prices promise too much (Auto 1.17 predicted), do not believe returns over 1.
+- Missing: weather, questionable tags, NBA Nov 1 to 27 (under 3 books saved).
 
 ## The three way correction test (branch `corrtest`, frozen Dec 29, 2026, fingerprint a04a0a866320)
 None, half and full version 1 on new football games from Dec 31. It reads the app's own saved lines and results, no requests, read only. First look at 2,000 overs or after the Super Bowl. It may stay too close to call this season. `shown` stays off until he has seen it.

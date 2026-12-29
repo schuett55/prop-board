@@ -2445,3 +2445,6 @@ Five ZIPs sent to him: slips and baseline, same-game research, NFL, NBA, price m
 
 ## Step 2 of Customize, the overs correction checked again (Dec 29, 2026, 2:35 PM)
 Everything is in PLAN.md under "Step 2 result". SHORT: under = 1 - corrected over; v1 is not proven to be the right size on Underdog's own numbers (75 games: said 49.7, v1 47.7, hit 49.2), half of it is a candidate for week 17 on; links flip sign when one leg is over and the other under (waiting on his yes); the 60 of 72 was 26 slips on 9 days, the 0 of 19 was 8 slips on 7 days.
+
+## Step 4 of Customize, the real page on past nights (Dec 29, 2026, 4 PM)
+Everything is in PLAN.md under "Step 4 result". SHORT: NBA chances honest; football slips 12.3 said, 10.3 hit, back .68 simulated against Auto 1.03, because its slips are 90% overs and overs run low. The prototype's 60 of 72 is gone, the NBA 30%+ shortfall is smaller but still there.
