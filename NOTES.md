@@ -1128,3 +1128,64 @@ LK NBA PRICE second night, fair or better price                   hit 47.8 needs
 ```
 
 - LOCKS, OLD LINE (moved from CLAUDE.md Dec 28, 2026): - LOCKS, was BIGGER BET 2 (bigtwo to bigtwo5, locksrev.py): two full-game unders but catches and interceptions, books' chance 56%+, worth .93+, two games. Three seasons: best price first 46.9% won, 3.04x, 1.40 [1.18 to 1.63]; LIKELIEST FIRST 49.4%, 2.85x, 1.36 [1.14 to 1.55] (49 days), use this. Expect 1.1 to 1.15. WIDER IS WORSE: every prop both sides 34.9%, 1.03; overs only 32.9%, .93; + catches unders 1.10; + pass yards overs 1.09; + interceptions 1.10; 55% 1.19, 54% 1.05. Legs 56%+ worth .93+: overs .94 (2,415), catches unders 1.01 (2,155), rush yards unders 1.10, carries unders 1.14. HOW OFTEN: Underdog has far more lines than one sportsbook (1,045 against about 650 a day, 8.2 that qualify against 1.3), so a pair on 7 of 9 days with 2+ games and all 4 with 10+; the old 40 to 50% of big days was one sportsbook. Always test boards with full, late prices. CORRECTION (sundaycheck.py, Dec 28, 2026, 9 PM): every 'Underdog' month number above and in HOTTER used Underdog's own American price, not what a slip pays, and counted books that had taken the line down. The app's saved board had NO pair on Dec 25, 26 or 27 (Sunday: 463 unders with 3+ books, 8 at 56%+, worth .88 on average, all 8 hit). At real slip prices a pair on 5 of 9 days, won 3, 3.22x (Sunday 2 of 2, 2.96x, but the app didn't have it); rushing only 1 of 9. Dropping the price floor to .88: 7 of 9, won 5, 1.86x. So as built it's nearly always empty: DO NOT go live before a rule is retested on slip prices AND on what the app's board really had. The picky list's Underdog month has the same price problem. WHAT HE WANTS (Dec 28, 2026, 8:52 PM): two players he'd bet $10 to $25 on to about double, no set x. locks2x.py, at what an Underdog slip pays (chance x payout about .895 on likely picks): the likeliest two unders of any kind (catches in), two games, paying 1.8 to 2.2x: 63 of 65 days, 58.7% won, 1.86x, 1.09 [.91 to 1.27] (1.41, .84, 1.30 by season), Underdog's month 4 of 9, .90, the app's own board Dec 25 to 27 3 of 3, 1.96. Asking 1.9x+ instead: 43%, .84, so 1.09 is mostly luck. One by one those unders (60 to 75%) hit about 66%, back about .93, so a pair is about .87: expect 45 to 50% won, needs 54. Overs .61, rushing only 1.08 (35 days, never on Underdog's month), any side .83. HOTTER (lockshot.py, 24 looks): RUSHING UNDERS ONLY 55% won, 2.81x, 1.50 [1.24 to 1.75], 44 days, up each season (1.50, 1.31, 1.77) and on Underdog (1.81, 5 days): offered as rushing first, others fill in. 60%+ 67% won, 1.43 but 17 days, Underdog 2 of 4. A third pick 29%, 1.35, Underdog 1 of 6: no. His recent unders, more books, tough defense: nothing steady.
+
+- TRUE LOCKS TO 3X (tdlock.py run 52440541141, Dec 28, 2026).
+
+```
+LK stats 54792
+LK TD 0.35 to 0.45: 1080 said 39.3 hit 39.4 pays 2.43 back 0.96 [0.88 1.01] | 2024 42% 1.00 (288) 2025 38% 0.92 (538) 2026 41% 0.98 (254)
+LK TD 0.45 to 0.5: 324 said 47.4 hit 44.1 pays 2.01 back 0.88 [0.79 0.99] | 2024 47% 0.95 (78) 2025 40% 0.80 (162) 2026 49% 0.97 (84)
+LK TD 0.5 to 0.55: 286 said 52.5 hit 45.1 pays 1.81 back 0.82 [0.72 0.91] | 2024 47% 0.86 (74) 2025 43% 0.79 (145) 2026 46% 0.83 (67)
+LK TD 0.55 to 0.6: 223 said 57.3 hit 54.7 pays 1.66 back 0.90 [0.81 1.01] | 2024 59% 0.97 (46) 2025 52% 0.86 (95) 2026 56% 0.92 (82)
+LK TD 0.6 to 0.65: 117 said 62.1 hit 59.0 pays 1.53 back 0.90 [0.78 1.03] | 2024 59% 0.90 (34) 2025 57% 0.88 (47) 2026 61% 0.93 (36)
+LK TD 0.65 to 0.9: 78 said 68.5 hit 70.5 pays 1.39 back 0.98 [0.86 1.12] | 2024 47% 0.65 (15) 2025 70% 0.97 (30) 2026 82% 1.13 (33)
+LK TD 50+ all: 704 said 57.4 hit 53.3 pays 1.67 back 0.88 [0.81 0.94] | 2024 53% 0.88 (169) 2025 50% 0.84 (317) 2026 58% 0.93 (218)
+LK TD 55+ all: 418 said 60.7 hit 58.9 pays 1.57 back 0.92 [0.84 0.99] | 2024 57% 0.90 (95) 2025 56% 0.88 (172) 2026 63% 0.97 (151)
+LK TD 50+ running back: 566 said 58.1 hit 55.7 pays 1.65 back 0.91 [0.84 0.97] | 2024 54% 0.90 (150) 2025 53% 0.86 (255) 2026 62% 0.98 (161)
+LK TD 50+ receiver or tight end: 100 said 54.2 hit 44.0 pays 1.76 back 0.77 [0.62 0.92] | 2024 36% 0.64 (14) 2025 45% 0.79 (40) 2026 46% 0.79 (46)
+LK TD 50+ quarterback: 38 said 55.0 hit 42.1 pays 1.73 back 0.72 [0.45 0.98] | 2025 36% 0.63 (22) 2026 45% 0.75 (11)
+LK TD 50+ back, favored by 7+: 143 said 60.3 hit 62.9 pays 1.59 back 0.99 [0.87 1.09] | 2024 57% 0.91 (35) 2025 61% 0.96 (71) 2026 73% 1.12 (37)
+LK TD 50+ back, favored by 3 to 6.5: 188 said 58.6 hit 60.6 pays 1.64 back 0.99 [0.88 1.09] | 2024 64% 1.06 (56) 2025 55% 0.91 (75) 2026 65% 1.01 (57)
+LK TD 50+ back, not favored by 3: 235 said 56.3 hit 47.2 pays 1.70 back 0.79 [0.68 0.89] | 2024 42% 0.73 (59) 2025 46% 0.77 (109) 2026 54% 0.88 (67)
+LK TD GIBBS alone: 36 said 62.3 hit 69.4 pays 1.55 back 1.06 [0.83 1.24] | 2024 70% 1.22 (10) 2025 59% 0.90 (17) 2026 89% 1.19 (9)
+LK TD favorite and he scores, same game: team wins 370 he scored 61.6 | team loses 150 he scored 43.3
+LK 3X favorites only, 2 picks, 2.8 to 3.5x: 38 of 64 days won 32% said 32% pays 2.87 back 0.91 [0.53 1.29] | 2024 2 of 9 2025 5 of 16 2026 5 of 13
+LK 3X touchdowns only, 2 picks, 2.8 to 3.5x: 53 of 64 days won 15% said 32% pays 2.85 back 0.43 [0.21 0.70] | 2024 3 of 11 2025 2 of 24 2026 3 of 18
+LK 3X favorites + touchdowns, 2 picks, 2.8 to 3.5x: 50 of 64 days won 34% said 32% pays 2.86 back 0.97 [0.63 1.35] | 2024 2 of 9 2025 8 of 27 2026 7 of 14
+LK 3X favorites only 2 few 5
+LK 3X touchdowns only, 2 picks, 3.5 to 5x: 15 of 64 days won 20% said 26% pays 3.51 back 0.70 [0.00 1.41] | 2024 2 of 4 2025 0 of 8 2026 1 of 3
+LK 3X favorites + touchdowns 2 few 4
+LK 3X favorites only, 3 picks, 2.8 to 3.5x: 44 of 49 days won 41% said 31% pays 2.82 back 1.15 [0.77 1.54] | 2024 5 of 10 2025 6 of 19 2026 7 of 15
+LK 3X touchdowns only, 3 picks, 2.8 to 3.5x: 33 of 49 days won 15% said 28% pays 3.11 back 0.47 [0.18 0.85] | 2024 0 of 9 2025 2 of 14 2026 3 of 10
+LK 3X favorites + touchdowns, 3 picks, 2.8 to 3.5x: 47 of 49 days won 28% said 31% pays 2.82 back 0.79 [0.48 1.14] | 2024 6 of 11 2025 3 of 20 2026 4 of 16
+LK 3X favorites only, 3 picks, 3.5 to 5x: 46 of 49 days won 35% said 25% pays 3.53 back 1.22 [0.77 1.68] | 2024 4 of 10 2025 7 of 19 2026 5 of 17
+LK 3X touchdowns only, 3 picks, 3.5 to 5x: 43 of 49 days won 9% said 24% pays 3.60 back 0.33 [0.08 0.58] | 2024 0 of 10 2025 2 of 20 2026 2 of 13
+LK 3X favorites + touchdowns, 3 picks, 3.5 to 5x: 48 of 49 days won 19% said 25% pays 3.51 back 0.66 [0.37 1.02] | 2024 3 of 11 2025 4 of 20 2026 2 of 17
+LK 3X favorites only, 4 picks, 2.8 to 3.5x: 41 of 43 days won 39% said 30% pays 2.85 back 1.13 [0.73 1.62] | 2024 4 of 9 2025 9 of 18 2026 3 of 14
+LK 3X touchdowns only 4 few 1
+LK 3X favorites + touchdowns, 4 picks, 2.8 to 3.5x: 42 of 43 days won 38% said 29% pays 2.89 back 1.14 [0.76 1.59] | 2024 3 of 10 2025 6 of 18 2026 7 of 14
+LK 3X favorites only, 4 picks, 3.5 to 5x: 43 of 43 days won 40% said 24% pays 3.54 back 1.42 [0.91 1.93] | 2024 6 of 10 2025 6 of 18 2026 5 of 15
+LK 3X touchdowns only, 4 picks, 3.5 to 5x: 17 of 43 days won 24% said 19% pays 4.38 back 0.93 [0.25 1.81] | 2024 0 of 4 2025 0 of 5 2026 4 of 8
+LK 3X favorites + touchdowns, 4 picks, 3.5 to 5x: 43 of 43 days won 23% said 24% pays 3.52 back 0.82 [0.49 1.23] | 2024 3 of 10 2025 4 of 18 2026 3 of 15
+LK TD BACK, favored by 3+, 50+: 331 said 59.3 hit 61.6 pays 1.62 back 0.99 [0.90 1.07] | 2024 62% 1.00 (91) 2025 58% 0.93 (146) 2026 68% 1.05 (94)
+LK TD BACK, favored by 3+, 55+: 241 said 61.9 hit 64.7 pays 1.54 back 0.99 [0.90 1.09] | 2024 62% 0.97 (66) 2025 58% 0.88 (99) 2026 76% 1.16 (76)
+LK TD BACK, favored by 3+, 40 to 50: 136 said 44.9 hit 45.6 pays 2.12 back 0.97 [0.80 1.14] | 2024 61% 1.30 (28) 2025 37% 0.78 (62) 2026 48% 1.03 (46)
+LK 3X favored backs + favorites, 2 picks, 2.8 to 3.5x: 48 of 64 days won 33% said 32% pays 2.86 back 0.96 [0.60 1.31] | 2024 2 of 10 2025 6 of 23 2026 8 of 15
+LK 3X ONE favored back + favorites, 2 picks, 2.8 to 3.5x: 48 of 64 days won 33% said 32% pays 2.86 back 0.96 [0.60 1.27] | 2024 2 of 10 2025 6 of 23 2026 8 of 15
+LK 3X favored backs only, 2 picks, 2.8 to 3.5x: 35 of 64 days won 40% said 32% pays 2.85 back 1.14 [0.73 1.55] | 2024 4 of 8 2025 7 of 18 2026 3 of 9
+LK 3X favored backs + favorites 2 few 5
+LK 3X ONE favored back + favorites 2 few 5
+LK 3X favored backs only 2 few 1
+LK 3X favored backs + favorites, 3 picks, 2.8 to 3.5x: 44 of 49 days won 41% said 31% pays 2.81 back 1.15 [0.77 1.53] | 2024 6 of 10 2025 6 of 19 2026 6 of 15
+LK 3X ONE favored back + favorites, 3 picks, 2.8 to 3.5x: 43 of 49 days won 42% said 31% pays 2.81 back 1.18 [0.85 1.57] | 2024 6 of 10 2025 6 of 18 2026 6 of 15
+LK 3X favored backs only, 3 picks, 2.8 to 3.5x: 27 of 49 days won 7% said 27% pays 3.17 back 0.23 [0.00 0.55] | 2024 0 of 7 2025 0 of 12 2026 2 of 8
+LK 3X favored backs + favorites, 3 picks, 3.5 to 5x: 48 of 49 days won 17% said 25% pays 3.57 back 0.61 [0.29 0.98] | 2024 3 of 11 2025 3 of 20 2026 2 of 17
+LK 3X ONE favored back + favorites, 3 picks, 3.5 to 5x: 48 of 49 days won 17% said 25% pays 3.57 back 0.61 [0.29 0.98] | 2024 3 of 11 2025 3 of 20 2026 2 of 17
+LK 3X favored backs only, 3 picks, 3.5 to 5x: 37 of 49 days won 16% said 23% pays 3.68 back 0.62 [0.21 1.05] | 2024 1 of 9 2025 2 of 18 2026 3 of 10
+LK 3X favored backs + favorites, 4 picks, 2.8 to 3.5x: 40 of 43 days won 40% said 29% pays 2.88 back 1.17 [0.76 1.57] | 2024 4 of 9 2025 4 of 17 2026 8 of 14
+LK 3X ONE favored back + favorites, 4 picks, 2.8 to 3.5x: 40 of 43 days won 40% said 29% pays 2.88 back 1.17 [0.73 1.60] | 2024 4 of 9 2025 4 of 17 2026 8 of 14
+LK 3X favored backs only 4 few 0
+LK 3X favored backs + favorites, 4 picks, 3.5 to 5x: 43 of 43 days won 23% said 24% pays 3.54 back 0.84 [0.43 1.29] | 2024 2 of 10 2025 3 of 18 2026 5 of 15
+LK 3X ONE favored back + favorites, 4 picks, 3.5 to 5x: 43 of 43 days won 23% said 24% pays 3.54 back 0.85 [0.49 1.27] | 2024 2 of 10 2025 3 of 18 2026 5 of 15
+LK 3X favored backs only, 4 picks, 3.5 to 5x: 10 of 43 days won 30% said 19% pays 4.39 back 1.15 [0.35 2.30] | 2024 0 of 2 2025 0 of 3 2026 3 of 5
+```
