@@ -13,11 +13,23 @@ def raw(s):
   return o
 def news():return rd('movelog/news.json') if os.path.exists('movelog/news.json') else {}
 def old_ids():return set(clockpull.load('nba'))|set(clockpull.load('nfl'))
+def seen(d):  # when Underdog's lines were last seen, and when a whole bet type was pulled
+  t0=T(d['commence_time']).timestamp();S=[];X=[];z=lambda x:round(T(x).timestamp()-t0)
+  for b in d.get('bookmakers') or []:
+    if b['key']!='underdog':continue
+    for m in b['markets']:
+      if m.get('period') or (m.get('line_type') or 'main')!='main':continue
+      ps={o.get('description') or '' for o in m['outcomes']}
+      for q in m.get('suspensions') or []:X.append([m['key'],ps.copy().pop() if len(ps)==1 else None,z(q['suspended_at']),z(q['reopened_at']) if q.get('reopened_at') else 10**9])
+      for o in m['outcomes']:
+        if o['name'] in('Over','Under') and o.get('last_seen_at'):
+          for pt in {q['point'] for q in o.get('snapshots') or [] if q.get('point') is not None}:S.append([m['key'],o.get('description') or '',pt,o['name'][0].lower(),z(o['last_seen_at'])])
+  return dict(seen=S,pulled=X)
 def pull(s,key,I,MK,H):
   have=set(raw(s))|H;W=[i for i in I if i not in have];D={}
   def one(i):
     if LEFT[0] is not None and LEFT[0]<=FLOOR:return i,None
-    d=api(f'/sports/{key}/events/{i}/odds/history',ok404=True,bookmakers=BOOKS,markets=MK,changes_only='true',relative_from='-24h',relative_to='1m');return i,clockpull.compact(d) if d else None
+    d=api(f'/sports/{key}/events/{i}/odds/history',ok404=True,bookmakers=BOOKS,markets=MK,changes_only='true',relative_from='-24h',relative_to='1m');return i,dict(clockpull.compact(d),**seen(d)) if d else None
   with ThreadPoolExecutor(6) as P:
     for i,c in P.map(one,W):
       if c and c['r']:D[i]=c

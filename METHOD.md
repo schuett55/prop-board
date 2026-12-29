@@ -14,9 +14,9 @@ Research only. Nothing here is read by the app, the board, the alerts or either 
 
 **Feed swaps are not moves.** A source that is on a number and price (within 1 point) it already showed 1 to 3 hours before the look counts as not having moved.
 
-**Groups.** Books only, Underdog only, neither, both, uncertain. Uncertain: both moved within 2 minutes of each other, or the only move came within 2 minutes of the look, or a move's time cannot be found, or a price from an hour before is missing.
+**Groups.** Books only, Underdog only, neither, both, uncertain. Uncertain: both moved within 2 minutes of each other, or the only move came within 2 minutes of the look, or a move's time cannot be found, or a price from an hour before is missing, or the feed does not show Underdog's line still up at the look (last seen before it, or the bet type was pulled).
 
-**Logged for each pick.** Sport, date, player, bet type, side, number, group, minutes before the start, books' chance then, books' chance at the start on the same number, Underdog's listed payout and the estimated slip payout, break-even for both, how many books, how far apart, move times, injury and lineup news for his team with its time, stat, hit or miss. A stat exactly on the number is a push and is kept out of the rates.
+**Logged for each pick.** Sport, date, player, bet type, side, number, group, minutes before the start, books' chance then, books' chance at the start on the same number, Underdog's listed payout and the estimated slip payout, break-even for both, how many books, how far apart, move times, how many minutes that number and payout stayed up, injury and lineup news for his team with its time, stat, hit or miss. A stat exactly on the number is a push and is kept out of the rates.
 
 **Payouts.** PropLine drops Underdog's multiplier when a game ends. `listed` is the American price it keeps. `slip` is our estimate of what a slip leg pays, from 1,882 lines read on Dec 27, 2026, checked against his slips. Real totals can differ.
 
@@ -25,6 +25,10 @@ Research only. Nothing here is read by the app, the board, the alerts or either 
 **Milestones.** 300 new picks in a group is a first review, not proof. The main test is read once, on the first 300 NBA books only picks. Weekly numbers are for watching. No cut off, group or look time changes because of a result. A bug fix is written below with its date, and the old rows stay.
 
 **Rows are never changed or removed.** Every row carries the fingerprint of the method that made it, and the run stops if the fingerprint is not the frozen one.
+
+**Known blind spot.** The feed does not show Underdog hiding one player's line for a few minutes and putting it back, so a logged price may not always have been open to bet. The old sample had no check at all when it was found; a check on its 142 NBA games from Dec 8 on had the line still up later for 313 of 316 books only picks.
+
+**The old sample under these exact rules** (for comparison only, never pooled): NBA books only 409 picks, said 50.6, hit 62.1, needed 49.3 listed and 52.0 on the slip estimate; Underdog only 434, 48.7, 41.0, 47.6 and 50.8; neither 3,042, 48.4, 47.9, 47.8 and 51.0. NFL books only 51 picks hit 43.1, needed 50.5. The two cut offs were chosen on that sample, so new games are expected to come in lower.
 
 ## Changes
 None.

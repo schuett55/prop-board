@@ -24,4 +24,6 @@ for n,w,x in C:
   l=M.last(x['ud'],T)[1];g=M.group(x,T,l)[0];bad+=g!=w;print('MST','ok  ' if g==w else 'WRONG',n,'->',g,'' if g==w else 'wanted '+w)
 r=dict(mk='player_points',sp='nba',g='1',d='x',p='a',tm='T',a=25,t0=0,news=[],raw=[(-80000,20.5,-110,-110),(-3000,20.5,110,-140)],ud=[(-80000,20.5,.5),(-3000,20.5,.45)],bk={x:[(-80000,20.5,.5)] for x in'abc'})
 p=M.pick(r);ok=p and p['min']==30 and p['s']=='o' and p['grp']=='Underdog only' and p['y']==1 and abs(p['need']-1/2.1)<.001;bad+=not ok;print('MST','ok  ' if ok else 'WRONG','one pick, first look it is good',{k:p[k] for k in('min','s','grp','said','listed','need','slip','needslip','y')} if p else None)
+for n,sn,pl,w in(('line last seen after the look',{(20.5,'o'):-60},[],'Underdog only'),('line last seen before the look',{(20.5,'o'):-2500},[],'uncertain'),('bet type pulled at the look',{(20.5,'o'):-60},[(-2000,-1000)],'uncertain'),('bet type pulled and back before the look',{(20.5,'o'):-60},[(-9000,-8000)],'Underdog only')):
+  g=M.pick(dict(r,seen=sn,pulled=pl))['grp'];bad+=g!=w;C.append(0);print('MST','ok  ' if g==w else 'WRONG',n,'->',g)
 print('MST',len(C)+1-bad,'of',len(C)+1,'right');sys.exit(bool(bad))

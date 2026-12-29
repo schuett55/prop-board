@@ -52,6 +52,14 @@ def group(b,t,l):
   if um:return ('uncertain' if t-ut<=120 else 'Underdog only'),ut,kt
   if bm:return ('uncertain' if t-kt<=120 else 'books only'),ut,kt
   return 'neither',ut,kt
+def up(b,t,l,s):  # was Underdog's line really there? None when the feed did not say (the old sample)
+  if b.get('seen') is None:return None
+  return not any(a-30<=t<z for a,z in b['pulled']) and b['seen'].get((l,s),-1e9)>=t
+def stays(b,t,s):  # minutes the same number and payout stayed up
+  u=last(b['raw'],t);i=2 if s=='o' else 3
+  for z in b['raw']:
+    if z[0]>t and (z[1]!=u[1] or z[i]!=u[i]):return round((z[0]-t)/60,1)
+  return round(-t/60,1)
 def pick(b):  # the first look where a side is good enough, once per prop
   for h in LOOKS:
     t=-int(h*3600);u=last(b['raw'],t)
@@ -60,8 +68,8 @@ def pick(b):  # the first look where a side is good enough, once per prop
     if len(v)<3:continue
     f=st.median(q for q,_ in v);w,s=max((f*dec_(u[2]),'o'),((1-f)*dec_(u[3]),'u'))
     if w<1:continue
-    g,ut,kt=group(b,t,l);e=[q for x in b['bk'].values() for z in [last(x,0)] if z for q in [at_line(z[1],z[2],l,b['mk'])] if q is not None];c=st.median(e) if len(e)>=3 else None;ue=last(b['raw'],0);x=dec_(u[2] if s=='o' else u[3]);sx=slip(u[2],u[3],s);sd=lambda q:None if q is None else round(q if s=='o' else 1-q,4)
-    return dict(sp=b['sp'],g=b['g'],d=b['d'],p=b['p'],tm=b['tm'],mk=b['mk'],s=s,l=l,grp=g,min=round(-t/60),said=sd(f),close=sd(c),worth=round(w,3),listed=round(x,3),need=round(1/x,4),slip=round(sx,3),needslip=round(1.87*.5373/sx,4),n=len(v),same=sum(z for _,z in v),apart=round(max(q for q,_ in v)-min(q for q,_ in v),3),ut=ut,kt=kt,ulast=ue[1] if ue else None,a=b['a'],y=None if b['a']==l else int((b['a']>l)==(s=='o')),news=[(k,round((x-b['t0'])/60),who) for x,k,who in b['news'] if -43200<=x-b['t0']<=0][:40])
+    g,ut,kt=group(b,t,l);ok=up(b,t,l,s);g='uncertain' if ok is False else g;e=[q for x in b['bk'].values() for z in [last(x,0)] if z for q in [at_line(z[1],z[2],l,b['mk'])] if q is not None];c=st.median(e) if len(e)>=3 else None;ue=last(b['raw'],0);x=dec_(u[2] if s=='o' else u[3]);sx=slip(u[2],u[3],s);sd=lambda q:None if q is None else round(q if s=='o' else 1-q,4)
+    return dict(sp=b['sp'],g=b['g'],d=b['d'],p=b['p'],tm=b['tm'],mk=b['mk'],s=s,l=l,grp=g,min=round(-t/60),said=sd(f),close=sd(c),worth=round(w,3),listed=round(x,3),need=round(1/x,4),slip=round(sx,3),needslip=round(1.87*.5373/sx,4),n=len(v),same=sum(z for _,z in v),apart=round(max(q for q,_ in v)-min(q for q,_ in v),3),ut=ut,kt=kt,up=ok,stays=stays(b,t,s),ulast=ue[1] if ue else None,a=b['a'],y=None if b['a']==l else int((b['a']>l)==(s=='o')),news=[(k,round((x-b['t0'])/60),who) for x,k,who in b['news'] if -43200<=x-b['t0']<=0][:40])
   return None
 def props(sp,J,NW,need_box=True):  # saved games -> props ready to look at, and the games whose box score is not in yet
   G=globals()
@@ -80,8 +88,9 @@ def props(sp,J,NW,need_box=True):  # saved games -> props ready to look at, and 
     if (d,A,H) in seen:continue
     seen[d,A,H]=gid
     if (A,d) not in done or (H,d) not in done:wait.append(gid);continue
-    M=collections.defaultdict(dict)
+    M=collections.defaultdict(dict);SN=collections.defaultdict(dict)
     for b,mk,p,seg in g['r']:M[key(p),mk][b]=seg
+    for mk,p,pt,sd,t in g.get('seen') or []:SN[key(p),mk][pt,sd]=max(t,SN[key(p),mk].get((pt,sd),-1e9))
     for (k,mk),bs in M.items():
       if 'underdog' not in bs or 'td' in mk or 'sack' in mk or len(bs)<4:continue
       if sp=='nba':pid=k;P=PLAY.get(('nba',k),{})
@@ -90,7 +99,7 @@ def props(sp,J,NW,need_box=True):  # saved games -> props ready to look at, and 
         if not w:continue
         pid=w[0];P=PLAY.get(('nfl',pid),{})
       if d not in P:continue
-      B.append(dict(sp=sp,g=gid,d=d,p=pid,mk=mk,a=STAT.get((sp,mk,pid),{}).get(d,0),tm=P[d][3],t0=pd.Timestamp(g['t']).timestamp(),raw=bs['underdog'],ud=[(z[0],z[1],ip_(z[2])/(ip_(z[2])+ip_(z[3]))) for z in bs['underdog']],bk={b:[(z[0],z[1],q) for z in s for q in [nv(z[2],z[3])] if q] for b,s in bs.items() if b!='underdog'},news=sorted(NEWS[P[d][3]])))
+      B.append(dict(sp=sp,g=gid,d=d,p=pid,mk=mk,a=STAT.get((sp,mk,pid),{}).get(d,0),tm=P[d][3],t0=pd.Timestamp(g['t']).timestamp(),raw=bs['underdog'],ud=[(z[0],z[1],ip_(z[2])/(ip_(z[2])+ip_(z[3]))) for z in bs['underdog']],bk={b:[(z[0],z[1],q) for z in s for q in [nv(z[2],z[3])] if q] for b,s in bs.items() if b!='underdog'},news=sorted(NEWS[P[d][3]]),seen=SN[k,mk] if 'seen' in g else None,pulled=[(a,z) for m,p_,a,z in g.get('pulled') or [] if m==mk and (p_ is None or key(p_)==k)]))
   return B,wait
 rnd=random.Random(12)
 def rng(q,f):  # 95% range, whole games and whole days redrawn, the wider one
@@ -110,7 +119,7 @@ def table(R,tag):
         if not z:continue
         if len(q)<20:o.append(f"{tag} {sp} {g}, {n}: {len(q)} picks, too few to show");continue
         m=lambda f:st.mean(f(r) for r in q);a=rng(q,lambda r:r['y']-r['need']);b=rng(q,lambda r:r['y']-r['needslip']);c=rng(q,lambda r:r['y']-r['said']);e=rng(q,lambda r:r['y']*r['listed']);e2=rng(q,lambda r:r['y']*r['slip']*.5373/.5373/1.0);cl=[r['close'] for r in q if r['close'] is not None]
-        o.append(f"{tag} {sp} {g}, {n}: {len(q)} picks (pushes {len(z)-len(q)}), {len({(r['g'],r['p']) for r in q})} player games, {len({r['g'] for r in q})} games, {len({r['d'] for r in q})} days | said {100*m(lambda r:r['said']):.1f} at the start {100*st.mean(cl) if cl else 0:.1f} hit {100*m(lambda r:r['y']):.1f} | vs said {100*m(lambda r:r['y']-r['said']):+.1f} [{100*c[0]:+.1f} {100*c[1]:+.1f}] | LISTED needed {100*m(lambda r:r['need']):.1f}, over it by {100*m(lambda r:r['y']-r['need']):+.1f} [{100*a[0]:+.1f} {100*a[1]:+.1f}], back {m(lambda r:r['y']*r['listed']):.2f} [{e[0]:.2f} {e[1]:.2f}] | SLIP estimate needed {100*m(lambda r:r['needslip']):.1f}, over it by {100*m(lambda r:r['y']-r['needslip']):+.1f} [{100*b[0]:+.1f} {100*b[1]:+.1f}] | middle look {st.median(r['min'] for r in q):.0f} min out | news on his team that day {100*m(lambda r:bool(r['news'])):.0f}%")
+        o.append(f"{tag} {sp} {g}, {n}: {len(q)} picks (pushes {len(z)-len(q)}), {len({(r['g'],r['p']) for r in q})} player games, {len({r['g'] for r in q})} games, {len({r['d'] for r in q})} days | said {100*m(lambda r:r['said']):.1f} at the start {100*st.mean(cl) if cl else 0:.1f} hit {100*m(lambda r:r['y']):.1f} | vs said {100*m(lambda r:r['y']-r['said']):+.1f} [{100*c[0]:+.1f} {100*c[1]:+.1f}] | LISTED needed {100*m(lambda r:r['need']):.1f}, over it by {100*m(lambda r:r['y']-r['need']):+.1f} [{100*a[0]:+.1f} {100*a[1]:+.1f}], back {m(lambda r:r['y']*r['listed']):.2f} [{e[0]:.2f} {e[1]:.2f}] | SLIP estimate needed {100*m(lambda r:r['needslip']):.1f}, over it by {100*m(lambda r:r['y']-r['needslip']):+.1f} [{100*b[0]:+.1f} {100*b[1]:+.1f}] | middle look {st.median(r['min'] for r in q):.0f} min out, price stayed {st.median(r['stays'] for r in q):.0f} min | news on his team that day {100*m(lambda r:bool(r['news'])):.0f}%")
   return o
 LOG='movelog/log.json'
 def load_log():return json.loads(gzip.decompress(unlock(json.load(open(LOG))))) if os.path.exists(LOG) else dict(rows=[],games=[],runs=[],fp=None)
