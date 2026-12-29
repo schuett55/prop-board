@@ -8,6 +8,8 @@ Private-use NFL and NBA pick'em board for a parent and adult son. Free data and 
 
 This file is what is true now. The story behind each line (full numbers, dates, payouts, slips) is in `NOTES.md`: search it, do not read it all. KEEP THIS FILE UNDER 45,000 CHARACTERS (it hit 108,000 on Dec 28, 2026 and slowed every chat; check with wc -c before each push). A new test gets ONE line here with its final result, the write-up goes at the bottom of NOTES.md. When a result changes, replace the line, do not add under it.
 
+**How they bet** (his words, Dec 28, 2026): mostly $2 to $5 a slip, now and then $6 to $15 on ones they like or build themselves, with the app as their compass. Happy winning $15 to $75. No payout target on any slip. The 2 pick Locks is where he'd bet $10 to $25.
+
 **One chat changes the app at a time** (Dec 28, 2026): one chat does slips and fixes, another does research only and does not touch the app. Pull before every push.
 
 ## Never
@@ -214,7 +216,7 @@ Good price only button, Betr and PrizePicks payouts, own projections (last, only
 ## Work list (his ask, Dec 28, 2026, 6:16 PM: break it up, stay on one thing). Work ONE number at a time, finish or park it before the next, and say which one you are on
 1. Alert before kickoff: DONE, live. Judge in Record.
 2. Main slips, 3 to 5 legs (picky list): tested, sits in `picky-test`. Needs his review, then yes or no.
-3. LOCKS (his name, Dec 28, 2026): review done, BUILT IN A TEST COPY, branch `locks-test`, NOT LIVE. Picture sent about 8:25 PM. ON HOLD: see CORRECTION in the LOCKS line, the rule rarely finds a pair on the app's own board. lockp() in engine.py marks rows (`lk`), locks()/lockbox() on the page show them (#lk, top of Picks, both switches, hidden on NBA, PrizePicks and one checked game), graded as size 502, own Record table, injury alerts say Locks. The 2 leg size is gone there, old ones stay in Record. Chance shown = books' + 2.5 points a leg. To go live: merge the branch, start refresh.yml, restart news.yml.
+3. LOCKS (his name, Dec 28, 2026): Underdog's version of a pro's single bet, no set x. NEW RULE in the test copy, branch `locks-test`, NOT LIVE, new picture sent about 9:05 PM, waiting on his yes: the likeliest two full-game unders of any kind, 3+ books, two games, paying 1.8 to 2.2x. lockp() marks rows (`lk`), lock2() picks the pair in engine.py, locks()/lockbox() on the page (#lk, top of Picks, both switches, hidden on NBA, PrizePicks and one checked game), graded as size 502, own Record table, injury alerts say Locks. The 2 leg size is gone there, old ones stay in Record. Chance shown = books' + 3 points a leg. To go live: merge the branch, start refresh.yml, restart news.yml. Judge at 50+: needs about 54%.
 4. Small early lines: DONE, live Dec 28, 2026. Judge the new list in Record at 150+.
 5. Game story: live. The twelve reasons are in the test copy. Needs payouts from Ravens at Bengals (Dec 31) and Sunday Jan 3.
 6. Picks tab order: sample sent Dec 28, 2:35 PM, never answered.
