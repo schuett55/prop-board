@@ -2054,3 +2054,46 @@ LKC   rush_yds under,832,122,54.3,57.8,53.9,+3.9,+0.6,+7.3,0.991,1.07
 LKC   solo_tackles under,3,few
 LKC QB yards over 2024-2026,260,83,53.3,55.4,53.9,+1.5,-5.1,+8.4,0.665,1.03
 LKC share of all under bets and of the wins over needed: {'passing': (14, 9), 'rushing': (36, 46), 'catching': (48, 43), 'other': (2, 3)}
+
+- KICKOFF ALERT, UNDERS FIRST (live Dec 28, 2026, 11:35 PM; he passed on the outside plan after I offered it). `gdm` on a row = goodm() in engine.py, rushing and catching unders. Alert and box list them first, passing unders and pass yards overs under Backups. Price moves tracked as good and goodb in log/clv.json (`sd` u = the pick is the under, f0 and f1 stay the over's chance).
+- THE AGREED BASELINE AS A WHOLE SLIP (base3.py, base3b.py): rushing and catching unders worth .97+, all from different games. 3 legs, 47 days, three seasons: won 21.1%, back 1.34 [.97 to 1.77] (1.41, 1.41, 1.20). 2 legs 1.05, 4 legs 1.15 [.73 to 1.58]. With passing unders let in 3 legs 1.55 [1.12 to 2.03], so leaving them out does not help. Underdog's own month, same kickoff time, 9 chances: won 3 at 75 and 25 minutes before, 1 at 45. Waiting on later games too: 1 of 11.
+LKA rule,legs,season,days_with_3plus_games,days_with_a_slip,share_of_books,slips,won_pct,leg_hit_pct,back,low,high,p_over_1
+LKA rushing and catching unders .97+,2,2024,13,12,84%,87,33.5,55.2,1.12,0.70,1.57,0.699
+LKA rushing and catching unders .97+,2,2025,32,32,73%,187,27.1,57.2,0.93,0.62,1.25,0.313
+LKA rushing and catching unders .97+,2,2026,20,19,67%,109,35.5,60.1,1.23,0.82,1.69,0.850
+LKA rushing and catching unders .97+,2,all,65,63,73%,383,30.8,57.6,1.05,0.83,1.28,0.680
+LKA rushing and catching unders .97+,3,2024,11,11,82%,72,22.4,55.6,1.41,0.65,2.56,0.750
+LKA rushing and catching unders .97+,3,2025,21,21,81%,136,22.0,59.3,1.41,0.95,1.86,0.960
+LKA rushing and catching unders .97+,3,2026,18,15,58%,85,18.7,59.2,1.20,0.54,2.12,0.649
+LKA rushing and catching unders .97+,3,all,50,47,73%,293,21.1,58.4,1.34,0.97,1.77,0.964
+LKA rushing and catching unders .97+,4,2024,10,9,78%,62,6.0,56.5,0.65,0.19,1.15,0.097
+LKA rushing and catching unders .97+,4,2025,18,18,77%,111,15.0,59.2,1.77,1.07,2.50,0.985
+LKA rushing and catching unders .97+,4,2026,16,14,50%,64,5.9,62.5,0.66,0.14,1.33,0.138
+LKA rushing and catching unders .97+,4,all,44,41,67%,237,9.9,59.4,1.15,0.73,1.58,0.744
+LKA any under .97+,2,2024,13,12,85%,88,36.2,57.4,1.22,0.76,1.67,0.814
+LKA any under .97+,2,2025,32,32,77%,196,25.9,55.6,0.89,0.60,1.20,0.239
+LKA any under .97+,2,2026,20,19,69%,112,37.0,60.7,1.28,0.86,1.74,0.907
+LKA any under .97+,2,all,65,63,76%,396,31.2,57.4,1.07,0.85,1.30,0.724
+LKA any under .97+,3,2024,11,11,86%,76,23.9,57.0,1.50,0.73,2.62,0.829
+LKA any under .97+,3,2025,21,21,84%,141,20.3,57.9,1.31,0.83,1.77,0.895
+LKA any under .97+,3,2026,18,16,61%,89,29.4,59.9,1.89,0.95,2.99,0.965
+LKA any under .97+,3,all,50,48,76%,306,24.2,58.3,1.55,1.12,2.03,0.995
+LKA any under .97+,4,2024,10,9,82%,66,9.4,57.6,1.06,0.51,1.56,0.591
+LKA any under .97+,4,2025,18,18,86%,124,16.3,58.9,1.92,1.12,2.77,0.990
+LKA any under .97+,4,2026,16,14,56%,72,11.7,62.5,1.35,0.42,2.60,0.706
+LKA any under .97+,4,all,44,41,74%,262,13.2,59.5,1.54,1.03,2.12,0.981
+LKG 75 min before: picks 252 players 220 said 53.1 hit 56.3 needed 53.9 back 1.04 | chance at pick 53.1 at kickoff 52.5 moved our way 16% against 38%
+LKG   2 legs, all games left that day: chances 15, slip there 14, won 4, back 0.82, pays 3.2
+LKG   3 legs, all games left that day: chances 11, slip there 11, won 1, back 0.41, pays 5.7
+LKG   2 legs, same kickoff time: chances 10, slip there 10, won 5, back 1.50, pays 3.3
+LKG   3 legs, same kickoff time: chances 9, slip there 9, won 3, back 1.97, pays 6.0
+LKG 45 min before: picks 238 players 217 said 53.0 hit 55.0 needed 53.9 back 1.02 | chance at pick 53.0 at kickoff 52.8 moved our way 11% against 27%
+LKG   2 legs, all games left that day: chances 15, slip there 15, won 3, back 0.60, pays 3.2
+LKG   3 legs, all games left that day: chances 11, slip there 11, won 1, back 0.59, pays 5.7
+LKG   2 legs, same kickoff time: chances 10, slip there 10, won 4, back 1.19, pays 3.3
+LKG   3 legs, same kickoff time: chances 9, slip there 9, won 1, back 0.57, pays 6.1
+LKG 25 min before: picks 237 players 214 said 53.0 hit 58.6 needed 53.8 back 1.09 | chance at pick 52.9 at kickoff 52.8 moved our way 9% against 20%
+LKG   2 legs, all games left that day: chances 15, slip there 15, won 4, back 0.79, pays 3.2
+LKG   3 legs, all games left that day: chances 11, slip there 11, won 1, back 0.47, pays 5.7
+LKG   2 legs, same kickoff time: chances 10, slip there 10, won 5, back 1.54, pays 3.3
+LKG   3 legs, same kickoff time: chances 9, slip there 9, won 3, back 2.04, pays 6.1

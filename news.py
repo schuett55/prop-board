@@ -117,7 +117,7 @@ def good(S,B,now):  # good prices on either side, once per group of games, on th
   if E.get('d')!=d:E=dict(d=d,g=[])
   S['good']=E;D=B['sports']['nfl'];G={g['k']:ts(g['t']) for g in D['games'] if 1200<=ts(g['t'])-now<=5400 and g['k'] not in E['g']}
   if not G or not B.get('asof') or min(G.values())-ts(B['asof'])>5700:return 0  # wait for a board from close to kickoff
-  R=sorted((r for r in D['rows'] if r.get('gdp') and r['g'] in G and S['st'].get('nfl',{}).get(key(r['p']))!='out'),key=lambda r:-((1-r['f'])*r['um'] if r['gdp']=='u' else r['f']*r['om']));P={};[P.setdefault(key(r['p']),r) for r in R];R=list(P.values())
+  R=sorted((r for r in D['rows'] if r.get('gdp') and r['g'] in G and S['st'].get('nfl',{}).get(key(r['p']))!='out'),key=lambda r:(not r.get('gdm'),-((1-r['f'])*r['um'] if r['gdp']=='u' else r['f']*r['om'])));P={};[P.setdefault(key(r['p']),r) for r in R];R=list(P.values())
   if not R:return 0
   E['g']+=sorted(G);n=len(R);alerts.send(KEYFILE,f"{n} good price{'s' if n>1 else ''} before kickoff",'; '.join(f"{r['p']} {'under' if r['gdp']=='u' else 'over'} {r['l']:g} {r['m'].lower()}" for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+f". First game {when(min(G.values()))}. Check the number first.",'good','./?go=good&b=ud&s=nfl');return 1
 def gaps(S,L,O,now):  # O: every NFL game's odds. Returns lines where Underdog just fell out of step. L keeps the last look, in memory only.

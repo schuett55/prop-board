@@ -195,6 +195,7 @@ def goodp(r):  # 'u', 'o' or ''
   if PP or r['mk'] not in GPM or r['n']<3 or r.get('q') or r.get('z') or r.get('tm'):return ''
   if r['um'] and r['um']*1.87<=1.951 and (1-r['f'])*r['um']/BE>=.97 and not(r['mk']=='player_receptions' and r['l']<1):return 'u'
   return 'o' if r['mk']=='player_pass_yds' and r['om'] and r['om']*1.87<=1.951 and not r.get('wx') and r['f']*r['om']/BE>=.97 else ''
+def goodm(r):return r.get('gdp')=='u' and r['mk'].startswith(('player_rush','player_reception'))  # rushing and catching unders carry the lean, the rest are backups (kinds3.py). Sent to the page and news.py as gdm
 LOG=[]
 for f in sorted(glob.glob(W+'/log/lines-*.csv')):LOG+=pd.read_csv(f,dtype=str,keep_default_na=False).to_dict('records')
 SL=rd('log/slips.json',[]);QL=rd('log/quiet.json',[]);OD=[json.load(open(f)) for f in FILES]
@@ -667,7 +668,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       for pt,b in v.items():PRICES[(sp,k,m)].setdefault(pt,{}).update(b)
   SW[sp]+=swing(sp,A,H,g,date,ALT,{**{k:{} for k in POST},**U},TB,TMN,out,qs|skip,gn,NEW,BU,inj)
 for r in rows.get('nfl',[]):
-  if goodp(r):r['gdp']=goodp(r)
+  if goodp(r):r['gdp']=goodp(r);r.update({'gdm':1} if goodm(r) else {})
 best={}
 for sp in rows:
   for r in rows[sp]:
@@ -886,23 +887,24 @@ for e in CLV:
   if f_ is not None:e.update(f1=f_,mv=0,c=e['c']+1)
   elif e['mk'] not in TEAM and c[:3] in MAIN:d_=MAIN[c[:3]]-e['l'];e.update(f1=None,mv=(d_>0)-(d_<0),c=e['c']+1)  # number gone everywhere: go by which way the main line went
 SEEN_={(e['d'],e['s'],e['k'],e['pid'],e['mk'],e['l']) for e in CLV}
-def track(sp,d,kind,p,pid,mk,l,f0,x,b):
+def track(sp,d,kind,p,pid,mk,l,f0,x,b,sd='o'):
   c=(d,sp,kind,pid,mk,l);t=START.get((sp,pid))
   if c in SEEN_ or not t or t<=NW:return
-  f_=nowat(sp,pid,key(p),mk,l,b);f0=f0 if f_ is None else f_;SEEN_.add(c);CLV.append(dict(d=d,s=sp,k=kind,n=key(p),pid=pid,mk=mk,l=l,f0=f0,f1=f0,x=x,b=b,t=t,c=1,mv=0))
+  f_=nowat(sp,pid,key(p),mk,l,b);f0=f0 if f_ is None else f_;SEEN_.add(c);CLV.append(dict(d=d,s=sp,k=kind,n=key(p),pid=pid,mk=mk,l=l,f0=f0,f1=f0,x=x,b=b,t=t,c=1,mv=0,**({'sd':'u'} if sd=='u' else {})))  # f0 and f1 are always the over's chance; sd u = the pick is the under
 for s in SL:
   if not s['res'] and pd.Timestamp(s['t0'])>NOW:
     for l in [l for l in s['legs'] if l['s']=='o'] if s['size']<200 else ():track(s['sport'],s['date'],'hot' if s['size']>100 else 'long' if s['size']>=9 else 'best',l['p'],l['pid'],l['mk'],l['l'],l['f'],l['x'],3)
 for sp in rows:
   for r in rows[sp]:
+    if r.get('gdp'):track(sp,r['d'],'good' if goodm(r) else 'goodb',r['p'],r['pid'],r['mk'],r['l'],r['f'],r['um'] if r['gdp']=='u' else r['om'],r['n'],r['gdp'])  # good prices before kickoff, unders too (Dec 28, 2026)
     if r.get('sm'):track(sp,r['d'],'early',r['p'],r['pid'],r['mk'],r['l'],r['f'],r['om'],r['n'])
     if r['n']>=3 and r['om'] and not r.get('tm') and not r.get('q') and r['mk']!='player_1st_td':track(sp,r['d'],'all',r['p'],r['pid'],r['mk'],r['l'],r['f'],r['om'],r['n'])
 def beat(sp):  # [kind, picks, moved our way, moved against, average change in points]. Needs at least two checks before the game.
   O=[]
-  for k in('best','hot','long','early','all'):
+  for k in('best','hot','long','early','good','goodb','all'):
     E=[e for e in CLV if e['s']==sp and e['k']==k and e['t']<=NW and e['c']>1]
     if not E:continue
-    ch=[e['f1']-e['f0'] if e['f1'] is not None else None for e in E];up=sum(e['mv']>0 if c is None else c>=.0095 for e,c in zip(E,ch));dn=sum(e['mv']<0 if c is None else c<=-.0095 for e,c in zip(E,ch));C=[c for c in ch if c is not None]
+    sg=[-1 if e.get('sd')=='u' else 1 for e in E];ch=[(e['f1']-e['f0'])*g if e['f1'] is not None else None for e,g in zip(E,sg)];up=sum(e['mv']*g>0 if c is None else c>=.0095 for e,c,g in zip(E,ch,sg));dn=sum(e['mv']*g<0 if c is None else c<=-.0095 for e,c,g in zip(E,ch,sg));C=[c for c in ch if c is not None]
     O.append([k,len(E),round(100*up/len(E)),round(100*dn/len(E)),round(100*sum(C)/len(C),1) if C else 0])
   return O
 # --- legs that fit: pairs on one team that hit together more than their separate chances say
