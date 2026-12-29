@@ -40,13 +40,13 @@ Today every slip multiplies its legs' chances, one game or not. Places: main sli
 
 ## Step 2. NFL overs correction, once
 Today `tx` only reorders the Overs only slip (scv() and pscore()). The chance shown is the sportsbooks'.
-- Each NFL over keeps **both**: `f`, the sportsbooks' chance, never changed, and `fa`, the adjusted one (`f` + `tx`). Unders and the NBA have `fa` = `f`.
+- Each NFL over keeps **both**: `f`, the sportsbooks' chance, never changed, and `fa`, the adjusted one (`f` + `tx`). **The under is always 1 - `fa`** (fixed Dec 29, 2026: this line used to say unders have no correction, which would make the two sides add to less than 1). The NBA, game bets and touchdowns have none.
 - `fa` is the one number for the slip chance, average back, return and the Customize search, for the custom slip and for Auto alike. A leg's card can show both, "Sportsbooks say 54%, we use 51%".
 - Ranking in Auto stays on scv() and pscore() as now, so the picks do not move. Customize searches on `fa` and never also on scv(), pscore(), the matchup nudge, `ru` or `cu`.
 - **Version.** Every board, saved line and graded slip carries `cv`, the correction's version: 0 before this step, 1 for the TAX and TAXE tables on that day. Any change to those tables is a new number, with its date and tables written in NOTES.md.
 - Old graded results are never recalculated or edited. A row with no `cv` is 0. Record never adds "said" across versions: hits can be counted together, said against hit is split by version.
 **Done when**
-- For every NFL over `fa` - `f` equals its `tx`, once, and for everything else they are equal.
+- For every NFL player over but touchdowns, `fa` - `f` equals its version's number, once. Its under is 1 - `fa`. For everything else nothing changes.
 - One hand-worked slip matches the app to the last shown digit: chance, average back, return.
 - Auto's slips on the same saved boards are identical before and after, every size, both kinds, both sports, both apps.
 - Record's old totals are identical before and after.
@@ -158,7 +158,7 @@ A game bet with a player from that game was in 18 of 123 and 110 of 376. "Larges
 |---|---|---|---|
 | 1 | Auto is the same as production, same board, every size, kind and app | 0 picks differ on 3 boards, one a full Sunday | 0 picks differ on 3 boards, one with 6+ games |
 | 2 | Approved corrections only | each difference is on the list below, by name | same |
-| 3 | Overs correction | `fa` - `f` = `tx` on every over, once; unders 0; one hand-worked slip matches | `fa` = `f` on every line |
+| 3 | Overs correction | `fa` - `f` = the version's number on every player over, once; under = 1 - `fa`; one hand-worked slip matches | `fa` = `f` on every line |
 | 4 | Sliders | never offers an end it cannot fill, 20 boards; result within 1 point of chance or 3% of payout of a full search | same |
 | 5 | Lock | locked legs stay through Shuffle, rebuild, new board and slider moves, 200 random tries, 0 lost; one that is ruled out or started is dropped with a sentence | same |
 | 6 | Safeguards | 0 legs that Auto would refuse: 3+ books, questionable or out, started, stale board, weather, hardly runs it | 0 legs that Auto would refuse: 3+ books, questionable or out, started, stale board |
@@ -198,6 +198,44 @@ The check (dev/isolated.py) fails the run if any of this changes. It holds as lo
 | Page errors, sideways scroll at 390 and 360 | 0 | 0 |
 STILL OPEN: the full football board on Jan 3. Checks: dev/step1.py, dev/baseline.py, dev/engine_same.py. The engine check caught one crash before it got anywhere (the game list has no date).
 
+## Step 2 result (Dec 29, 2026, 2:50 PM). Numbers PROVISIONAL, shown = off
+**Built.** correction.json holds the numbers by version, and three switches: `rank` (what Auto's Overs only ranking uses, 1), `store` (what is saved as `fa` beside `f`, 1), `shown` (does the app show `fa`, false). A new version can be stored and shown without moving Auto. Lines, slip legs and the log get `fa` and `cv`. Old rows have neither: version 0. Record's "said" stays on `f`. Prop of the day stays on `f`, it is graded that way.
+**Over and under.** One of the two must happen on a .5 line, so under = 1 - over, raw and corrected. An over 2 points lower is an under 2 points higher. On a whole number a tie voids the pick for both sides, and both chances already leave the tie out, so the same holds. All 11,039 Underdog bets of the month were on .5 lines.
+| Check | Result |
+|---|---|
+| Engine, step 1 against step 2, both apps | same boards and 176 slips, only the new fields differ |
+| A made up version 2 stored and shown, rank left on 1 | same picks everywhere |
+| Page with `shown` off against step 1 | 0 of 661 items differ |
+| Page with `shown` on | 0 picks moved in 72 (NFL) and 132 (NBA) sets, each chance the legs multiplied once, NBA unchanged |
+| Over + under = 1 | every line, on and off |
+| Hand-worked slip | .335 x .519 x .543 = .0944, x 6.5 = .614 back, needs 10.59x, matches |
+| Live NBA board, production against the copy | 0 of 2,022 picks differ |
+
+**Is the correction the right size? Not settled** (overs, hit minus said, 95% range by game)
+| | Bets | Books' chance | Corrected (v1) | Half of it |
+|---|---|---|---|---|
+| 2024 | 7,371 | -1.5 [-3.3, .3] | +.6 [-1.0, 2.4] | -.4 |
+| 2025 | 14,923 | -3.1 [-4.3, -1.7] | -1.0 [-2.2, .4] | -2.0 |
+| 2026 (v1 was learned here) | 10,883 | -1.5 [-2.9, -.1] | +.3 [-1.0, 1.8] | -.6 |
+| Underdog's month (part of 2026) | 5,519 | -.5 [-2.4, 1.4] | +1.5 [-.6, 3.7] | +.5 |
+The month is 75 games, so it cannot tell the three apart. On log loss half the correction beat the books' chance in all four, v1 clearly in two and even in two. Half was tried after seeing the numbers, so it is a candidate, not a finding. By bet type: catches look too small in v1 (-.5; seasons -2.6, -4.6, -.9), longest catch too big (-4.0; -.5, -2.7, -2.9), rush yards and carries about right. **Before `shown` goes on:** new games from week 17 on, v1 against half against none, named now.
+
+**NFL 40% target, 60 of 72: do not trust it, no bug found.** 72 is 26 different slips (22 won) of 51 different picks on 9 days; 45 come from three Sundays in 2024, the same slip counted once for each of five books and three tries. Those picks were said 73, hit 92. No slip was in a game with odd prices. Even counted once the run is unusual (about 1 in 1,000), but it is one of about 40 targets looked at.
+**NBA 30% target, 0 of 19: bad luck is enough to explain it.** 8 different slips, 23 different picks, 7 days. If every chance were right, 0 comes up about 1 time in 16. Its picks were said 66, hit 48, the same way NBA 65 to 70% ran low (66.3, 58.8 of 68), so keep the "limited history" words from 30% up in the NBA.
+**For step 3:** count different slips and days, not tries, in every replay table.
+
+**Links when one leg is over and the other under: they flip.** It is exact math, and the games agree:
+| Pair, one over and one under | Pairs | App now (multiplied) | Flipped | Hit |
+|---|---|---|---|---|
+| QB yards + top receiver's yards | 1,208 | 25.0 | 19.5 | 16.8 |
+| QB yards + 2nd or 3rd receiver's yards | 2,320 | 25.0 | 20.5 | 18.9 |
+| QB completions + top receiver's catches | 1,168 | 25.0 | 19.8 | 18.8 |
+| QB yards + his back's catches | 1,549 | 25.1 | 23.1 | 21.5 |
+| QB yards + top back's rush yards | 1,185 | 25.1 | 27.1 | 26.8 |
+| NBA assists + top scorers' points | 1,058 | 25.0 | 23.3 | 23.0 |
+| NBA assists + top shooters' threes | 1,816 | 25.0 | 23.7 | 23.5 |
+Changes the chance and the advice words only, no picks. SUGGESTED, waiting on his yes. NOT BUILT.
+
 ## Rollback
 Each step goes to main as one commit of its own. To undo: revert that commit, start page.yml (page only, no requests) or refresh.yml (engine), then run the baseline check: 0 differences from the step before. `cv` on old rows stays. My slips on the phone are kept, just not shown. Whole thing: app files back to `2c85636`.
 
@@ -207,6 +245,7 @@ These are in the copy only. Production has none of them.
 2. **Step 1.** A slip or pair card using a kicker link says it is not checked on real lines yet.
 3. **Step 1.** "Normal price" on a slip sharing a game now adds "if it pays in full", as "Good price" already did. Your picks says "up to" on those.
 4. **Step 1.** Record: new slips of that kind carry a mark (`un`). They count in hits and money, "Expected" leaves them out and says how many it covers. Slips graded before have no mark and do not change.
+5. **Step 2 (his yes, 2:29 PM).** Each NFL line, slip leg and log row also saves the corrected chance and its version. Nothing on the screen changes while `shown` is off.
 Later differences get a line here with the date and his yes.
 
 ## Later, only when he asks
