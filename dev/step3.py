@@ -1,7 +1,7 @@
 """Step 3, Customize on the main slip. python dev/step3.py INDEX.html BOARD.json. Counts only."""
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 # football is switched off in the release (CZSP), dev/release.py checks that. Here it is switched on so both sports are tested
-JS=r'''()=>{CZSP.nfl=1;const O={},add=(k,n=1)=>{O[k]=(O[k]||0)+n},mx=(k,v)=>{O[k]=Math.max(O[k]||0,Math.round(v*1000)/1000)},bad=(k,x)=>{add('FAIL '+k);if(!O['ex '+k])O['ex '+k]=String(x).slice(0,300)},T=i=>$(i).textContent.replace(/\s+/g,' ').trim(),id=x=>x.d.id+'~'+x.s,sig=L=>L.map(id).join();
+JS=r'''()=>{CZSP.nfl=CZSP.pp=1;const O={},add=(k,n=1)=>{O[k]=(O[k]||0)+n},mx=(k,v)=>{O[k]=Math.max(O[k]||0,Math.round(v*1000)/1000)},bad=(k,x)=>{add('FAIL '+k);if(!O['ex '+k])O['ex '+k]=String(x).slice(0,300)},T=i=>$(i).textContent.replace(/\s+/g,' ').trim(),id=x=>x.d.id+'~'+x.s,sig=L=>L.map(id).join();
 if(FLAG)COR.shown=true;let seed=5;const rnd=()=>(seed=(seed*48271)%2147483647)/2147483647,pick=A=>A[Math.floor(rnd()*A.length)],fresh=()=>{OM={};CZM={}};
 const side=(sp,x)=>{S.side={...(S.side||{}),[sp]:x};sides()},reset=()=>{for(const k in CZ)CZ[k]=Object.assign(CZ[k],CZ0());S.own={};SHX.c='';fresh()},tap=q=>{const e=typeof q=='string'?document.querySelector(q):q;if(!e)return bad('button missing',q);e.click()};
 S.v='picks';S.pg='slip';S.both=false;S.bt='5';S.bo='';S.fx='';S.card=[];

@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q playwright cryptography
+      - run: pip install -q playwright cryptography && playwright install --with-deps webkit
       - name: Copies to compare
         run: |
           curl -sf "https://schuett55.github.io/prop-board/board.json" -o /tmp/board.json
@@ -40,6 +40,7 @@ jobs:
           python dev/links.py page index.html /tmp/board.json
           python dev/step3.py index.html /tmp/board.json
           python dev/release.py index.html /tmp/board.json
+          python dev/iphone.py index.html /tmp/board.json
           python dev/graded.py /tmp/history.json
           python dev/impact.py /tmp/main.html /tmp/board.json
       - uses: actions/upload-artifact@v4
