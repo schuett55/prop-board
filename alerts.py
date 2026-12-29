@@ -1,6 +1,7 @@
 """Phone alerts. Each phone's code (from Turn on alerts in the app) is a GitHub secret, ALERT_PHONE_1 to 4, locked with the passcode.
 Usage: alerts.py keys FILE   make the app's alert key once
-       alerts.py test FILE   send a test alert to every phone"""
+       alerts.py test FILE   send a test alert to every phone
+       alerts.py good FILE N  send the good price kind to phone N"""
 import os,sys,json,base64
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives import serialization as S
@@ -37,3 +38,5 @@ if __name__=='__main__':
     n=len(phones())
     if not n:sys.exit('No phone codes saved yet. Add ALERT_PHONE_1 in Settings, Secrets and variables, Actions.')
     if send(path,'Pops & Props','Alerts are working on this phone. Tap to open Small early lines.','test','./?go=early&s=nfl')<n:sys.exit('At least one phone did not get it.')
+  elif what=='good':  # the good price alert again, to one phone, to see if that kind shows up
+    if not send(path,'Good price before kickoff (test)',"This is the kind you missed at 6:53 PM. That game has started, so there's nothing to bet.",'good','./?go=good&b=ud&s=nfl',only=[int(sys.argv[3])]):sys.exit('That phone did not get it.')

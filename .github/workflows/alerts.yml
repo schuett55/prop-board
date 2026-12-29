@@ -1,6 +1,13 @@
 name: Test phone alert
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: test (every phone) or good (one phone, the good price alert)
+        default: test
+      phone:
+        description: Phone number for good
+        default: "1"
 permissions:
   contents: write
 concurrency:
@@ -41,4 +48,6 @@ jobs:
           ALERT_PHONE_2: ${{ secrets.ALERT_PHONE_2 }}
           ALERT_PHONE_3: ${{ secrets.ALERT_PHONE_3 }}
           ALERT_PHONE_4: ${{ secrets.ALERT_PHONE_4 }}
-        run: python alerts.py test /tmp/a/alerts.json
+          WHAT: ${{ inputs.what }}
+          PHONE: ${{ inputs.phone }}
+        run: python alerts.py "$WHAT" /tmp/a/alerts.json "$PHONE"
