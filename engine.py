@@ -958,13 +958,15 @@ for sp in rows:
       c=(r['pid'],r['mk'])
       if c not in main or sc(r)>sc(main[c]):main[c]=r
   FITS[sp]=[[[r['p'],r['m'],r['l'],r['d']] for r in(x,y)]+[k] for x,y,k in fit(sp,main.values())]
-# --- Prop of the day (his yes, Dec 29, 2026): one pick per sport on days it plays, the likeliest one that still has a good price: 3+ books, worth .97+, under 1.95x, full game, either side.
-# Tested first (nbastar.py, nflstar.py): NBA 61.9% hit, needed 61.6 (147 days). Football 55.2, needed 56.2 (146 days). About even money, so it is a leg for a slip, not a moneymaker.
+# --- Prop of the day (his yes, Dec 29, 2026): one pick per sport on days it plays. His words: more of a lock type pick, regardless of price but price does help, one to sprinkle in, like Granderson over 2.5 tackles + assists at 1.55x.
+# So: an over the books give 60%+, worth .93+, 1.25x to 1.95x, 3+ books, full game, likeliest first. Not a regular in an NBA game with a 12+ spread. Tested first (nbalock.py, nflstar.py): NBA hit 60.3, needed 63.5 at sportsbooks, 67.9 and 65.4 on Underdog (28). Football at 65%+ 67.4 and 70.0. With the price ignored it does worse (.88 football), so the price floor stays.
 # It may change until 2 PM Central, or 75 minutes before the first game when that is sooner. Then it is locked, price and all, and only changes if he is ruled out before his game. Every one is graded. Underdog only, saved in log/star.json.
 STR=[] if PP else rd('log/star.json',[]);STAR={}
 def starpick(sp):
-  Z=[(r,s) for r in rows[sp] if r['d']==TODAY and r['n']>=3 and not any(r.get(k) for k in('q','z','td','tm','pd','sk')) and not(sp=='nfl' and (r['l']==.5 or r['mk']=='player_pass_interceptions')) for s in('o','u') if mu(r,s) and mu(r,s)*1.87<=1.951 and f(r,s)*mu(r,s)/BE>=.97 and not(s=='o' and (r.get('wx') or r.get('tp') or r.get('ru') or r.get('cu')))]
-  return max(Z,key=lambda z:(f(*z),mu(*z),z[0]['p'],z[0]['mk'],z[1]),default=None)
+  far={r['g'] for r in rows[sp] if r['mk']=='spreads' and abs(r['l'])>=12} if sp=='nba' else set()
+  blow=lambda r:r['g'] in far and bool(r.get('sn')) and st.mean(r['sn'])>=26  # minutes in his last 3
+  Z=[r for r in rows[sp] if r['d']==TODAY and r['n']>=3 and r['om'] and r['f']>=.6 and 1.25<=r['om']*1.87<=1.951 and r['f']*r['om']/BE>=.93 and not any(r.get(k) for k in('q','z','td','tm','pd','sk','wx','tp','ru','cu')) and not blow(r)]
+  z=max(Z,key=lambda r:(r['f'],r['om'],r['p'],r['mk']),default=None);return z and (z,'o')
 def stars(sp):
   for e in STR:
     if e['sport']==sp and not e['res']:
