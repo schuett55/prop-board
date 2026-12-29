@@ -171,5 +171,12 @@ if PART=='dev':
   os.makedirs(OUT+'/baseline',exist_ok=True);R=os.environ.get('GITHUB_REPOSITORY');ID=[x for x in json.loads(subprocess.run(['gh','run','list','-R',R,'-b','customize-dev','-L','10','--json','databaseId,conclusion'],check=True,capture_output=True,text=True).stdout) if x['conclusion']=='success'][0]['databaseId']
   subprocess.run(['gh','run','download',str(ID),'-R',R,'-n','locked','-D','/tmp/locked'],check=True);b='/tmp/locked/board.json';open(OUT+'/baseline/board_input_2026-12-29.json','wb').write(op(b) if True else b'')
   sys.path.insert(0,'dev');import baseline as BL;print('EX run',ID);BL.run('dev/index_production.html',b,'/tmp/base.json');X=json.load(open('/tmp/base.json'));put('baseline','baseline_checks',[(k,json.dumps(v,ensure_ascii=False)) for k,v in X['o'].items()],['check','expected'],small=True);json.dump(dict(fingerprint=X['fp'],board_time=X['at'],items=len(X['o'])),open(OUT+'/baseline/baseline_meta.json','w'))
+if PART.startswith('replay'):
+  sp=PART.split('-')[1];s=open(f'bt_{sp}.py').read();b="S[t].append((d,v))";assert s.count(b)==1
+  s=s.replace("import hist,offs\nhist.main();offs.pull()\n","import hist,offs\n").replace(b,b+";RPL.append((tag,z,'hit chance' if by=='h' else 'payout',t,d,str(b),j,round(f_(v),5),round(PAY[z]*x_(v),3),int(all(r['y'] for r in v)),' ; '.join(f\"{r['g']}|{r['p']}|{r['mk']}|{r['s']}|{r['f']:.4f}|{int(r['y'])}\" for r in v)))")
+  G={'__name__':'x','__file__':HERE+f'/bt_{sp}.py','RPL':[]};sys.argv=['x'];buf=io.StringIO()
+  with contextlib.redirect_stdout(buf):exec(compile(s,'bt','exec'),G)
+  os.makedirs(OUT+'/baseline',exist_ok=True);open(f'{OUT}/baseline/customize_replay_{sp}_printed.txt','w').write('\n'.join(x for x in buf.getvalue().split('\n') if x.startswith(('BT','B6')) and 'BT row' not in x))
+  put('baseline',f'customize_replay_{sp}_slips',G['RPL'],['sample','legs','mode','target','date','stand_in_book','attempt','prob_multiplied','payout_estimate_x','all_hit','legs_game_player_market_side_prob_hit'])
 for r,_,F in os.walk(OUT):
   for f in F:print('EX file',f,round(os.path.getsize(r+'/'+f)/1e6,2),'MB')
