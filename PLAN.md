@@ -234,7 +234,21 @@ The month is 75 games, so it cannot tell the three apart. On log loss half the c
 | QB yards + top back's rush yards | 1,185 | 25.1 | 27.1 | 26.8 |
 | NBA assists + top scorers' points | 1,058 | 25.0 | 23.3 | 23.0 |
 | NBA assists + top shooters' threes | 1,816 | 25.0 | 23.7 | 23.5 |
-Changes the chance and the advice words only, no picks. SUGGESTED, waiting on his yes. NOT BUILT.
+Changes the chance and the advice words only, no picks. His yes 2:38 PM.
+
+## Links turned around: result (Dec 29, 2026). Finished before Customize was started
+- Same coefficients. Same side: as tested. Opposite sides: the sign flips.
+- **Bounds.** A pair can never hit more often than its less likely leg, or less often than a + b - 1. The limit is now in the formula. It is never needed when both legs are 20 to 80%; with the .22 link it can be at the edges, such as 15% with 90%.
+| Check | Result |
+|---|---|
+| 21,609 made up pairs, all four corners (over/over, over/under, under/over, under/under) | all inside the bounds, corners add to 1 and to each leg's own chance |
+| 256 real board pairs a board, two boards, books' and corrected chances | right sign, right size, third leg untouched |
+| 768 Flex sums a board | never past 1 |
+| 400,000 drawn pairs against the formula | .2106 and .2101, .2356 and .2359, .2585 and .2583 |
+| Auto picks against step 2 and against production, two boards | 0 of 661 and 0 of 1,146 moved |
+| Words against step 2 | 1 changed: a 5 leg PrizePicks Flex says 14.4x, was 14.3x |
+| Steps 1 and 2 again | pass |
+That one is on purpose: Flex with two misses now uses the links like the rest, it multiplied plainly before.
 
 ## Rollback
 Each step goes to main as one commit of its own. To undo: revert that commit, start page.yml (page only, no requests) or refresh.yml (engine), then run the baseline check: 0 differences from the step before. `cv` on old rows stays. My slips on the phone are kept, just not shown. Whole thing: app files back to `2c85636`.
@@ -246,6 +260,7 @@ These are in the copy only. Production has none of them.
 3. **Step 1.** "Normal price" on a slip sharing a game now adds "if it pays in full", as "Good price" already did. Your picks says "up to" on those.
 4. **Step 1.** Record: new slips of that kind carry a mark (`un`). They count in hits and money, "Expected" leaves them out and says how many it covers. Slips graded before have no mark and do not change.
 5. **Step 2 (his yes, 2:29 PM).** Each NFL line, slip leg and log row also saves the corrected chance and its version. Nothing on the screen changes while `shown` is off.
+6. **Links (his yes, 2:38 PM).** They flip when one leg is over and the other under, stay inside the bounds, and count for two misses on Flex. The kicker note shows on those too.
 Later differences get a line here with the date and his yes.
 
 ## Later, only when he asks
