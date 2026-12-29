@@ -65,7 +65,7 @@ for gid,g in U.items():
   for p,mk,seg in g['r']:
     if mk not in LOWS or (nk(p),mk) not in BK:continue
     bk=BK[nk(p),mk];e='@' in mk;ch=sorted({s[0] for s in seg}|{s[0] for v in bk.values() for s in v}|{3.0},reverse=True)
-    def state(h):
+    def state(h,seg=seg,bk=bk):
       u=at(seg,h)
       if not u or u[4] is None and u[2] is None:return None
       n=[z[1] for v in bk.values() for z in [at(v,h)] if z];return (u[1],n)
@@ -102,7 +102,8 @@ for t in sorted({x['t'] for x in E}):
 R=[low(x,tb,x['l']) for t,q,tb in BZ for x in q];RT=[('early' if x['e'] else 'full',low(x,tb,x['l'])) for t,q,tb in BZ for x in q]
 print(f"LKN REPLAY games {len({x['gid'] for x in E})}, days {len(cap)}, buzzes {len(BZ)}, lines in them {len(R)}: what the page list would show on the next board",dict(collections.Counter(R)))
 print('LKN   early lines',dict(collections.Counter(b for a,b in RT if a=='early')),'full game',dict(collections.Counter(b for a,b in RT if a=='full')))
-print('LKN   buzzes where none of the lines would be listed',sum(all(low(x,tb,x['l'])!='listed' for x in q) for t,q,tb in BZ),'some',sum(0<sum(low(x,tb,x['l'])=='listed' for x in q)<len(q) for t,q,tb in BZ),'because of the 3 hour rule only',sum(all(low(x,tb,x['l'])=='more than 3 hours out' for x in q) for t,q,tb in BZ));print('LKN   lines with a board already up at the buzz (no wait)',dict(collections.Counter(low(x,t,x['l']) for t,q,tb in BZ for x in q)))
+print('LKN   buzzes where none of the lines would be listed',sum(all(low(x,tb,x['l'])!='listed' for x in q) for t,q,tb in BZ),'some',sum(0<sum(low(x,tb,x['l'])=='listed' for x in q)<len(q) for t,q,tb in BZ),'because of the 3 hour rule only',sum(all(low(x,tb,x['l'])=='more than 3 hours out' for x in q) for t,q,tb in BZ));print('LKN   CHECK every alerted line shows its own number at the buzz',all((x['st']((x['t0']-t)/3600) or [None])[0]==x['l'] for t,q,tb in BZ for x in q));w=[(tb-t)/60 for t,q,tb in BZ];print('LKN   minutes to the next board: 3 or less on',sum(z<=3.1 for z in w),'of',len(w),'longest',round(max(w)))
+print('LKN   lines with a board already up at the buzz (no wait)',dict(collections.Counter(low(x,t,x['l']) for t,q,tb in BZ for x in q)))
 # book price sums between the two limits, on the board now
 ip=lambda a:100/(a+100) if a>0 else -a/(100-a);v=collections.Counter()
 for g in api('/sports/football_nfl/odds',ok404=True,markets=','.join(NAME),bookmakers=BOOKS,period='all') or []:
