@@ -63,8 +63,8 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 - Alerts: injuries cover both apps. A player only in a PrizePicks slip buzzes only the owner's phone, phone 1 (set in news.yml, PP_PHONES; the repo variable cannot be set from here). Line buzzes are Underdog only.
 
 ## Slip rules now
-**Best 2, 3, 4, 5** (keep all sizes)
-- 2 legs (live Dec 28, 2026, his yes): szs() in both files. Football only, two or more games left that day, always from two different games, never loosened. Sizes 2 and 302 in slips.json, own Record rows.
+**Best 3, 4, 5** (keep all sizes)
+- 2 legs: OFF since Dec 29, 2026 (his yes), won 24 to 26%, needed 29. szs() in both files. Old 2 and 302 slips stay in Record. He only wants a 2 as Locks: higher chance, decent x, for the occasional bigger bet.
 - 3+ books, players from two teams, one pick per player, one per game when there are enough games (loosen only when short), one team bet per game, two of a bet type at most. No questionable players, no TDs, no overs in weather that hurts them (weather(), badwx(), `wx`; tiny lines excepted).
 - Never a passer with his own team's catcher, either side (tied()). QB pass + rush yards counts as a passer.
 - Matchup nudge .037 x ease. Football: no credit for a soft matchup (nosoft()), tough still counts. NBA: both ways, plus a small recent form nudge (NBA only).
@@ -192,7 +192,6 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 
 ## Record: what to judge, and when
 - Game story 3 legs at 50+ slips: expect about 17% all hit. What it needs is 1 / the payout (about 24% at 4.12x), so the payout decides first. Drop it if it is under 14% at 100+. Drop 4 or 5 legs if Underdog's payout is under the pass number.
-- 2 legs at 50+ slips: needs about 29% all hit (Overs only 30%). Drop the size if it is under 26% at 100+.
 - Best 5 easiest and toughest matchups, Fits the game script, Price + Hot (compare with Best at 500+), Best price, Hot but pricey, Flex or Standard (50+ slips a size), Did we beat the line (100+ picks; beat(), log/clv.json; "Every line" is the yardstick; under legs of slips and Game + Players are not in it), Shuffles (150+ legs a row), Small early lines as a whole.
 - Drop the rule if, at 150+: Yards overs, line under 20 hits 52%+; Skipped, hardly runs it, rush yards over hits 50%+; Rushing under, tough defense is under 54%; Receiving yards under, cold, or Cold but over in his last 3, under 54%; Skipped for his share overs hit 50%+; Overs past 1.95x beat the books' number; 1Q catches, left out of slips, hit more than about 46%.
 - Judge at 150+: Underdog looks low; Looks low, last 3 hours; Early line far under a sportsbook; 1Q over .5 catches 1.7x+; 1H receiving yards under, tough; TD 2 to 2.6x (needs about 44%). Sack lines before any sack goes in the Hail Mary.

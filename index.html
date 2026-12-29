@@ -190,8 +190,8 @@ function fits(L,x,size,more=0){if(L.some(y=>tied(x,y)))return false;const cap=Ma
  return!L.some(y=>y.d.p==x.d.p||(x.d.tm&&y.d.tm&&y.d.g==x.d.g))&&L.filter(y=>y.d.g==x.d.g).length<cap&&L.filter(y=>y.d.m==x.d.m).length<2}
 // one pick per game when there are enough games, because Underdog cuts slips with two from one game. Loosen only when that leaves the slip short.
 function best(size,L0=[]){let L;for(const P of pools()){for(let more=0;more<=(size==2?0:size);more++){L=[...L0];for(const x of P){if(L.length>=size)break;if(fits(L,x,size,more))L.push(x)}if(L.length>=size)break}if(L.length>=size)break}return L}
-// 2 legs (Dec 28, 2026): football only, and only from two different games. Same-game 2s just broke even before Underdog's cut (twodeep.py), and NBA 2s lost. Same in engine.py
-const two=()=>S.sp=='nfl'&&!gm()&&AP!='pp'&&ngames()>1&&best(2).length==2,szs=()=>two()?[2,3,4,5]:[3,4,5];
+// 2 legs came off Dec 29, 2026 (his ask): it won 24 to 26% and needed 29%. Old ones stay in Record. Same in engine.py
+const szs=()=>[3,4,5];
 function options(L,size,skip){for(const Q of pools())for(let more=0;more<=size;more++){const P=Q.filter(x=>x.d.p!=skip&&fits(L,x,size,more));if(P.length)return P}return[]}
 // Shuffle: up to 6 more slips after the best one, mixing the top 24 players. Same as shuf() in engine.py, which grades them. SHX says which one is showing, and only holds while the sport, games, size and boxes stay the same.
 const SHN=6,SHP=.03,SHF=.88,SHC=24,shk=()=>[ok(),S.sz,S.ov?1:0,S.oo?1:0].join('~');let SHX={c:'',n:0};const shn=()=>SHX.c==shk()?SHX.n:0;
@@ -230,7 +230,7 @@ function picktxt(x){const d=x.d,o=x.s=='o',T=[];if(d.tm)return"This is a game be
  T.push(S.sp=='nfl'?"None of our other study rules cover this one, so it's a price pick.":"We haven't finished our NBA study yet, so it's a price pick.");return T.join(' ')}
 function whyc(x){if(!x)return;const d=x.d,w=why(x),W=w?WHY[w](d):["Here for the price",picktxt(x),[["Sportsbooks' chance",pc(f(d,x.s))],['Sportsbooks behind it',d.n],['Needed to break even',mu(d,x.s)?pc(BE/mu(d,x.s)):'?']],d.tm?"The game bet's price is our estimate, so go by Underdog.":''];
  $('whd').innerHTML=`<div class="top" style="grid-template-columns:1fr auto"><div tabindex="-1" autofocus style="outline:0"><b>${W[0]}</b></div><button class="x" data-x="1" aria-label="Close">✕</button></div><p style="color:var(--ink);font-size:17px;font-weight:600;margin-top:10px">${esc(d.p)}, ${nm(x)}</p><p style="color:var(--ink);font-size:17px">${W[1]}</p><table>${W[2].map(q=>`<tr><td>${q[0]}</td><td>${q[1]}</td></tr>`).join('')}</table>${W[3]?`<p>${W[3]}</p>`:''}${w?'<p>A good sign, not a sure thing. Record keeps score on it.</p>':''}`;modal($('whd'))}
-function slip(){if(S.sz==2&&!two())S.sz=3;const L=cur(),k=L.length,bo=boost(),st=worth(L,0,bo),fl=worth(L,1,bo),fx=!!(S.fx&&fl),e=fx?fl:st,p=odds(L).p,hit=e&&(e.hit||anytied(L)),sg=shares(L.map(x=>x.d.g)),most=hit||sg;
+function slip(){if(!szs().includes(S.sz))S.sz=3;const L=cur(),k=L.length,bo=boost(),st=worth(L,0,bo),fl=worth(L,1,bo),fx=!!(S.fx&&fl),e=fx?fl:st,p=odds(L).p,hit=e&&(e.hit||anytied(L)),sg=shares(L.map(x=>x.d.g)),most=hit||sg;
  $('sz').innerHTML=szs().map(z=>`<button data-z="${z}" aria-pressed="${!S.own[ok()]&&S.sz==z}">${z} legs</button>`).join('');
  $('st').textContent=S.own[ok()]?'Your slip':shn()&&shuf(S.sz)[shn()]?'Shuffle '+shn():(gm()?'Game ':'Best ')+S.sz;$('od').textContent=k?'1 in '+Math.round(1/p):'None yet';$('pa').textContent=e?(hit?'≤ ':sg?'up to ':'')+e.full.toFixed(2).replace(/\.?0+$/,'')+'x':'--';
  $('pn').textContent=e?most?`less if ${AN} cuts it`:'payout, no boost':'2 to 5 legs needed';$('ws').textContent='';

@@ -708,7 +708,7 @@ def lows1(P,sp,s=lambda r:'o'):  # the pool without them, and the pool with them
 def windy(r,G):return bool(r.get('wx'))
 def tied(a,b):  # a passer with his own team's catcher: Underdog cut this by 30% in the owner's Dec 25, 2026 test
   P,C=re.compile(r'pass (y|a|t|\+)|completion',re.I),re.compile('recepti|receiving|targets|anytime|first td',re.I);return a['t']==b['t'] and a['g']==b['g'] and bool(P.search(a['m']) and C.search(b['m']) or P.search(b['m']) and C.search(a['m']))
-szs=lambda sp,ng:(2,3,4,5) if sp=='nfl' and ng>1 and not PP else (3,4,5)  # 2 legs since Dec 28, 2026: football with two or more games. Same as szs() in index.html
+szs=lambda sp,ng:(3,4,5)  # 2 legs came off Dec 29, 2026, old ones stay graded in Record. Same as szs() in index.html
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None)
   pool=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and r['n']>=3 and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if mu(r,s) and (not windy(r,G) and not r.get('tp') if s=='o' else r.get('ru') or r.get('cu')==1)),key=lambda r:-sc(r,sp,r['s']));ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
