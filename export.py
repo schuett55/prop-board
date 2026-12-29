@@ -16,6 +16,8 @@ def put(folder,name,rows,cols=None,small=False):
   else:
     for c in d.columns:
       if d[c].dtype==object and len({type(v) for v in d[c] if v is not None and v==v})>1:d[c]=d[c].map(lambda v:None if v is None or v!=v else str(v))
+    for c in d.columns:
+      if d[c].dtype==object and any(isinstance(v,(list,tuple,dict)) for v in d[c].head(5000)):d[c]=d[c].map(lambda v:json.dumps(v,default=str))
     d.to_parquet(f'{OUT}/{folder}/{name}.parquet',index=False,compression='zstd')
   print('EX',folder,name,len(d),'rows',list(d.columns),flush=True);return d
 ip=lambda a:100/(a+100) if a>0 else -a/(-a+100)
