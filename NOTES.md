@@ -2397,3 +2397,14 @@ HALFTIME (NFL, 70 games, exact numbers, 2+ books, worth 1.04+): 56.3 said, 51.2 
 MISSING: more than a month of prices, injury and lineup times further back, when a line was pulled (kept only since Dec 7), live NBA.
 NEXT, if he says yes: same definitions, untouched, on games from Dec 30. Bar set now: 300+ picks each for Underdog alone and the books alone, same direction, range clear of zero.
 Moved from CLAUDE.md: all five extra books: NFL numbers with 3+ books 108 to 153, NBA 480 to 534, 5+ 234 to 471, chances move .17. Heritage 89% the same as DraftKings in football.
+
+## Forward test of who moved, frozen Dec 29, 2026, 1 PM (his yes). Research only
+Branch movestudy (METHOD.md, movestudy.py, movepull.py, movetest.py 19 of 19, FROZEN 227ddfd74bd7), locked log in movelog. Games from Dec 30. Collected Tuesday and Friday 10:40 AM (the feed keeps only 2,000 lineup changes, about 6 days), summary Tuesday. One request a game, about 70 a week: the older archives round the times and miss multiplier changes, so they cannot be used.
+OLD SAMPLE UNDER THE FROZEN RULES (one pick a prop, 2 minute rule): NBA books only 409, said 50.6, hit 62.1, needed 49.3 listed, 52.0 slip estimate; overs 61.8 (157), unders 62.3 (252). Underdog only 434, 48.7, 41.0, 47.6, 50.8. Neither 3,042, 48.4, 47.9. NFL books only 51, 51.8, 43.1, needed 50.5. Underdog's line was still up later for 313 of 316 books only picks (upcheck.py), but a player hidden for a few minutes does not show in the feed. Expect less on new games. Near misses are luck. Mitch Carl: self-reported 57.9% on single bets at 25+ sportsbooks.
+
+## Probability Builder, his idea, Dec 29, 2026, 12:59 PM. FEASIBILITY ONLY, nothing built
+Pick 3, 4 or 5 legs and a target chance, standard or alternate numbers, overs, unders or both, shuffle around the target. Separate from every other box.
+TONIGHT'S NBA BOARD, standard numbers, 3+ books, 1,014 lines, 139 players, 9 games, one pick a game: 1,494 of 1,764 sides are 45 to 60%, 49 are 60%+, 17 are 65%+. 3 legs reach about 48%, 4 about 36, 5 about 25. Average pay and back per $1: 3 legs 20% 4.44x .89, 30% 2.93x .88, 40% 2.17x .87; 4 legs 20% 4.05x .81, 30% 2.71x .81; 5 legs 20% 3.43x .68. A search took about a tenth of a second.
+ALTERNATES: Underdog's are NOT in the feed (0 in the one game checked, Bucks at Thunder points). PrizePicks sends goblins and demons (26 and 25 player numbers there), never what they pay. Sportsbooks: 27 of 210 two-sided numbers with 3+ books, 201 of 475 one-way ones ("10+ points").
+CORRELATION: we have rules (different games, no passer with his catcher), not a joint chance. Different games multiply fine; one game would need new work.
+Untested: chances of 70 to 85% on alternates.

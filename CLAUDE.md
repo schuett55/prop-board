@@ -135,11 +135,10 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 - Unders worth .98 to 1.0 back 1.05 (7,284, all three seasons), overs at the same prices .86 to .94.
 - Boosts are the best math found: 20% on 3 legs takes back per $1 from about .97 to 1.13. A helper was turned down.
 - When to bet: 1 hour before kickoff was best (1.14, 284, one month); a good price seen early should still be taken.
-- NEAR MISSES ARE LUCK.
-- PLAYER LIMIT (three.py, nflstar.py, nine slips a night): 2 a player costs about 7% of paper return in football, 13 to 15 NBA, cuts the swing 29 to 43%; 3 or 4 costs about half as much. PICKED LEGS about 1 point rosy, NFL overs 1 to 5, NFL unders not. WHO MOVED (clock2.py): picks worth 1.0+ after a real move in the last hour by UNDERDOG alone NBA 48.8, 43.7 (663), NFL 50.0, 41.9 (93); by the BOOKS alone NBA 50.5, 56.9 (680), NFL nothing. One month: a lead, retest from Dec 30. NBA prices: 15 minutes later 2% lost their value, 10 to 19% in the last hour. NOT LIVE.
+- PLAYER LIMIT (three.py, nflstar.py, nine slips a night): 2 a player costs about 7% of paper return in football, 13 to 15 NBA, cuts the swing 29 to 43%; 3 or 4 costs about half as much. PICKED LEGS about 1 point rosy, NFL overs 1 to 5, NFL unders not. WHO MOVED (clock2.py): picks worth 1.0+ after a real move in the last hour by UNDERDOG alone NBA 48.8, 43.7 (663), NFL 50.0, 41.9 (93); by the BOOKS alone NBA 50.5, 56.9 (680), NFL nothing. A lead: FROZEN forward test from Dec 30, METHOD.md on branch `movestudy`, never adjust it. NBA prices: 15 minutes later 2% lost their value, 10 to 19% in the last hour. NOT LIVE.
 
 - EVERY KIND OF PICK, FACTORS (factors.py, factorsnba.py, Dec 28, 2026, 3 seasons): main slip legs worth .95+: unders beat the books by 2.0 points, 1.01 (27,873), overs miss by 2.5, .92 (28,061); number of books changes nothing. Unders with a tough defense 1.03, overs into one .88, overs hit in 7+ of 10 .89. Hail Mary overs .88, reasons no help; best pass yards .98 (268). TDs .91, soft defense .86. Buzzer Beater overs 46.6 said, 45.4 hit: starters with a 12+ spread miss by 5.2, minutes up by 2.5.
-- MORE BOOKS (bookadd.py, bookboard.py): PropLine sends about 30 graded books. ADD Fliff (.5 points off ours, on 5 kinds more games) and Kalshi (graded best in football, few lines; keep it out of TDs). HOLD Heritage, Bet99 (2.5 to 3 points off, often far off; Sportzino, Elabet, SevenBet are the same book), Polymarket US (leans 3.4 points in the NBA).  Accuracy no better in the NBA. NOT LIVE.
+- MORE BOOKS (bookadd.py, bookboard.py): PropLine sends about 30 graded books. ADD Fliff (.5 points off ours, on 5 kinds more games) and Kalshi (graded best in football, few lines; keep it out of TDs). HOLD Heritage, Bet99 (2.5 to 3 points off, often far off; Sportzino, Elabet, SevenBet are the same book), Polymarket US (leans 3.4 points in the NBA). Accuracy no better in the NBA. NOT LIVE.
 
 **Same-game slips**
 - GAME STORY (live): favorite of 3 to 7, back's carries + his kicker's points + the other QB's throws, all overs. 19.0% on stand-in lines (1,759 games, 2006-26, luck 13.8), call it 17 on real lines. Favorites under 3 or 10+: no. Last 30 days 9 of 46. Easier numbers and extra legs made it worse.
@@ -163,8 +162,7 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 - The quiet recipe: log/quiet.json, graded, never shown. python quietlog.py in a workflow. Judge at 100+ slips a size.
 
 **Saved data, do not delete**
-- Branches `past`, `nbapast`, `halfpast`, `clockpast`, `lastyear` (524 games of 2024 to 2026 he paid $19 for; never pass those lines on or show them in bulk), `apps` (python shop.py pull adds games, one request each, stops at 1,800 left).
-- Mitch Carl: self-reported 57.9% on single bets at 25+ sportsbooks.
+- Branches `past`, `nbapast`, `halfpast`, `clockpast`, `movelog`, `lastyear` (524 games of 2024 to 2026 he paid $19 for; never pass those lines on or show them in bulk), `apps` (python shop.py pull adds games, one request each, stops at 1,800 left).
 
 **NBA, full season to Dec 27, 2026 (478 games, nbastudy.py; Underdog's own prices for the last 30 days, 196 games, 21,057 bets).**
 - CHANCES ARE HONEST (cal.py): 60 to 65% overs hit 60.2 NBA, 61.3 NFL. All overs 49.7 said, 49.1 hit (28,569). On Underdog overs are worth .92 (hit 47.5, needed 51.9), unders .97 (52.1, 53.8).
