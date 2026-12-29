@@ -264,6 +264,7 @@ That one is on purpose: Flex with two misses now uses the links like the rest, i
 | Chance, payout, average back against the app's own numbers | same on every stop |
 | One game, too few games, no lines, Both, PrizePicks (no Payout) | each says why, Both stays on Auto |
 | My slips | checkout total kept apart from the estimate, survives a refresh, undo and delete, skip played players works |
+| Live NBA board, 3:35 PM: all of the above, steps 1 and 2 and the links | pass, 0 of 2,025 items had a changed pick, 0% worse in 11 million combinations, 840 random taps |
 | Speed, nine games, browser slowed 4 times | about 10 ms a slide, up to .8 s the first time a mode is opened |
 | 390 and 360 wide, light and dark | 0 errors, no sideways scroll |
 | Limited history note | from 30% up |
