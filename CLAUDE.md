@@ -178,11 +178,10 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 - Underdog out of step: overs under every book 54.3, needed 56.4 (1,250): no NBA low line alert. Lead only: Underdog 5%+ over every book in the last hour, the under 62.4, needed 56.2 (348).
 - OFFERED, not built, needs his yes: keep NBA overs out of every prebuilt slip for starters with a spread of 12+ and for rebounds against the 8 toughest; drop more playing time as a Buzzer Beater reason; drop the form nudge. Taking those overs out did not improve rebuilt slips (161 slips, too few to tell).
 
-**Live and halftime** (live lines are untested and not graded, so never call them good bets or an edge)
+**Live and halftime** (never call live lines good bets or an edge)
 - Down 7 to 13 threw more than usual after the half 66% of the time, down 14+ 72; ahead 7 to 13 ran more 64, ahead 14+ 70. Down but run heavy before the half only 57. So say "about 2 times in 3" and that it can flip.
 - 4th quarter: trailing teams throw 26 to 44% more, leading teams run 22 to 40% more. Run heavy first halves are followed by 8 to 20% fewer throws. First half points do not carry over: about 23 come after halftime either way.
 - A live bargain is usually one side running behind, so a price counts only if it also beat fair in the pull before.
-- Dec 26, 2026, one night: prices were honest (Commanders at Vikings overs 47 of 90, said 45.1), the halftime lean ran backwards, 1 of 39 shuffles won. Proves nothing either way.
 - HALFTIME GRADED (half5.py, `halfpast` branch, 71 games, five rules named before looking): every under .91, every over .87, WR unders dead, QB yards over dead, back under when down 7+ even (29), back under with 14+ margin and 8+ carries 73.7% but only 19. Do not scan the same games for more.
 
 **Other sports** (show nothing until 500+ graded lines say it is worth it)
