@@ -16,3 +16,4 @@ date,sport,legs,games,same_game,kind,full_x,shown_x
 2026-12-28,nfl/nba,3,2,yes,back + own QB + NBA player,6.5,5.32
 2026-12-28,nfl,3,1,yes,game story (full price estimated),6.15,4.12
 2026-12-28,nba,2,2,no,two players,3.5,3.5
+2026-12-29,nba,3,2,yes,passer assists + his scorer points + other game,6.825,5.6

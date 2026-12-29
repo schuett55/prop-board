@@ -2324,3 +2324,6 @@ LKA 2b cleaned names shared by two active skill players the same week: 0 | of th
 
 
 **Pairs, Dec 29, 2026 (his ask).** One tap anywhere on a pair opens one card with one graph, card2() and draw2() (his yes, 10:13 AM): each game both played, two bars, each against its own number, a check when both went over. Offered to drop the bubble, or make it a price check; no answer yet.
+
+
+**NBA passer + his scorer, first payout seen, Dec 29, 2026, 10:16 AM (his phone, not placed).** Mitchell over 7.5 assists (1x) + Giannis over 26.5 points (1.05x), one game, + Durant over 23.5 points + assists (1x), another game: 5.6x of 6.83x, an 18% cut. The pair hits together about 7% more than chance on stand-in lines (FIT .067). All three about 14.1%, needs 7.1x, back .79. Even without a cut .96.
