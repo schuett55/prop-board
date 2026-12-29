@@ -23,3 +23,10 @@ for sp in('nfl','nba'):
   a,b=[{(s['size'],s.get('k'),s.get('ov')):[(l['p'],l['mk'],l['l'],l['s']) for l in s['legs']] for s in B[k][1] if s['sport']==sp} for k in('old','new')];print(f'TRIAL {sp} slips the same {sum(a.get(k)==v for k,v in b.items())} of {len(b)}, legs changed {sum(len(set(v)-set(a.get(k) or [])) for k,v in b.items())}, sizes missing {sorted(k for k in a if k not in b)[:9]}')
   for ov in(0,1,None):
     q=[k for k in b if k[2]==ov];print(f'TRIAL {sp} box {ov}: slips {len(q)}, same as before {sum(a.get(k)==b[k] for k in q)}, before {sum(k[2]==ov for k in a)}')
+
+for sp in('nfl','nba'):
+  q=B['new'][0]['sports'][sp].get('star');o_,n_=[json.dumps({k:v for k,v in B[k0][0]['sports'][sp].items() if k!='star'},sort_keys=True) for k0 in('old','new')]
+  c=q and q['cur'];print('STAR',sp,'there',bool(q),'games today',q and q['on'],'pick',bool(c),'| the rest of the board the same',o_==n_,'| has a number',bool(c and c['num']),'5+ books',bool(c and c['n']>=5),'locked',c and c['lock'],'hits listed',c and len(c['lg']),'on the board',bool(c and any(r['p']==c['p'] and r['m']==c['m'] and r['l']==c['l'] for r in B['new'][0]['sports'][sp]['rows'])))
+r=subprocess.run([sys.executable,HERE+'/engine.py',W]+sorted(glob.glob(W+'/odds-*.json')),capture_output=True,text=True);print('STAR second run',r.returncode,'saved',len(json.load(open(W+'/log/star.json'))),'same pick',json.loads(open(W+'/data.js').read()[len('window.BOARD='):-1].replace('<\\/','</'))['sports']['nba']['star']['cur']['p']==(B['new'][0]['sports']['nba']['star']['cur'] or {}).get('p'))
+r=subprocess.run([sys.executable,HERE+'/engine.py',W+'/pp2']+sorted(glob.glob(W+'/odds-*.json')),capture_output=True,text=True,env={**os.environ,'APP':'pp','CACHE':W+'/cache'}) if not (os.makedirs(W+'/pp2/log',exist_ok=True) or shutil.copy(W+'/notes.json',W+'/pp2')) is None else None
+print('STAR PrizePicks build',r.returncode if r else '-','has a star',"\"star\"" in open(W+'/pp2/data.js').read() if r else '-','file',os.path.exists(W+'/pp2/log/star.json'))
