@@ -345,5 +345,15 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 ## Ideas not built
 Good price only button, Betr and PrizePicks payouts, own projections (last, only if tested), injuries on the other defense, pass rush against the line. Test before any of it touches picks.
 
+## Work list (his ask, Dec 28, 2026, 6:16 PM: break it up, stay on one thing). Work ONE number at a time, finish or park it before the next, and say which one you are on
+1. Alert before kickoff: DONE, live. Judge in Record.
+2. Main slips, 3 to 5 legs (picky list): tested, sits in `picky-test`. Needs his review, then yes or no.
+3. Bigger bet 2 legs: tested, in the same test copy. Needs his review apart from number 2.
+4. Small early lines: he asked how they are picked (6:18 PM). Only the usually has a catch kind has held, the rest hit 48.0, needed 49.9. Review: keep, tighten or cut.
+5. Game story: live. The twelve reasons are in the test copy. Needs payouts from Ravens at Bengals (Dec 31) and Sunday Jan 3.
+6. Picks tab order: sample sent Dec 28, 2:35 PM, never answered.
+7. Leads to finish testing: rushing under reasons, big play receivers and part time backs unders, tackles.
+Waiting on games: the quiet test, Record. Parked: NBA clean up, PrizePicks easier numbers, Underdog's head to head picks (not in the feed).
+
 ## Open
 - Dec 27, 2026, none of the slips hit: the owner's A 1 of 3, B 2 of 3 (J. Herbert 213 of 221.5), Kittle slip 2 of 4, halftime 2 of 4 (Godwin, called weakest, hit); the son's 2 of 5 and 1 of 6. K. Herbert played 49% of the snaps and got no carries. That day football overs hit 43.9, said 49.9 (626, 3+ books); worth .95+ 51.2, needed 53.5 (127); unders worth .95+ 65.8, 53.7 (79). NBA overs worth .95+ 60.5, needed 54.9 (129).
