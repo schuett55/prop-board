@@ -68,3 +68,13 @@ for n,q in(('all but shuffles',B),('with shuffles',A)):
     for u in {(l.get('pid')) for l in s['legs'] if l.get('r')=='lost'}:c[s['date'],u]+=1
   print('LK REPEATS',n,{d:f"{v} lost slips, the most missed player was on {max(x for (e,_),x in c.items() if e==d)}, top 3 {sorted((x for (e,_),x in c.items() if e==d),reverse=True)[:3]}" for d,v in t.items()})
   gm=[max(collections.Counter(WK.get((l['t'],s['date']),(l['t'],))[0] for l in s['legs']).values()) for s in q];print('LK   slips with 2+ legs from one game',sum(x>1 for x in gm),'of',len(gm))
+# the few that may not have come back: how sure is it (no names)
+hurt=p[p.desc.fillna('').str.contains('was injured')]
+nm_={r.gsis_id:r.display_name for r in pl.itertuples()}
+for k in sorted(ex,key=lambda k:(k[0],k[2])):
+  l=next(l for s in A for l in s['legs'] if s['date']==k[0] and l.get('pid')==k[1] and l['mk']==k[2] and l['s']==k[4]);v=look(l,k[0]);h1=H1.get((v['gid'],l['t']));n=nm_.get(k[1],l['p']);w=n.split()
+  t1=sum((p[(p.game_id==v['gid'])&(p.qtr<=2)][c+'_player_id']==k[1]).sum() for c in('receiver','rusher','passer'))
+  hu=hurt[(hurt.game_id==v['gid'])&hurt.desc.str.contains(re.escape(w[0][0]+'.'+' '.join(w[1:]).replace(' Jr.','').replace(' Sr.',''))+r'[^.]{0,4} was injured')]
+  sl=[s for s in one if any(l2.get('pid')==k[1] and l2.get('r')=='lost' for l2 in s['legs']) and s['date']==k[0]]
+  print('LK CHECK',k[0],'snaps',v['snaps'],'share',v['pct'],'usual',round(v['us'] or 0,2),'team 1st half plays',h1,'touches or targets 1H',t1,'listed hurt in quarters',sorted(set(hu.qtr)),'| slips lost by just him',[GR(s['size']) for s in sl])
+F=[s for s in A if s['date']<'2026-12-28'];line('FULL DAYS ONLY',F);line('FULL DAYS ONLY, no shuffles',[s for s in F if GR(s['size'])!='Shuffle'])
