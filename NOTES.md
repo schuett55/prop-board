@@ -650,3 +650,107 @@ LK size 3
   LK PAIR tough defense, 16 hardest                    all 3: won 15.0 said 21.2 pays 5.16x back 0.94 [0.29 1.68] days 14 |  2024 few (3) | 2025 shows 4% of days, big 7%, won 10 back 0.61 (10) | 2026 shows 4% of days, big 5%, won 29 back 1.81 (7) | UD shows 56% of days, big 100%, won 40 back 1.70 (5)
   LK PAIR soft defense, 16 easiest                     all 3: won 30.8 said 22.4 pays 4.54x back 1.48 [0.81 2.23] days 16 |  2024 shows 8% of days, big 11%, won 12 back 0.52 (8) | 2025 shows 4% of days, big 6%, won 44 back 2.23 (9) | 2026 shows 6% of days, big 7%, won 33 back 1.59 (9) | UD shows 56% of days, big 75%, won 0 back 0.00 (5)
 ```
+
+- LOCKS, SUNDAY CHECK (sundaycheck.py run 52435196673, dayslocks.py run 52434832570, Dec 28, 2026, 9 PM). He asked what Sunday would have done.
+
+```
+
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+##[endgroup]
+2Z ##[group]Run python $RUN
+[36;1mpython $RUN[0m
+shell: /usr/bin/bash -e {0}
+env:
+  pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+  PROPLINE_KEY: ***
+  BOARD_PASS: ***
+  RUN: sundaycheck.py
+##[endgroup]
+Games known 273. Games pulled now 0, empty 0. Saved 74. Bets 22310, number changes 103975. Requests left 4538, floor 1500.
+Minutes 0.0
+Sportsbook history: pulled 0, empty 0, saved 74 games, 50640 lines, 1250410 changes. Requests left 4538
+LK month ok
+LK 2026-11-26 games 2 unders 139 at 56%+ 12 fit 0 hit 0, rushing 0
+LK 2026-11-27 games 1 unders 91 at 56%+ 3 fit 1 hit 1, rushing 1
+LK 2026-11-29 games 10 unders 677 at 56%+ 34 fit 7 hit 6, rushing 4
+LK 2026-11-30 games 1 unders 75 at 56%+ 7 fit 2 hit 2, rushing 0
+LK 2026-12-03 games 1 unders 84 at 56%+ 8 fit 1 hit 0, rushing 1
+LK 2026-12-06 games 12 unders 837 at 56%+ 59 fit 13 hit 9, rushing 4
+LK 2026-12-07 games 1 unders 78 at 56%+ 7 fit 2 hit 2, rushing 0
+LK 2026-12-10 games 1 unders 70 at 56%+ 6 fit 1 hit 0, rushing 0
+LK 2026-12-13 games 13 unders 871 at 56%+ 53 fit 6 hit 5, rushing 2
+LK 2026-12-14 games 1 unders 97 at 56%+ 12 fit 6 hit 5, rushing 3
+LK 2026-12-17 games 1 unders 67 at 56%+ 5 fit 1 hit 1, rushing 1
+LK 2026-12-19 games 2 unders 160 at 56%+ 11 fit 4 hit 4, rushing 0
+LK 2026-12-20 games 12 unders 894 at 56%+ 71 fit 19 hit 13, rushing 3
+LK 2026-12-21 games 1 unders 90 at 56%+ 8 fit 2 hit 2, rushing 0
+LK 2026-12-24 games 1 unders 84 at 56%+ 7 fit 1 hit 0, rushing 0
+LK 2026-12-25 games 3 unders 236 at 56%+ 18 fit 5 hit 4, rushing 2
+LK 2026-12-26 games 2 unders 152 at 56%+ 7 fit 1 hit 0, rushing 0
+LK 2026-12-27 games 9 unders 737 at 56%+ 54 fit 19 hit 14, rushing 1
+LK all fits 91 | no book on the same number 8 | 1 or 2 6 | 3+ 77 | back: 0 books none: 8 hit 5 back 1.12; 1-2: 6 hit 5 back 1.56; 3+: 77 hit 58 back 1.19;
+LK books last moved within 30 min of kickoff 18 of 38 | Underdog last moved, hours before, middle 43.3
+LK by kind [('reception_yds', 38), ('rush_attempts', 18), ('solo_tackles', 15), ('reception_longest', 10), ('field_goals_made', 4), ('rush_longest', 3), ('pass_attempts', 1), ('tackles_assists', 1), ('rush_yds', 1)]
+LK against the app, every under: 5439, days both have 1125, found 1035, same number 912
+   test chance 0.502 app 0.502 | test pays 1.906 app 1.843 | app 56%+ 76 | app fair price 390 | off by 3+ points 27 | app books 3+ 730
+LK against the app, fits: 91, days both have 25, found 21, same number 19
+   test chance 0.605 app 0.595 | test pays 1.594 app 1.505 | app 56%+ 17 | app fair price 1 | off by 3+ points 2 | app books 3+ 3
+LK apps books on the fits, by kind Counter({('reception_yds', 0): 8, ('solo_tackles', 1): 7, ('rush_attempts', 3): 2, ('reception_yds', 3): 2, ('tackles_assists', 2): 1, ('rush_yds', 3): 1})
+LK BIG DAYS 9
+LK SLIP OLD PRICE 56 .93: picks 83 hit 75 said 61 back 1.21 | pairs 6 of 9 days, won 4, pays 2.08, back 1.46, Sunday 2 of 2, pays 1.73
+LK SLIP REAL PRICE 56 0.93: picks 15 hit 80 said 59 back 1.42 | pairs 5 of 9 days, won 3, pays 3.22, back 1.96, Sunday 2 of 2, pays 2.96
+LK SLIP REAL PRICE 56 0.91: picks 22 hit 77 said 58 back 1.34 | pairs 5 of 9 days, won 3, pays 3.08, back 1.82, Sunday 2 of 2, pays 2.96
+LK SLIP REAL PRICE 56 0.9: picks 34 hit 76 said 59 back 1.27 | pairs 5 of 9 days, won 2, pays 2.51, back 0.99, Sunday 1 of 2, pays 2.30
+LK SLIP REAL PRICE 56 0.88: picks 85 hit 75 said 61 back 1.16 | pairs 7 of 9 days, won 5, pays 1.86, back 1.38, Sunday 2 of 2, pays 1.54
+LK SLIP REAL PRICE 56 0.86: picks 93 hit 74 said 61 back 1.14 | pairs 7 of 9 days, won 5, pays 1.86, back 1.38, Sunday 2 of 2, pays 1.54
+LK SLIP REAL PRICE 56 0: picks 98 hit 72 said 60 back 1.11 | pairs 8 of 9 days, won 5, pays 1.90, back 1.21, Sunday 2 of 2, pays 1.54
+LK SLIP REAL PRICE 0.52 0.93: picks 226 hit 60 said 53 back 1.12 | pairs 9 of 9 days, won 3, pays 3.30, back 1.09, Sunday 2 of 2, pays 2.96
+LK SLIP REAL PRICE 0.52 0.9: picks 331 hit 60 said 54 back 1.09 | pairs 9 of 9 days, won 2, pays 2.76, back 0.55, Sunday 1 of 2, pays 2.30
+LK SLIP REAL PRICE 0.52 0.88: picks 470 hit 60 said 54 back 1.03 | pairs 9 of 9 days, won 5, pays 2.08, back 1.07, Sunday 2 of 2, pays 1.54
+LK SLIP REAL PRICE 0.53 0.93: picks 76 hit 59 said 55 back 1.08 | pairs 9 of 9 days, won 3, pays 3.30, back 1.09, Sunday 2 of 2, pays 2.96
+LK SLIP REAL PRICE 0.53 0.9: picks 141 hit 60 said 55 back 1.04 | pairs 9 of 9 days, won 2, pays 2.76, back 0.55, Sunday 1 of 2, pays 2.30
+LK SLIP REAL PRICE 0.53 0.88: picks 249 hit 61 said 56 back 1.00 | pairs 9 of 9 days, won 5, pays 2.08, back 1.07, Sunday 2 of 2, pays 1.54
+LK SLIP REAL PRICE 0.54 0.93: picks 38 hit 63 said 57 back 1.14 | pairs 7 of 9 days, won 3, pays 3.24, back 1.40, Sunday 2 of 2, pays 2.96
+LK SLIP REAL PRICE 0.54 0.9: picks 82 hit 66 said 57 back 1.12 | pairs 8 of 9 days, won 2, pays 2.67, back 0.62, Sunday 1 of 2, pays 2.30
+LK SLIP REAL PRICE 0.54 0.88: picks 162 hit 65 said 58 back 1.05 | pairs 8 of 9 days, won 5, pays 1.95, back 1.21, Sunday 2 of 2, pays 1.54
+LK SLIP REAL PRICE 0.55 0.93: picks 26 hit 69 said 57 back 1.25 | pairs 5 of 9 days, won 3, pays 3.22, back 1.96, Sunday 2 of 2, pays 2.96
+LK SLIP REAL PRICE 0.55 0.9: picks 54 hit 69 said 58 back 1.16 | pairs 7 of 9 days, won 2, pays 2.61, back 0.70, Sunday 1 of 2, pays 2.30
+LK SLIP REAL PRICE 0.55 0.88: picks 118 hit 68 said 59 back 1.07 | pairs 8 of 9 days, won 5, pays 1.95, back 1.21, Sunday 2 of 2, pays 1.54
+LK SLIP REAL PRICE 0.58 0.93: picks 8 hit 88 said 60 back 1.58 | pairs 2 of 9 days, won 1, pays 3.05, back 1.48, Sunday 2 of 2, pays 2.96
+LK SLIP REAL PRICE 0.58 0.9: picks 18 hit 78 said 61 back 1.29 | pairs 4 of 9 days, won 1, pays 2.48, back 0.57, Sunday 1 of 2, pays 2.30
+LK SLIP REAL PRICE 0.58 0.88: picks 48 hit 77 said 63 back 1.15 | pairs 6 of 9 days, won 4, pays 1.87, back 1.32, Sunday 2 of 2, pays 1.54
+LK SLIP REAL PRICE 0.6 0.93: picks 3 hit 67 said 63 back 1.25 | pairs 0 of 9 days, won 0
+LK SLIP REAL PRICE 0.6 0.9: picks 7 hit 71 said 63 back 1.15 | pairs 1 of 9 days, won 0, pays 2.45, back 0.00, Sunday none
+LK SLIP REAL PRICE 0.6 0.88: picks 28 hit 75 said 66 back 1.05 | pairs 4 of 9 days, won 2, pays 1.85, back 1.01, Sunday 2 of 2, pays 1.54
+LK SLIP REAL PRICE rushing 0.56 0.93: picks 5 hit 100 said 59 back 1.73 | pairs 1 of 9 days, won 1, pays 3.18, back 3.18, Sunday none
+LK SLIP REAL PRICE rushing 0.56 0.88: picks 20 hit 80 said 58 back 1.29 | pairs 5 of 9 days, won 3, pays 2.64, back 1.66, Sunday none
+LK SLIP REAL PRICE rushing 0.54 0.9: picks 28 hit 79 said 56 back 1.35 | pairs 4 of 9 days, won 4, pays 2.95, back 2.95, Sunday none
+LK SLIP REAL PRICE rushing 0.52 0.93: picks 91 hit 62 said 53 back 1.14 | pairs 7 of 9 days, won 4, pays 3.21, back 1.86, Sunday 1 of 2, pays 3.11
+5Z Post job cleanup.
+(node:2368) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+2Z Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/486b643b-9122-42aa-af33-11156ca94ce3' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/prop-board/prop-board
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+5Z Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+```
+Easier number guesses checked on his screens Dec 28: C. Brown u49.5 guess 1.60x, real 1.60x; Henry u59.5 guess 1.44x, real 1.40x. Idea dropped, no Apify needed.
