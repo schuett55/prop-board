@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q pandas pyarrow cryptography numpy
+      - run: pip install -q pandas pyarrow cryptography numpy scipy
       - name: Load what was saved
         run: |
           mkdir -p nbapast
@@ -47,4 +47,4 @@ jobs:
           git add . && git commit -qm "NBA test data"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nbapast
       - name: Test
-        run: python nbastudy.py
+        run: python -u nbacheck.py
