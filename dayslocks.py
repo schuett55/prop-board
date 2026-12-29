@@ -32,3 +32,10 @@ for day in sorted({r['date'] for r in R}):
     else:s+=f" | {n}: none"
   print(s)
 for n,(a,b,c,d) in T.items():print('LK TOTAL',n,'days',a,'both hit',b,'picks hit',d,'of',2*a,'back per $1',round(c/a,2) if a else '-')
+
+import collections
+D=[r for r in R if r['date']=='2026-12-27'];print('LK rows',len(D),'full-game kinds',sum(r['market'] in MK for r in D),'with an under price',sum(r['market'] in MK and bool(r['um']) for r in D),'3+ books',sum(r['market'] in MK and bool(r['um']) and F(r['books'])>=3 for r in D),'void or open',sum(r['market'] in MK and r['res'] in('','void') for r in D))
+A=[(1-F(r['fair']),(1-F(r['fair']))*F(r['um'])/.5373,F(r['res'])<F(r['line']),F(r['um']),r) for r in D if r['market'] in MK and r['um'] and F(r['books'])>=3 and r['res'] not in('','void')]
+for lo in(.5,.52,.53,.54,.55,.56,.58):
+  q=[a for a in A if a[0]>=lo];print('LK chance',lo,'n',len(q),'hit',sum(a[2] for a in q),'| worth .93+',sum(a[1]>=.93 for a in q),'hit',sum(a[2] for a in q if a[1]>=.93),'| worth .90+',sum(a[1]>=.9 for a in q),'| avg worth',round(sum(a[1] for a in q)/len(q),3) if q else '-','rushing',sum(RU(a[4]) for a in q))
+print('LK under price spread',collections.Counter(round(a[3],1) for a in A))
