@@ -2318,3 +2318,6 @@ LKA 2b cleaned names shared by two active skill players the same week: 0 | of th
 
 
 **Player under as a single, Dec 29, 2026, 9:55 AM (his phone, not placed).** Chase Brown under 45.5 rush yards, Ravens at Bengals, "Predictions powered by UDX": $10 pays $17.70, 1.77x. Four books on 45.5 said about 51%, so worth .90. Same number as the fantasy line. A regular 3 pick leg is about 1.87x.
+
+
+**Bubbles up top, NFL / NBA / Both, Dec 29, 2026 (his pick, "number two").** One slip shows at a time instead of one long page. More slips block and button gone, folds always open. Both = two separate main slips, no mixed slip (untested). Picks unchanged: 300 practice boards identical. Good prices, Looks low, Early lines and Game script rows open in place, slip legs and Pairs open the player card.
