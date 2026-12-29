@@ -198,7 +198,7 @@ The check (dev/isolated.py) fails the run if any of this changes. It holds as lo
 | Page errors, sideways scroll at 390 and 360 | 0 | 0 |
 STILL OPEN: the full football board on Jan 3. Checks: dev/step1.py, dev/baseline.py, dev/engine_same.py. The engine check caught one crash before it got anywhere (the game list has no date).
 
-## Step 2 result (Dec 29, 2026, 2:50 PM). Numbers PROVISIONAL, shown = off
+## Step 2 result (Dec 29, 2026, 2:35 PM). Numbers PROVISIONAL, shown = off
 **Built.** correction.json holds the numbers by version, and three switches: `rank` (what Auto's Overs only ranking uses, 1), `store` (what is saved as `fa` beside `f`, 1), `shown` (does the app show `fa`, false). A new version can be stored and shown without moving Auto. Lines, slip legs and the log get `fa` and `cv`. Old rows have neither: version 0. Record's "said" stays on `f`. Prop of the day stays on `f`, it is graded that way.
 **Over and under.** One of the two must happen on a .5 line, so under = 1 - over, raw and corrected. An over 2 points lower is an under 2 points higher. On a whole number a tie voids the pick for both sides, and both chances already leave the tie out, so the same holds. All 11,039 Underdog bets of the month were on .5 lines.
 | Check | Result |

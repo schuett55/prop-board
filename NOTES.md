@@ -2443,5 +2443,5 @@ SHORT: tested pair links hold on real lines (.33 for the .22 in use, .24 for .18
 ## Audit files for an outside check (Dec 29, 2026, 2:06 PM, his ask)
 Five ZIPs sent to him: slips and baseline, same-game research, NFL, NBA, price movement, each with METHODOLOGY.md and DATA_DICTIONARY.md. Saved data only, no odds requests, box scores read from the free public files. PropLine's terms name ChatGPT as fine but not sharing the files. The company behind the 2024 and 2025 lines does not allow passing its lines on as a file, so those rows carry chances, results and rule flags without line or price. Branch `audit-export` holds the script; its job is removed, and the `audit-export-out-*` branches are encrypted leftovers whose key is gone, safe to delete.
 
-## Step 2 of Customize, the overs correction checked again (Dec 29, 2026, 2:50 PM)
+## Step 2 of Customize, the overs correction checked again (Dec 29, 2026, 2:35 PM)
 Everything is in PLAN.md under "Step 2 result". SHORT: under = 1 - corrected over; v1 is not proven to be the right size on Underdog's own numbers (75 games: said 49.7, v1 47.7, hit 49.2), half of it is a candidate for week 17 on; links flip sign when one leg is over and the other under (waiting on his yes); the 60 of 72 was 26 slips on 9 days, the 0 of 19 was 8 slips on 7 days.
