@@ -55,11 +55,11 @@ for i,g in S.items():
       a=full if not per else V[gid,j,K,'q3'] if per=='q3' else full-h1
       if a==pt:continue
       if not per and h1>pt:C[lab,'already over']+=1;continue
-      m=slipx(o,u);tm=TM.get((gid,j));lead=None if tm is None else (sh-sa if tm==hm else sa-sh);bk=N[mk,k].get(pt,{});pre=PRE.get((i,k,base))
+      m=slipx(o,u);tm=TM.get((gid,j)) or next((t for t in(aw,hm) if j in BYN.get((k,t),())),None);lead=None if tm is None else (sh-sa if tm==hm else sa-sh);bk=N[mk,k].get(pt,{});pre=PRE.get((i,k,base))
       for s in 'ou':
         if not m[s=='u']:continue
         q=ip(o)/(ip(o)+ip(u));fair=st.median(bk.values()) if len(bk)>=2 else None
-        R.append(dict(w=lab,g=gid,d=GD[gid],i=j,k=K,per=per or 'game',s=s,l=pt,h1=h1,need=pt-h1 if not per else pt,pre=pre,y=int((a>pt)==(s=='o')),x=1.866*m[s=='u'],q=q if s=='o' else 1-q,f=None if fair is None else fair if s=='o' else 1-fair,n=len(bk),lead=lead,pos=NM[j][1],tot=sa+sh,tgt=V[gid,j,'tgt',0]))
+        R.append(dict(w=lab,g=gid,d=GD[gid],i=j,k=K,per=per or 'game',s=s,l=pt,h1=h1,need=pt-h1 if not per else pt,pre=pre,y=int((a>pt)==(s=='o')),x=1.866*m[s=='u'],q=q if s=='o' else 1-q,f=None if fair is None else fair if s=='o' else 1-fair,n=len(bk),lead=lead,pos=NM[j][1],tm=tm,touched=(gid,j) in TM,tot=sa+sh,tgt=V[gid,j,'tgt',0]))
 print('LK games',len(S),'halftime minutes middle',round(st.median(g['gap'] for g in S.values())/60,1),dict(C))
 mid=sorted({r['d'] for r in R});mid=mid[len(mid)//2]
 

@@ -15,13 +15,13 @@ def rank(k,t,w):
   return RK[k,w][t]
 X=[]
 for r in L_:
-  tm=TM.get((r['g'],r['i']))
+  tm=r['tm']
   if tm is None or r['lead'] is None:continue
   a,h=SC[r['g']][:2];o=a if tm==h else h;r['rk']=rank('run' if r['k'] in('ruy','ru') else 'pass',o,int(r['g'][5:7]));X.append(r)
 def out(n,q):
   if len(q)<20:return print(f'LKS {n}: {len(q)}, too few')
   G=collections.defaultdict(list);[G[r['g']].append(r['y']*r['x']) for r in q];v=list(G.values());b=sorted((lambda c:sum(map(sum,c))/sum(map(len,c)))(rnd.choices(v,k=len(v))) for _ in range(3000));m=lambda z:st.mean(r['y']*r['x'] for r in z) if z else 0
-  print(f"LKS {n}: {len(q)} lines, {len(G)} games, hit {100*st.mean(r['y'] for r in q):.1f} needed {100*st.mean(1/r['x'] for r in q):.1f} back {m(q):.2f} ({b[75]:.2f}-{b[-76]:.2f}) halves {m([r for r in q if r['d']<mid]):.2f} {m([r for r in q if r['d']>=mid]):.2f}")
+  print(f"LKS {n}: {len(q)} lines, {len(G)} games, never touched it {sum(not r['touched'] for r in q)}, hit {100*st.mean(r['y'] for r in q):.1f} needed {100*st.mean(1/r['x'] for r in q):.1f} back {m(q):.2f} ({b[75]:.2f}-{b[-76]:.2f}) halves {m([r for r in q if r['d']<mid]):.2f} {m([r for r in q if r['d']>=mid]):.2f}")
 LD=[('down 14+',lambda r:r['lead']<=-14),('down 7 to 13',lambda r:-13<=r['lead']<=-7),('within 6',lambda r:abs(r['lead'])<=6),('ahead 7 to 13',lambda r:7<=r['lead']<=13),('ahead 14+',lambda r:r['lead']>=14)]
 MU=[('soft, 8 worst',lambda r:r['rk']<=8),('middle',lambda r:8<r['rk']<25),('tough, 8 best',lambda r:r['rk']>=25)]
 KD=[('CATCHES AND REC YARDS',lambda r:r['k'] in('rec','recy')),('NOTHING AT THE HALF, catches and rec yards',lambda r:r['k'] in('rec','recy') and r['h1']<=0),('PASSING',lambda r:r['k'] in('pay','pa','ptd')),('RUSHING',lambda r:r['k'] in('ruy','ru'))]
@@ -29,4 +29,5 @@ for s,w in(('o','OVER'),('u','UNDER')):
   for kn,kc in KD:
     q=[r for r in X if r['s']==s and kc(r)];print('LKS ==',w,kn)
     for n,c in LD+MU:out('  '+n,[r for r in q if c(r)])
+    out('  all',q)
     if s=='o':out('  down 7+ and soft',[r for r in q if r['lead']<=-7 and r['rk']<=8])
