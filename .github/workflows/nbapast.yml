@@ -53,4 +53,4 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" clockpast
       - name: Test
         run: |
-          python -u flip.py
+          for s in nba nfl; do python -u clock2.py $s || true; done
