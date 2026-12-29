@@ -2014,3 +2014,43 @@ LKB 2026 EVERY pick worth .97+ (not only slips),unders rushing,448,331,61.9,53.9
 LKB 2026 EVERY pick worth .97+ (not only slips),unders catching,648,484,57.6,54.1,53.3,62.3,0.941,472,57.4
 LKB 2026 EVERY pick worth .97+ (not only slips),unders passing,138,116,55.2,53.9,46.6,64.1,0.601,111,54.1
 LKB 2026 EVERY pick worth .97+ (not only slips),QB pass yards overs,85,74,68.9,54.7,59.3,79.5,0.999,64,70.3
+
+- WHICH UNDERS CARRY THE LEAN (kinds3.py, Dec 28, 2026, 11:30 PM, outside request; full-game unders worth .97+ at the close, every bet once, 2024 to 2026, whole days redrawn). Passing unders do NOT drive it: 14% of the bets, 9% of the extra wins. Without them 57.4 hit, 54.1 needed. OFFERED: pass yards overs last in the kickoff alert and its box, and tracking how the unders' prices move to kickoff (beat() leaves unders out).
+LKC group,unique_bets,days,book_chance,hit,needed,points_over_needed,low,high,p_over_0,return
+LKC all unders 2024-2026,3733,144,53.9,57.1,54.1,+3.1,+1.2,+4.9,0.999,1.06
+LKC unders WITHOUT passing,3211,142,54.0,57.4,54.1,+3.3,+1.5,+5.0,1.000,1.06
+LKC passing unders 2024-2026,522,111,53.0,55.6,53.7,+1.8,-3.6,+7.1,0.750,1.03
+LKC passing unders 2024,104,23,52.9,58.7,53.6,+4.7,-11.1,+18.1,0.747,1.09
+LKC passing unders 2025,302,52,53.0,54.6,53.6,+1.0,-6.0,+7.6,0.614,1.02
+LKC passing unders 2026,116,36,53.3,55.2,53.9,+1.3,-7.3,+10.3,0.607,1.02
+LKC rushing unders 2024-2026,1357,132,54.0,57.7,53.8,+3.9,+1.1,+6.6,0.997,1.07
+LKC rushing unders 2024,284,29,54.1,53.2,54.1,-1.0,-6.7,+4.8,0.351,0.98
+LKC rushing unders 2025,742,60,53.8,57.5,53.7,+3.9,-0.1,+7.6,0.974,1.07
+LKC rushing unders 2026,331,43,54.2,61.9,53.9,+8.0,+3.1,+12.8,1.000,1.15
+LKC catching unders 2024-2026,1778,139,54.1,57.1,54.4,+2.8,+0.4,+5.0,0.989,1.05
+LKC catching unders 2024,398,30,54.1,57.0,54.2,+2.8,-1.7,+7.0,0.899,1.05
+LKC catching unders 2025,896,62,54.2,56.9,54.6,+2.3,-1.3,+5.7,0.900,1.04
+LKC catching unders 2026,484,47,53.8,57.6,54.1,+3.6,-0.9,+8.3,0.938,1.06
+LKC other unders 2024-2026,76,33,53.4,57.9,53.7,+4.1,-8.1,+15.8,0.768,1.08
+LKC other unders 2024,1,few
+LKC other unders 2025,17,few
+LKC other unders 2026,58,20,53.5,58.6,53.8,+4.7,-9.4,+18.6,0.758,1.09
+LKC   assists under,5,few
+LKC   extra_points_made under,1,few
+LKC   field_goals_made under,11,few
+LKC   kicking_points under,20,12,53.4,45.0,53.6,-8.4,-27.3,+13.1,0.177,0.84
+LKC   longest_completion under,23,17,52.9,65.2,53.6,+11.6,-9.1,+30.6,0.868,1.22
+LKC   pass_attempts under,166,66,53.1,60.8,53.6,+7.0,-1.0,+14.1,0.959,1.13
+LKC   pass_completions under,137,70,53.0,54.7,53.6,+1.0,-7.2,+9.2,0.601,1.02
+LKC   pass_rush_yds under,2,few
+LKC   pass_yds under,219,79,53.1,52.1,53.7,-1.7,-9.2,+6.1,0.330,0.97
+LKC   reception_longest under,250,79,52.9,55.6,53.6,+2.0,-4.0,+7.8,0.746,1.04
+LKC   reception_yds under,984,127,53.3,57.2,53.6,+3.6,-0.1,+7.4,0.971,1.07
+LKC   receptions under,544,110,56.0,57.7,56.2,+1.5,-2.8,+5.9,0.754,1.03
+LKC   rush_attempts under,230,73,53.4,61.7,53.7,+8.0,+1.9,+13.9,0.995,1.15
+LKC   rush_longest under,295,75,53.5,54.2,53.7,+0.5,-4.6,+5.8,0.578,1.01
+LKC   rush_reception_yds under,11,few
+LKC   rush_yds under,832,122,54.3,57.8,53.9,+3.9,+0.6,+7.3,0.991,1.07
+LKC   solo_tackles under,3,few
+LKC QB yards over 2024-2026,260,83,53.3,55.4,53.9,+1.5,-5.1,+8.4,0.665,1.03
+LKC share of all under bets and of the wins over needed: {'passing': (14, 9), 'rushing': (36, 46), 'catching': (48, 43), 'other': (2, 3)}
