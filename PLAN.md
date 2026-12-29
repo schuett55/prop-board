@@ -299,6 +299,13 @@ Same replay, slips rebuilt on each setting, sportsbook prices, 50 nights, simula
 - TO GO LIVE, only on his yes: merge main into `nba-release` and run rulecheck on `customize-dev` again if main's page changed; merge to main; start page.yml (no requests); look at the live page; watch the first evening.
 - TO UNDO: revert that one commit, start page.yml. A few minutes, plus up to 10 for the phone's saved copy.
 
+## Release candidates, Dec 29, 2026, 4:30 PM (this replaces the first one above, NOTHING LIVE, needs his yes)
+ChatGPT checked Audits 6 and 7 (his word, 4:08 PM).
+**1. NBA, Underdog only: branch `nba-release`, ccd7861, main + index.html.** `CZSP={nba:1,nfl:0,pp:0}`. No row on PrizePicks or in football; dev/release.py proves both look and pick the same as Auto. Live board: 0 of 2,022 items with other picks, 73 with other words. New dev/iphone.py: 100 checks by touch in WebKit, Safari's engine, at iPhone 15 (light, dark, sideways) and SE size, all pass: opening, slider, locks, Shuffle, Payout, Compare, lowest chance, saving, reopening, deleting, tap sizes, typing size, sideways scroll. Rollback rehearsed, exact.
+Still his: a try on his own iPhone. Practice copy with made-up numbers, a private page away from the app's address.
+**2. Football beta: branch `nfl-beta`, d464e51, one commit on top of 1; tests on `nfl-beta-dev`.** `nfl:'beta'`: off until a phone turns it on under Record (pbbeta), so it can go to every phone and still be on only his. Says Beta and that slips hit about 10 in 100 when we said 12. Same chances as everywhere, corrections off. dev/beta.py. `nfl:0` takes it away. GO needs the full Sunday board check, Saturday Jan 2, 5:20 PM.
+**PrizePicks (`pp`)** stays off until its own slips are replayed at its own payouts.
+
 ## The three way correction test (branch `corrtest`, frozen Dec 29, 2026, fingerprint a04a0a866320)
 None, half and full version 1 on new football games from Dec 31. It reads the app's own saved lines and results, no requests, read only. First look at 2,000 overs or after the Super Bowl. It may stay too close to call this season. `shown` stays off until he has seen it.
 
