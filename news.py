@@ -25,7 +25,7 @@ def save(S):  # locked, on its own branch, so the next run knows what was alread
 def board(old=None):
   try:
     x=json.loads(urllib.request.urlopen(urllib.request.Request(BOARD+f'?{int(time.time())}',headers={'User-Agent':'prop-board/1.0'}),timeout=60).read())
-    return old if old and x['iv']==old['iv'] else dict(json.loads(unlock(x)),iv=x['iv'])
+    return old if old and x['iv']==old['iv'] else dict(json.loads(unlock(x)),iv=x['iv'],at=x.get('at'))
   except Exception as e:print('board not read:',type(e).__name__);return old
 def learn(S,B,now):  # who matters: everyone with a line today, and which of today's slips he is in. He stays known after his lines come down.
   for sp,D in B['sports'].items():
@@ -156,6 +156,15 @@ def checks(S,B,now):  # asks for a fresh football board about 80 and 40 minutes 
   w=(min(T)-now)/60;bm=(min(T)-ts(B['asof']))/60  # minutes to kickoff now, and when the board was made
   if not(66<=w<=84 and bm>100 or 26<=w<=42 and bm>45):return False
   redo(S,now);return True
+def hourly(S,B,now):  # GitHub starts the hourly board 30 to 45 minutes late and some hours never (his yes, Dec 29, 2026), so this asks for one when the board is 55 minutes old, or 30 in the last 3 hours before a game. Its own clock (hr), so it never uses up the 25 minutes in redo(). Leaves the 80 and 40 minute boards before a football kickoff to checks()
+  tok=os.environ.get('GH_TOKEN');left=LEFT[0]
+  if not tok or not B or not B.get('at') or now-S.get('hr',0)<1200:return False
+  T={sp:[ts(g['t'])-now for g in D['games'] if ts(g['t'])>now] for sp,D in B['sports'].items()};al=sum(T.values(),[]);near=bool(al) and min(al)<=3*3600
+  if not al and datetime.fromtimestamp(now,CT).hour>=12 or any(1500<t<6000 for t in T.get('nfl',[])):return False  # every game has started, or a kickoff is 25 to 100 minutes away
+  if left is not None and left<(1500 if near else 800):near=False
+  if left is not None and left<800 or now-ts(B['at'])<(1800 if near else 3300):return False
+  try:urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{REPO}/actions/workflows/refresh.yml/dispatches',data=b'{"ref":"main"}',method='POST',headers={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','User-Agent':'prop-board'}),timeout=30);S['hr']=now;return True
+  except Exception as e:print('no hourly board this time:',type(e).__name__);return False
 def newface(S,B,O,now):  # a player Underdog just put up for a game in the next 12 hours who is not on the board yet, like a backup after the starter is ruled out: ask for a fresh board
   D=B['sports']['nfl'];have={key(r['p']) for r in D['rows']};day=str(datetime.fromtimestamp(now,CT).date());A=S.get('faces') or {}
   if A.get('d')!=day:A=dict(d=day,n=[])
@@ -177,7 +186,7 @@ def lows(S,F,now):  # buzz once per line, again only if it falls lower. 5 buzzes
   E['n']+=1;E['sent'].update({f['i']:f['l'] for f in R});nm=lambda f:f"{f['p']} over {f['l']:g} "+({'q1':'1Q ','h1':'1H '}.get(f['mk'].partition('@')[2],''))+NAME[f['mk'].partition('@')[0]]+f" ({'books' if f['n']>1 else 'a book'} at {f['z']:g})"
   alerts.send(KEYFILE,f"{len(R)} line{'s' if len(R)>1 else ''} that look{'' if len(R)>1 else 's'} off",'; '.join(map(nm,R[:3]))+(f'; and {len(R)-3} more' if len(R)>3 else '')+'. Check the number in Underdog first.','low','./?go=low&b=ud&s=nfl');redo(S,now);return 1
 def main():
-  L={};lt=looks=faces=0
+  L={};lt=looks=faces=hrs=0
   S=load();B=None;bt=0;seen={};sent=0;ina=0
   while time.time()<STOP:
     now=time.time();h=datetime.fromtimestamp(now,CT).hour
@@ -186,6 +195,7 @@ def main():
     if now-bt>(60 if B and checks(S,B,now) else 300):
       b=board(B);bt=now
       if b:B=b;learn(S,B,now);sent+=early(S,B,now)+good(S,B,now)
+      if hourly(S,B,now):hrs+=1;print('asked for a fresh board',datetime.fromtimestamp(now,CT).strftime('%-I:%M %p'),flush=True)
     A=[];low=LEFT[0] is not None and LEFT[0]<45
     for sp in SPORT:
       T=[v['t0'] for k,v in S['rel'].items() if k.startswith(sp+'|') and v['t0']>now]
@@ -201,5 +211,5 @@ def main():
     if A:sent+=tell(S,A,now,B)
     if json.dumps(S,sort_keys=True)!=before:save(S)
     time.sleep(float(os.environ.get('NEWS_TICK','30')))
-  print('Done. Line checks:',looks,'| new players that started a fresh board:',faces,'| alerts sent:',sent,'| players watched:',len(S['rel']))
+  print('Done. Boards asked for on time:',hrs,'| line checks:',looks,'| new players that started a fresh board:',faces,'| alerts sent:',sent,'| players watched:',len(S['rel']))
 if __name__=='__main__':main()
