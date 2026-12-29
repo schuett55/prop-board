@@ -5,8 +5,12 @@ FULL=lambda mk:not('@' in mk or 'td' in mk or 'sacks' in mk or 'interception' in
 post=collections.defaultdict(float)
 for gid,g in U.items():
   for p,mk,seg in g['r']:
-    if seg and FULL(mk):post[gid,key(p)]=max(post[gid,key(p)],max(z[0] for z in seg))
-NK=lambda x:post.get((x['g'],key(x['p'])),0) or max(z[0] for z in x['seg'])
+    if seg and FULL(mk):post[gid,key(p)]=max(post.get((gid,key(p)),0),max(z[0] for z in seg))
+nk_=lambda x:NAMEK[x['g']].get(x['p'])
+NK=lambda x:post.get((x['g'],nk_(x)),0) or max(z[0] for z in x['seg'])
+print('LK names matched',sum((x['g'],nk_(x)) in post for x in X),'of',len(X))
+def osn(b):
+  return PLAY['nfl',b['p']][b['d']][2][0]
 tm=lambda x:(PLAY.get(('nfl',x['p']),{}).get(x['d']) or [None]*4)[3]
 team=collections.defaultdict(dict)
 XX=[x for x in X if FULL(x['mk']) and x['seg']]

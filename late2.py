@@ -5,8 +5,12 @@ FULL=lambda mk:not('@' in mk or 'td' in mk or 'sacks' in mk or 'interception' in
 post=collections.defaultdict(float)
 for gid,g in U.items():
   for p,mk,seg in g['r']:
-    if seg and FULL(mk):post[gid,key(p)]=max(post[gid,key(p)],max(z[0] for z in seg))
-NK=lambda x:post.get((x['g'],key(x['p'])),0) or max(z[0] for z in x['seg'])
+    if seg and FULL(mk):post[gid,key(p)]=max(post.get((gid,key(p)),0),max(z[0] for z in seg))
+nk_=lambda x:NAMEK[x['g']].get(x['p'])
+NK=lambda x:post.get((x['g'],nk_(x)),0) or max(z[0] for z in x['seg'])
+print('LK names matched',sum((x['g'],nk_(x)) in post for x in X),'of',len(X))
+def osn(b):
+  return PLAY['nfl',b['p']][b['d']][2][0]
 tm=lambda x:(PLAY.get(('nfl',x['p']),{}).get(x['d']) or [None]*4)[3]
 team=collections.defaultdict(dict)
 XX=[x for x in X if FULL(x['mk']) and x['seg']]
@@ -46,14 +50,7 @@ LATE=lambda b,h:b['gap']>=h
 C=lambda b:'recep' in b['mk'] and 'rush' not in b['mk'] and 'longest' not in b['mk'] or b['mk']=='player_reception_longest'
 Ca=[b for b in B if C(b)];Lt=[b for b in Ca if LATE(b,24)];On=[b for b in Ca if b['gap']<12]
 print('LK how the player counts as having played: late, day in his game list',sum(b['d'] in PLAY.get(('nfl',b['p']),{}) for b in Lt),'of',len(Lt))
-import urllib.request
-SNP={}
-try:
-  sc=pd.read_parquet('https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2026.parquet');print('LK snaps file',len(sc),'weeks',sc.week.max())
-  sch=pd.read_csv('https://github.com/nflverse/nfldata/raw/master/data/games.csv');gd=dict(zip(sch.game_id,sch.gameday))
-  for r in sc.itertuples():SNP[key(r.player),str(gd.get(r.game_id,''))]=(r.offense_snaps,r.offense_pct)
-except Exception as e:print('LK snaps failed',type(e).__name__)
-sn=lambda b:SNP.get((key(b['p']),b['d']))
+sn=lambda b:(osn(b),osn(b)/100)
 def zero(n,R):
   P={(b['g'],b['p']):b for b in R};z=[b for b in R if b['x']['a']==0];s=[sn(b) for b in P.values()];k=[q for q in s if q]
   print(f"LK CHECK {n}: {len(R)} bets, {len(P)} players, finished on zero {100*len(z)/max(1,len(R)):.0f}% of bets, snap count found {len(k)}, with no offense snaps {sum(q[0]==0 for q in k)}, middle share of snaps {100*st.median(q[1] for q in k) if k else 0:.0f}%, middle number yards {st.median([b['f'][1] for b in R if b['mk']=='player_reception_yds'] or [0])}")
@@ -70,7 +67,7 @@ for lo,hi in((0,10),(10,20),(20,35),(35,60),(60,200)):
 for ps in('RB','WR','TE'):
   for w,R in(('late',Lt),('on time',On)):row(f'{ps} catching, {w}',[b for b in R if b['x']['pos']==ps])
 def share(b):
-  V=[SNP[key(b['p']),z][1] for z in sorted(PLAY.get(('nfl',b['p']),{})) if z<b['d'] and (key(b['p']),z) in SNP][-4:];return st.mean(V) if len(V)>1 else None
+  V=[v[2][0]/100 for z,v in sorted(PLAY['nfl',b['p']].items()) if z<b['d']][-4:];return st.mean(V) if len(V)>1 else None
 for lab,lo,hi in(('under 35% of snaps lately',0,.35),('35 to 60%',.35,.6),('60%+',.6,2)):
   for w,R in(('late',Lt),('on time',On)):row(f'{lab}, {w}',[b for b in R if share(b) is not None and lo<=share(b)<hi])
 # against the sportsbooks, last look
