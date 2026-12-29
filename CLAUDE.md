@@ -116,7 +116,7 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 The full write-up of every line here, word for word, is in NOTES.md under "MOVED FROM CLAUDE.md, Dec 28, 2026": search it by script name or topic before retesting anything. Keep this section under 14,000 characters.
 
 **What to tell him to expect (rulecheck.py, 2025 and 2024, seasons our rules were not found on).** 2026 replays run too rosy, never quote them as what to expect.
-- Best slip of the day, 2025 / 2024: Overs + unders 2 legs won 26 / 24%, back .95 / .86; 3 legs 15.6 / 8.8%, 1.03 / .61; 4 legs 7.6 / 2.9%, .88 / .37; 5 legs 3.1 / 2.5%, .59 / .48. Overs only 2 legs .81 / .86; 3 legs .84 / .77; 4 .80 / .59; 5 .85 / .42. No proven profit; small sizes lose least.
+- Best slip of the day, 2025 / 2024: Overs + unders 2 legs won 26 / 24%, back .95 / .86; 3 legs 15.6 / 8.8%, 1.03 / .61; 4 legs 7.6 / 2.9%, .88 / .37; 5 legs 3.1 / 2.5%, .59 / .48. Overs only 2 legs .81 / .86; 3 legs .84 / .77; 4 .80 / .59; 5 .85 / .42. No proven profit.
 - HOLDS: price (worth .95+ beats under .91), unders beat overs (about .98 against .90), hardly runs it rush yards overs lose (.80 / .77), star catches 5.5+ overs lose (.79 / .93), pass yards overs worth .95+ are the best overs, about even.
 - SHRINKS: rushing under against a top 8 run defense 1.01 / .98, no better than other rushing unders. Cold receiving under 1.09 / .98.
 - DOES NOT HOLD: the 1.95x cutoff, yards lines under 20, share traps. Still live in the app until he says otherwise.
