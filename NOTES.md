@@ -1644,3 +1644,39 @@ LK RANK two kinds: 1+ over needed 21 to 40: 4885 picks hit 54.6 needed 54.2 back
 ```
 
 - Moved from CLAUDE.md Open: - Dec 27, 2026, none of the slips hit: the owner's A 1 of 3, B 2 of 3 (J. Herbert 213 of 221.5), Kittle slip 2 of 4, halftime 2 of 4 (Godwin, called weakest, hit); the son's 2 of 5 and 1 of 6. K. Herbert played 49% of the snaps and got no carries. That day football overs hit 43.9, said 49.9 (626, 3+ books); worth .95+ 51.2, needed 53.5 (127); unders worth .95+ 65.8, 53.7 (79). NBA overs worth .95+ 60.5, needed 54.9 (129).
+
+- ALL OF THIS SEASON (thisseason.py run 52446202830). Also moved here: - Same 4 players as two 2 leg slips win far more often than one 4. Not checked: whether Underdog trims overlapping slips.
+
+```
+LK games with prices 228 days 52 days with 2+ games 20 games by day {'09-10': 1, '09-13': 6, '09-14': 1, '09-17': 1, '09-20': 11, '09-21': 1, '09-24': 1, '09-27': 14, '09-28': 1, '10-01': 1, '10-04': 14, '10-05': 1, '10-08': 1, '10-11': 13, '10-12': 1, '10-15': 1, '10-18': 12, '10-19': 1, '10-22': 1, '10-25': 12, '10-26': 1, '10-29': 1, '11-01': 12, '11-02': 1, '11-05': 1, '11-08': 13, '11-09': 1, '11-12': 1, '11-15': 12, '11-16': 1, '11-19': 1, '11-22': 11, '11-23': 1, '11-25': 1, '11-26': 3, '11-27': 1, '11-29': 10, '11-30': 1, '12-03': 1, '12-06': 12, '12-07': 1, '12-10': 1, '12-13': 13, '12-14': 1, '12-17': 1, '12-19': 2, '12-20': 12, '12-21': 1, '12-24': 1, '12-25': 3, '12-26': 2, '12-27': 9}
+LK SEASON 2026 as now 3 legs $5: 20 days, bet $100, back $114, wins 3.7, a win pays $31, legs 59.7%, lowest point $0 | months 09 3d $15->$39 10 4d $20->$9 11 6d $30->$35 12 7d $35->$31 | by book: 1/20 2/14 2/13 4/19 3/16 4/20 4/19 5/20
+LK SEASON 2026 overs only, as now 3 legs $5: 20 days, bet $100, back $119, wins 3.9, a win pays $31, legs 59.2%, lowest point $0 | months 09 3d $15->$39 10 4d $20->$9 11 6d $30->$43 12 7d $35->$27 | by book: 1/20 2/16 3/19 4/20 3/14 4/20 3/13 6/19
+LK SEASON 2026 NEW 3 legs $5: 20 days, bet $100, back $151, wins 4.8, a win pays $31, legs 59.8%, lowest point $0 | months 09 3d $15->$15 10 4d $20->$29 11 6d $30->$47 12 7d $35->$59 | by book: 1/14 4/20 4/20 3/13 5/20 5/16 7/19 8/19
+LK SEASON 2026 NEW, reasons from 2025 only 3 legs $5: 20 days, bet $100, back $142, wins 4.6, a win pays $31, legs 58.2%, lowest point $-5 | months 09 3d $15->$11 10 4d $20->$41 11 6d $30->$58 12 7d $35->$32 | by book: 1/14 1/13 3/20 5/20 5/16 6/20 7/19 8/19
+LK SEASON 2026 NEW overs only 3 legs $5: 20 days, bet $100, back $125, wins 4.0, a win pays $31, legs 58.5%, lowest point $-2 | months 09 3d $15->$28 10 4d $20->$16 11 6d $30->$24 12 7d $35->$57 | by book: 1/20 2/20 3/19 2/12 4/16 5/20 5/19 6/14
+LK SEASON UD as now 3 legs $5: 9 days, bet $45, back $32, wins 1.0, a win pays $32, legs 51.9%, lowest point $-30 | months 11 2d $10->$0 12 7d $35->$32 | by book: 1/9
+LK SEASON UD overs only, as now 3 legs $5: 9 days, bet $45, back $29, wins 1.0, a win pays $32, legs 55.6%, lowest point $-35 | months 11 2d $10->$0 12 7d $35->$29 | by book: 1/9
+LK SEASON UD NEW 3 legs $5: 9 days, bet $45, back $66, wins 2.0, a win pays $31, legs 59.3%, lowest point $-25 | months 11 2d $10->$0 12 7d $35->$66 | by book: 2/9
+LK SEASON UD NEW, reasons from 2025 only 3 legs $5: 9 days, bet $45, back $60, wins 2.0, a win pays $30, legs 59.3%, lowest point $-10 | months 11 2d $10->$0 12 7d $35->$60 | by book: 2/9
+LK SEASON UD NEW overs only 3 legs $5: 9 days, bet $45, back $63, wins 2.0, a win pays $32, legs 51.9%, lowest point $-10 | months 11 2d $10->$0 12 7d $35->$63 | by book: 2/9
+LK SEASON 2026 as now 4 legs $4: 20 days, bet $80, back $97, wins 2.1, a win pays $45, legs 59.8%, lowest point $0 | months 09 3d $12->$26 10 4d $16->$11 11 6d $24->$36 12 7d $28->$24 | by book: 0/19 0/20 1/13 1/13 2/20 2/16 4/19 5/20
+LK SEASON 2026 overs only, as now 4 legs $4: 20 days, bet $80, back $99, wins 2.2, a win pays $45, legs 58.6%, lowest point $0 | months 09 3d $12->$26 10 4d $16->$11 11 6d $24->$35 12 7d $28->$26 | by book: 0/19 0/20 1/13 1/16 2/20 2/12 4/19 5/20
+LK SEASON 2026 NEW 4 legs $4: 20 days, bet $80, back $139, wins 3.2, a win pays $45, legs 60.4%, lowest point $0 | months 09 3d $12->$25 10 4d $16->$17 11 6d $24->$52 12 7d $28->$44 | by book: 1/20 1/14 3/20 3/19 2/13 3/16 4/20 6/19
+LK SEASON 2026 NEW, reasons from 2025 only 4 legs $4: 20 days, bet $80, back $102, wins 2.3, a win pays $45, legs 59.3%, lowest point $-5 | months 09 3d $12->$7 10 4d $16->$41 11 6d $24->$29 12 7d $28->$25 | by book: 0/13 1/20 1/20 1/14 2/16 3/19 4/19 5/20
+LK SEASON 2026 NEW overs only 4 legs $4: 20 days, bet $80, back $95, wins 2.2, a win pays $45, legs 56.1%, lowest point $-3 | months 09 3d $12->$23 10 4d $16->$13 11 6d $24->$17 12 7d $28->$42 | by book: 0/20 1/20 1/12 2/20 2/19 2/16 3/18 2/13
+LK SEASON UD as now 4 legs $4: 9 days, bet $36, back $45, wins 1.0, a win pays $46, legs 52.8%, lowest point $-24 | months 11 2d $8->$0 12 7d $28->$45 | by book: 1/9
+LK SEASON UD overs only, as now 4 legs $4: 9 days, bet $36, back $0, wins 0.0, a win pays $46, legs 50.0%, lowest point $-36 | months 11 2d $8->$0 12 7d $28->$0 | by book: 0/9
+LK SEASON UD NEW 4 legs $4: 9 days, bet $36, back $93, wins 2.0, a win pays $45, legs 66.7%, lowest point $-20 | months 11 2d $8->$0 12 7d $28->$93 | by book: 2/9
+LK SEASON UD NEW, reasons from 2025 only 4 legs $4: 9 days, bet $36, back $35, wins 1.0, a win pays $44, legs 61.1%, lowest point $-8 | months 11 2d $8->$0 12 7d $28->$35 | by book: 1/9
+LK SEASON UD NEW overs only 4 legs $4: 9 days, bet $36, back $50, wins 1.0, a win pays $47, legs 52.8%, lowest point $-8 | months 11 2d $8->$0 12 7d $28->$50 | by book: 1/9
+LK SEASON 2026 as now 5 legs $2: 20 days, bet $40, back $46, wins 1.2, a win pays $37, legs 58.2%, lowest point $-2 | months 09 3d $6->$13 10 4d $8->$6 11 6d $12->$19 12 7d $14->$9 | by book: 0/13 0/16 0/19 0/20 1/13 2/20 3/20 3/19
+LK SEASON 2026 overs only, as now 5 legs $2: 20 days, bet $40, back $48, wins 1.3, a win pays $37, legs 56.6%, lowest point $-2 | months 09 3d $6->$13 10 4d $8->$6 11 6d $12->$13 12 7d $14->$16 | by book: 0/12 0/16 0/19 0/20 1/13 2/20 3/20 3/19
+LK SEASON 2026 NEW 5 legs $2: 20 days, bet $40, back $73, wins 2.1, a win pays $37, legs 61.2%, lowest point $0 | months 09 3d $6->$21 10 4d $8->$10 11 6d $12->$21 12 7d $14->$21 | by book: 0/13 1/20 2/20 2/19 2/20 3/16 4/19
+LK SEASON 2026 NEW, reasons from 2025 only 5 legs $2: 20 days, bet $40, back $43, wins 1.2, a win pays $37, legs 58.2%, lowest point $-6 | months 09 3d $6->$0 10 4d $8->$20 11 6d $12->$5 12 7d $14->$18 | by book: 0/13 0/16 1/20 1/20 2/19 2/19 3/20
+LK SEASON 2026 NEW overs only 5 legs $2: 20 days, bet $40, back $42, wins 1.2, a win pays $37, legs 56.0%, lowest point $-4 | months 09 3d $6->$15 10 4d $8->$0 11 6d $12->$8 12 7d $14->$18 | by book: 0/12 0/16 0/19 0/20 1/13 2/20 3/18
+LK SEASON UD as now 5 legs $2: 9 days, bet $18, back $37, wins 1.0, a win pays $39, legs 57.8%, lowest point $-12 | months 11 2d $4->$0 12 7d $14->$37 | by book: 1/9
+LK SEASON UD overs only, as now 5 legs $2: 9 days, bet $18, back $0, wins 0.0, a win pays $39, legs 55.6%, lowest point $-18 | months 11 2d $4->$0 12 7d $14->$0 | by book: 0/9
+LK SEASON UD NEW 5 legs $2: 9 days, bet $18, back $37, wins 1.0, a win pays $37, legs 64.4%, lowest point $-12 | months 11 2d $4->$0 12 7d $14->$37 | by book: 1/9
+LK SEASON UD NEW, reasons from 2025 only 5 legs $2: 9 days, bet $18, back $0, wins 0.0, a win pays $35, legs 64.4%, lowest point $-18 | months 11 2d $4->$0 12 7d $14->$0 | by book: 0/9
+LK SEASON UD NEW overs only 5 legs $2: 9 days, bet $18, back $42, wins 1.0, a win pays $39, legs 51.1%, lowest point $-4 | months 11 2d $4->$0 12 7d $14->$42 | by book: 1/9
+```
