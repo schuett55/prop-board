@@ -22,6 +22,7 @@ for(const app of ['ud','pp']){if(app=='pp'&&!B0.pp)continue;book(app);S.ap=app;
   S.g={};if(app=='ud'&&sp=='nfl')for(const z of [3,4,5]){S.yz=z;try{const q=storypick();if(q.L.length)R(['ud|nfl|game story',z].join('|'),q.L.map(id))}catch(e){}}
   for(const v of ['record','lines','games','trends','injuries']){S.v=v;S.both=false;OM={};try{draw(1)}catch(e){R([app,sp,'tab',v,'error'].join('|'),String(e))}const m=document.querySelector('main').innerText.replace(/\s+/g,' ');R([app,sp,'tab',v].join('|'),HASH(m)+' '+m.length)}S.v='picks'}}
 return O}'''
+OUT=None
 HOOK='function start(BOARD){\n'  # a peephole for the test, only in the throwaway copy it serves
 def run(index,board,out):
   from playwright.sync_api import sync_playwright
@@ -37,7 +38,9 @@ def run(index,board,out):
         js="(()=>{const HASH=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};const SETSIDE=(sp,x)=>{S.side={...(S.side||{}),[sp]:x=='o'?SIDEO:SIDEB}};const SIDEO='o',SIDEB='b';return ("+JS+")()})()"
         out_.append(g.evaluate('c=>window.__ev(c)',js));print('page errors',len(er),'| outside sites asked for and blocked',dict(blocked));b.close()
   finally:srv.kill()
-  A,B=out_;print('entries',len(A),'same on a second run',A==B);h=hashlib.sha256(json.dumps(A,sort_keys=True).encode()).hexdigest()[:16];print('BASE fingerprint',h,'| page',hashlib.sha256(open(index,'rb').read()).hexdigest()[:12],'| board',at);c=collections.Counter((k.split('|')[0],k.split('|')[1],'error' if k.endswith('error') else 'picks' if isinstance(v,list) and '|says|' not in k and 'chance' not in k else 'says' if '|says|' in k else 'other') for k,v in A.items());print('BASE counts',{' '.join(k):v for k,v in sorted(c.items())})
+  A,B=out_
+  if OUT:return OUT(A)
+  print('entries',len(A),'same on a second run',A==B);h=hashlib.sha256(json.dumps(A,sort_keys=True).encode()).hexdigest()[:16];print('BASE fingerprint',h,'| page',hashlib.sha256(open(index,'rb').read()).hexdigest()[:12],'| board',at);c=collections.Counter((k.split('|')[0],k.split('|')[1],'error' if k.endswith('error') else 'picks' if isinstance(v,list) and '|says|' not in k and 'chance' not in k else 'says' if '|says|' in k else 'other') for k,v in A.items());print('BASE counts',{' '.join(k):v for k,v in sorted(c.items())})
   s=[k for k,v in A.items() if k.endswith('shares a game')];print('BASE main slips',len(s),'sharing a game',sum(A[k] for k in s),'| with all games showing',sum(A[k] for k in s if '|all|' in k),'of',sum('|all|' in k for k in s));json.dump(dict(fp=h,at=at,o=A),open(out,'w'));return A==B
 def diff(a,b):
   A,B=[json.load(open(f))['o'] for f in(a,b)];D=[k for k in sorted(set(A)|set(B)) if A.get(k)!=B.get(k)];pk=[k for k in D if '|says|' not in k and '|tab|' not in k and 'chance and pay' not in k];print('DIFF entries',len(D),'of',len(set(A)|set(B)),'| picks that changed',len(pk),'| words or numbers that changed',len(D)-len(pk));c=collections.Counter(' '.join(k.split('|')[:2])+' '+('says' if '|says|' in k else k.split('|')[-1]) for k in D);print('DIFF where',dict(c.most_common(20)));return not D
