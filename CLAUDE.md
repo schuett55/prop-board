@@ -125,7 +125,7 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 - Overs land 1.5 to 2.5 points under the books' chance every season (rushing 3, pass yards none).
 
 **Football, what is known**
-- Nothing or already in the price: soft matchup, recent form, hot streaks, H2H, home, rest, bye, dome, division, day or kickoff time, playing more lately, a teammate out, backup QB, split backfields, one huge game, play calling, coaches, player style, blowout and luck measures, red zone share, moving lines, one book off from the rest, sharp books alone. Learned scores never beat the books. Ball first at the coin toss is OUT, do not offer it.
+- Nothing or already in the price: soft matchup, recent form, hot streaks, H2H, home, rest, bye, dome, division, day or kickoff time, playing more lately, a teammate out, backup QB, split backfields, one huge game, play calling, coaches, player style, blowout and luck measures, red zone share, moving lines, one book off from the rest, sharp books alone. Learned scores never beat the books. Ball first at the coin toss is OUT.
 - Weather: 15+ mph wind, rain, snow hurt passing and kicking. Calm is never a reason.
 - Tough defense hurts overs (49.3 said, 44.5 hit); rushing overs against a top 8 run defense worst (yards 48.9, 34.5).
 - Kinds of overs worth .95+: pass yards best, kicking points good but few, carries, rush yards and throws poor.
@@ -167,8 +167,8 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 - Branches `past`, `nbapast`, `halfpast`, `lastyear` (524 games of 2024 to 2026 he paid $19 for; never pass those lines on or show them in bulk), `apps` (python shop.py pull adds games, one request each, stops at 1,800 left).
 - Mitch Carl (DFSnDONUTS, MySpariEdge): self-reported 57.9% on single bets at 25+ sportsbooks.
 
-**NBA, full season to Dec 27, 2026 (478 games, nbastudy.py; Underdog's own prices for the last 30 days, 196 games, 21,057 bets). Replaces the 22-game look, about 500 looks in all**
-- All overs 49.7 said, 49.1 hit (28,569). On Underdog overs are worth .92 (hit 47.5, needed 51.9), unders .97 (52.1, 53.8).
+**NBA, full season to Dec 27, 2026 (478 games, nbastudy.py; Underdog's own prices for the last 30 days, 196 games, 21,057 bets).**
+- CHANCES ARE HONEST (cal.py): 60 to 65% overs hit 60.2 NBA, 61.3 NFL. All overs 49.7 said, 49.1 hit (28,569). On Underdog overs are worth .92 (hit 47.5, needed 51.9), unders .97 (52.1, 53.8).
 - Matchup in general: nothing. Soft 49.7, 49.8; tough 49.7, 49.0. Rebounds are the exception: overs against the 8 toughest 49.2, 44.5 (1,123, both halves), Underdog 42.9, needed 51.3 (736).
 - Recent form: nothing. 6+ of 10 51.4, 50.8; 3 or fewer 47.7, 47.1. On Underdog hot 50.6, needed 54.9.
 - Starters with a spread of 12+: overs 49.7, 44.6 (1,541, both halves), Underdog 44.2, needed 52.3 (997). Their rebounds 41.9, Underdog 34.4, needed 50.8 (122).
