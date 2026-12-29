@@ -2327,3 +2327,9 @@ LKA 2b cleaned names shared by two active skill players the same week: 0 | of th
 
 
 **NBA passer + his scorer, first payout seen, Dec 29, 2026, 10:16 AM (his phone, not placed).** Mitchell over 7.5 assists (1x) + Giannis over 26.5 points (1.05x), one game, + Durant over 23.5 points + assists (1x), another game: 5.6x of 6.83x, an 18% cut. The pair hits together about 7% more than chance on stand-in lines (FIT .067). All three about 14.1%, needs 7.1x, back .79. Even without a cut .96.
+
+
+**Was the chat's gut right? NBA swaps replayed, Dec 29, 2026, 10:25 AM (his ask; nbagut.py on branch nba-review, read only).** Five reasons named before looking, swapped for the app's next best pick. Season 30 days of stand-in prices (2,240 slips), Underdog's month 23 days (427 slips), main slip plus shuffles, 3 to 5 legs.
+- What I did with Caruso (12+ spread starter or red Careful, overs): Overs only season slips won 8.7% before, 8.3% after; Underdog 5.2 and 5.2. Overs + unders season 10.7 and 9.5; Underdog 2.7 and 10.3 (146 overlapping slips, 17 days, noise). Season legs taken off hit 49.7, put on 52.5; Underdog 60.9 and 44.3.
+- Every line once: 12+ spread starter overs season 49.5 said, 43.2 hit (985, by day [-15.0 to +1.5]), Underdog 44.5, needed 52.7 (898, [-13.0 to +3.0]). Redrawn by day it is not settled, earlier HOLDS was by game. Careful overs 49.7, 49.0 (2,979), Underdog 49.5, 48.8. Average within 5% of the number 49.1, 48.0 (6,348). Only 3 books, overs 50.2, 49.1. Unders after minutes up 20%+ 50.5, 54.6 (921), Underdog 51.0, 57.5, needed 53.9 (756).
+- Slips the app really saved, Dec 25 to 28: main 1 of 12 (expected 1.0), Buzzer Beater 1 of 12 (.7), Price + Hot 0 of 12 (1.0), Game + Players 1 of 12 (1.0), shuffles 5 of 54 (4.3). Shuffles with a leg I would swap 0 of 28, without 5 of 26; the one main slip that won had one. Saved legs 50.5 said, 51.9 hit (135).
