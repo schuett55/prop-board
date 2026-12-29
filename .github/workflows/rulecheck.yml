@@ -1,29 +1,28 @@
-name: Rules on other seasons
+name: Rule check
+# FORWARD TEST of the football overs correction. Read only, by hand, no odds key, no schedule.
 on:
   workflow_dispatch:
     inputs:
       run:
-        description: Script and season
-        default: "rulecheck.py 2025"
+        description: "What to run"
+        default: "corrtest.py"
 permissions:
   contents: read
+concurrency: corrtest
 jobs:
-  rules:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q pandas pyarrow cryptography numpy
-      - name: Load what was saved
-        run: |
-          git fetch -q --depth 1 origin past && mkdir -p past && git show FETCH_HEAD:past.json > past/past.json; for f in ud bk; do git show FETCH_HEAD:$f.json > past/$f.json; done
-          git fetch -q --depth 1 origin lastyear && mkdir -p lastyear && git show FETCH_HEAD:lines.json > lastyear/lines.json
-      - name: Test
-        env:
-          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+      - run: pip install -q cryptography
+      - run: curl -sf "https://raw.githubusercontent.com/schuett55/prop-board/history/history.json" -o /tmp/history.json ${{ inputs.run == 'test' && 'test' || '' }}
+      - env:
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-          RUN: ${{ inputs.run }}
-        run: python $RUN
+          PROPLINE_KEY: none
+        run: python corrtest.py /tmp/history.json ${{ inputs.run == 'test' && 'test' || '' }}
