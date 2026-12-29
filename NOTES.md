@@ -2339,3 +2339,6 @@ LKA 2b cleaned names shared by two active skill players the same week: 0 | of th
 
 
 **NBA Overs + unders slips graded, Dec 29, 2026, 10:50 AM (his yes).** engine.py saves the slip the page shows with that switch on: 603 to 605, k 0 main and 1 to 6 shuffles, own table, main ones in injury alerts as Overs + unders 3, 4, 5 (the old NBA main slips now say Overs only). Drift test 300 boards x 3 sizes: 900 of 900 main, 5,400 of 5,400 shuffles, football and Overs only unchanged. Dry run on the real board: 21 saved, 3 of 3 main hold an under, all from different games, every other Record table the same.
+
+
+**One pick a day, NBA (nbastar.py on branch nba-review, his idea, Dec 29, 2026, 10:45 AM).** Six ways named before looking, 3+ books, up to 1.95x. Top 1 a day, season stand-in prices then Underdog's month: best price either side 54.2 needed 53.9 (153), 53.6 needed 54.6 (28); best price unders 56.2 needed 54.4, 46.4 needed 56.4; unders with 5+ books 49.3, 39.3; the app's own top pick 57.5 needed 54.2, 50.0 needed 55.1; best price overs 55.6, 42.9; LIKELIEST ONE WORTH .97+ 61.9 needed 61.6 (147, 1.00 [.86 to 1.12]), 75.0 needed 61.4 (28, 1.22 [.93 to 1.46]). So it hits more often at about even money, one month is lucky.
