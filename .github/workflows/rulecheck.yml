@@ -38,6 +38,7 @@ jobs:
           python dev/step1.py index.html /tmp/board.json
           python dev/step2.py page index.html /tmp/board.json
           python dev/links.py page index.html /tmp/board.json
+          python dev/step3.py index.html /tmp/board.json
           python dev/graded.py /tmp/history.json
           python dev/impact.py /tmp/main.html /tmp/board.json
       - uses: actions/upload-artifact@v4
