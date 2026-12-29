@@ -69,7 +69,7 @@ def legs(rows,d):  # both sides of every line, no filter yet
   return o
 worth=lambda l:l['f']*l['x']/BE
 def core(l):  # who may be on a Core slip: the live app's own safety rules, then the exact EV gate decides on the slip
-  return l['n']>=3 and not any(l.get(k) for k in('q','z','td','tm')) and 'interceptions' not in l['mk'] and l['x']*1.87<=HI and not(l['s']=='o' and (l.get('wx') or l.get('tp'))) and not(l['s']=='u' and l['l']<1)
+  return l['n']>=3 and '@' not in l['mk'] and not any(l.get(k) for k in('q','z','td','tm')) and 'interceptions' not in l['mk'] and l['x']*1.87<=HI and not(l['s']=='o' and (l.get('wx') or l.get('tp'))) and not(l['s']=='u' and l['l']<1)
 def optimize(L,gate=True,taken=None):
   """The whole board in one go: up to PER slips of each size, every leg from a different game, nobody on more than CAP slips, no two slips sharing two legs, and the most total EV. gate=True keeps only slips where product(chance) x multiplier - 1 > 0."""
   import numpy as np
@@ -203,7 +203,7 @@ def swing(q,N=20000):  # what these slips would do over and over at the books' c
   return st.mean(o),st.pstdev(o),sum(x==-2*len(Q) for x in o)/N
 def line(n,q):
   if not q:return print(f'LK {n}: no slips')
-  g=[(d,s) for d,s in q if s.get('res') in('won','lost')];mx=max((v for v in collections.Counter((d,who(l)) for d,s in q for l in s['legs']).values()),default=0);m,sd,z=swing(q);L=[l for _,s in g for l in s['legs'] if l['res'] in('won','lost')]
+  g=[(d,s) for d,s in q if s.get('res') in('won','lost')];mx=max((v for v in collections.Counter((d,who(l)) for d,s in q for l in s['legs'] if l['mk'] not in('h2h','spreads','totals')).values()),default=0);m,sd,z=swing(q);L=[l for _,s in g for l in s['legs'] if l['res'] in('won','lost')]
   print(f"LK {n}: slips {len(q)}, graded {len(g)}, won {sum(s['res']=='won' for _,s in g)}, expected {sum(s['prob'] for _,s in g):.2f}, money at $2 {sum(2*s['ret']-2 for _,s in g):+.2f} | legs hit {100*st.mean(l['res']=='won' for l in L) if L else 0:.1f} said {100*st.mean(l['f'] for l in L) if L else 0:.1f} | average EV {100*st.mean(s['ev'] or 0 for _,s in q):+.1f}% | most slips one player is on {mx} | usual result {m:+.1f}, swing {sd:.1f}, nothing wins {100*z:.0f}%")
 def report(S):
   D={d:v for d,v in S.items() if 'slips' in v};print('LK days',{d:dict(pool=v['pool'],alerts=len(v['alert']),fallback=sum(a['stale'] for a in v['alert'].values()),closing=sum(bool(c) for c in v['close'].values())) for d,v in D.items()})
