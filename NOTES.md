@@ -564,3 +564,60 @@ LK 4 THE PAIR, looser and tighter: every app day counted once, days with 2+ game
   LK PAIR good unders 54% .93, else 52% .97            all 3: won 34.5 said 30.6 pays 3.52x back 1.21 [1.04 1.37] days 59 |  2024 shows 82% of days, big 99%, won 34 back 1.20 (85) | 2025 shows 73% of days, big 94%, won 32 back 1.12 (187) | 2026 shows 66% of days, big 81%, won 40 back 1.38 (108) | UD shows 100% of days, big 100%, won 22 back 0.79 (9)
 LK bet types that won in the other seasons: {'2024': ['rush_attempts u', 'rush_yds u'], '2025': ['pass_interceptions u', 'receptions u', 'rush_attempts u', 'rush_yds o', 'rush_yds u'], '2026': ['receptions u', 'rush_attempts u'], 'UD': ['receptions u', 'rush_attempts u', 'rush_yds u']}
 ```
+
+- EASIER LOCKS (locksalt.py, run 52431210867, Dec 28, 2026, 8:20 PM):
+
+```
+LA 2024 unders 48263 with an easier number at 3+ books 2165
+LA 2025 unders 100716 with an easier number at 3+ books 7930
+LA 2026 unders 47145 with an easier number at 3+ books 9519
+LA UD unders 5439 with an easier number at 3+ books 1307
+LA 1 EASIER NUMBERS ONE BY ONE, does the books' chance hold
+  LA LEG good unders, any price             0.58 to 0.65 | 2024 few (3) | 2025 few (14) | 2026 (338) said 61.4 hit 67.2 back at .93 1.02 | UD (232) said 61.6 hit 67.7 back at .93 1.02
+  LA LEG good unders, regular worth .97+    0.58 to 0.65 | 2024 few (1) | 2025 few (11) | 2026 (130) said 61.3 hit 64.6 back at .93 0.98 | UD few (22)
+  LA LEG good unders, regular under .93     0.58 to 0.65 | 2024 few (0) | 2025 few (7) | 2026 (174) said 61.5 hit 62.6 back at .93 0.95 | UD (37) said 61.4 hit 62.2 back at .93 0.94
+  LA LEG rushing unders                     0.58 to 0.65 | 2024 few (3) | 2025 few (12) | 2026 (111) said 61.3 hit 73.0 back at .93 1.11 | UD (86) said 61.6 hit 69.8 back at .93 1.05
+  LA LEG receiving yards unders             0.58 to 0.65 | 2024 few (0) | 2025 few (0) | 2026 (166) said 61.5 hit 68.7 back at .93 1.04 | UD (130) said 61.6 hit 66.9 back at .93 1.01
+  LA LEG overs                              0.58 to 0.65 | 2024 (60) said 59.7 hit 55.0 back at .93 0.86 | 2025 (219) said 59.8 hit 60.7 back at .93 0.95 | 2026 (592) said 61.4 hit 60.1 back at .93 0.91 | UD (231) said 61.8 hit 61.9 back at .93 0.93
+  LA LEG good unders, any price             0.65 to 0.72 | 2024 few (0) | 2025 few (0) | 2026 (351) said 68.8 hit 74.4 back at .93 1.01 | UD (263) said 68.8 hit 74.1 back at .93 1.00
+  LA LEG good unders, regular worth .97+    0.65 to 0.72 | 2024 few (0) | 2025 few (0) | 2026 (114) said 68.6 hit 71.9 back at .93 0.97 | UD (36) said 68.5 hit 80.6 back at .93 1.10
+  LA LEG good unders, regular under .93     0.65 to 0.72 | 2024 few (0) | 2025 few (0) | 2026 (201) said 68.8 hit 73.1 back at .93 0.99 | UD (62) said 68.7 hit 72.6 back at .93 0.98
+  LA LEG rushing unders                     0.65 to 0.72 | 2024 few (0) | 2025 few (0) | 2026 (119) said 68.7 hit 73.1 back at .93 0.99 | UD (97) said 68.7 hit 70.1 back at .93 0.95
+  LA LEG receiving yards unders             0.65 to 0.72 | 2024 few (0) | 2025 few (0) | 2026 (162) said 68.8 hit 73.5 back at .93 0.99 | UD (137) said 68.6 hit 75.2 back at .93 1.02
+  LA LEG overs                              0.65 to 0.72 | 2024 few (1) | 2025 few (1) | 2026 (411) said 68.5 hit 67.4 back at .93 0.91 | UD (225) said 68.7 hit 69.8 back at .93 0.94
+  LA LEG good unders, any price             0.72 to 0.8 | 2024 few (0) | 2025 few (0) | 2026 (511) said 76.1 hit 82.4 back at .93 1.01 | UD (410) said 76.1 hit 81.7 back at .93 1.00
+  LA LEG good unders, regular worth .97+    0.72 to 0.8 | 2024 few (0) | 2025 few (0) | 2026 (167) said 76.1 hit 83.8 back at .93 1.03 | UD (62) said 76.2 hit 80.6 back at .93 0.99
+  LA LEG good unders, regular under .93     0.72 to 0.8 | 2024 few (0) | 2025 few (0) | 2026 (311) said 75.9 hit 82.6 back at .93 1.01 | UD (88) said 75.9 hit 77.3 back at .93 0.95
+  LA LEG rushing unders                     0.72 to 0.8 | 2024 few (0) | 2025 few (0) | 2026 (149) said 76.0 hit 82.6 back at .93 1.01 | UD (133) said 76.2 hit 79.7 back at .93 0.97
+  LA LEG receiving yards unders             0.72 to 0.8 | 2024 few (0) | 2025 few (0) | 2026 (237) said 76.3 hit 82.7 back at .93 1.01 | UD (190) said 76.0 hit 80.5 back at .93 0.98
+  LA LEG overs                              0.72 to 0.8 | 2024 few (0) | 2025 few (0) | 2026 (376) said 76.1 hit 79.3 back at .93 0.97 | UD (221) said 76.1 hit 76.9 back at .93 0.94
+  LA LEG good unders, any price             0.8 to 0.9 | 2024 few (0) | 2025 few (0) | 2026 (871) said 85.4 hit 92.7 back at .93 1.01 | UD (577) said 84.8 hit 89.6 back at .93 0.98
+  LA LEG good unders, regular worth .97+    0.8 to 0.9 | 2024 few (0) | 2025 few (0) | 2026 (294) said 85.7 hit 92.9 back at .93 1.01 | UD (64) said 84.3 hit 93.8 back at .93 1.04
+  LA LEG good unders, regular under .93     0.8 to 0.9 | 2024 few (0) | 2025 few (0) | 2026 (530) said 85.3 hit 91.1 back at .93 0.99 | UD (141) said 85.0 hit 84.4 back at .93 0.92
+  LA LEG rushing unders                     0.8 to 0.9 | 2024 few (0) | 2025 few (0) | 2026 (280) said 85.4 hit 90.7 back at .93 0.99 | UD (216) said 85.1 hit 87.5 back at .93 0.96
+  LA LEG receiving yards unders             0.8 to 0.9 | 2024 few (0) | 2025 few (0) | 2026 (466) said 85.5 hit 93.1 back at .93 1.01 | UD (304) said 85.0 hit 88.8 back at .93 0.97
+  LA LEG overs                              0.8 to 0.9 | 2024 few (0) | 2025 few (0) | 2026 (291) said 83.6 hit 87.3 back at .93 0.97 | UD (199) said 83.9 hit 86.4 back at .93 0.96
+LA 2 THE PAIR, every app day once, 2+ games
+  LA PAIR regular number, likeliest first                all 3: won 49.4 said 36.6 pays 2.85x back 1.36 [1.14 1.55] days 49 |  2024 shows 37% won 58 pays 2.46 back 1.35 (38) | 2025 shows 29% won 45 pays 3.01 back 1.32 (73) | 2026 shows 30% won 49 pays 2.93 back 1.43 (49) | UD shows 78% won 71 pays 2.06 back 1.52 (7)
+  LA PAIR easier 0.6 to 0.68, any good under, at 0.93    all 3: won 31.6 said 40.0 pays 2.17x back 0.68 [0.37 1.04] days 8 |  2024 few (0) | 2025 few (0) | 2026 shows 23% won 32 pays 2.17 back 0.68 (38) | UD shows 56% won 60 pays 2.08 back 1.20 (5)
+  LA PAIR easier 0.6 to 0.68, regular worth .97+, at 0.93 all 3: won 28.6 said 41.0 pays 2.12x back 0.62 [0.43 0.87] days 5 |  2024 few (0) | 2025 few (0) | 2026 shows 9% won 29 pays 2.12 back 0.62 (14) | UD few (3)
+  LA PAIR easier 0.6 to 0.68, regular worth .97+, at 0.9 all 3: won 28.6 said 41.0 pays 1.98x back 0.58 [0.39 0.87] days 5 |  2024 few (0) | 2025 few (0) | 2026 shows 9% won 29 pays 1.98 back 0.58 (14) | UD few (3)
+  LA PAIR easier 0.6 to 0.68, regular worth .97+, rushing, at 0.93 few 2024 few (0) | 2025 few (0) | 2026 shows 3% won 20 pays 2.12 back 0.42 (5) | UD few (1)
+  LA PAIR easier 0.6 to 0.68, regular worth .97+, rushing, at 0.9 few 2024 few (0) | 2025 few (0) | 2026 shows 3% won 20 pays 1.98 back 0.39 (5) | UD few (1)
+  LA PAIR easier 0.64 to 0.72, any good under, at 0.93   all 3: won 61.3 said 46.8 pays 1.85x back 1.13 [0.83 1.37] days 8 |  2024 few (0) | 2025 few (0) | 2026 shows 19% won 61 pays 1.85 back 1.13 (31) | UD shows 56% won 80 pays 1.88 back 1.52 (5)
+  LA PAIR easier 0.64 to 0.72, regular worth .97+, at 0.93 all 3: won 50.0 said 45.9 pays 1.89x back 0.94 [0.29 1.25] days 6 |  2024 few (0) | 2025 few (0) | 2026 shows 7% won 50 pays 1.89 back 0.94 (12) | UD shows 44% won 75 pays 1.85 back 1.41 (4)
+  LA PAIR easier 0.64 to 0.72, regular worth .97+, at 0.9 all 3: won 50.0 said 45.9 pays 1.77x back 0.88 [0.41 1.16] days 6 |  2024 few (0) | 2025 few (0) | 2026 shows 7% won 50 pays 1.77 back 0.88 (12) | UD shows 44% won 75 pays 1.74 back 1.32 (4)
+  LA PAIR easier 0.64 to 0.72, regular worth .97+, rushing, at 0.93 few 2024 few (0) | 2025 few (0) | 2026 shows 3% won 20 pays 1.85 back 0.37 (5) | UD few (2)
+  LA PAIR easier 0.64 to 0.72, regular worth .97+, rushing, at 0.9 few 2024 few (0) | 2025 few (0) | 2026 shows 3% won 20 pays 1.73 back 0.35 (5) | UD few (2)
+  LA PAIR easier 0.68 to 0.76, any good under, at 0.93   all 3: won 64.7 said 52.0 pays 1.67x back 1.08 [0.81 1.34] days 9 |  2024 few (0) | 2025 few (0) | 2026 shows 21% won 65 pays 1.67 back 1.08 (34) | UD shows 56% won 60 pays 1.67 back 0.99 (5)
+  LA PAIR easier 0.68 to 0.76, regular worth .97+, at 0.93 all 3: won 64.3 said 52.1 pays 1.66x back 1.07 [0.67 1.40] days 7 |  2024 few (0) | 2025 few (0) | 2026 shows 9% won 64 pays 1.66 back 1.07 (14) | UD shows 44% won 50 pays 1.68 back 0.83 (4)
+  LA PAIR easier 0.68 to 0.76, regular worth .97+, at 0.9 all 3: won 64.3 said 52.1 pays 1.56x back 1.00 [0.56 1.30] days 7 |  2024 few (0) | 2025 few (0) | 2026 shows 9% won 64 pays 1.56 back 1.00 (14) | UD shows 44% won 50 pays 1.58 back 0.78 (4)
+  LA PAIR easier 0.68 to 0.76, regular worth .97+, rushing, at 0.93 few 2024 few (0) | 2025 few (0) | 2026 few (3) | UD few (3)
+  LA PAIR easier 0.68 to 0.76, regular worth .97+, rushing, at 0.9 few 2024 few (0) | 2025 few (0) | 2026 few (3) | UD few (3)
+  LA PAIR easier 0.72 to 0.82, any good under, at 0.93   all 3: won 69.2 said 59.4 pays 1.46x back 1.00 [0.83 1.16] days 7 |  2024 few (0) | 2025 few (0) | 2026 shows 24% won 69 pays 1.46 back 1.00 (39) | UD shows 44% won 75 pays 1.40 back 1.06 (4)
+  LA PAIR easier 0.72 to 0.82, regular worth .97+, at 0.93 all 3: won 50.0 said 59.2 pays 1.46x back 0.72 [0.40 0.93] days 6 |  2024 few (0) | 2025 few (0) | 2026 shows 10% won 50 pays 1.46 back 0.72 (16) | UD shows 44% won 75 pays 1.40 back 1.06 (4)
+  LA PAIR easier 0.72 to 0.82, regular worth .97+, at 0.9 all 3: won 50.0 said 59.2 pays 1.37x back 0.68 [0.44 0.91] days 6 |  2024 few (0) | 2025 few (0) | 2026 shows 10% won 50 pays 1.37 back 0.68 (16) | UD shows 44% won 75 pays 1.32 back 0.99 (4)
+  LA PAIR easier 0.72 to 0.82, regular worth .97+, rushing, at 0.93 few 2024 few (0) | 2025 few (0) | 2026 shows 5% won 75 pays 1.40 back 1.04 (8) | UD shows 44% won 75 pays 1.46 back 1.08 (4)
+  LA PAIR easier 0.72 to 0.82, regular worth .97+, rushing, at 0.9 few 2024 few (0) | 2025 few (0) | 2026 shows 5% won 75 pays 1.31 back 0.98 (8) | UD shows 44% won 75 pays 1.36 back 1.01 (4)
+```
+  - Blind guesses for Ravens at Bengals, written before seeing his screen, Dec 28, 2026, 8:20 PM (.93 / books' chance, only 2 books): Henry rush yards under 49.5 1.76x, 59.5 1.44x; C. Brown rush yards under 49.5 1.60x, 59.5 1.34x; J. Chase receiving yards under 99.5 1.52x; Flowers receiving yards under 89.5 1.51x.
