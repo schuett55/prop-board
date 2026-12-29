@@ -13,7 +13,7 @@ ET=ZoneInfo('America/New_York');HERE=os.path.dirname(os.path.abspath(__file__));
 # --- payouts: help.underdogsports.com 13780101, read Dec 29, 2026. (all hit, one miss)
 STD={2:3.5,3:6.5,4:12,5:20};FLEX={3:(3.25,1.09),4:(6,1.4),5:(10,2.5)};BE=.5373
 CAP=2;SIZES=(3,4);PER=2;POOL=22;HI=1.951;STALE=2700;CUT=.98
-FRESH=20*60;ODD=.15;SCORE='risk';LMAX=None  # Core needs a board under 20 minutes old. A leg 15%+ better than its price is held out as a likely old or wrong line. SCORE: ev = most total EV, risk = EV for each unit of swing. LMAX: longest play lines allowed in the pool
+FRESH=20*60;ODD=.15;SCORE='risk';SIDES='u';LMAX=None  # Core needs a board under 20 minutes old. A leg 15%+ better than its price is held out as a likely old or wrong line. SCORE: ev = most total EV, risk = EV for each unit of swing. LMAX: longest play lines allowed in the pool
 TSV=lambda s:datetime.fromisoformat(s.replace('Z','+00:00')).timestamp();iso=lambda t:datetime.fromtimestamp(t,timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ');day=lambda t:datetime.fromtimestamp(t,ET).strftime('%Y-%m-%d')
 who=lambda l:l.get('pid') or l['p'];lid=lambda l:(who(l),l['mk'],float(l['l']),l['s'])
 def prod(v):
@@ -73,26 +73,27 @@ def legs(rows,d):  # both sides of every line, no filter yet
   return o
 worth=lambda l:l['f']*l['x']/BE if l.get('x') else 0
 LONG={'player_longest_completion','player_rush_longest','player_reception_longest'}
-RANK={'held':0,'new':1}  # held first, then newly good, then no early look to compare with
+RANK={'held':0}  # held first. Newly good and "no early look" count the same, or afternoon games would lose every tie to noon games
 def mark(L,early=None):  # early: worth of every leg about 75 minutes out, {} when that look never came. good = worth .97+
   for l in L:
     if '@' not in l['mk'] and not l.get('tm') and not l.get('td') and l['n']>=3 and worth(l)-1>=ODD:l['odd']=1
     e=(early or {}).get(l['g'])
-    if e is not None:
-      a=e.get('|'.join(map(str,lid(l))),0);b=worth(l);l['held']='held' if a>=.97 and b>=.97 else 'faded' if a>=.97 else 'new' if b>=.97 else ''
+    a=None if e is None else e.get('|'.join(map(str,lid(l))))  # None: no early look at that game, or this player and number were not up yet. Neither says anything, so no label
+    if a is not None:
+      b=worth(l);l['held']='held' if a>=.97 and b>=.97 else 'faded' if a>=.97 else 'new' if b>=.97 else ''
   return L
 def core(l):  # who may be on a Core slip: the live app's own safety rules, then the exact EV gate decides on the slip
   return bool(l.get('x')) and l['n']>=3 and not l.get('odd') and l.get('held')!='faded' and '@' not in l['mk'] and not any(l.get(k) for k in('q','z','td','tm')) and 'interceptions' not in l['mk'] and l['x']*1.87<=HI and not(l['s']=='o' and (l.get('wx') or l.get('tp'))) and not(l['s']=='u' and l['l']<1)
-def optimize(L,gate=True,taken=None,sizes=None):
+def optimize(L,gate=True,taken=None,sizes=None,sides=None):
   """The whole board in one go: up to PER slips of each size, every leg from a different game, nobody on more than CAP slips, no two slips sharing two legs, and the most total EV. gate=True keeps only slips where product(chance) x multiplier - 1 > 0."""
   SZ=sizes or SIZES
   import numpy as np
   from scipy.optimize import milp,LinearConstraint,Bounds
   from scipy.sparse import lil_matrix
   taken=taken or {};best={}
-  for l in sorted((l for l in L if core(l) and taken.get(who(l),0)<CAP),key=lambda l:(-worth(l),-l['f'],str(lid(l)))):best.setdefault(who(l),l)
+  for l in sorted((l for l in L if core(l) and l['s'] in (sides or SIDES) and taken.get(who(l),0)<CAP),key=lambda l:(-worth(l),-l['f'],str(lid(l)))):best.setdefault(who(l),l)
   P=[];nl=0
-  for l in sorted(best.values(),key=lambda l:(-round(worth(l),2),RANK.get(l.get('held'),2),-worth(l),str(lid(l)))):  # about the same worth: the one that held its price goes first
+  for l in sorted(best.values(),key=lambda l:(-round(worth(l),2),RANK.get(l.get('held'),1),-worth(l),str(lid(l)))):  # about the same worth: the one that held its price goes first
     if l['mk'] in LONG:
       if LMAX is not None and nl>=LMAX:continue
       nl+=1
@@ -118,7 +119,7 @@ def slipof(kind,L,**k):
   q=quoted(L);return dict(kind=kind,legs=[dict(l,rescue=rescue(l)) for l in L],base=STD.get(len(L)),quoted=round(q,3) if q else None,shown=None,prob=round(prod(l['f'] for l in L),4),ev=round(ev(L,q),4) if q else None,**k)
 def build(L,live):  # the three shelves, Core first
   C,P=optimize(L);cnt=collections.Counter(who(l) for s in C for l in s);out=[slipof('Core',s) for s in C]
-  N,_=optimize(L,gate=False);out+=[slipof('Core, no gate',s,study=1) for s in N];out+=[slipof('Core with 2 legs too',s,study=1) for s in optimize(L,sizes=(2,3,4))[0]]  # never a suggestion, only there so the gate itself can be judged
+  N,_=optimize(L,gate=False);out+=[slipof('Core, no gate',s,study=1) for s in N];out+=[slipof('Core with 2 legs too',s,study=1) for s in optimize(L,sizes=(2,3,4))[0]];out+=[slipof('Core, overs too',s,study=1) for s in optimize(L,sides='ou')[0]]  # never a suggestion, only there so the gate itself can be judged
   for s in live:
     k=SHELF.get(s['size'])
     if k in(None,'Best'):continue
@@ -132,7 +133,7 @@ def build(L,live):  # the three shelves, Core first
       for l in S:
         if l['mk'] not in('h2h','spreads','totals'):cnt[who(l)]+=1
       out.append(slipof(k,S,swaps=sw))
-  return out,dict(pool=len(P),over1=sum(worth(l)>1 for l in L if core(l)),over97=sum(worth(l)>=.97 for l in L if core(l)),legs=sum(core(l) for l in L),longest=sum(l['mk'] in LONG for l in P),held=sum(l.get('held')=='held' for l in P),new=sum(l.get('held')=='new' for l in P),faded_out=sum(l.get('held')=='faded' for l in L),odd_out=sum(bool(l.get('odd')) for l in L),no_price=sum(not l.get('x') for l in L),games=len({l['g'] for l in L if core(l)}))
+  return out,dict(pool=len(P),over1=sum(worth(l)>1 for l in L if core(l) and l['s'] in SIDES),over97=sum(worth(l)>=.97 for l in L if core(l) and l['s'] in SIDES),legs=sum(core(l) and l['s'] in SIDES for l in L),longest=sum(l['mk'] in LONG for l in P),held=sum(l.get('held')=='held' for l in P),new=sum(l.get('held')=='new' for l in P),faded_out=sum(l.get('held')=='faded' for l in L),odd_out=sum(bool(l.get('odd')) for l in L),no_price=sum(not l.get('x') for l in L),games=len({l['g'] for l in L if core(l)}))
 # --- playing time and role, last 3 games against the ones before
 def roles(ids,season,date):
   import pandas as pd
@@ -166,8 +167,8 @@ def groups(G):  # kickoffs within 50 minutes share a group, like the live alert
   return o
 def due(D,GR,now,at):  # what to do now: ('early',group,None), ('alert',group,stale), ('build',group,blocked) or ('close',group,None)
   if D.get('waiting') and GR:  # the slips of the day. Hard rule: no Core slip from a board over 20 minutes old. It waits for a fresh one until 10 minutes before the first kickoff, then goes without Core
-    g=next((g for g in GR if iso(g['t'])==D['waiting']),None)
-    if g and (now-at<=FRESH and g['t']>now or g['t']-now<=600):return 'build',g,not(now-at<=FRESH and g['t']>now)
+    g=next((g for g in GR if iso(g['t'])==D['waiting']),None) or next((g for g in GR if g['t']>now),GR[-1])  # a kickoff that moved must not leave it waiting for a time that no longer exists
+    if now-at<=FRESH and g['t']>now or g['t']-now<=600:return 'build',g,not(now-at<=FRESH and g['t']>now)
   for g in GR:
     k=iso(g['t']);left=g['t']-now
     if 62*60<=left<=110*60 and at>=g['t']-110*60 and D.setdefault('early_at',{}).get(k)!=iso(at):return 'early',g,None  # same window as the live app's "held its price"
@@ -177,6 +178,8 @@ def due(D,GR,now,at):  # what to do now: ('early',group,None), ('alert',group,st
 def snap(L):return [dict(p=l['p'],pid=l['pid'],t=l['t'],g=l['g'],m=l['m'],mk=l['mk'],l=l['l'],s=l['s'],x=l['x'],f=l['f'],n=l['n'],gdp=l['gdp'],gds=l['gds'],gdm=l['gdm']) for l in L if l['gdp']]
 def early_(D):  # game -> worth of each leg at the early look, only for games that had one
   return {g:e['w'] for e in D.get('early',{}).values() for g in e['g']}
+def opens(LG,d):  # game total when the app first saw it
+  return {r['game']:num(r.get('line0') or '') for r in LG if r['date']==d and r['market']=='totals'}
 def lockday(D,L,live,now,at,date,blocked=False):
   mark(L,early_(D));D['check']=[{a:l[a] for a in('p','pid','t','g','mk','l','s','x','f')} for l in L if l.get('odd')];D['blocked']=blocked
   D['slips'],D['pool']=build([dict(l,q=1) for l in L] if blocked else L,live);D['live']=[slipof('Live '+SHELF[s['size']],s['legs'],size=s['size']) for s in live if s['size'] in SHELF];D['locked']=iso(now);D['board_at']=iso(at)
@@ -200,10 +203,14 @@ def tick(S,now,look=getboard,hist=gethist,close=closing,cache={}):
     if w=='early':
       SL,LG=hist();rows,_=table(cache['b']['sports']['nfl']['rows'],LG);E=D.setdefault('early',{}).setdefault(k,dict(g=g['g'],w={}));D['early_at'][k]=iso(cache['at'])
       for l in legs(rows,date):
-        if l['g'] in g['g'] and '@' not in l['mk'] and worth(l)>=.9:i='|'.join(map(str,lid(l)));E['w'][i]=round(max(worth(l),E['w'].get(i,0)),4)
+        if l['g'] in g['g'] and '@' not in l['mk'] and not l.get('tm') and not l.get('td'):i='|'.join(map(str,lid(l)));E['w'][i]=round(max(worth(l),E['w'].get(i,0)),4)
       print('LK early look',k,'legs',len(E['w']),'worth .97+',sum(v>=.97 for v in E['w'].values()),'board age s',round(now-cache['at']));save(S);return 5
     if w=='build':
-      SL,LG=hist();rows,miss=table(cache['b']['sports']['nfl']['rows'],LG);lockday(D,legs(rows,date),[s for s in SL if s['sport']=='nfl' and s['date']==date],now,cache['at'],date,old);D.pop('waiting');print('LK slips made',date,'board age s',round(now-cache['at']),'CORE BLOCKED, board too old' if old else 'fresh','| core',sum(s['kind']=='Core' for s in D['slips']),'shelves',dict(collections.Counter(s['kind'] for s in D['slips'])),D['pool'],'odd lines held out',len(D['check']),'rows not matched',miss);save(S);return 5
+      D['tries']=D.get('tries',0)+1
+      if D['tries']>3:D.update(slips=[],live=[],check=[],pool={},blocked=True,failed=True);D.pop('waiting');print('LK slips could not be made today, the rest of the log carries on');save(S);return 5
+      SL,LG=hist();rows,miss=table(cache['b']['sports']['nfl']['rows'],LG);live=[s for s in SL if s['sport']=='nfl' and s['date']==date]
+      lockday(D,legs(rows,date),live,now,cache['at'],date,old);D['tot']={x['g']:dict(open=opens(LG,date).get(x['g']),lock=float(x['l'])) for x in rows if x['mk']=='totals' and x['d']==date};D.pop('waiting')
+      print('LK slips made',date,'games',len(D['games']),'board age s',round(now-cache['at']),'CORE BLOCKED, board too old' if old else 'fresh','| core',sum(s['kind']=='Core' for s in D['slips']),'too few games for Core' if len(D['games'])<min(SIZES) else '','shelves',dict(collections.Counter(s['kind'] for s in D['slips'])),D['pool'],'odd lines held out',len(D['check']),'rows not matched',miss);save(S);return 5
     if w=='alert':
       SL,LG=hist();rows,miss=table(cache['b']['sports']['nfl']['rows'],LG);L=legs(rows,date)
       if 'slips' not in D and not D.get('waiting'):D['waiting']=k  # the build step right after this one makes them
@@ -218,9 +225,10 @@ def settle(S,LG):
   for d,D in S.items():
     if 'slips' not in D or d>=day(time.time()) and not os.environ.get('SHADOW_LOCAL'):continue
     R={(r['pid'] or r['player'],r['market']):r['res'] for r in LG if r['date']==d};C={k:v for c in D['close'].values() for k,v in c.items()};A={k:v for a in D['alert'].values() for k,v in a['f'].items()};old={g for k,a in D['alert'].items() if a['stale'] for g in D['games'] if abs(TSV(D['games'][g])-TSV(k))<=3000}
+    T={g:dict(v,close=(C.get(g.split('@')[-1]+'|totals') or [None])[0]) for g,v in (D.get('tot') or {}).items()}
     def leg(l):
       v=R.get((who(l),l['mk']));l['res']='' if v in(None,'') else 'void' if v=='void' else 'push' if float(v)==float(l['l']) else 'won' if (float(v)>float(l['l']))==(l['s']=='o') else 'lost'
-      l['p_alert']=A.get('|'.join(map(str,lid(l))));c=C.get(f"{who(l)}|{l['mk']}");l['p_close']=None if not c or c[0]!=float(l['l']) else round(c[1] if l['s']=='o' else 1-c[1],4);l['l_close']=c[0] if c else None;l['stale']=l.get('g') in old;l.update({k:v for k,v in (D.get('role') or {}).get(who(l),{}).items()})
+      l['p_alert']=A.get('|'.join(map(str,lid(l))));c=C.get(f"{who(l)}|{l['mk']}");l['p_close']=None if not c or c[0]!=float(l['l']) else round(c[1] if l['s']=='o' else 1-c[1],4);l['l_close']=c[0] if c else None;l['stale']=l.get('g') in old;t=T.get(l.get('g'));l['total']=t;e=t and (t['close'] if t['close'] is not None else t['lock']);l['tot_move']=None if not t or t['open'] is None or e is None else round(e-t['open'],1);l.update({k:v for k,v in (D.get('role') or {}).get(who(l),{}).items()})
     for s in D['slips']+D['live']:
       for l in s['legs']:leg(l)
       v=[l['res'] for l in s['legs']];s['res']='lost' if 'lost' in v else '' if '' in v else 'void' if all(x in('void','push') for x in v) else 'won'
@@ -247,15 +255,28 @@ def line(n,q):
 def report(S):
   D={d:v for d,v in S.items() if 'slips' in v};print('LK days',{d:dict(pool=v['pool'],alerts=len(v['alert']),fallback=sum(a['stale'] for a in v['alert'].values()),closing=sum(bool(c) for c in v['close'].values())) for d,v in D.items()})
   print('LK == LIVE');A=[(d,s) for d,v in D.items() for s in v['live']];[line(n,[x for x in A if c(x[1])]) for n,c in(('all main slips',lambda s:True),('Best 3, 4, 5',lambda s:s['kind']=='Live Best'),('Price + Hot',lambda s:s['kind']=='Live Price + Hot'),('Hail Mary',lambda s:s['kind']=='Live Hail Mary'),('Game + Players',lambda s:s['kind']=='Live Game + Players'))]
-  print('LK == SHADOW');B=[(d,s) for d,v in D.items() for s in v['slips']];line('Core',[x for x in B if x[1]['kind']=='Core']);[line(f'Core {z} legs',[x for x in B if x[1]['kind']=='Core' and len(x[1]['legs'])==z]) for z in SIZES];line('Core without the EV gate (study only)',[x for x in B if x[1]['kind']=='Core, no gate']);line('Core if 2 legs were let in (study only)',[x for x in B if x[1]['kind']=='Core with 2 legs too']);[line(k,[x for x in B if x[1]['kind']==k]) for k in('Price + Hot','Hail Mary','Game + Players')];line('everything it would suggest',[x for x in B if not x[1].get('study')])
+  print('LK == SHADOW');B=[(d,s) for d,v in D.items() for s in v['slips']];line('Core',[x for x in B if x[1]['kind']=='Core']);[line(f'Core {z} legs',[x for x in B if x[1]['kind']=='Core' and len(x[1]['legs'])==z]) for z in SIZES];line('Core without the EV gate (study only)',[x for x in B if x[1]['kind']=='Core, no gate']);line('Core if 2 legs were let in (study only)',[x for x in B if x[1]['kind']=='Core with 2 legs too']);line('Core with overs let in (study only)',[x for x in B if x[1]['kind']=='Core, overs too']);[line(k,[x for x in B if x[1]['kind']==k]) for k in('Price + Hot','Hail Mary','Game + Players')];line('everything it would suggest',[x for x in B if not x[1].get('study')])
   c=[s for _,s in A+B if s.get('shown')];print('LK PAYOUTS seen',len(c),'cut',sum(s['shown']<CUT*s['quoted'] for s in c),'| legs Rescue cannot cover, Core',dict(collections.Counter(l['rescue'] or 'can be covered' for _,s in B if s['kind']=='Core' for l in s['legs'])),'live',dict(collections.Counter(l['rescue'] or 'can be covered' for _,s in A for l in s['legs'])))
   def clv(n,L):
     L=list({(d,)+lid(l):l for d,l in L}.values());c=[l for l in L if l.get('p_alert') is not None and l.get('p_close') is not None];g=[l for l in L if l.get('res') in('won','lost')]
     print(f"LK CLV {n}: legs {len(L)}, both chances {len(c)}, moved our way {100*st.mean(l['p_close']>l['p_alert'] for l in c) if c else 0:.0f}%, average {100*st.mean(l['p_close']-l['p_alert'] for l in c) if c else 0:+.2f} points, number changed {sum(l.get('l_close') not in(None,float(l['l'])) for l in L)}, fallback {sum(bool(l.get('stale')) for l in L)}, hit {100*st.mean(l['res']=='won' for l in g) if g else 0:.1f} of {len(g)}, snaps up lately {sum((l.get('snap3') or 0)>=.05 for l in L)}, down {sum((l.get('snap3') or 0)<=-.05 for l in L)}")
-  guards(S);clv('Core legs',[(d,l) for d,s in B if s['kind']=='Core' for l in s['legs']]);clv('live main slip legs',[(d,l) for d,s in A for l in s['legs']]);clv('live alert picks',[(d,l) for d,v in D.items() for a in v['alert'].values() for l in a['picks']])
+  guards(S);totals(S);clv('Core legs',[(d,l) for d,s in B if s['kind']=='Core' for l in s['legs']]);clv('live main slip legs',[(d,l) for d,s in A for l in s['legs']]);clv('live alert picks',[(d,l) for d,v in D.items() for a in v['alert'].values() for l in a['picks']])
 def guards(S):
   D={d:v for d,v in S.items() if 'slips' in v};L=[l for v in D.values() for s in v['slips'] if s['kind']=='Core' for l in s['legs']];O=[l for v in D.values() for l in v.get('check',[])];g=[l for l in O if l.get('res') in('won','lost')]
   print('LK GUARDS: days Core was blocked for an old board',sum(bool(v.get('blocked')) for v in D.values()),'| Core legs by early look',dict(collections.Counter(l.get('held') or 'no early look' for l in L)),'| odd lines held out',len(O),f"hit {sum(l['res']=='won' for l in g)} of {len(g)}")
+def totals(S):  # a tag to look back on, it never touches a pick
+  L={}
+  for d,v in S.items():
+    if 'slips' in v:
+      for s in v['slips']:
+        if s['kind'] in('Core','Core, overs too'):
+          for l in s['legs']:L[(d,)+lid(l)]=(l,s['kind']=='Core' or L.get((d,)+lid(l),(0,0))[1])
+  for n,c in(('Core legs',lambda k:k),('study legs, overs too',lambda k:True)):
+    for w,m in(('total up 1+',lambda t:t>=1),('about the same',lambda t:-1<t<1),('total down 1+',lambda t:t<=-1)):
+      for sd,sn in(('u','unders'),('o','overs')):
+        q=[l for l,k in L.values() if c(k) and l['s']==sd and l.get('tot_move') is not None and m(l['tot_move'])];g=[l for l in q if l.get('res') in('won','lost')]
+        if q:print(f"LK GAME TOTAL {n}, {w}, {sn}: {len(q)}, hit {sum(l['res']=='won' for l in g)} of {len(g)}, said {100*st.mean(l['f'] for l in q):.1f}")
+  print('LK GAME TOTAL not known for',sum(l.get('tot_move') is None for l,_ in L.values()),'of',len(L),'legs')
 def main(a):
   w=a[0] if a else 'report'
   if w=='payouts':

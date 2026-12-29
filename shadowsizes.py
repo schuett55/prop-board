@@ -11,12 +11,12 @@ for y,v in D_.items():
   for d in GG:
     if len(GG[d])<3:continue
     for b in sorted((b for dd,b in B if dd==d),key=lambda b:-len(B[d,b]))[:3]:JOB.append((y,d,b,S.mark(B[d,b])))
-CF={'2+3+4, most EV (as built)':dict(z=(2,3,4),s='ev',m=None),'3+4, most EV':dict(z=(3,4),s='ev',m=None),'2+3+4, EV for the swing':dict(z=(2,3,4),s='risk',m=None),'3+4, EV for the swing':dict(z=(3,4),s='risk',m=None),'3+4, swing, 6 longest at most':dict(z=(3,4),s='risk',m=6),'3+4, swing, no longest':dict(z=(3,4),s='risk',m=0),'3 only, swing':dict(z=(3,),s='risk',m=None)}
+CF={'unders, 3+4 (now)':dict(z=(3,4),d='u'),'overs too, 3+4 (before)':dict(z=(3,4),d='ou'),'unders, 2+3+4':dict(z=(2,3,4),d='u'),'overs only, 3+4':dict(z=(3,4),d='o')}
 def one(j):
   y,d,b,L=j;o={}
   for n,c in CF.items():
-    S.SIZES,S.SCORE,S.LMAX=c['z'],c['s'],c['m'];C,P=S.optimize(L);o[n]=[(len(x),all(l['y'] for l in x),S.quoted(x),S.prod(l['f'] for l in x),sum(l['y'] for l in x),sum(l['mk'] in S.LONG for l in x),sum(l['s']=='u' for l in x)) for x in C]
-    if n.endswith('(as built)'):pl=(len(P),sum(l['mk'] in S.LONG for l in P),sum(S.worth(l)>1 for l in P))
+    S.SIZES,S.SIDES=c['z'],c['d'];C,P=S.optimize(L);o[n]=[(len(x),all(l['y'] for l in x),S.quoted(x),S.prod(l['f'] for l in x),sum(l['y'] for l in x),sum(l['mk'] in S.LONG for l in x),sum(l['s']=='u' for l in x)) for x in C]
+    if n.endswith('(now)'):pl=(len(P),sum(l['mk'] in S.LONG for l in P),sum(S.worth(l)>1 for l in P))
   return y,d,b,o,pl
 if __name__=='__main__':
   t=time.time();print('LK boards to rebuild',len(JOB),dict(collections.Counter(j[0] for j in JOB)))
