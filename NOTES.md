@@ -1642,3 +1642,5 @@ LK RANK two kinds: 1+ over needed 6 to 10: 3442 picks hit 54.3 needed 54.2 back 
 LK RANK two kinds: 1+ over needed 11 to 20: 4446 picks hit 53.0 needed 54.4 back 0.98 | 2024 50.3 0.93 (959) | 2025 53.6 0.99 (2005) | 2026 54.0 0.98 (1482) | UD 49.7 0.92 (175)
 LK RANK two kinds: 1+ over needed 21 to 40: 4885 picks hit 54.6 needed 54.2 back 1.01 | 2024 53.1 0.98 (992) | 2025 56.0 1.04 (2302) | 2026 53.5 0.98 (1591) | UD 49.2 0.91 (199)
 ```
+
+- Moved from CLAUDE.md Open: - Dec 27, 2026, none of the slips hit: the owner's A 1 of 3, B 2 of 3 (J. Herbert 213 of 221.5), Kittle slip 2 of 4, halftime 2 of 4 (Godwin, called weakest, hit); the son's 2 of 5 and 1 of 6. K. Herbert played 49% of the snaps and got no carries. That day football overs hit 43.9, said 49.9 (626, 3+ books); worth .95+ 51.2, needed 53.5 (127); unders worth .95+ 65.8, 53.7 (79). NBA overs worth .95+ 60.5, needed 54.9 (129).

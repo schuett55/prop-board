@@ -224,4 +224,4 @@ Good price only button, Betr and PrizePicks payouts, own projections (last, only
 Waiting on games: the quiet test, Record. Parked: NBA clean up, PrizePicks easier numbers, Underdog's head to head picks (not in the feed).
 
 ## Open
-- Dec 27, 2026, none of the slips hit: the owner's A 1 of 3, B 2 of 3 (J. Herbert 213 of 221.5), Kittle slip 2 of 4, halftime 2 of 4 (Godwin, called weakest, hit); the son's 2 of 5 and 1 of 6. K. Herbert played 49% of the snaps and got no carries. That day football overs hit 43.9, said 49.9 (626, 3+ books); worth .95+ 51.2, needed 53.5 (127); unders worth .95+ 65.8, 53.7 (79). NBA overs worth .95+ 60.5, needed 54.9 (129).
+- Dec 27, 2026: none of their slips hit (story in NOTES.md).
