@@ -15,7 +15,7 @@ def put(folder,name,rows,cols=None,small=False):
   if small:d.to_csv(f'{OUT}/{folder}/{name}.csv',index=False)
   else:
     for c in d.columns:
-      if d[c].dtype==object and d[c].map(type).nunique()>2:d[c]=d[c].map(lambda v:None if v is None else str(v))
+      if d[c].dtype==object and len({type(v) for v in d[c] if v is not None and v==v})>1:d[c]=d[c].map(lambda v:None if v is None or v!=v else str(v))
     d.to_parquet(f'{OUT}/{folder}/{name}.parquet',index=False,compression='zstd')
   print('EX',folder,name,len(d),'rows',list(d.columns),flush=True);return d
 ip=lambda a:100/(a+100) if a>0 else -a/(-a+100)
@@ -92,7 +92,7 @@ if PART=='nfl':
   D=J('past/ud.json');put('nfl','underdog_history_2026',hist_ud('nfl',D['g']),UC);put('nfl','book_history_2026',hist_bk(J('past/bk.json')),BC)
   A=J('apps/apps.json');put('nfl','pickem_apps_closing_2026',[(i,)+tuple(r) for i,v in A.items() for r in v],['event_id','app','market','player','line','side','price_feed','odds_type_standard_demon_goblin','line_type','unused','last_seen_minutes_before_start','stale_flag'])
   H=J('halfpast/half.json');put('nfl','halftime_prices_2026',[(i,g['id'],g['t'],g['gap'],b,mk,p,pt,s[0],s[1],s[2],bool(alt)) for i,g in H.items() for b,mk,p,pt,seg,alt in g['r'] for s in seg],['event_id','nflverse_game_id','start_utc','halftime_seconds','book','market','player','line','seconds_after_last_2q_play','over_price','under_price','alternate_line'])
-  names={pid:k for (s,k,t),(pid,_) in G['WHO'].items() if s=='nfl'}
+  names={v[0]:z[1] for z,v in G['WHO'].items() if z[0]=='nfl'}
   put('nfl','results_2026',[(p,d,mk,v,G['PLAY'].get(('nfl',p),{}).get(d,(None,None,None,None))[3],G['PLAY'].get(('nfl',p),{}).get(d,(None,))[0],names.get(p)) for (s,mk,p),V in G['STAT'].items() if s=='nfl' for d,v in V.items()],['player_id','date_eastern','market','actual','team','opponent','player_name_key'])
   # 2024 to 2026: every book's turn, worked out numbers only for the bought seasons
   import lastyear as LY
