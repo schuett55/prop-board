@@ -112,6 +112,14 @@ def early(S,B,now):  # only the two kinds that beat Underdog's price in testing 
   if not R:return 0
   R.sort(key=lambda r:not r.get('lo'));n=len(R);E['n']+=1;E['sent'].update({k(r):r['l'] for r in R})
   alerts.send(KEYFILE,f"{n} line{'s' if n>1 else ''} worth a look",'; '.join(f"{r['p']} over {r['l']:g} {r['m'][:2]+r['m'][2:].lower()}"+(f" (books near {r['lo'][0]:g})" if r.get('lo') else '') for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+'. They move fast.','early','./?go=low&b=ud&s=nfl');return 1
+def good(S,B,now):  # good prices on either side, once per group of games, on the last board 20 to 90 minutes before kickoff, so after the inactives (his yes, Dec 28, 2026; buzz.py). gdp comes from goodp() in engine.py. No daily cap needed: a Sunday has 3 or 4 kickoff times
+  d=str(datetime.fromtimestamp(now,CT).date());E=S.get('good') or {}
+  if E.get('d')!=d:E=dict(d=d,g=[])
+  S['good']=E;D=B['sports']['nfl'];G={g['k']:ts(g['t']) for g in D['games'] if 1200<=ts(g['t'])-now<=5400 and g['k'] not in E['g']}
+  if not G or not B.get('asof') or min(G.values())-ts(B['asof'])>5700:return 0  # wait for a board from close to kickoff
+  R=sorted((r for r in D['rows'] if r.get('gdp') and r['g'] in G and S['st'].get('nfl',{}).get(key(r['p']))!='out'),key=lambda r:-((1-r['f'])*r['um'] if r['gdp']=='u' else r['f']*r['om']));P={};[P.setdefault(key(r['p']),r) for r in R];R=list(P.values())
+  if not R:return 0
+  E['g']+=sorted(G);n=len(R);alerts.send(KEYFILE,f"{n} good price{'s' if n>1 else ''} before kickoff",'; '.join(f"{r['p']} {'under' if r['gdp']=='u' else 'over'} {r['l']:g} {r['m'].lower()}" for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+f". First game {when(min(G.values()))}. Check the number first.",'good','./?go=good&b=ud&s=nfl');return 1
 def gaps(S,L,O,now):  # O: every NFL game's odds. Returns lines where Underdog just fell out of step. L keeps the last look, in memory only.
   F=[]
   for d in O:
@@ -168,7 +176,7 @@ def main():
     before=json.dumps(S,sort_keys=True)
     if now-bt>300:
       b=board(B);bt=now
-      if b:B=b;learn(S,B,now);sent+=early(S,B,now)
+      if b:B=b;learn(S,B,now);sent+=early(S,B,now)+good(S,B,now)
     A=[];low=LEFT[0] is not None and LEFT[0]<45
     for sp in SPORT:
       T=[v['t0'] for k,v in S['rel'].items() if k.startswith(sp+'|') and v['t0']>now]
