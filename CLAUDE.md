@@ -173,7 +173,7 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 - Recent form: nothing. 6+ of 10 51.4, 50.8; 3 or fewer 47.7, 47.1. On Underdog hot 50.6, needed 54.9.
 - Starters with a spread of 12+: overs 49.7, 44.6 (1,541, both halves), Underdog 44.2, needed 52.3 (997). Their rebounds 41.9, Underdog 34.4, needed 50.8 (122).
 - MY SWAPS REPLAYED (nbagut.py, Dec 29): do not swap legs of the app's NBA slips by feel, slips won the same. Red Careful overs 49.7, 49.0 (2,979), average at his number and only 3 books: nothing. Unders after a minutes jump 50.5, 54.6 (921): a lead. Only the 12+ spread leans right, unproven by day.
-- ONE PICK A DAY (nbastar.py, nflstar.py): the likeliest one worth .97+ hit 61.9, needed 61.6 (147 days), football 55.2, 56.2 (146 days): about even. Live as Prop of the day.
+- ONE PICK A DAY (nbastar.py, nflstar.py): the likeliest one worth .97+ hit 61.9, needed 61.6 (147 on 38 days), football 55.2, 56.2 (146 days): about even.
 - Playing more lately is NOT a reason: minutes up 10%+ 49.7, 47.8, Underdog 45.0, needed 51.8 (3,695). Shots up 20%+ 48.0, points only 46.2.
 - Assists with a regular out 49.6, 52.5 (1,563, both halves), but Underdog has it priced: 50.5, needed 51.2.
 - The matchup and form nudges on the best 5% of picks: 51.9 with both, 50.0 without, inside the noise.

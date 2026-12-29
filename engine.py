@@ -959,7 +959,7 @@ for sp in rows:
       if c not in main or sc(r)>sc(main[c]):main[c]=r
   FITS[sp]=[[[r['p'],r['m'],r['l'],r['d']] for r in(x,y)]+[k] for x,y,k in fit(sp,main.values())]
 # --- Prop of the day (his yes, Dec 29, 2026): one pick per sport on days it plays, the likeliest one that still has a good price: 3+ books, worth .97+, under 1.95x, full game, either side.
-# Tested first (nbastar.py, nflstar.py): NBA 61.9% hit, needed 61.6 (147 days). Football 55.2, needed 56.2 (146 days). About even money, so it is a leg for a slip, not a moneymaker.
+# Tested first (nbastar.py, nflstar.py): NBA 61.9% hit, needed 61.6 (147 picks on 38 days). Football 55.2, needed 56.2 (146 days). About even money, so it is a leg for a slip, not a moneymaker.
 # It may change until 2 PM Central, or 75 minutes before the first game when that is sooner. Then it is locked, price and all, and only changes if he is ruled out before his game. Every one is graded. Underdog only, saved in log/star.json.
 STR=[] if PP else rd('log/star.json',[]);STAR={}
 def starpick(sp):
