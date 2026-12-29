@@ -9,7 +9,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: movestudy
+  group: upcheck
   cancel-in-progress: false
 jobs:
   nba:
@@ -48,8 +48,7 @@ jobs:
       - name: Old sample under these rules
         if: ${{ !inputs.pull }}
         run: |
-          python -u movetest.py
-          for s in nba nfl; do python -u movestudy.py discovery $s; done
+          for s in nba nfl; do python -u upcheck.py $s; done
       - name: Collect
         if: ${{ inputs.pull }}
         run: |
