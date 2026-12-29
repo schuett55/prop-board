@@ -1,9 +1,9 @@
 # Customize Slip: the agreed plan
 
-Design finalized by the owner Dec 29, 2026, 1:41 PM. **Nothing here is built. Do not start until the last Week 18 game is graded AND he says go.** No more features: anything not on this page needs his yes first. The tappable sample is `design/customize-sample.html` (made-up players), the numbers behind it are in NOTES.md, search "Customize slip".
+Design finalized by the owner Dec 29, 2026, 1:41 PM. **2:04 PM: he approved building in the isolated copy now, one step at a time, checks after each. January 11 is the release readiness review, not the start. Nothing goes live, no automatic release, without his explicit yes.** NFL checks are not complete until the full football board on January 3. No more features: anything not on this page needs his yes first. The tappable sample is `design/customize-sample.html` (made-up players), the numbers behind it are in NOTES.md, search "Customize slip".
 
 ## Order. One step at a time, each one live and checked before the next
-1. Legs from one game: WAITING ON HIS DECISION. The audit below does not support hiding the chance everywhere.
+1. Legs from one game: APPROVED Dec 29, 2:04 PM, rules just below.
 2. The NFL overs correction, stored and versioned.
 3. Customize on Main slip, NFL and NBA.
 4. Check it all, in the app and on graded games.
@@ -20,7 +20,15 @@ Design finalized by the owner Dec 29, 2026, 1:41 PM. **Nothing here is built. Do
 - Injury, stale board, 3+ sportsbooks and eligibility rules are the ones Auto uses.
 - No profit promises. A higher chance is never shown as better value.
 
-## Step 1. Legs from one game (first version, ON HOLD: read the audit below first)
+## Step 1. Legs from one game, as approved
+- Keep every tested link. Keep multiplying other players who share a game, and keep checking it, five legs above all.
+- Kicker links are UNVERIFIED until we have real kicker lines. The app says so where one is used.
+- A game bet with a player from that game: no slip chance, no advice that needs one, in every place in table D. Each leg keeps its own chance, the payout stays "up to".
+- Payouts on slips that share a game are estimates, never shown as confirmed.
+- The new links in table C stay in research until they hold on new games.
+- Customize never searches a game bet with a player from that game, so its slider ends only come from slips we can put a chance on.
+
+## Step 1, the older version (REPLACED, kept for the record)
 Today every slip multiplies its legs' chances, one game or not. Places: main slip and Shuffle, Better as a 4, Your picks bar and sheet, Hail Mary and Buzzer Beater, Price + Hot, Game + Players, Both, the Live now slip, and every shared picture and text.
 **Done when**
 - If any two legs share a game, team picks included, none of those places shows a chance, "1 in", break-even against it, average back or return for the slip. It says "Not shown", and why, in one sentence.
