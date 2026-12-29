@@ -306,6 +306,10 @@ Still his: a try on his own iPhone. Practice copy with made-up numbers, a privat
 **2. Football beta: branch `nfl-beta`, d464e51, one commit on top of 1; tests on `nfl-beta-dev`.** `nfl:'beta'`: off until a phone turns it on under Record (pbbeta), so it can go to every phone and still be on only his. Says Beta and that slips hit about 10 in 100 when we said 12. Same chances as everywhere, corrections off. dev/beta.py. `nfl:0` takes it away. GO needs the full Sunday board check, Saturday Jan 2, 5:20 PM.
 **PrizePicks (`pp`)** stays off until its own slips are replayed at its own payouts.
 
+## Final checks before the NBA goes live (his list, Dec 29, 2026, 4:36 and 4:43 PM). Branch `nba-release`, rebuilt
+Words only, no pick changed: combined chances say estimate; Compare names what is before and with the boost, and has the payout needed to break even; "Pass if under" says it is a guide for a normal cut, not the break-even. Boost checked on his checkout: 3.92x, 4.65x with 25%. A boost changes no pick and no chance, and both sides of Compare use the same one. Fixed on the way: a longer label pushed the big number out of the box. 152 iPhone checks. The nine game practice board fails dev/step1.py because 72 of its made-up lines share an id; real boards do not.
+Football beta stays off: Saturday check, then a fresh Sunday board. Advice: paper only until its chances land closer.
+
 ## The three way correction test (branch `corrtest`, frozen Dec 29, 2026, fingerprint a04a0a866320)
 None, half and full version 1 on new football games from Dec 31. It reads the app's own saved lines and results, no requests, read only. First look at 2,000 overs or after the Super Bowl. It may stay too close to call this season. `shown` stays off until he has seen it.
 
