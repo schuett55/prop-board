@@ -951,6 +951,43 @@ for sp in rows:
       c=(r['pid'],r['mk'])
       if c not in main or sc(r)>sc(main[c]):main[c]=r
   FITS[sp]=[[[r['p'],r['m'],r['l'],r['d']] for r in(x,y)]+[k] for x,y,k in fit(sp,main.values())]
+# --- Prop of the day (his yes, Dec 29, 2026): one pick per sport on days it plays, the likeliest one that still has a good price: 3+ books, worth .97+, under 1.95x, full game, either side.
+# Tested first (nbastar.py, nflstar.py): NBA 61.9% hit, needed 61.6 (147 days). Football 55.2, needed 56.2 (146 days). About even money, so it is a leg for a slip, not a moneymaker.
+# It may change until 2 PM Central, or 75 minutes before the first game when that is sooner. Then it is locked, price and all, and only changes if he is ruled out before his game. Every one is graded. Underdog only, saved in log/star.json.
+STR=[] if PP else rd('log/star.json',[]);STAR={}
+def starpick(sp):
+  Z=[(r,s) for r in rows[sp] if r['d']==TODAY and r['n']>=3 and not any(r.get(k) for k in('q','z','td','tm','pd','sk')) and not(sp=='nfl' and (r['l']==.5 or r['mk']=='player_pass_interceptions')) for s in('o','u') if mu(r,s) and mu(r,s)*1.87<=1.951 and f(r,s)*mu(r,s)/BE>=.97 and not(s=='o' and (r.get('wx') or r.get('tp') or r.get('ru') or r.get('cu')))]
+  return max(Z,key=lambda z:(f(*z),mu(*z),z[0]['p'],z[0]['mk'],z[1]),default=None)
+def jersey(sp,pid,t):
+  try:
+    if sp=='nba':b=get('',f'nba{NBAY}.parquet',['athlete_display_name','athlete_jersey','game_date','team_abbreviation']);b=b[b.athlete_display_name.map(key)==pid].sort_values('game_date');v=b.athlete_jersey.dropna()
+    else:b=get('',f'ros{NFLY}.parquet',['gsis_id','jersey_number','team']);v=b[(b.gsis_id==pid)&(b.team==t)].jersey_number.dropna()
+    return str(int(float(v.iloc[-1])))
+  except Exception:return ''
+def stars(sp):
+  for e in STR:
+    if e['sport']==sp and not e['res']:
+      e['res']=leg(e,e)
+      if e['res'] not in('','void'):e['a']=float(actual(sp,e['pid'],e['mk'],e['t'],e['date']))
+  T_={g['k']:pd.Timestamp(g['t']) for g in games[sp]};up=[T_[r['g']] for r in rows[sp] if r['d']==TODAY];ns=notes.get(sp,notes);gone={key(x) for x in ns.get('out',[])}
+  lk=min([pd.Timestamp(TODAY+' 14:00',tz='America/Chicago').tz_convert('UTC')]+([min(up)-pd.Timedelta(minutes=75)] if up else []))
+  e=next((x for x in STR if x['sport']==sp and x['date']==TODAY),None);was=''
+  if e:
+    if e['g'] in T_ and not e['res']:e['t0']=T_[e['g']].strftime('%Y-%m-%dT%H:%M:%SZ')
+    if e['res'] or pd.Timestamp(e['t0'])<=NOW:e['lock']=1
+    elif not e.get('lock') or key(e['p']) in gone:was=e['p'] if key(e['p']) in gone and e.get('lock') else e.get('was','');STR.remove(e);e=None
+  if not e:
+    z=starpick(sp)
+    if z:
+      r,s=z;e=dict(date=TODAY,sport=sp,g=r['g'],t=r['t'],o=r['o'],hm=r['hm'],p=r['p'],pid=r['pid'],num=jersey(sp,r['pid'],r['t']),m=r['m'],mk=r['mk'],l=r['l'],s=s,x=mu(r,s),f=round(f(r,s),3),n=r['n'],lg=r['lg'],t0=T_[r['g']].strftime('%Y-%m-%dT%H:%M:%SZ'),lock=0,was=was,res='');STR.append(e)
+  if e and NOW>=lk:e['lock']=1
+  D=[x for x in STR if x['sport']==sp and x['res'] in('won','lost')];W_=[x for x in D if x['res']=='won'];show=lambda x:{k:v for k,v in x.items() if k not in('pid','mk','sport')}
+  old=[x for x in STR if x['sport']==sp and x['date']<TODAY]
+  return dict(d=TODAY,on=bool(up),lk=lk.strftime('%Y-%m-%dT%H:%M:%SZ'),cur=show(e) if e else None,last=show(old[-1]) if old else None,w=len(W_),k=len(D)-len(W_),said=round(100*sum(x['f'] for x in D)/len(D),1) if D else 0,need=round(100*sum(1/(1.87*x['x']) for x in D)/len(D),1) if D else 0,back=round(sum(1.87*x['x'] for x in W_)/len(D),2) if D else 0,past=[show(x) for x in old[-10:]][::-1])
+if not PP:
+  for sp in rows:
+    try:STAR[sp]=stars(sp)
+    except Exception as e:print('WARNING: no Prop of the day for',sp,type(e).__name__)  # never stops the board
 # --- record
 def rec(R):
   R=list(R);return [len(R),round(100*sum(a for a,b in R)/len(R)),round(100*sum(b for a,b in R)/len(R))] if R else [0,0,0]
@@ -1003,9 +1040,9 @@ for r in LOG:
     G_=[z for z in sorted(played(sp,r['pid'],m)) if z<TODAY][-10:]
     LIVE[sp][pk_(r['player'])+'|'+m]=dict(g=[round(A_.get(z,0)) for z in G_],o=r['opp'],k=int(float(r['rank'])) if r['rank']!='' else None,s=r.get('pos',''),p=r['player'],t=r['team'],l=float(r['line']),v=[round(A_.get(z,0)-B_.get(z,0)) for z in D_],w='ru' if sp=='nfl' and m in RUNS and r['rank']!='' and float(r['rank'])>=25 else 'cu' if str(r.get('cu',''))[:1]=='1' else '')
   except Exception as e:print('WARNING: live notes skipped one line:',type(e).__name__)
-DATA=dict(lv=LIVE,lg=LVG,asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],story=STORY[sp],rec=record(sp)) for sp in rows})
+DATA=dict(lv=LIVE,lg=LVG,asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],story=STORY[sp],rec=record(sp),**({'star':STAR[sp]} if sp in STAR else {})) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
-json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));json.dump(QL,open(W+'/log/quiet.json','w'),separators=(',',':'));json.dump(CLV,open(W+'/log/clv.json','w'),separators=(',',':'))
+json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));PP or json.dump(STR,open(W+'/log/star.json','w'),separators=(',',':'));json.dump(QL,open(W+'/log/quiet.json','w'),separators=(',',':'));json.dump(CLV,open(W+'/log/clv.json','w'),separators=(',',':'))
 cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','sm','gs','lo','tp','cu','gdp','pos','res'];by=collections.defaultdict(list)
 for r in LOG:by[r['date'][:7]].append(r)
 for m,R in by.items():pd.DataFrame(R).reindex(columns=cols).fillna('').to_csv(f'{W}/log/lines-{m}.csv',index=False)
