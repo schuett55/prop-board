@@ -1191,3 +1191,311 @@ LK 3X favored backs only, 4 picks, 3.5 to 5x: 10 of 43 days won 30% said 19% pay
 ```
 
 - Moved from CLAUDE.md, easier Locks: Sources with Underdog's alternates: Apify logiover/underdog-fantasy-scraper (about $.25 per 1,000 rows, $5 free a month, 11 users, Underdog's terms may restrict it), The Odds API (500 free credits, may not be the full ladder). Offered a free test, waiting on him; price guesses for Ravens at Bengals are at the bottom of NOTES.md.
+
+- Old picky line, moved from CLAUDE.md Dec 28, 2026: - PICKY LIST (rebuild5.py, rebuild6.py, exam.py): full-game unders but interceptions, plus pass yards overs, every leg worth .97+, nothing at 1.95x+, no slip when nothing fits. LEGS, the big sample: 57.0 hit, needed 54.1, back 1.05 [1.04 to 1.07] (8,598; 1.04, 1.06, 1.05 by season), Underdog's month 54.4, 1.01 (419). Other overs at the same prices .95. SLIPS, three seasons, today's rules in brackets: 3 legs 22.8%, 1.35 (17%, 1.07); 4 legs 11.8%, 1.25 (9%, .99); 5 legs 8.7%, 1.49 (5%, .80), Underdog 3 of 15, 1 of 13, 0 of 10. The legs say expect about 1.0 to 1.15 on 3, not 1.35. Prices are from about 34 minutes before kickoff. Overs only: no picky version works. In branch `picky-test` (still with interceptions), NOT LIVE.
+
+- 3 TO 5 LEGS WITH USAGE AND SITUATIONS (main35.py run 52443424352, main35b.py run 52443843621).
+
+```
+LK FOUND ON 2025 good [('u', 'run', 'USAGE same work'), ('u', 'run', 'USAGE snaps 75%+'), ('u', 'run', 'USAGE work says 15%+ under'), ('u', 'run', 'SITUATION favored by 7+'), ('u', 'run', 'SITUATION behind by 3 to 6.5'), ('u', 'run', 'SITUATION total 41 or less'), ('u', 'run', 'SITUATION short week'), ('u', 'catch', 'USAGE snaps under 50'), ('u', 'catch', 'USAGE snaps down 8 points'), ('u', 'catch', 'USAGE work says 15%+ over the line'), ('u', 'catch', 'USAGE work says 5 to 15 over'), ('u', 'catch', 'SITUATION behind by 7+'), ('u', 'catch', 'SITUATION his team under 19'), ('u', 'catch', 'SITUATION away'), ('u', 'pass', 'SITUATION within 3'), ('u', 'pass', 'SITUATION behind by 7+'), ('u', 'pass', 'SITUATION his team under 19'), ('u', 'pass', 'SITUATION away'), ('o', 'run', 'USAGE less work lately'), ('o', 'pass', 'USAGE work says about the line'), ('o', 'pass', 'SITUATION behind by 3 to 6.5'), ('o', 'pass', 'SITUATION total 48+'), ('o', 'pass', 'SITUATION total 41 or less')]
+LK FOUND ON 2025 bad [('u', 'pass', 'SITUATION behind by 3 to 6.5'), ('o', 'run', 'USAGE more work lately, 20%+'), ('o', 'run', 'USAGE snaps under 50'), ('o', 'run', 'USAGE work says 15%+ under'), ('o', 'run', 'SITUATION favored by 7+'), ('o', 'run', 'SITUATION total 41 or less'), ('o', 'run', 'SITUATION short week'), ('o', 'catch', 'USAGE less work lately'), ('o', 'catch', 'USAGE snaps under 50'), ('o', 'catch', 'USAGE snaps down 8 points'), ('o', 'catch', 'USAGE work says 15%+ over the line'), ('o', 'catch', 'USAGE a regular is out'), ('o', 'catch', 'SITUATION behind by 7+'), ('o', 'catch', 'SITUATION his team under 19'), ('o', 'catch', 'SITUATION wind 13+'), ('o', 'pass', 'SITUATION his team expected 26+')]
+LK REASONS found on 2025 unders, no reason: 2321 said 52.0 hit 51.4 gap -0.5 back 0.97 | 2024 -0.5 0.96 (408) | 2025 -1.1 0.96 (1365) | 2026 +0.7 0.99 (548) | UD +2.6 1.02 (104)
+LK REASONS found on 2025 unders, one reason: 3564 said 51.8 hit 54.5 gap +2.7 back 1.03 | 2024 +1.1 1.00 (769) | 2025 +1.5 1.01 (1887) | 2026 +6.6 1.10 (908) | UD +0.4 0.98 (186)
+LK REASONS found on 2025 unders, two or more: 4202 said 51.9 hit 55.8 gap +4.0 back 1.05 | 2024 +0.2 0.98 (1004) | 2025 +7.9 1.13 (2036) | 2026 +0.3 0.98 (1162) | UD +4.1 1.05 (289)
+LK REASONS found on 2025 unders, against it: 345 said 51.3 hit 45.6 gap -5.7 back 0.86 | 2024 -8.9 0.80 (76) | 2025 -4.6 0.88 (170) | 2026 -5.0 0.87 (99) | UD few
+LK REASONS found on 2025 overs, no reason: 3608 said 51.6 hit 50.2 gap -1.4 back 0.95 | 2024 +0.2 0.98 (681) | 2025 -1.6 0.95 (2055) | 2026 -2.3 0.93 (872) | UD +1.7 1.00 (133)
+LK REASONS found on 2025 overs, one reason: 847 said 51.5 hit 53.3 gap +1.8 back 1.01 | 2024 +1.1 0.99 (180) | 2025 +1.9 1.01 (407) | 2026 +2.1 1.01 (260) | UD +2.9 1.03 (50)
+LK REASONS found on 2025 overs, two or more: 334 said 51.3 hit 61.5 gap +10.2 back 1.16 | 2024 +8.4 1.13 (95) | 2025 +15.7 1.27 (152) | 2026 +2.6 1.02 (87) | UD few
+LK REASONS found on 2025 overs, against it: 6316 said 52.0 hit 48.5 gap -3.5 back 0.91 | 2024 -0.5 0.97 (1497) | 2025 -6.2 0.86 (3080) | 2026 -1.3 0.95 (1739) | UD -1.0 0.95 (440)
+LK REASONS by hand unders, no reason: 7482 said 51.8 hit 53.5 gap +1.7 back 1.01 | 2024 -0.3 0.97 (1575) | 2025 +2.3 1.02 (4008) | 2026 +2.1 1.01 (1899) | UD +3.2 1.03 (347)
+LK REASONS by hand unders, one reason: 2141 said 52.1 hit 56.4 gap +4.3 back 1.06 | 2024 +0.3 0.99 (503) | 2025 +6.5 1.10 (1047) | 2026 +3.6 1.05 (591) | UD +1.6 1.01 (201)
+LK REASONS by hand unders, two or more: 403 said 52.5 hit 62.9 gap +10.5 back 1.18 | 2024 +14.4 1.25 (89) | 2025 +9.1 1.15 (211) | 2026 +9.9 1.17 (103) | UD +7.9 1.13 (25)
+LK REASONS by hand unders, against it: 396 said 51.2 hit 45.0 gap -6.2 back 0.85 | 2024 -8.7 0.80 (85) | 2025 -4.2 0.89 (188) | 2026 -7.5 0.83 (123) | UD few
+LK REASONS by hand overs, no reason: 7042 said 51.9 hit 50.4 gap -1.5 back 0.95 | 2024 +0.0 0.98 (1543) | 2025 -2.4 0.93 (3678) | 2026 -0.8 0.96 (1821) | UD -2.6 0.92 (365)
+LK REASONS by hand overs, one reason: 783 said 51.3 hit 53.7 gap +2.4 back 1.02 | 2024 +5.4 1.07 (179) | 2025 -0.3 0.96 (358) | 2026 +4.2 1.05 (246) | UD +2.6 1.01 (43)
+LK REASONS by hand overs, two or more: 243 said 51.1 hit 65.2 gap +14.0 back 1.24 | 2024 +18.6 1.32 (60) | 2025 +15.3 1.26 (108) | 2026 +8.6 1.13 (75) | UD few
+LK REASONS by hand overs, against it: 3036 said 51.8 hit 46.2 gap -5.7 back 0.87 | 2024 -2.7 0.93 (670) | 2025 -7.6 0.84 (1546) | 2026 -4.4 0.89 (820) | UD +3.1 1.03 (217)
+LK SLIP 3 as now, roughly: 65 days won 14.6% back 0.90 [0.71 1.10] | 2024 12% 0.76 (13) | 2025 13% 0.81 (32) | 2026 19% 1.14 (20) | UD 11% 0.72 (9)
+LK SLIP 3 overs only, as now: 65 days won 14.0% back 0.87 [0.70 1.06] | 2024 14% 0.90 (13) | 2025 11% 0.65 (32) | 2026 19% 1.19 (20) | UD 11% 0.65 (9)
+LK SLIP 3 picky: unders + pass yards overs: 65 days won 19.2% back 1.20 [0.98 1.39] | 2024 21% 1.26 (13) | 2025 17% 1.08 (32) | 2026 21% 1.34 (20) | UD 11% 0.72 (9)
+LK SLIP 3 any side, best price: 65 days won 16.9% back 1.07 [0.91 1.24] | 2024 20% 1.32 (13) | 2025 14% 0.92 (32) | 2026 19% 1.16 (20) | UD 33% 1.95 (9)
+LK SLIP 3 picky + 2025 reasons 0.02: 65 days won 23.8% back 1.47 [1.24 1.69] | 2024 20% 1.23 (13) | 2025 25% 1.52 (32) | 2026 25% 1.55 (20) | UD 11% 0.75 (9)
+LK SLIP 3 picky + 2025 reasons 0.04: 65 days won 25.2% back 1.54 [1.27 1.82] | 2024 21% 1.28 (13) | 2025 28% 1.72 (32) | 2026 23% 1.42 (20) | UD 22% 1.34 (9)
+LK SLIP 3 picky, every leg has one, 2025 reasons: 65 days won 20.2% back 1.26 [1.03 1.51] | 2024 18% 1.08 (13) | 2025 21% 1.29 (32) | 2026 21% 1.34 (20) | UD 11% 0.72 (9)
+LK SLIP 3 any side + 2025 reasons .04: 65 days won 23.3% back 1.42 [1.14 1.70] | 2024 20% 1.22 (13) | 2025 26% 1.58 (32) | 2026 21% 1.31 (20) | UD 22% 1.34 (9)
+LK SLIP 3 any side, every leg has one, 2025 reasons: 65 days won 18.8% back 1.17 [0.94 1.41] | 2024 12% 0.73 (13) | 2025 19% 1.16 (32) | 2026 23% 1.47 (20) | UD 11% 0.72 (9)
+LK SLIP 3 OVERS ONLY + 2025 reasons .04: 65 days won 17.5% back 1.09 [0.85 1.37] | 2024 19% 1.24 (13) | 2025 16% 1.03 (32) | 2026 18% 1.09 (20) | UD 11% 0.65 (9)
+LK SLIP 3 OVERS ONLY, none against it, 2025 reasons: 65 days won 18.7% back 1.15 [0.93 1.40] | 2024 17% 1.12 (13) | 2025 18% 1.13 (32) | 2026 20% 1.21 (20) | UD 11% 0.72 (9)
+LK SLIP 3 picky + hand reasons 0.02: 65 days won 22.5% back 1.38 [1.17 1.58] | 2024 24% 1.45 (13) | 2025 20% 1.22 (32) | 2026 26% 1.60 (20) | UD 22% 1.29 (9)
+LK SLIP 3 picky + hand reasons 0.04: 65 days won 23.4% back 1.44 [1.22 1.63] | 2024 25% 1.54 (13) | 2025 22% 1.34 (32) | 2026 24% 1.51 (20) | UD 22% 1.47 (9)
+LK SLIP 3 picky, every leg has one, hand reasons: 63 days won 19.5% back 1.22 [1.03 1.47] | 2024 15% 0.95 (13) | 2025 19% 1.19 (30) | 2026 23% 1.44 (20) | UD 11% 0.72 (9)
+LK SLIP 3 any side + hand reasons .04: 65 days won 19.7% back 1.20 [1.00 1.43] | 2024 20% 1.25 (13) | 2025 18% 1.10 (32) | 2026 21% 1.34 (20) | UD 33% 2.06 (9)
+LK SLIP 3 any side, every leg has one, hand reasons: 63 days won 19.0% back 1.18 [0.97 1.40] | 2024 17% 1.08 (13) | 2025 19% 1.16 (30) | 2026 20% 1.28 (20) | UD 11% 0.72 (9)
+LK SLIP 3 OVERS ONLY + hand reasons .04: 65 days won 18.3% back 1.15 [0.88 1.45] | 2024 21% 1.36 (13) | 2025 16% 1.00 (32) | 2026 20% 1.25 (20) | UD 22% 1.40 (9)
+LK SLIP 3 OVERS ONLY, none against it, hand reasons: 65 days won 16.5% back 1.03 [0.83 1.24] | 2024 14% 0.92 (13) | 2025 15% 0.93 (32) | 2026 20% 1.25 (20) | UD 0% 0.00 (9)
+LK SLIP 4 as now, roughly: 65 days won 7.1% back 0.80 [0.58 1.02] | 2024 5% 0.50 (13) | 2025 6% 0.66 (32) | 2026 11% 1.21 (20) | UD 11% 1.25 (9)
+LK SLIP 4 overs only, as now: 65 days won 6.8% back 0.77 [0.58 0.94] | 2024 6% 0.66 (13) | 2025 5% 0.52 (32) | 2026 11% 1.23 (20) | UD 0% 0.00 (9)
+LK SLIP 4 picky: unders + pass yards overs: 65 days won 12.2% back 1.39 [1.10 1.65] | 2024 12% 1.25 (13) | 2025 12% 1.39 (32) | 2026 13% 1.46 (20) | UD 11% 1.39 (9)
+LK SLIP 4 any side, best price: 65 days won 9.3% back 1.11 [0.86 1.40] | 2024 12% 1.51 (13) | 2025 8% 0.98 (32) | 2026 9% 1.04 (20) | UD 11% 1.18 (9)
+LK SLIP 4 picky + 2025 reasons 0.02: 65 days won 12.4% back 1.40 [1.09 1.71] | 2024 9% 0.98 (13) | 2025 14% 1.63 (32) | 2026 11% 1.29 (20) | UD 11% 1.25 (9)
+LK SLIP 4 picky + 2025 reasons 0.04: 65 days won 13.3% back 1.49 [1.11 1.91] | 2024 10% 1.11 (13) | 2025 16% 1.78 (32) | 2026 11% 1.28 (20) | UD 11% 0.98 (9)
+LK SLIP 4 picky, every leg has one, 2025 reasons: 65 days won 12.0% back 1.38 [1.05 1.71] | 2024 10% 1.10 (13) | 2025 13% 1.46 (32) | 2026 12% 1.43 (20) | UD 0% 0.00 (9)
+LK SLIP 4 any side + 2025 reasons .04: 65 days won 12.2% back 1.37 [1.02 1.74] | 2024 11% 1.21 (13) | 2025 14% 1.55 (32) | 2026 10% 1.17 (20) | UD 11% 0.98 (9)
+LK SLIP 4 any side, every leg has one, 2025 reasons: 65 days won 10.1% back 1.16 [0.87 1.47] | 2024 5% 0.57 (13) | 2025 10% 1.19 (32) | 2026 13% 1.49 (20) | UD 0% 0.00 (9)
+LK SLIP 4 OVERS ONLY + 2025 reasons .04: 65 days won 9.5% back 1.09 [0.78 1.47] | 2024 12% 1.35 (13) | 2025 10% 1.17 (32) | 2026 7% 0.80 (20) | UD 0% 0.00 (9)
+LK SLIP 4 OVERS ONLY, none against it, 2025 reasons: 65 days won 8.6% back 0.97 [0.70 1.26] | 2024 7% 0.81 (13) | 2025 7% 0.80 (32) | 2026 12% 1.36 (20) | UD 11% 1.33 (9)
+LK SLIP 4 picky + hand reasons 0.02: 65 days won 13.4% back 1.52 [1.23 1.87] | 2024 12% 1.34 (13) | 2025 14% 1.58 (32) | 2026 13% 1.54 (20) | UD 11% 1.04 (9)
+LK SLIP 4 picky + hand reasons 0.04: 65 days won 14.1% back 1.58 [1.22 1.95] | 2024 13% 1.57 (13) | 2025 13% 1.48 (32) | 2026 16% 1.74 (20) | UD 22% 2.58 (9)
+LK SLIP 4 picky, every leg has one, hand reasons: 61 days won 9.2% back 1.03 [0.74 1.29] | 2024 4% 0.45 (13) | 2025 11% 1.18 (30) | 2026 11% 1.20 (18) | UD 0% 0.00 (9)
+LK SLIP 4 any side + hand reasons .04: 65 days won 11.4% back 1.27 [0.95 1.64] | 2024 12% 1.33 (13) | 2025 10% 1.07 (32) | 2026 14% 1.54 (20) | UD 33% 3.66 (9)
+LK SLIP 4 any side, every leg has one, hand reasons: 61 days won 10.2% back 1.16 [0.84 1.48] | 2024 7% 0.81 (13) | 2025 11% 1.18 (30) | 2026 12% 1.36 (18) | UD 0% 0.00 (9)
+LK SLIP 4 OVERS ONLY + hand reasons .04: 65 days won 9.3% back 1.05 [0.76 1.33] | 2024 12% 1.45 (13) | 2025 7% 0.80 (32) | 2026 11% 1.19 (20) | UD 11% 1.39 (9)
+LK SLIP 4 OVERS ONLY, none against it, hand reasons: 65 days won 8.5% back 0.94 [0.71 1.18] | 2024 3% 0.35 (13) | 2025 8% 0.91 (32) | 2026 13% 1.36 (20) | UD 0% 0.00 (9)
+LK SLIP 5 as now, roughly: 65 days won 4.0% back 0.75 [0.49 1.00] | 2024 3% 0.49 (13) | 2025 3% 0.60 (32) | 2026 6% 1.15 (20) | UD 11% 2.08 (9)
+LK SLIP 5 overs only, as now: 65 days won 4.1% back 0.76 [0.50 1.04] | 2024 3% 0.55 (13) | 2025 3% 0.58 (32) | 2026 7% 1.19 (20) | UD 0% 0.00 (9)
+LK SLIP 5 picky: unders + pass yards overs: 65 days won 8.5% back 1.59 [1.17 2.00] | 2024 11% 1.93 (13) | 2025 9% 1.64 (32) | 2026 7% 1.28 (20) | UD 0% 0.00 (9)
+LK SLIP 5 any side, best price: 65 days won 5.0% back 0.98 [0.65 1.32] | 2024 9% 1.60 (13) | 2025 4% 0.71 (32) | 2026 5% 1.00 (20) | UD 0% 0.00 (9)
+LK SLIP 5 picky + 2025 reasons 0.02: 65 days won 7.6% back 1.42 [1.07 1.76] | 2024 4% 0.75 (13) | 2025 9% 1.69 (32) | 2026 8% 1.43 (20) | UD 0% 0.00 (9)
+LK SLIP 5 picky + 2025 reasons 0.04: 65 days won 6.2% back 1.15 [0.81 1.55] | 2024 3% 0.58 (13) | 2025 8% 1.44 (32) | 2026 6% 1.07 (20) | UD 0% 0.00 (9)
+LK SLIP 5 picky, every leg has one, 2025 reasons: 65 days won 7.2% back 1.38 [1.02 1.77] | 2024 7% 1.25 (13) | 2025 10% 1.86 (32) | 2026 4% 0.69 (20) | UD 0% 0.00 (9)
+LK SLIP 5 any side + 2025 reasons .04: 65 days won 6.0% back 1.11 [0.70 1.47] | 2024 2% 0.38 (13) | 2025 8% 1.49 (32) | 2026 5% 0.95 (20) | UD 0% 0.00 (9)
+LK SLIP 5 any side, every leg has one, 2025 reasons: 65 days won 5.8% back 1.10 [0.76 1.46] | 2024 3% 0.56 (13) | 2025 8% 1.55 (32) | 2026 4% 0.74 (20) | UD 0% 0.00 (9)
+LK SLIP 5 OVERS ONLY + 2025 reasons .04: 65 days won 5.4% back 1.04 [0.65 1.48] | 2024 6% 1.15 (13) | 2025 5% 1.05 (32) | 2026 5% 0.96 (20) | UD 0% 0.00 (9)
+LK SLIP 5 OVERS ONLY, none against it, 2025 reasons: 65 days won 5.0% back 0.94 [0.55 1.42] | 2024 5% 0.96 (13) | 2025 4% 0.82 (32) | 2026 6% 1.13 (20) | UD 0% 0.00 (9)
+LK SLIP 5 picky + hand reasons 0.02: 65 days won 7.1% back 1.33 [1.04 1.68] | 2024 5% 0.96 (13) | 2025 8% 1.54 (32) | 2026 7% 1.23 (20) | UD 11% 1.73 (9)
+LK SLIP 5 picky + hand reasons 0.04: 65 days won 8.4% back 1.55 [1.15 1.95] | 2024 7% 1.33 (13) | 2025 8% 1.46 (32) | 2026 11% 1.83 (20) | UD 11% 2.08 (9)
+LK SLIP 5 picky, every leg has one, hand reasons: 59 days won 4.8% back 0.91 [0.60 1.24] | 2024 3% 0.58 (13) | 2025 5% 0.92 (30) | 2026 6% 1.14 (16) | UD 0% 0.00 (8)
+LK SLIP 5 any side + hand reasons .04: 65 days won 8.3% back 1.51 [1.05 1.99] | 2024 8% 1.50 (13) | 2025 7% 1.37 (32) | 2026 10% 1.75 (20) | UD 22% 3.88 (9)
+LK SLIP 5 any side, every leg has one, hand reasons: 59 days won 4.4% back 0.81 [0.53 1.10] | 2024 3% 0.58 (13) | 2025 5% 0.89 (30) | 2026 4% 0.83 (16) | UD 0% 0.00 (8)
+LK SLIP 5 OVERS ONLY + hand reasons .04: 65 days won 5.0% back 0.92 [0.58 1.27] | 2024 8% 1.50 (13) | 2025 3% 0.60 (32) | 2026 6% 1.04 (20) | UD 11% 2.31 (9)
+LK SLIP 5 OVERS ONLY, none against it, hand reasons: 65 days won 5.0% back 0.93 [0.60 1.28] | 2024 3% 0.58 (13) | 2025 5% 0.94 (32) | 2026 6% 1.14 (20) | UD 0% 0.00 (9)
+LK UNDER everything: 11121 said 51.8 hit 53.9 gap +2.1 back 1.02 | 2024 +0.4 0.99 (2321) | 2025 +3.0 1.03 (5782) | 2026 +1.6 1.00 (3018) | UD +1.8 1.01 (689)
+LK UNDER USAGE more work lately, 20%+: 1854 said 52.0 hit 53.9 gap +1.9 back 1.01 | 2024 -2.0 0.94 (494) | 2025 +3.4 1.04 (893) | 2026 +3.1 1.03 (467) | UD +7.4 1.11 (145)
+LK UNDER USAGE same work: 4540 said 51.6 hit 53.7 gap +2.1 back 1.01 | 2024 -0.1 0.97 (1165) | 2025 +3.2 1.04 (2135) | 2026 +2.2 1.02 (1240) | UD +1.8 1.01 (268)
+LK UNDER USAGE less work lately: 1759 said 52.2 hit 54.1 gap +2.0 back 1.01 | 2024 +0.4 0.99 (436) | 2025 +2.9 1.03 (870) | 2026 +1.6 1.00 (453) | UD -2.1 0.94 (143)
+LK UNDER USAGE snaps 75%+: 3518 said 51.6 hit 52.7 gap +1.1 back 1.00 | 2024 -0.7 0.96 (923) | 2025 +2.3 1.02 (1727) | 2026 +0.5 0.98 (868) | UD +1.2 0.99 (157)
+LK UNDER USAGE snaps 50 to 75: 2757 said 51.8 hit 53.8 gap +2.0 back 1.01 | 2024 -2.1 0.94 (732) | 2025 +2.8 1.03 (1285) | 2026 +4.6 1.06 (740) | UD +4.0 1.04 (190)
+LK UNDER USAGE snaps under 50: 1844 said 52.3 hit 56.0 gap +3.7 back 1.05 | 2024 +3.0 1.04 (436) | 2025 +5.1 1.07 (856) | 2026 +2.0 1.02 (552) | UD +1.5 1.01 (209)
+LK UNDER USAGE snaps up 8 points: 1261 said 51.9 hit 54.5 gap +2.6 back 1.02 | 2024 +3.3 1.04 (295) | 2025 +2.2 1.02 (647) | 2026 +2.8 1.03 (319) | UD -1.3 0.95 (105)
+LK UNDER USAGE snaps down 8 points: 707 said 52.1 hit 58.9 gap +6.8 back 1.10 | 2024 +4.2 1.06 (154) | 2025 +8.0 1.13 (400) | 2026 +6.1 1.09 (153) | UD +8.5 1.13 (43)
+LK UNDER USAGE work says 15%+ over the line: 2279 said 51.8 hit 54.6 gap +2.8 back 1.03 | 2024 -0.1 0.98 (596) | 2025 +6.0 1.09 (958) | 2026 +1.1 1.00 (725) | UD +3.1 1.04 (130)
+LK UNDER USAGE work says 5 to 15 over: 1063 said 51.2 hit 53.6 gap +2.4 back 1.02 | 2024 -2.2 0.93 (262) | 2025 +5.6 1.08 (532) | 2026 +0.5 0.98 (269) | UD +18.0 1.32 (27)
+LK UNDER USAGE work says about the line: 1416 said 51.5 hit 53.4 gap +1.9 back 1.01 | 2024 +1.3 1.00 (354) | 2025 +1.4 1.00 (697) | 2026 +3.4 1.04 (365) | UD +1.7 1.00 (47)
+LK UNDER USAGE work says 5 to 15 under: 1070 said 51.7 hit 51.9 gap +0.1 back 0.98 | 2024 -3.0 0.92 (281) | 2025 -0.7 0.96 (549) | 2026 +5.6 1.08 (240) | UD +19.3 1.33 (31)
+LK UNDER USAGE work says 15%+ under: 1084 said 52.8 hit 55.0 gap +2.2 back 1.02 | 2024 +2.0 1.02 (306) | 2025 +3.3 1.04 (511) | 2026 +0.6 0.98 (267) | UD -1.6 0.96 (56)
+LK UNDER USAGE a regular is out: 1761 said 51.9 hit 55.7 gap +3.7 back 1.05 | 2024 +3.9 1.05 (418) | 2025 +2.2 1.02 (822) | 2026 +5.9 1.09 (521) | UD +3.4 1.05 (106)
+LK UNDER USAGE nobody out: 8650 said 51.8 hit 53.8 gap +1.9 back 1.01 | 2024 -0.8 0.96 (1832) | 2025 +3.3 1.04 (4620) | 2026 +1.5 1.00 (2198) | UD +2.7 1.02 (490)
+LK UNDER USAGE out and more work: 354 said 51.9 hit 59.5 gap +7.6 back 1.12 | 2024 +0.3 0.99 (73) | 2025 +8.6 1.13 (177) | 2026 +11.1 1.19 (104) | UD +7.3 1.11 (32)
+LK UNDER SITUATION favored by 7+: 1485 said 51.7 hit 54.1 gap +2.4 back 1.02 | 2024 -3.1 0.92 (292) | 2025 +2.9 1.03 (834) | 2026 +5.4 1.08 (359) | UD +2.1 1.01 (80)
+LK UNDER SITUATION favored by 3 to 6.5: 2877 said 51.8 hit 53.4 gap +1.6 back 1.01 | 2024 +0.9 0.99 (657) | 2025 +2.2 1.02 (1349) | 2026 +1.2 1.00 (871) | UD +6.4 1.09 (197)
+LK UNDER SITUATION within 3: 2643 said 51.8 hit 54.1 gap +2.3 back 1.02 | 2024 +0.3 0.98 (498) | 2025 +2.5 1.02 (1568) | 2026 +3.7 1.04 (577) | UD -4.4 0.89 (119)
+LK UNDER SITUATION behind by 3 to 6.5: 2766 said 51.8 hit 52.7 gap +0.9 back 0.99 | 2024 +0.2 0.98 (627) | 2025 +1.1 1.00 (1288) | 2026 +1.0 1.00 (851) | UD +0.4 0.98 (218)
+LK UNDER SITUATION behind by 7+: 1350 said 51.8 hit 56.5 gap +4.8 back 1.06 | 2024 +4.3 1.06 (247) | 2025 +8.8 1.14 (743) | 2026 -3.2 0.91 (360) | UD +3.0 1.03 (75)
+LK UNDER SITUATION total 48+: 2562 said 51.7 hit 52.1 gap +0.5 back 0.98 | 2024 +3.1 1.03 (502) | 2025 -1.8 0.94 (1324) | 2026 +2.8 1.03 (736) | UD +0.5 0.98 (129)
+LK UNDER SITUATION total 41 or less: 1966 said 52.0 hit 52.6 gap +0.6 back 0.99 | 2024 -9.0 0.81 (375) | 2025 +3.2 1.04 (822) | 2026 +2.6 1.02 (769) | UD +4.6 1.06 (219)
+LK UNDER SITUATION his team expected 26+: 2050 said 51.7 hit 52.9 gap +1.2 back 1.00 | 2024 +0.8 0.99 (429) | 2025 +1.0 0.99 (1039) | 2026 +1.9 1.01 (582) | UD +0.7 0.98 (123)
+LK UNDER SITUATION his team under 19: 1850 said 51.9 hit 54.2 gap +2.3 back 1.02 | 2024 -1.2 0.96 (389) | 2025 +5.4 1.08 (910) | 2026 -0.3 0.97 (551) | UD -1.2 0.95 (150)
+LK UNDER SITUATION home: 5623 said 51.8 hit 52.5 gap +0.7 back 0.99 | 2024 -1.0 0.96 (1147) | 2025 +1.2 1.00 (2977) | 2026 +0.8 0.99 (1499) | UD -0.7 0.96 (330)
+LK UNDER SITUATION away: 5498 said 51.8 hit 55.3 gap +3.5 back 1.04 | 2024 +1.9 1.01 (1174) | 2025 +4.8 1.07 (2805) | 2026 +2.4 1.02 (1519) | UD +4.0 1.05 (359)
+LK UNDER SITUATION short week: 961 said 51.7 hit 53.7 gap +2.0 back 1.01 | 2024 -2.6 0.93 (231) | 2025 +1.1 1.00 (450) | 2026 +7.3 1.11 (280) | UD +2.4 1.02 (63)
+LK UNDER SITUATION after a bye: 861 said 51.9 hit 51.2 gap -0.7 back 0.96 | 2024 -1.6 0.95 (251) | 2025 +1.4 1.00 (379) | 2026 -3.2 0.91 (231) | UD +1.8 1.01 (52)
+LK UNDER SITUATION wind 13+: 759 said 51.8 hit 53.2 gap +1.3 back 1.00 | 2024 -9.8 0.79 (162) | 2025 +4.3 1.06 (592) | 2026 few | UD few
+LK UNDER SITUATION indoors: 3427 said 51.7 hit 53.3 gap +1.6 back 1.00 | 2024 +0.7 0.99 (774) | 2025 +2.2 1.02 (1734) | 2026 +1.1 0.99 (919) | UD +3.3 1.04 (204)
+LK UNDER run everything: 3207 said 51.9 hit 55.0 gap +3.1 back 1.04 | 2024 +0.7 0.99 (648) | 2025 +3.1 1.04 (1742) | 2026 +5.0 1.07 (817) | UD +4.3 1.05 (194)
+LK UNDER run USAGE more work lately, 20%+: 600 said 52.1 hit 53.6 gap +1.6 back 1.01 | 2024 -4.5 0.89 (129) | 2025 +4.1 1.06 (323) | 2026 +1.3 1.01 (148) | UD +4.5 1.06 (57)
+LK UNDER run USAGE same work: 1346 said 51.7 hit 55.3 gap +3.6 back 1.05 | 2024 +0.4 0.99 (336) | 2025 +5.6 1.08 (654) | 2026 +3.0 1.03 (356) | UD +5.4 1.07 (91)
+LK UNDER run USAGE less work lately: 516 said 52.2 hit 56.4 gap +4.1 back 1.06 | 2024 +4.0 1.05 (125) | 2025 +0.0 0.98 (249) | 2026 +11.5 1.20 (142) | UD -2.3 0.94 (30)
+LK UNDER run USAGE snaps 75%+: 936 said 52.3 hit 57.2 gap +4.9 back 1.08 | 2024 +0.9 1.00 (222) | 2025 +5.9 1.10 (474) | 2026 +6.9 1.11 (240) | UD +1.5 0.99 (62)
+LK UNDER run USAGE snaps 50 to 75: 790 said 51.4 hit 53.1 gap +1.7 back 1.01 | 2024 -4.0 0.90 (204) | 2025 +2.5 1.02 (398) | 2026 +6.4 1.10 (188) | UD +8.5 1.13 (45)
+LK UNDER run USAGE snaps under 50: 718 said 51.9 hit 54.4 gap +2.5 back 1.03 | 2024 +4.6 1.06 (161) | 2025 +2.9 1.04 (339) | 2026 +0.2 0.98 (218) | UD +2.9 1.04 (71)
+LK UNDER run USAGE snaps up 8 points: 379 said 51.8 hit 54.3 gap +2.5 back 1.03 | 2024 +0.0 0.98 (81) | 2025 +3.3 1.04 (206) | 2026 +2.9 1.03 (92) | UD +2.5 1.03 (37)
+LK UNDER run USAGE snaps down 8 points: 202 said 52.0 hit 54.5 gap +2.6 back 1.03 | 2024 +2.3 1.03 (39) | 2025 -1.3 0.95 (116) | 2026 +12.4 1.22 (47) | UD few
+LK UNDER run USAGE work says 15%+ over the line: 636 said 52.3 hit 54.2 gap +2.0 back 1.02 | 2024 -1.9 0.95 (156) | 2025 +2.8 1.04 (279) | 2026 +3.8 1.05 (201) | UD -7.2 0.84 (31)
+LK UNDER run USAGE work says 5 to 15 over: 343 said 51.4 hit 53.4 gap +2.0 back 1.01 | 2024 +1.8 1.01 (86) | 2025 +0.3 0.98 (165) | 2026 +5.1 1.07 (92) | UD few
+LK UNDER run USAGE work says about the line: 386 said 51.3 hit 53.8 gap +2.5 back 1.02 | 2024 +3.8 1.05 (96) | 2025 -1.1 0.96 (194) | 2026 +8.3 1.14 (96) | UD few
+LK UNDER run USAGE work says 5 to 15 under: 313 said 51.5 hit 53.6 gap +2.1 back 1.02 | 2024 -7.9 0.82 (73) | 2025 +4.2 1.06 (165) | 2026 +7.4 1.10 (75) | UD few
+LK UNDER run USAGE work says 15%+ under: 364 said 52.0 hit 60.3 gap +8.4 back 1.14 | 2024 +6.2 1.09 (88) | 2025 +11.9 1.21 (177) | 2026 +4.0 1.05 (99) | UD few
+LK UNDER run USAGE a regular is out: 589 said 52.1 hit 57.0 gap +4.9 back 1.08 | 2024 +9.1 1.15 (106) | 2025 +5.0 1.08 (269) | 2026 +2.7 1.04 (214) | UD -0.5 0.97 (47)
+LK UNDER run USAGE nobody out: 2618 said 51.9 hit 54.5 gap +2.7 back 1.03 | 2024 -1.0 0.96 (542) | 2025 +2.7 1.03 (1473) | 2026 +5.8 1.09 (603) | UD +5.9 1.08 (147)
+LK UNDER run SITUATION favored by 7+: 421 said 51.8 hit 56.4 gap +4.5 back 1.06 | 2024 +4.4 1.06 (81) | 2025 +6.0 1.09 (238) | 2026 +1.3 1.00 (102) | UD few
+LK UNDER run SITUATION favored by 3 to 6.5: 817 said 51.8 hit 53.2 gap +1.4 back 1.01 | 2024 -6.9 0.84 (185) | 2025 +4.2 1.06 (402) | 2026 +3.4 1.04 (230) | UD +10.6 1.17 (53)
+LK UNDER run SITUATION within 3: 805 said 52.1 hit 53.2 gap +1.2 back 1.00 | 2024 -0.4 0.97 (140) | 2025 -0.1 0.98 (516) | 2026 +6.9 1.12 (149) | UD -2.2 0.92 (36)
+LK UNDER run SITUATION behind by 3 to 6.5: 810 said 51.9 hit 58.6 gap +6.7 back 1.11 | 2024 +6.1 1.10 (183) | 2025 +5.5 1.08 (397) | 2026 +9.1 1.15 (230) | UD +7.4 1.12 (59)
+LK UNDER run SITUATION behind by 7+: 354 said 52.0 hit 53.4 gap +1.4 back 1.00 | 2024 +4.9 1.07 (59) | 2025 +0.7 0.99 (189) | 2026 +0.5 0.99 (106) | UD -3.6 0.91 (25)
+LK UNDER run SITUATION total 48+: 727 said 51.9 hit 51.8 gap -0.1 back 0.98 | 2024 -1.6 0.94 (143) | 2025 -2.7 0.93 (375) | 2026 +5.5 1.09 (209) | UD -6.8 0.84 (33)
+LK UNDER run SITUATION total 41 or less: 544 said 51.7 hit 55.1 gap +3.4 back 1.04 | 2024 -10.9 0.78 (101) | 2025 +5.4 1.08 (240) | 2026 +8.1 1.13 (203) | UD +14.4 1.25 (68)
+LK UNDER run SITUATION his team expected 26+: 572 said 51.9 hit 53.8 gap +1.9 back 1.01 | 2024 +0.3 0.98 (126) | 2025 +2.1 1.02 (283) | 2026 +2.8 1.03 (163) | UD -2.0 0.93 (34)
+LK UNDER run SITUATION his team under 19: 507 said 52.0 hit 54.9 gap +2.9 back 1.03 | 2024 +3.5 1.05 (108) | 2025 +1.8 1.01 (252) | 2026 +4.5 1.06 (147) | UD +7.8 1.13 (52)
+LK UNDER run SITUATION home: 1635 said 52.0 hit 54.1 gap +2.2 back 1.02 | 2024 +1.0 1.00 (341) | 2025 +2.2 1.02 (882) | 2026 +3.0 1.04 (412) | UD -3.9 0.89 (90)
+LK UNDER run SITUATION away: 1572 said 51.9 hit 55.9 gap +4.0 back 1.06 | 2024 +0.3 0.98 (307) | 2025 +4.0 1.06 (860) | 2026 +7.0 1.11 (405) | UD +11.4 1.19 (104)
+LK UNDER run SITUATION short week: 257 said 51.9 hit 56.8 gap +4.9 back 1.08 | 2024 -9.3 0.81 (54) | 2025 +5.3 1.08 (130) | 2026 +14.8 1.26 (73) | UD few
+LK UNDER run SITUATION after a bye: 268 said 51.9 hit 53.4 gap +1.4 back 1.01 | 2024 -3.2 0.91 (82) | 2025 +6.0 1.10 (112) | 2026 -0.3 0.97 (74) | UD few
+LK UNDER run SITUATION wind 13+: 223 said 51.8 hit 51.8 gap +0.0 back 0.98 | 2024 -7.9 0.83 (46) | 2025 +2.1 1.02 (177) | 2026 few | UD few
+LK UNDER run SITUATION indoors: 968 said 51.9 hit 53.9 gap +2.0 back 1.02 | 2024 -0.8 0.96 (221) | 2025 +4.3 1.06 (521) | 2026 -0.6 0.97 (226) | UD +1.0 0.99 (53)
+LK UNDER catch everything: 5552 said 52.0 hit 54.2 gap +2.3 back 1.02 | 2024 +0.0 0.98 (1265) | 2025 +3.4 1.04 (2808) | 2026 +2.0 1.01 (1479) | UD +1.5 1.00 (357)
+LK UNDER catch USAGE more work lately, 20%+: 1116 said 52.0 hit 54.9 gap +2.9 back 1.03 | 2024 -1.1 0.96 (323) | 2025 +3.7 1.04 (513) | 2026 +5.9 1.08 (280) | UD +11.6 1.18 (80)
+LK UNDER catch USAGE same work: 2210 said 51.7 hit 53.9 gap +2.2 back 1.01 | 2024 +1.2 1.00 (593) | 2025 +2.6 1.02 (975) | 2026 +2.5 1.02 (642) | UD -1.8 0.94 (157)
+LK UNDER catch USAGE less work lately: 1121 said 52.2 hit 52.8 gap +0.6 back 0.99 | 2024 -2.9 0.93 (284) | 2025 +4.0 1.05 (565) | 2026 -2.8 0.92 (272) | UD -2.5 0.93 (106)
+LK UNDER catch USAGE snaps 75%+: 1393 said 51.3 hit 51.3 gap +0.0 back 0.97 | 2024 +0.2 0.98 (425) | 2025 +1.4 1.00 (645) | 2026 -2.9 0.91 (323) | UD -2.7 0.92 (65)
+LK UNDER catch USAGE snaps 50 to 75: 1923 said 52.0 hit 53.8 gap +1.9 back 1.01 | 2024 -2.2 0.94 (504) | 2025 +2.6 1.02 (877) | 2026 +4.5 1.06 (542) | UD +3.5 1.03 (141)
+LK UNDER catch USAGE snaps under 50: 1115 said 52.5 hit 56.9 gap +4.4 back 1.06 | 2024 +1.9 1.02 (270) | 2025 +6.6 1.10 (516) | 2026 +3.0 1.03 (329) | UD +0.4 0.99 (137)
+LK UNDER catch USAGE snaps up 8 points: 734 said 52.0 hit 55.9 gap +3.9 back 1.05 | 2024 +5.4 1.08 (176) | 2025 +2.8 1.02 (365) | 2026 +4.4 1.06 (193) | UD -2.8 0.92 (59)
+LK UNDER catch USAGE snaps down 8 points: 462 said 52.1 hit 60.4 gap +8.2 back 1.13 | 2024 +3.2 1.04 (102) | 2025 +11.9 1.20 (263) | 2026 +3.6 1.04 (97) | UD +9.3 1.15 (31)
+LK UNDER catch USAGE work says 15%+ over the line: 1567 said 51.6 hit 54.3 gap +2.7 back 1.03 | 2024 +0.9 1.00 (431) | 2025 +6.9 1.11 (648) | 2026 -1.3 0.95 (488) | UD +6.5 1.10 (97)
+LK UNDER catch USAGE work says 5 to 15 over: 497 said 51.2 hit 52.9 gap +1.7 back 1.00 | 2024 -4.8 0.88 (137) | 2025 +6.5 1.09 (239) | 2026 -0.5 0.96 (121) | UD few
+LK UNDER catch USAGE work says about the line: 538 said 51.8 hit 56.1 gap +4.3 back 1.06 | 2024 +1.0 1.00 (146) | 2025 +5.5 1.08 (260) | 2026 +5.9 1.08 (132) | UD few
+LK UNDER catch USAGE work says 5 to 15 under: 427 said 52.1 hit 51.3 gap -0.8 back 0.96 | 2024 -0.6 0.97 (117) | 2025 -3.5 0.91 (209) | 2026 +4.6 1.07 (101) | UD few
+LK UNDER catch USAGE work says 15%+ under: 549 said 53.5 hit 54.4 gap +0.9 back 1.00 | 2024 +0.2 0.98 (159) | 2025 -0.5 0.98 (263) | 2026 +4.7 1.06 (127) | UD +2.5 1.04 (28)
+LK UNDER catch USAGE a regular is out: 899 said 52.0 hit 55.0 gap +3.0 back 1.03 | 2024 -0.5 0.97 (252) | 2025 +1.2 1.00 (414) | 2026 +9.9 1.16 (233) | UD +4.7 1.07 (52)
+LK UNDER catch USAGE nobody out: 4653 said 52.0 hit 54.1 gap +2.1 back 1.01 | 2024 +0.2 0.98 (1013) | 2025 +3.8 1.05 (2394) | 2026 +0.6 0.98 (1246) | UD +1.0 0.99 (305)
+LK UNDER catch SITUATION favored by 7+: 747 said 51.9 hit 53.5 gap +1.7 back 1.01 | 2024 -3.9 0.90 (164) | 2025 +2.1 1.02 (407) | 2026 +6.0 1.09 (176) | UD +3.1 1.04 (42)
+LK UNDER catch SITUATION favored by 3 to 6.5: 1448 said 52.1 hit 53.9 gap +1.8 back 1.01 | 2024 +2.6 1.03 (359) | 2025 +2.0 1.01 (645) | 2026 +0.8 0.99 (444) | UD +4.3 1.05 (104)
+LK UNDER catch SITUATION within 3: 1273 said 52.0 hit 54.5 gap +2.6 back 1.02 | 2024 +0.1 0.98 (264) | 2025 +3.2 1.04 (731) | 2026 +3.2 1.03 (278) | UD -3.7 0.91 (67)
+LK UNDER catch SITUATION behind by 3 to 6.5: 1386 said 51.9 hit 52.7 gap +0.8 back 0.99 | 2024 -1.3 0.95 (344) | 2025 +0.8 0.99 (629) | 2026 +2.4 1.02 (413) | UD +3.0 1.03 (107)
+LK UNDER catch SITUATION behind by 7+: 698 said 51.9 hit 58.2 gap +6.3 back 1.09 | 2024 +1.2 1.00 (134) | 2025 +11.5 1.19 (396) | 2026 -1.7 0.94 (168) | UD -3.0 0.92 (37)
+LK UNDER catch SITUATION total 48+: 1296 said 51.9 hit 53.5 gap +1.6 back 1.01 | 2024 +4.7 1.07 (281) | 2025 -0.6 0.96 (656) | 2026 +3.1 1.03 (359) | UD +0.2 0.98 (72)
+LK UNDER catch SITUATION total 41 or less: 978 said 52.3 hit 52.3 gap -0.0 back 0.98 | 2024 -11.2 0.77 (206) | 2025 +3.6 1.04 (389) | 2026 +2.3 1.02 (383) | UD +5.4 1.08 (109)
+LK UNDER catch SITUATION his team expected 26+: 1040 said 51.9 hit 52.6 gap +0.7 back 0.99 | 2024 +1.3 1.00 (235) | 2025 +0.1 0.98 (521) | 2026 +1.3 1.00 (284) | UD +0.3 0.98 (70)
+LK UNDER catch SITUATION his team under 19: 921 said 52.0 hit 54.6 gap +2.5 back 1.02 | 2024 -5.1 0.88 (208) | 2025 +7.2 1.11 (450) | 2026 +0.7 0.98 (263) | UD -3.7 0.91 (66)
+LK UNDER catch SITUATION home: 2797 said 51.9 hit 52.3 gap +0.4 back 0.98 | 2024 -2.4 0.93 (626) | 2025 +1.4 1.00 (1451) | 2026 +0.7 0.99 (720) | UD +0.4 0.98 (167)
+LK UNDER catch SITUATION away: 2755 said 52.0 hit 56.2 gap +4.2 back 1.05 | 2024 +2.4 1.02 (639) | 2025 +5.6 1.08 (1357) | 2026 +3.2 1.03 (759) | UD +2.6 1.02 (190)
+LK UNDER catch SITUATION short week: 500 said 51.8 hit 54.4 gap +2.6 back 1.02 | 2024 -0.5 0.96 (137) | 2025 +1.6 1.01 (227) | 2026 +7.2 1.11 (136) | UD +1.4 1.00 (34)
+LK UNDER catch SITUATION after a bye: 428 said 52.3 hit 52.8 gap +0.5 back 0.98 | 2024 +0.4 0.99 (134) | 2025 +3.9 1.04 (189) | 2026 -5.4 0.87 (105) | UD +5.2 1.06 (26)
+LK UNDER catch SITUATION wind 13+: 369 said 52.1 hit 51.8 gap -0.3 back 0.97 | 2024 -8.7 0.81 (88) | 2025 +2.2 1.02 (278) | 2026 few | UD few
+LK UNDER catch SITUATION indoors: 1725 said 51.9 hit 54.0 gap +2.1 back 1.01 | 2024 +1.6 1.01 (419) | 2025 +2.3 1.02 (835) | 2026 +2.3 1.01 (471) | UD -1.5 0.96 (104)
+LK UNDER pass everything: 1652 said 51.3 hit 51.8 gap +0.5 back 0.98 | 2024 -0.9 0.95 (337) | 2025 +2.1 1.01 (892) | 2026 -1.8 0.94 (423) | UD +6.4 1.09 (45)
+LK UNDER pass USAGE same work: 984 said 51.3 hit 51.2 gap -0.2 back 0.97 | 2024 -3.9 0.90 (236) | 2025 +1.3 1.00 (506) | 2026 +0.5 0.98 (242) | UD few
+LK UNDER pass USAGE snaps 75%+: 1189 said 51.3 hit 50.6 gap -0.7 back 0.96 | 2024 -3.1 0.91 (276) | 2025 +0.6 0.99 (608) | 2026 -1.0 0.95 (305) | UD +8.7 1.12 (30)
+LK UNDER pass USAGE work says 5 to 15 over: 223 said 51.0 hit 55.6 gap +4.6 back 1.06 | 2024 -2.0 0.94 (39) | 2025 +10.6 1.17 (128) | 2026 -4.7 0.88 (56) | UD few
+LK UNDER pass USAGE work says about the line: 492 said 51.3 hit 50.1 gap -1.2 back 0.95 | 2024 -0.4 0.96 (112) | 2025 -0.9 0.96 (243) | 2026 -2.4 0.92 (137) | UD few
+LK UNDER pass USAGE work says 5 to 15 under: 330 said 51.5 hit 50.9 gap -0.6 back 0.96 | 2024 -2.1 0.93 (91) | 2025 -1.9 0.94 (175) | 2026 +5.0 1.07 (64) | UD few
+LK UNDER pass USAGE a regular is out: 273 said 51.3 hit 54.9 gap +3.5 back 1.04 | 2024 +13.6 1.24 (60) | 2025 -0.5 0.96 (139) | 2026 +2.8 1.03 (74) | UD few
+LK UNDER pass USAGE nobody out: 1379 said 51.3 hit 51.2 gap -0.1 back 0.97 | 2024 -4.1 0.89 (277) | 2025 +2.6 1.02 (753) | 2026 -2.8 0.92 (349) | UD +3.8 1.05 (38)
+LK UNDER pass SITUATION favored by 7+: 232 said 51.3 hit 48.4 gap -2.9 back 0.92 | 2024 -18.2 0.63 (39) | 2025 -1.4 0.95 (141) | 2026 +4.7 1.06 (52) | UD few
+LK UNDER pass SITUATION favored by 3 to 6.5: 413 said 51.3 hit 54.0 gap +2.6 back 1.02 | 2024 +4.3 1.05 (90) | 2025 +1.2 1.00 (208) | 2026 +3.9 1.04 (115) | UD few
+LK UNDER pass SITUATION within 3: 389 said 51.3 hit 55.5 gap +4.2 back 1.05 | 2024 +1.9 1.01 (73) | 2025 +5.3 1.08 (234) | 2026 +3.3 1.03 (82) | UD few
+LK UNDER pass SITUATION behind by 3 to 6.5: 396 said 51.2 hit 45.0 gap -6.2 back 0.85 | 2024 -8.7 0.80 (85) | 2025 -4.2 0.89 (188) | 2026 -7.5 0.83 (123) | UD few
+LK UNDER pass SITUATION behind by 7+: 222 said 51.3 hit 56.6 gap +5.3 back 1.07 | 2024 +12.4 1.21 (50) | 2025 +11.3 1.18 (121) | 2026 -15.7 0.67 (51) | UD few
+LK UNDER pass SITUATION total 48+: 367 said 51.0 hit 50.6 gap -0.4 back 0.96 | 2024 +6.8 1.10 (66) | 2025 -3.1 0.91 (209) | 2026 +0.7 0.98 (92) | UD few
+LK UNDER pass SITUATION total 41 or less: 305 said 51.7 hit 48.7 gap -3.0 back 0.91 | 2024 -11.1 0.76 (52) | 2025 -3.4 0.91 (140) | 2026 +1.1 0.99 (113) | UD few
+LK UNDER pass SITUATION his team expected 26+: 300 said 51.3 hit 53.3 gap +2.0 back 1.01 | 2024 -1.3 0.94 (54) | 2025 +2.7 1.03 (169) | 2026 +2.8 1.02 (77) | UD few
+LK UNDER pass SITUATION his team under 19: 300 said 51.6 hit 53.2 gap +1.6 back 1.00 | 2024 +0.7 0.99 (63) | 2025 +5.4 1.07 (152) | 2026 -4.5 0.88 (85) | UD few
+LK UNDER pass SITUATION home: 822 said 51.3 hit 50.4 gap -0.9 back 0.95 | 2024 -3.7 0.90 (143) | 2025 -1.0 0.96 (471) | 2026 +1.2 0.99 (208) | UD few
+LK UNDER pass SITUATION away: 830 said 51.2 hit 53.1 gap +1.8 back 1.01 | 2024 +1.1 0.99 (194) | 2025 +5.5 1.08 (421) | 2026 -4.6 0.88 (215) | UD -12.9 0.73 (26)
+LK UNDER pass SITUATION indoors: 527 said 51.1 hit 52.7 gap +1.6 back 1.00 | 2024 +1.0 0.99 (115) | 2025 +0.2 0.98 (290) | 2026 +5.6 1.08 (122) | UD few
+LK OVER everything: 11765 said 51.8 hit 49.7 gap -2.1 back 0.94 | 2024 +0.1 0.98 (2582) | 2025 -3.6 0.91 (5996) | 2026 -1.1 0.95 (3187) | UD +0.1 0.98 (713)
+LK OVER USAGE more work lately, 20%+: 1964 said 52.0 hit 49.8 gap -2.2 back 0.94 | 2024 +3.6 1.05 (511) | 2025 -5.5 0.88 (940) | 2026 -1.9 0.94 (513) | UD -10.2 0.79 (161)
+LK OVER USAGE same work: 4769 said 51.6 hit 49.7 gap -1.9 back 0.94 | 2024 -0.0 0.97 (1276) | 2025 -1.8 0.94 (2180) | 2026 -3.8 0.89 (1313) | UD +5.3 1.07 (278)
+LK OVER USAGE less work lately: 1876 said 52.1 hit 50.2 gap -1.9 back 0.94 | 2024 -2.8 0.93 (488) | 2025 -4.2 0.90 (878) | 2026 +2.8 1.03 (510) | UD +1.9 1.01 (152)
+LK OVER USAGE snaps 75%+: 3740 said 51.5 hit 50.5 gap -1.0 back 0.95 | 2024 +1.2 1.00 (1014) | 2025 -1.1 0.95 (1735) | 2026 -3.0 0.91 (991) | UD +3.3 1.04 (214)
+LK OVER USAGE snaps 50 to 75: 2925 said 51.8 hit 49.1 gap -2.7 back 0.92 | 2024 -0.5 0.97 (788) | 2025 -3.8 0.91 (1369) | 2026 -3.1 0.91 (768) | UD +1.5 1.00 (201)
+LK OVER USAGE snaps under 50: 1903 said 52.3 hit 49.6 gap -2.7 back 0.93 | 2024 -0.6 0.97 (470) | 2025 -6.6 0.86 (856) | 2026 +1.4 1.01 (577) | UD -5.1 0.88 (176)
+LK OVER USAGE snaps up 8 points: 1283 said 52.0 hit 52.3 gap +0.4 back 0.99 | 2024 +1.5 1.01 (311) | 2025 -0.9 0.96 (639) | 2026 +1.9 1.01 (333) | UD -3.8 0.90 (134)
+LK OVER USAGE snaps down 8 points: 719 said 52.0 hit 47.0 gap -5.1 back 0.88 | 2024 -2.6 0.93 (180) | 2025 -7.4 0.84 (382) | 2026 -2.2 0.93 (157) | UD +8.7 1.13 (45)
+LK OVER USAGE work says 15%+ over the line: 3023 said 52.7 hit 49.1 gap -3.6 back 0.91 | 2024 -1.8 0.95 (742) | 2025 -5.3 0.89 (1353) | 2026 -2.7 0.93 (928) | UD +1.6 1.01 (229)
+LK OVER USAGE work says 5 to 15 over: 1126 said 51.5 hit 50.2 gap -1.3 back 0.95 | 2024 +4.1 1.05 (286) | 2025 -2.3 0.93 (533) | 2026 -4.8 0.88 (307) | UD -2.9 0.91 (58)
+LK OVER USAGE work says about the line: 1405 said 51.1 hit 53.6 gap +2.5 back 1.02 | 2024 +6.3 1.09 (376) | 2025 +0.6 0.98 (653) | 2026 +1.9 1.00 (376) | UD +10.4 1.17 (67)
+LK OVER USAGE work says 5 to 15 under: 991 said 51.0 hit 50.3 gap -0.7 back 0.96 | 2024 +3.9 1.05 (274) | 2025 -1.9 0.94 (462) | 2026 -3.4 0.90 (255) | UD -7.0 0.83 (43)
+LK OVER USAGE work says 15%+ under: 879 said 50.5 hit 47.0 gap -3.6 back 0.90 | 2024 -8.2 0.82 (235) | 2025 -2.1 0.94 (388) | 2026 -1.7 0.92 (256) | UD +1.9 1.00 (53)
+LK OVER USAGE a regular is out: 1861 said 51.9 hit 48.7 gap -3.2 back 0.92 | 2024 -2.2 0.94 (443) | 2025 -4.5 0.89 (850) | 2026 -2.2 0.93 (568) | UD +2.2 1.01 (114)
+LK OVER USAGE nobody out: 9203 said 51.8 hit 50.0 gap -1.7 back 0.94 | 2024 +0.6 0.99 (2004) | 2025 -3.2 0.92 (4815) | 2026 -0.9 0.96 (2384) | UD -0.5 0.96 (532)
+LK OVER USAGE out and more work: 384 said 51.9 hit 46.6 gap -5.4 back 0.88 | 2024 +5.9 1.09 (83) | 2025 -11.6 0.76 (178) | 2026 -4.0 0.91 (123) | UD -7.8 0.83 (41)
+LK OVER SITUATION favored by 7+: 1529 said 51.8 hit 49.3 gap -2.4 back 0.93 | 2024 +1.6 1.01 (305) | 2025 -5.5 0.87 (840) | 2026 +1.1 0.99 (384) | UD -6.3 0.86 (80)
+LK OVER SITUATION favored by 3 to 6.5: 3014 said 51.7 hit 50.7 gap -1.1 back 0.95 | 2024 +0.2 0.98 (736) | 2025 -3.1 0.92 (1347) | 2026 +0.9 0.99 (931) | UD -0.6 0.96 (209)
+LK OVER SITUATION within 3: 2842 said 51.7 hit 49.2 gap -2.6 back 0.93 | 2024 -0.6 0.97 (554) | 2025 -3.1 0.92 (1673) | 2026 -2.9 0.91 (615) | UD +0.8 0.99 (121)
+LK OVER SITUATION behind by 3 to 6.5: 2941 said 51.8 hit 50.6 gap -1.1 back 0.95 | 2024 +1.3 1.00 (709) | 2025 -1.2 0.96 (1348) | 2026 -3.0 0.91 (884) | UD -1.7 0.94 (225)
+LK OVER SITUATION behind by 7+: 1439 said 51.9 hit 47.0 gap -4.9 back 0.89 | 2024 -3.6 0.91 (278) | 2025 -7.3 0.84 (788) | 2026 -0.7 0.96 (373) | UD +12.8 1.22 (78)
+LK OVER SITUATION total 48+: 2813 said 51.7 hit 51.2 gap -0.5 back 0.96 | 2024 +1.1 0.99 (621) | 2025 +0.4 0.98 (1348) | 2026 -3.1 0.91 (844) | UD +2.5 1.02 (143)
+LK OVER SITUATION total 41 or less: 2002 said 51.8 hit 50.7 gap -1.2 back 0.95 | 2024 +3.1 1.04 (408) | 2025 -3.2 0.92 (819) | 2026 -1.3 0.95 (775) | UD -4.6 0.89 (228)
+LK OVER SITUATION his team expected 26+: 2167 said 51.7 hit 52.3 gap +0.5 back 0.99 | 2024 +4.8 1.06 (490) | 2025 -1.8 0.94 (1012) | 2026 +1.0 0.99 (665) | UD -0.2 0.97 (143)
+LK OVER SITUATION his team under 19: 1908 said 51.8 hit 49.0 gap -2.8 back 0.92 | 2024 +2.5 1.03 (440) | 2025 -6.3 0.86 (928) | 2026 -1.0 0.95 (540) | UD -1.8 0.95 (149)
+LK OVER SITUATION home: 5897 said 51.8 hit 51.2 gap -0.6 back 0.97 | 2024 +1.7 1.01 (1314) | 2025 -1.8 0.94 (3016) | 2026 -0.1 0.97 (1567) | UD -1.6 0.94 (351)
+LK OVER SITUATION away: 5868 said 51.8 hit 48.1 gap -3.6 back 0.91 | 2024 -1.5 0.95 (1268) | 2025 -5.3 0.88 (2980) | 2026 -2.1 0.93 (1620) | UD +1.8 1.01 (362)
+LK OVER SITUATION short week: 1048 said 51.8 hit 50.6 gap -1.3 back 0.95 | 2024 +4.2 1.06 (267) | 2025 -3.9 0.90 (469) | 2026 -2.1 0.94 (312) | UD -10.8 0.76 (71)
+LK OVER SITUATION after a bye: 941 said 51.7 hit 53.4 gap +1.7 back 1.01 | 2024 +0.7 0.99 (285) | 2025 +2.0 1.02 (399) | 2026 +2.4 1.02 (257) | UD +17.4 1.30 (48)
+LK OVER SITUATION wind 13+: 777 said 51.9 hit 47.1 gap -4.7 back 0.89 | 2024 +4.0 1.06 (177) | 2025 -7.2 0.84 (597) | 2026 few | UD few
+LK OVER SITUATION indoors: 3662 said 51.8 hit 51.0 gap -0.8 back 0.96 | 2024 +1.9 1.01 (886) | 2025 -1.9 0.94 (1834) | 2026 -1.0 0.96 (942) | UD +4.8 1.06 (205)
+LK OVER run everything: 3321 said 51.9 hit 48.7 gap -3.2 back 0.92 | 2024 -1.4 0.95 (719) | 2025 -3.1 0.92 (1769) | 2026 -5.0 0.88 (833) | UD -2.9 0.92 (203)
+LK OVER run USAGE more work lately, 20%+: 614 said 52.0 hit 47.9 gap -4.2 back 0.91 | 2024 +1.4 1.01 (134) | 2025 -8.1 0.83 (321) | 2026 -0.9 0.97 (159) | UD -14.7 0.71 (59)
+LK OVER run USAGE same work: 1388 said 51.5 hit 47.5 gap -4.0 back 0.90 | 2024 -1.4 0.95 (381) | 2025 -3.6 0.91 (669) | 2026 -7.8 0.82 (338) | UD +4.8 1.06 (82)
+LK OVER run USAGE less work lately: 561 said 52.1 hit 52.0 gap -0.1 back 0.98 | 2024 -3.1 0.93 (150) | 2025 +6.2 1.10 (252) | 2026 -7.4 0.84 (159) | UD -4.1 0.90 (40)
+LK OVER run USAGE snaps 75%+: 969 said 52.2 hit 47.9 gap -4.4 back 0.90 | 2024 -1.0 0.96 (239) | 2025 -3.5 0.92 (499) | 2026 -9.7 0.79 (231) | UD -11.5 0.76 (59)
+LK OVER run USAGE snaps 50 to 75: 820 said 51.1 hit 48.6 gap -2.5 back 0.92 | 2024 -1.5 0.95 (238) | 2025 +0.8 0.99 (384) | 2026 -10.3 0.77 (198) | UD +5.9 1.08 (56)
+LK OVER run USAGE snaps under 50: 758 said 51.9 hit 49.7 gap -2.2 back 0.94 | 2024 -1.2 0.96 (186) | 2025 -5.1 0.88 (345) | 2026 +1.4 1.00 (227) | UD -4.3 0.90 (66)
+LK OVER run USAGE snaps up 8 points: 355 said 51.8 hit 49.5 gap -2.3 back 0.94 | 2024 +3.6 1.05 (80) | 2025 -4.2 0.90 (202) | 2026 -3.6 0.91 (73) | UD -12.5 0.74 (41)
+LK OVER run USAGE snaps down 8 points: 208 said 51.7 hit 53.9 gap +2.3 back 1.02 | 2024 +3.3 1.05 (46) | 2025 +3.4 1.04 (107) | 2026 -0.8 0.96 (55) | UD few
+LK OVER run USAGE work says 15%+ over the line: 844 said 52.7 hit 49.5 gap -3.2 back 0.93 | 2024 -6.2 0.87 (212) | 2025 +0.1 0.99 (385) | 2026 -5.8 0.87 (247) | UD +0.6 0.99 (66)
+LK OVER run USAGE work says 5 to 15 over: 328 said 51.4 hit 50.0 gap -1.4 back 0.95 | 2024 +6.7 1.09 (100) | 2025 -1.5 0.95 (148) | 2026 -11.2 0.76 (80) | UD few
+LK OVER run USAGE work says about the line: 360 said 51.1 hit 50.0 gap -1.1 back 0.95 | 2024 +2.0 1.02 (101) | 2025 +1.7 1.00 (180) | 2026 -11.6 0.75 (79) | UD few
+LK OVER run USAGE work says 5 to 15 under: 297 said 50.9 hit 46.2 gap -4.7 back 0.88 | 2024 +3.4 1.04 (75) | 2025 -6.6 0.84 (139) | 2026 -8.9 0.79 (83) | UD few
+LK OVER run USAGE work says 15%+ under: 312 said 50.4 hit 41.8 gap -8.6 back 0.80 | 2024 -9.7 0.79 (67) | 2025 -8.6 0.82 (146) | 2026 -7.9 0.79 (99) | UD few
+LK OVER run USAGE a regular is out: 615 said 52.1 hit 49.3 gap -2.8 back 0.93 | 2024 -5.1 0.89 (108) | 2025 -4.7 0.89 (271) | 2026 +0.5 0.99 (236) | UD +9.4 1.15 (46)
+LK OVER run USAGE nobody out: 2706 said 51.8 hit 48.5 gap -3.3 back 0.92 | 2024 -0.8 0.96 (611) | 2025 -2.8 0.93 (1498) | 2026 -7.2 0.84 (597) | UD -6.6 0.85 (157)
+LK OVER run SITUATION favored by 7+: 434 said 52.0 hit 43.9 gap -8.1 back 0.83 | 2024 -12.1 0.75 (83) | 2025 -8.3 0.83 (250) | 2026 -4.5 0.90 (101) | UD few
+LK OVER run SITUATION favored by 3 to 6.5: 892 said 51.8 hit 53.0 gap +1.2 back 1.00 | 2024 +4.3 1.06 (223) | 2025 +0.1 0.98 (418) | 2026 +0.3 0.98 (251) | UD -3.0 0.92 (64)
+LK OVER run SITUATION within 3: 829 said 51.8 hit 48.8 gap -3.0 back 0.92 | 2024 -0.6 0.97 (161) | 2025 -2.8 0.93 (522) | 2026 -6.4 0.85 (146) | UD -4.6 0.89 (34)
+LK OVER run SITUATION behind by 3 to 6.5: 794 said 51.9 hit 46.4 gap -5.5 back 0.88 | 2024 -4.6 0.89 (180) | 2025 -4.2 0.90 (382) | 2026 -8.3 0.82 (232) | UD -4.9 0.88 (68)
+LK OVER run SITUATION behind by 7+: 372 said 51.8 hit 48.4 gap -3.4 back 0.91 | 2024 -0.8 0.97 (72) | 2025 -1.5 0.96 (197) | 2026 -9.0 0.79 (103) | UD few
+LK OVER run SITUATION total 48+: 774 said 51.5 hit 47.5 gap -4.0 back 0.90 | 2024 -0.1 0.97 (159) | 2025 -3.0 0.93 (388) | 2026 -8.4 0.81 (227) | UD -6.4 0.85 (44)
+LK OVER run SITUATION total 41 or less: 525 said 52.1 hit 49.6 gap -2.5 back 0.93 | 2024 +8.0 1.13 (102) | 2025 -5.8 0.87 (232) | 2026 -3.9 0.90 (191) | UD -2.1 0.95 (56)
+LK OVER run SITUATION his team expected 26+: 631 said 51.8 hit 48.5 gap -3.3 back 0.92 | 2024 -3.3 0.91 (145) | 2025 -2.9 0.93 (307) | 2026 -4.0 0.90 (179) | UD +0.8 0.99 (42)
+LK OVER run SITUATION his team under 19: 513 said 52.0 hit 50.1 gap -2.0 back 0.95 | 2024 +1.3 1.01 (118) | 2025 -2.3 0.94 (246) | 2026 -3.9 0.90 (149) | UD -7.5 0.84 (36)
+LK OVER run SITUATION home: 1691 said 51.8 hit 49.7 gap -2.1 back 0.94 | 2024 -2.3 0.94 (371) | 2025 -1.2 0.96 (906) | 2026 -4.0 0.90 (414) | UD +5.5 1.08 (112)
+LK OVER run SITUATION away: 1630 said 51.9 hit 47.6 gap -4.3 back 0.90 | 2024 -0.5 0.97 (348) | 2025 -5.0 0.89 (863) | 2026 -6.0 0.86 (419) | UD -13.3 0.73 (91)
+LK OVER run SITUATION short week: 283 said 52.0 hit 45.9 gap -6.0 back 0.87 | 2024 -0.5 0.97 (68) | 2025 -5.5 0.88 (142) | 2026 -12.2 0.75 (73) | UD few
+LK OVER run SITUATION after a bye: 275 said 52.0 hit 52.8 gap +0.8 back 1.00 | 2024 +5.3 1.08 (89) | 2025 -5.9 0.87 (114) | 2026 +6.1 1.10 (72) | UD few
+LK OVER run SITUATION wind 13+: 238 said 52.0 hit 50.4 gap -1.6 back 0.95 | 2024 -0.1 0.98 (56) | 2025 -1.7 0.94 (181) | 2026 few | UD few
+LK OVER run SITUATION indoors: 1032 said 51.9 hit 50.7 gap -1.2 back 0.96 | 2024 +5.0 1.07 (229) | 2025 -3.2 0.92 (558) | 2026 -2.4 0.94 (245) | UD -5.1 0.88 (58)
+LK OVER catch everything: 6003 said 52.0 hit 49.6 gap -2.4 back 0.93 | 2024 -0.1 0.97 (1356) | 2025 -4.3 0.90 (3009) | 2026 -0.7 0.96 (1638) | UD +0.5 0.98 (364)
+LK OVER catch USAGE more work lately, 20%+: 1202 said 52.0 hit 49.3 gap -2.6 back 0.93 | 2024 +3.2 1.04 (331) | 2025 -5.7 0.87 (552) | 2026 -3.3 0.92 (319) | UD -9.5 0.80 (85)
+LK OVER catch USAGE same work: 2369 said 51.8 hit 49.6 gap -2.2 back 0.93 | 2024 -1.3 0.95 (639) | 2025 -2.0 0.94 (1041) | 2026 -3.5 0.90 (689) | UD +4.3 1.05 (153)
+LK OVER catch USAGE less work lately: 1188 said 52.2 hit 49.5 gap -2.7 back 0.93 | 2024 -0.9 0.96 (305) | 2025 -8.0 0.83 (581) | 2026 +5.8 1.08 (302) | UD +5.0 1.06 (101)
+LK OVER catch USAGE snaps 75%+: 1531 said 51.2 hit 49.4 gap -1.8 back 0.94 | 2024 -0.4 0.97 (462) | 2025 -1.5 0.94 (666) | 2026 -4.1 0.89 (403) | UD +8.4 1.13 (89)
+LK OVER catch USAGE snaps 50 to 75: 2068 said 52.1 hit 49.4 gap -2.7 back 0.93 | 2024 +0.5 0.99 (534) | 2025 -5.3 0.88 (974) | 2026 -1.2 0.95 (560) | UD +1.6 1.00 (140)
+LK OVER catch USAGE snaps under 50: 1135 said 52.6 hit 49.5 gap -3.0 back 0.93 | 2024 -0.2 0.97 (278) | 2025 -7.7 0.84 (510) | 2026 +1.6 1.02 (347) | UD -5.5 0.87 (110)
+LK OVER catch USAGE snaps up 8 points: 772 said 52.1 hit 52.0 gap -0.1 back 0.98 | 2024 -1.4 0.96 (195) | 2025 -1.2 0.96 (354) | 2026 +2.8 1.03 (223) | UD +2.3 1.01 (76)
+LK OVER catch USAGE snaps down 8 points: 467 said 52.2 hit 44.2 gap -8.0 back 0.83 | 2024 -3.3 0.92 (120) | 2025 -12.3 0.75 (255) | 2026 -2.2 0.93 (92) | UD +13.9 1.22 (26)
+LK OVER catch USAGE work says 15%+ over the line: 2088 said 52.7 hit 49.1 gap -3.6 back 0.91 | 2024 -0.1 0.98 (511) | 2025 -7.3 0.85 (929) | 2026 -1.0 0.96 (648) | UD +2.2 1.02 (157)
+LK OVER catch USAGE work says 5 to 15 over: 530 said 51.7 hit 50.0 gap -1.7 back 0.94 | 2024 +3.5 1.04 (136) | 2025 -3.0 0.92 (254) | 2026 -4.4 0.89 (140) | UD +0.4 0.97 (33)
+LK OVER catch USAGE work says about the line: 509 said 51.1 hit 52.7 gap +1.5 back 1.00 | 2024 +4.8 1.07 (141) | 2025 -2.6 0.92 (232) | 2026 +5.3 1.06 (136) | UD few
+LK OVER catch USAGE work says 5 to 15 under: 387 said 51.1 hit 51.4 gap +0.4 back 0.98 | 2024 +3.9 1.05 (106) | 2025 -0.5 0.97 (178) | 2026 -1.8 0.93 (103) | UD few
+LK OVER catch USAGE work says 15%+ under: 426 said 50.6 hit 48.4 gap -2.1 back 0.93 | 2024 -7.3 0.83 (118) | 2025 +1.4 1.01 (189) | 2026 -2.7 0.91 (119) | UD few
+LK OVER catch USAGE a regular is out: 950 said 52.1 hit 48.4 gap -3.7 back 0.91 | 2024 +1.0 1.00 (259) | 2025 -6.9 0.85 (437) | 2026 -2.8 0.92 (254) | UD -4.6 0.88 (58)
+LK OVER catch USAGE nobody out: 5053 said 51.9 hit 49.8 gap -2.2 back 0.93 | 2024 -0.4 0.97 (1097) | 2025 -3.9 0.90 (2572) | 2026 -0.3 0.96 (1384) | UD +1.5 1.00 (306)
+LK OVER catch USAGE out and more work: 214 said 52.0 hit 45.8 gap -6.3 back 0.86 | 2024 +3.4 1.04 (56) | 2025 -12.1 0.75 (90) | 2026 -6.5 0.86 (68) | UD few
+LK OVER catch SITUATION favored by 7+: 795 said 52.0 hit 51.7 gap -0.3 back 0.97 | 2024 +4.9 1.07 (168) | 2025 -4.4 0.90 (427) | 2026 +4.2 1.05 (200) | UD -14.6 0.70 (38)
+LK OVER catch SITUATION favored by 3 to 6.5: 1522 said 51.9 hit 49.5 gap -2.5 back 0.93 | 2024 -1.8 0.94 (384) | 2025 -4.2 0.90 (674) | 2026 -0.5 0.96 (464) | UD +0.9 0.98 (111)
+LK OVER catch SITUATION within 3: 1400 said 52.0 hit 48.9 gap -3.0 back 0.92 | 2024 -2.2 0.94 (283) | 2025 -3.8 0.91 (796) | 2026 -1.9 0.94 (321) | UD -2.1 0.93 (61)
+LK OVER catch SITUATION behind by 3 to 6.5: 1500 said 51.9 hit 51.2 gap -0.7 back 0.96 | 2024 +2.5 1.02 (373) | 2025 -2.1 0.94 (677) | 2026 -1.3 0.94 (450) | UD -1.1 0.95 (107)
+LK OVER catch SITUATION behind by 7+: 786 said 52.1 hit 45.7 gap -6.5 back 0.86 | 2024 -4.0 0.91 (148) | 2025 -9.0 0.81 (435) | 2026 -2.8 0.92 (203) | UD +18.8 1.32 (47)
+LK OVER catch SITUATION total 48+: 1443 said 51.9 hit 52.4 gap +0.5 back 0.98 | 2024 +2.0 1.01 (338) | 2025 +2.2 1.02 (672) | 2026 -3.5 0.90 (433) | UD +3.4 1.03 (68)
+LK OVER catch SITUATION total 41 or less: 1053 said 52.0 hit 48.8 gap -3.2 back 0.91 | 2024 +0.6 0.99 (221) | 2025 -6.3 0.86 (416) | 2026 -2.1 0.93 (416) | UD -6.8 0.85 (127)
+LK OVER catch SITUATION his team expected 26+: 1092 said 52.0 hit 54.3 gap +2.2 back 1.02 | 2024 +6.9 1.11 (259) | 2025 +0.8 1.00 (503) | 2026 +0.8 0.99 (330) | UD -2.4 0.93 (68)
+LK OVER catch SITUATION his team under 19: 1002 said 51.9 hit 46.9 gap -5.0 back 0.88 | 2024 +1.6 1.01 (235) | 2025 -9.5 0.80 (492) | 2026 -2.6 0.92 (275) | UD +0.3 0.98 (87)
+LK OVER catch SITUATION home: 3000 said 52.0 hit 50.9 gap -1.0 back 0.96 | 2024 +1.7 1.01 (694) | 2025 -2.9 0.92 (1515) | 2026 +0.1 0.97 (791) | UD -5.4 0.87 (177)
+LK OVER catch SITUATION away: 3003 said 51.9 hit 48.2 gap -3.7 back 0.90 | 2024 -2.0 0.94 (662) | 2025 -5.8 0.87 (1494) | 2026 -1.4 0.94 (847) | UD +6.0 1.08 (187)
+LK OVER catch SITUATION short week: 557 said 52.0 hit 49.8 gap -2.2 back 0.93 | 2024 +4.8 1.06 (152) | 2025 -6.0 0.86 (240) | 2026 -3.0 0.92 (165) | UD -12.8 0.72 (41)
+LK OVER catch SITUATION after a bye: 489 said 51.6 hit 53.2 gap +1.6 back 1.00 | 2024 -2.7 0.92 (146) | 2025 +2.5 1.02 (206) | 2026 +4.7 1.06 (137) | UD +18.5 1.31 (30)
+LK OVER catch SITUATION wind 13+: 398 said 52.3 hit 44.0 gap -8.3 back 0.82 | 2024 +1.7 1.01 (91) | 2025 -11.3 0.77 (307) | 2026 few | UD few
+LK OVER catch SITUATION indoors: 1847 said 52.0 hit 50.4 gap -1.6 back 0.95 | 2024 +0.9 0.99 (469) | 2025 -2.7 0.93 (879) | 2026 -2.0 0.94 (499) | UD +8.3 1.13 (97)
+LK OVER pass everything: 1740 said 51.2 hit 52.9 gap +1.7 back 1.00 | 2024 +3.8 1.04 (372) | 2025 -0.6 0.96 (887) | 2026 +4.3 1.05 (481) | UD +4.8 1.06 (79)
+LK OVER pass USAGE same work: 1012 said 51.1 hit 53.1 gap +2.0 back 1.01 | 2024 +5.3 1.07 (256) | 2025 +1.1 0.99 (470) | 2026 +0.4 0.97 (286) | UD +9.4 1.15 (43)
+LK OVER pass USAGE snaps 75%+: 1240 said 51.2 hit 53.9 gap +2.7 back 1.02 | 2024 +5.2 1.07 (313) | 2025 +1.4 1.00 (570) | 2026 +2.6 1.02 (357) | UD +9.7 1.16 (66)
+LK OVER pass USAGE work says 5 to 15 over: 268 said 51.3 hit 50.7 gap -0.5 back 0.96 | 2024 +0.6 0.98 (50) | 2025 -1.6 0.94 (131) | 2026 +0.5 0.98 (87) | UD few
+LK OVER pass USAGE work says about the line: 536 said 51.2 hit 57.0 gap +5.8 back 1.08 | 2024 +11.2 1.18 (134) | 2025 +2.9 1.02 (241) | 2026 +5.6 1.08 (161) | UD +18.6 1.33 (26)
+LK OVER pass USAGE work says 5 to 15 under: 307 said 51.0 hit 52.8 gap +1.8 back 1.00 | 2024 +4.3 1.05 (93) | 2025 +0.8 0.98 (145) | 2026 +0.7 0.98 (69) | UD few
+LK OVER pass USAGE a regular is out: 296 said 51.1 hit 48.4 gap -2.7 back 0.92 | 2024 -8.6 0.81 (76) | 2025 +3.4 1.04 (142) | 2026 -8.1 0.81 (78) | UD few
+LK OVER pass USAGE nobody out: 1444 said 51.3 hit 53.8 gap +2.6 back 1.02 | 2024 +7.0 1.10 (296) | 2025 -1.4 0.94 (745) | 2026 +6.7 1.09 (403) | UD +4.3 1.05 (69)
+LK OVER pass SITUATION favored by 7+: 235 said 50.9 hit 52.7 gap +1.8 back 1.00 | 2024 +11.9 1.19 (45) | 2025 -1.9 0.93 (127) | 2026 +2.0 1.00 (63) | UD few
+LK OVER pass SITUATION favored by 3 to 6.5: 434 said 51.3 hit 51.6 gap +0.3 back 0.97 | 2024 +1.4 1.00 (95) | 2025 -2.1 0.93 (188) | 2026 +2.6 1.02 (151) | UD few
+LK OVER pass SITUATION within 3: 416 said 51.3 hit 50.2 gap -1.1 back 0.95 | 2024 +1.6 1.00 (77) | 2025 -2.7 0.92 (255) | 2026 +1.6 0.99 (84) | UD few
+LK OVER pass SITUATION behind by 3 to 6.5: 453 said 51.3 hit 58.8 gap +7.5 back 1.11 | 2024 +10.9 1.18 (112) | 2025 +8.0 1.13 (209) | 2026 +4.0 1.04 (132) | UD few
+LK OVER pass SITUATION behind by 7+: 202 said 51.4 hit 48.4 gap -2.9 back 0.92 | 2024 -13.5 0.72 (43) | 2025 -8.2 0.81 (108) | 2026 +17.1 1.31 (51) | UD few
+LK OVER pass SITUATION total 48+: 437 said 51.3 hit 55.4 gap +4.1 back 1.05 | 2024 -1.1 0.95 (99) | 2025 +4.7 1.06 (210) | 2026 +7.1 1.10 (128) | UD few
+LK OVER pass SITUATION total 41 or less: 281 said 51.2 hit 59.7 gap +8.6 back 1.13 | 2024 +11.8 1.20 (57) | 2025 +8.1 1.12 (120) | 2026 +7.4 1.10 (104) | UD few
+LK OVER pass SITUATION his team expected 26+: 342 said 51.1 hit 54.3 gap +3.2 back 1.03 | 2024 +11.0 1.18 (73) | 2025 -4.0 0.89 (158) | 2026 +8.4 1.12 (111) | UD few
+LK OVER pass SITUATION his team under 19: 276 said 51.3 hit 53.7 gap +2.5 back 1.02 | 2024 +6.7 1.10 (66) | 2025 -2.1 0.93 (137) | 2026 +7.3 1.11 (73) | UD few
+LK OVER pass SITUATION home: 863 said 51.2 hit 54.3 gap +3.1 back 1.03 | 2024 +7.6 1.11 (182) | 2025 +0.5 0.98 (443) | 2026 +4.6 1.05 (238) | UD +1.9 1.01 (34)
+LK OVER pass SITUATION away: 877 said 51.3 hit 51.6 gap +0.3 back 0.97 | 2024 +0.2 0.98 (190) | 2025 -1.8 0.94 (444) | 2026 +4.0 1.04 (243) | UD +7.0 1.10 (45)
+LK OVER pass SITUATION indoors: 575 said 51.3 hit 54.0 gap +2.6 back 1.02 | 2024 +0.9 0.99 (144) | 2025 +2.9 1.03 (294) | 2026 +4.0 1.04 (137) | UD +11.5 1.20 (29)
+```
