@@ -287,7 +287,7 @@ function whyc(x){if(!x)return;const d=x.d,w=why(x),W=w?WHY[w](d):["Here for the 
 function slip(){if(!szs().includes(S.sz))S.sz=3;const L=cur(),k=L.length,bo=boost(),st=worth(L,0,bo),fl=worth(L,1,bo),fx=!!(S.fx&&fl),e=fx?fl:st,p=odds(L).p,hit=e&&(e.hit||anytied(L)),sg=shares(L.map(x=>x.d.g)),most=hit||sg,no=unp(L);
  $('sz').innerHTML=szs().map(z=>`<button data-z="${z}" aria-pressed="${!S.own[ok()]&&S.sz==z}">${z} legs</button>`).join('');
  $('st').textContent=S.own[ok()]?'Your slip':czon()?(cz().k?'Custom shuffle '+cz().k:'Custom '+S.sz):shn()&&shuf(S.sz)[shn()]?'Shuffle '+shn():(gm()?'Game ':'Best ')+S.sz;$('od').textContent=k?no?NOCH:'1 in '+Math.round(1/p):'None yet';$('pa').textContent=e?(hit?'≤ ':sg?'up to ':'')+e.full.toFixed(2).replace(/\.?0+$/,'')+'x':'--';
- $('pn').textContent=e?most?`less if ${AN} cuts it`:'payout, no boost':'2 to 5 legs needed';$('ws').textContent='';
+ $('pn').textContent=e?most?`less if ${AN} cuts it${bo?', before the boost':''}`:bo?'payout, before the boost':'payout, no boost':'2 to 5 legs needed';$('ws').textContent='';
  $('fx').innerHTML=st?[['',STD,st],['1','Flex',fl]].map(([v,t,w])=>`<button data-fx="${v}" aria-pressed="${fx==!!v}" ${w?'':'disabled'}>${t}<small>${!w?'needs 3 legs':v?w.m2?'can miss two':'can miss one':`all ${k} must hit`}</small></button>`).join(''):'';
  const b=bet(),bon=x=>Math.max(0,x-1)*bo*b,pay=x=>usd(x*b+bon(x)),up2=most?'up to':'about';
  $('bp').textContent=!e?'':!b?'Type your bet to see the payout':fx?`All ${k} hit: ${up2} ${pay(e.full)}. Miss one: about ${pay(e.miss)}.${e.m2?` Miss two: ${pay(e.m2)}.`:''}`:`Pays ${up2} ${pay(e.full)} total${bo?`, ${usd(bon(e.full))} of it bonus cash`:''}`;

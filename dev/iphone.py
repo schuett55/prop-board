@@ -25,7 +25,7 @@ try:
       ck(dev+' 30% note',E("(()=>{const c=cz(),k={m:c.m,h:c.h};c.m='h';const V=czstops('h',czall('h')),t=V.at(-1);c.h=t;slip();const w=worth(cur(),0,0).p>=.295,o=$('czh3').hidden==!w&&/limited history/.test($('czh3').textContent);Object.assign(c,k);slip();return o})()"))
       out=lambda:E("(()=>{const B=$('cz').getBoundingClientRect();return [...$('cz').querySelectorAll('*')].filter(e=>{const r=e.getBoundingClientRect();return e.offsetParent&&r.width&&(r.right>B.right+1||r.left<B.left-1||e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!='inline'&&e.clientWidth)}).length})()")
       for bo in('','25'):
-        for m in('h','p'):E(f"S.bo='{bo}';S.bt='15';cz().m='{m}';slip()");ck(dev+' nothing runs out of the box '+m+bo,out()==0)
+        for m in('h','p'):E(f"S.bo='{bo}';S.bt='15';cz().m='{m}';slip()");ck(dev+' nothing runs out of the box '+m+bo,out()==0);ck(dev+' big numbers fit '+m+bo,E("(()=>{const w=document.documentElement;return w.scrollWidth<=innerWidth&&[$('od'),$('pa'),$('pn'),$('czv')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth-8})&&(!boost()||/before the boost/.test($('pn').textContent))})()"))
       E("S.bo='';S.bt='5';cz().m='p';slip()")
       hid=lambda:g.evaluate("(()=>{let n=0;for(const e of document.querySelectorAll('#ou button,#cz button,#cz summary,#cz input,#slip button,#legs button')){if(!e.offsetParent||e.disabled)continue;e.scrollIntoView({block:'nearest'});const near=e.getBoundingClientRect();e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,h=document.elementFromPoint(x,y);if(!h||!(e==h||e.contains(h)||h.contains(e)&&h.tagName=='LABEL'))n++}return n})()")
       ck(dev+' no control stuck behind a bar',hid()==0)
