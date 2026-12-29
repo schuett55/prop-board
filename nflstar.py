@@ -60,12 +60,12 @@ D_['UD']=[dict(r,x=r['sx']) for r in Q if r.get('sx') and r['n']>=3]
 for v in D_.values():
   for r in v:r['w']=r['f']*r['x']/1.87/.5373
 
-WAY={'1 best price, either side':(lambda r:1,lambda r:r['w']),'2 best price, unders':(lambda r:r['s']=='u',lambda r:r['w']),'3 best price, overs':(lambda r:r['s']=='o',lambda r:r['w']),'4 likeliest one worth .97+':(lambda r:r['w']>=.97,lambda r:r['f']),'5 likeliest one worth .97+, no .5 lines or interceptions':(lambda r:r['w']>=.97 and r['l']!=.5 and r['mk']!='player_pass_interceptions',lambda r:r['f']),'6 likeliest over worth .95+':(lambda r:r['s']=='o' and r['w']>=.95,lambda r:r['f'])}
+WAY={'A over, 65%+, best price':(lambda r:r['s']=='o' and r['f']>=.65,lambda r:r['w']),'B over, 60%+, best price':(lambda r:r['s']=='o' and r['f']>=.6,lambda r:r['w']),'C over, likeliest worth .93+':(lambda r:r['s']=='o' and r['w']>=.93,lambda r:r['f']),'D over, likeliest, price ignored':(lambda r:r['s']=='o',lambda r:r['f']),'E either side, 65%+, best price':(lambda r:r['f']>=.65,lambda r:r['w']),'T tackles over, 60%+':(lambda r:r['s']=='o' and 'tackle' in r['mk'] and r['f']>=.6,lambda r:r['w'])}
 for n,(ok_,ky) in WAY.items():
   for top in(1,3):
     A=[];o=[]
     for y,v in D_.items():
-      B=collections.defaultdict(list);[B[r['d'],r['b']].append(r) for r in v if r['x']<=1.96 and ok_(r)];P=collections.defaultdict(list)
+      B=collections.defaultdict(list);[B[r['d'],r['b']].append(r) for r in v if 1.25<=r['x']<=1.96 and ok_(r)];P=collections.defaultdict(list)
       for (d,b),q in B.items():
         sn=set()
         for r in sorted(q,key=lambda r:-ky(r)):
@@ -75,5 +75,6 @@ for n,(ok_,ky) in WAY.items():
       q=[a for z_ in P.values() for a in z_]
       if y!='UD':A+=list(P.values())
       o.append(f"{y} {100*st.mean(a[0] for a in q):.1f} needed {100*st.mean(1/a[2] for a in q):.1f} back {st.mean(a[0]*a[2] for a in q):.2f} ({len(q)}, {len(P)} days)" if q else f'{y} none')
+    if not A:print('LKS',n,'none');continue
     f=lambda V:st.mean(a[0]*a[2] for z_ in V for a in z_);bs=sorted(f(rnd.choices(A,k=len(A))) for _ in range(500));q=[a for z_ in A for a in z_]
     print(f"LKS {n}, top {top}: {len(q)} said {100*st.mean(a[1] for a in q):.1f} hit {100*st.mean(a[0] for a in q):.1f} needed {100*st.mean(1/a[2] for a in q):.1f} pays {st.mean(a[2] for a in q):.2f}x back {f(A):.2f} [{bs[12]:.2f} {bs[-13]:.2f}] unders {100*st.mean(a[3] for a in q):.0f}% | "+' | '.join(o))
