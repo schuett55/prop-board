@@ -24,6 +24,11 @@ nm=lambda x:re.sub(r' \([A-Z]+\)$','',x or '');ip=lambda a:-a/(-a+100) if a<0 el
 STAT=collections.defaultdict(dict)   # (sport,market,pid)->{date:value}
 PLAY=collections.defaultdict(dict)   # (sport,pid)->{date:(opp,home,share)}
 FULL={};DONE=set();RK={};WHO={}              # finished (sport,team,date); (sport,market,pos)->{team:rank}; (sport,namekey,team)->(pid,pos)
+NUM={}  # jersey numbers, for the Prop of the day
+def nums(sp,ids,v):
+  for k,x in zip(ids,v):
+    try:NUM[(sp,k)]=str(int(float(x)))
+    except (TypeError,ValueError):pass
 NF='https://github.com/nflverse/nflverse-data/releases/download/';SD='https://github.com/sportsdataverse/sportsdataverse-data/releases/download/'
 NFLT=dict(Cardinals='ARI',Falcons='ATL',Ravens='BAL',Bills='BUF',Panthers='CAR',Bears='CHI',Bengals='CIN',Browns='CLE',Cowboys='DAL',Broncos='DEN',Lions='DET',Packers='GB',Texans='HOU',Colts='IND',Jaguars='JAX',Chiefs='KC',Rams='LA',Chargers='LAC',Raiders='LV',Dolphins='MIA',Vikings='MIN',Patriots='NE',Saints='NO',Giants='NYG',Jets='NYJ',Eagles='PHI',Steelers='PIT',Seahawks='SEA',**{'49ers':'SF'},Buccaneers='TB',Titans='TEN',Commanders='WAS')
 LAB={'nfl':{'player_anytime_td':'Anytime TD','player_pass_attempts':'Pass attempts','player_pass_completions':'Completions','player_pass_yds':'Pass yards','player_pass_interceptions':'INTs thrown','player_pass_tds':'Pass TDs','player_longest_completion':'Longest completion','player_rush_attempts':'Rush attempts','player_rush_yds':'Rush yards','player_rush_longest':'Longest rush','player_rush_reception_yds':'Rush + rec yards','player_receptions':'Receptions','player_reception_targets':'Targets','player_reception_yds':'Receiving yards','player_reception_longest':'Longest reception','player_kicking_points':'Kicking points','player_field_goals_made':'Field goals made','player_extra_points_made':'Extra points made','player_tackles_assists':'Tackles + assists','player_solo_tackles':'Solo tackles','player_assists':'Assists','player_sacks':'Sacks','player_pass_rush_yds':'Pass + rush yards','player_1st_td':'First TD'},
@@ -105,6 +110,7 @@ def load_nba():
   b['pos']=b.athlete_position_abbreviation.map(lambda x:{'PG':'G','SG':'G','G':'G','C':'C'}.get(x,'F'))
   c=dict(points=['points'],rebounds=['rebounds'],assists=['assists'],threes=['three_point_field_goals_made'],steals=['steals'],blocks=['blocks'],turnovers=['turnovers'],points_rebounds_assists=['points','rebounds','assists'],points_rebounds=['points','rebounds'],points_assists=['points','assists'],rebounds_assists=['rebounds','assists'],blocks_steals=['blocks','steals'])
   b=b.sort_values('d')
+  if 'athlete_jersey' in b:nums('nba',b.k,b.athlete_jersey)
   for r in b.itertuples():
     PLAY[('nba',r.k)][r.d]=(r.opponent_team_abbreviation,r.home_away=='home',int(r.min),r.team_abbreviation);DONE.add(('nba',r.team_abbreviation,r.d));FULL[('nba',r.k)]=r.athlete_display_name;WHO[('nba',r.k)]=(r.k,r.pos,r.team_abbreviation)
   for m,cs in c.items():
@@ -147,6 +153,7 @@ def load_nfl():
   gm=p.drop_duplicates('game_id').set_index('game_id')[['d','home_team','away_team']]
   for g in gm.itertuples():DONE.update({('nfl',g.home_team,g.d),('nfl',g.away_team,g.d)})
   posm=ro.drop_duplicates('gsis_id').set_index('gsis_id').position.to_dict();ro['k']=ro.full_name.map(key)
+  if 'jersey_number' in ro:nums('nfl',ro.gsis_id,ro.jersey_number)
   for r in ro.itertuples():FULL[('nfl',r.gsis_id)]=r.full_name;WHO[('nfl',r.k,r.team)]=(r.gsis_id,r.position,r.team)
   s=s[s.game_id.isin(gm.index)]
   for r in s.itertuples():
@@ -958,12 +965,6 @@ STR=[] if PP else rd('log/star.json',[]);STAR={}
 def starpick(sp):
   Z=[(r,s) for r in rows[sp] if r['d']==TODAY and r['n']>=3 and not any(r.get(k) for k in('q','z','td','tm','pd','sk')) and not(sp=='nfl' and (r['l']==.5 or r['mk']=='player_pass_interceptions')) for s in('o','u') if mu(r,s) and mu(r,s)*1.87<=1.951 and f(r,s)*mu(r,s)/BE>=.97 and not(s=='o' and (r.get('wx') or r.get('tp') or r.get('ru') or r.get('cu')))]
   return max(Z,key=lambda z:(f(*z),mu(*z),z[0]['p'],z[0]['mk'],z[1]),default=None)
-def jersey(sp,pid,t):
-  try:
-    if sp=='nba':b=get('',f'nba{NBAY}.parquet',['athlete_display_name','athlete_jersey','game_date','team_abbreviation']);b=b[b.athlete_display_name.map(key)==pid].sort_values('game_date');v=b.athlete_jersey.dropna()
-    else:b=get('',f'ros{NFLY}.parquet',['gsis_id','jersey_number','team']);v=b[(b.gsis_id==pid)&(b.team==t)].jersey_number.dropna()
-    return str(int(float(v.iloc[-1])))
-  except Exception:return ''
 def stars(sp):
   for e in STR:
     if e['sport']==sp and not e['res']:
@@ -979,7 +980,7 @@ def stars(sp):
   if not e:
     z=starpick(sp)
     if z:
-      r,s=z;e=dict(date=TODAY,sport=sp,g=r['g'],t=r['t'],o=r['o'],hm=r['hm'],p=r['p'],pid=r['pid'],num=jersey(sp,r['pid'],r['t']),m=r['m'],mk=r['mk'],l=r['l'],s=s,x=mu(r,s),f=round(f(r,s),3),n=r['n'],lg=r['lg'],t0=T_[r['g']].strftime('%Y-%m-%dT%H:%M:%SZ'),lock=0,was=was,res='');STR.append(e)
+      r,s=z;e=dict(date=TODAY,sport=sp,g=r['g'],t=r['t'],o=r['o'],hm=r['hm'],p=r['p'],pid=r['pid'],num=NUM.get((sp,r['pid']),''),m=r['m'],mk=r['mk'],l=r['l'],s=s,x=mu(r,s),f=round(f(r,s),3),n=r['n'],lg=r['lg'],t0=T_[r['g']].strftime('%Y-%m-%dT%H:%M:%SZ'),lock=0,was=was,res='');STR.append(e)
   if e and NOW>=lk:e['lock']=1
   D=[x for x in STR if x['sport']==sp and x['res'] in('won','lost')];W_=[x for x in D if x['res']=='won'];show=lambda x:{k:v for k,v in x.items() if k not in('pid','mk','sport')}
   old=[x for x in STR if x['sport']==sp and x['date']<TODAY]
