@@ -169,9 +169,10 @@ function ease(d){const n=d.id.split('|')[1]=='nba'?30:32;if(!d.rk||d.tm)return 0
 // A game bet with a player from that game: they move together, and by how much is not proven yet (Dec 29, 2026). So the slip gets no chance and no advice that needs one. Same as unp() in engine.py
 const unp=L=>L.some(x=>x.d.tm&&L.some(y=>!y.d.tm&&y.d.g==x.d.g)),NOCH='Not shown',WHYNO="A game bet and a player from that game tend to go together, and we haven't proven by how much. So we don't show a chance for this slip or say if the price is good. Each pick still shows its own.",one_=L=>unp(L)?'':'1 in '+Math.round(1/odds(L).p);
 // Kicker pairs were only tested on stand-in lines, so the slip says so until real ones are in
-const kick=L=>{const F=[...new Set(L.map(x=>x.d.id.split('|')[1]))].flatMap(q=>FT[q]||[]);return F.some(z=>[z.a,z.b].some(d=>d.m=='Kicking points')&&[z.a,z.b].every(d=>L.some(x=>x.d==d&&x.s==L.find(y=>y.d==z.a)?.s)))};
-const both=(a,b,k)=>a*b+k*Math.sqrt(a*(1-a)*b*(1-b)),up=x=>(Math.ceil(x*10)/10).toFixed(1).replace(/\.0$/,'');
-function odds(L){const u=new Set();let p=L.reduce((a,x)=>a*fs(x.d,x.s),1),hit=0;for(const z of [...new Set(L.map(x=>x.d.id.split('|')[1]))].flatMap(q=>FT[q]||[]).sort((x,y)=>y.k-x.k)){const x=L.find(y=>y.d==z.a),y=L.find(w=>w.d==z.b);if(!x||!y||x.s!=y.s||u.has(x)||u.has(y))continue;const a=fs(x.d,x.s),b=fs(y.d,y.s);p*=both(a,b,z.k)/(a*b);u.add(x);u.add(y);if(z.k>0)hit=1}return{p,hit}}
+const kick=L=>[...new Set(L.map(x=>x.d.id.split('|')[1]))].flatMap(q=>FT[q]||[]).some(z=>[z.a,z.b].some(d=>d.m=='Kicking points')&&[z.a,z.b].every(d=>L.some(x=>x.d==d)));
+// a tested link turns around when one leg is an over and the other an under (Dec 29, 2026, his yes). Two chances can never both happen more often than the smaller one, or less often than a + b - 1
+const both=(a,b,k)=>Math.min(a,b,Math.max(0,a+b-1,a*b+k*Math.sqrt(a*(1-a)*b*(1-b)))),up=x=>(Math.ceil(x*10)/10).toFixed(1).replace(/\.0$/,'');
+function odds(L){const u=new Set();let p=L.reduce((a,x)=>a*fs(x.d,x.s),1),hit=0;for(const z of [...new Set(L.map(x=>x.d.id.split('|')[1]))].flatMap(q=>FT[q]||[]).sort((x,y)=>y.k-x.k)){const x=L.find(y=>y.d==z.a),y=L.find(w=>w.d==z.b);if(!x||!y||u.has(x)||u.has(y))continue;const a=fs(x.d,x.s),b=fs(y.d,y.s);k_=x.s==y.s?z.k:-z.k;p*=both(a,b,k_)/(a*b);u.add(x);u.add(y);if(k_>0)hit=1}return{p,hit}}
 let S={sp:'',sz:3,ov:true,own:{},v:'picks'};try{S={...S,...JSON.parse(localStorage.getItem('propboard3')||'{}')}}catch(e){}if(S.w=='h')S.w=10;S.ap='ud';try{if(sessionStorage.getItem('pbap')=='pp')S.ap='pp';sessionStorage.removeItem('pbap');S.pg=sessionStorage.getItem('pbpg')||'slip';sessionStorage.removeItem('pbpg')}catch(e){S.pg='slip'}
 // Overs + unders (b) or Overs only (o), one choice per sport since Dec 29, 2026. S.ov and S.oo are worked out from it. NBA starts on Overs only
 if(!S.side)S.side={nfl:S.oo?'o':'b',nba:'o'};const sides=()=>{const o=S.side[S.sp]=='o';S.oo=o;S.ov=o||S.sp=='nfl'};
@@ -222,7 +223,7 @@ const bet=()=>{const x=parseFloat(S.bt);return x>0?x:0},boost=()=>{const x=parse
 function worth(L,fx,bo){const k=L.length,{p,hit}=odds(L),m=L.map(x=>mu(x.d,x.s)),T=fx?FLEX[k]:[BASE[k]||0];if(!k||!T||!T[0])return null;
  const full=T[0]*m.reduce((a,x)=>a*x,1),win=x=>x+Math.max(0,x-1)*bo;let miss=0,W=0,G=p*Math.max(0,full-1),pm=0,m2=0;
  if(fx)L.forEach((_,j)=>{const q=Math.max(0,odds(L.filter((_,i)=>i!=j)).p-p),y=T[1]*m.reduce((a,x,i)=>i==j?a:a*Math.min(1,x),1);pm+=q;W+=q*win(y);G+=q*Math.max(0,y-1);miss+=y*q});
- if(fx&&T[2]){let q=0;const P=L.map(x=>fs(x.d,x.s));for(let i=0;i<k;i++)for(let j=i+1;j<k;j++)q+=P.reduce((a,x,z)=>a*(z==i||z==j?1-x:x),1);m2=T[2];W+=q*m2}
+ if(fx&&T[2]){let q=0;const O_=(...n)=>odds(L.filter((_,i)=>!n.includes(i))).p;for(let i=0;i<k;i++)for(let j=i+1;j<k;j++)q+=Math.max(0,O_(i,j)-O_(i)-O_(j)+p);m2=T[2];W+=q*m2}
  const rest=W;W+=p*win(full);return{m2,full,miss:pm?miss/pm:0,p,pm,hit,W,W0:W-G*bo,G,need:((1-rest)/p+bo)/(1+bo),win}}
 // Words, not cents: the owner finds "98¢" distracting (Dec 26, 2026). W = what $1 returns, judged per leg so 3 and 5 legs use one scale.
 const deal=(W,k)=>{const q=W**(1/k);return W>=1?'good':q>=.92?'normal':'low'},DEAL={good:'Good price.',normal:'Normal price.',get low(){return AN+' is paying low on this one.'}};
