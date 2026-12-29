@@ -24,6 +24,11 @@ nm=lambda x:re.sub(r' \([A-Z]+\)$','',x or '');ip=lambda a:-a/(-a+100) if a<0 el
 STAT=collections.defaultdict(dict)   # (sport,market,pid)->{date:value}
 PLAY=collections.defaultdict(dict)   # (sport,pid)->{date:(opp,home,share)}
 FULL={};DONE=set();RK={};WHO={}              # finished (sport,team,date); (sport,market,pos)->{team:rank}; (sport,namekey,team)->(pid,pos)
+NUM={}  # jersey numbers, for the Prop of the day
+def nums(sp,ids,v):
+  for k,x in zip(ids,v):
+    try:NUM[(sp,k)]=str(int(float(x)))
+    except (TypeError,ValueError):pass
 NF='https://github.com/nflverse/nflverse-data/releases/download/';SD='https://github.com/sportsdataverse/sportsdataverse-data/releases/download/'
 NFLT=dict(Cardinals='ARI',Falcons='ATL',Ravens='BAL',Bills='BUF',Panthers='CAR',Bears='CHI',Bengals='CIN',Browns='CLE',Cowboys='DAL',Broncos='DEN',Lions='DET',Packers='GB',Texans='HOU',Colts='IND',Jaguars='JAX',Chiefs='KC',Rams='LA',Chargers='LAC',Raiders='LV',Dolphins='MIA',Vikings='MIN',Patriots='NE',Saints='NO',Giants='NYG',Jets='NYJ',Eagles='PHI',Steelers='PIT',Seahawks='SEA',**{'49ers':'SF'},Buccaneers='TB',Titans='TEN',Commanders='WAS')
 LAB={'nfl':{'player_anytime_td':'Anytime TD','player_pass_attempts':'Pass attempts','player_pass_completions':'Completions','player_pass_yds':'Pass yards','player_pass_interceptions':'INTs thrown','player_pass_tds':'Pass TDs','player_longest_completion':'Longest completion','player_rush_attempts':'Rush attempts','player_rush_yds':'Rush yards','player_rush_longest':'Longest rush','player_rush_reception_yds':'Rush + rec yards','player_receptions':'Receptions','player_reception_targets':'Targets','player_reception_yds':'Receiving yards','player_reception_longest':'Longest reception','player_kicking_points':'Kicking points','player_field_goals_made':'Field goals made','player_extra_points_made':'Extra points made','player_tackles_assists':'Tackles + assists','player_solo_tackles':'Solo tackles','player_assists':'Assists','player_sacks':'Sacks','player_pass_rush_yds':'Pass + rush yards','player_1st_td':'First TD'},
@@ -105,6 +110,7 @@ def load_nba():
   b['pos']=b.athlete_position_abbreviation.map(lambda x:{'PG':'G','SG':'G','G':'G','C':'C'}.get(x,'F'))
   c=dict(points=['points'],rebounds=['rebounds'],assists=['assists'],threes=['three_point_field_goals_made'],steals=['steals'],blocks=['blocks'],turnovers=['turnovers'],points_rebounds_assists=['points','rebounds','assists'],points_rebounds=['points','rebounds'],points_assists=['points','assists'],rebounds_assists=['rebounds','assists'],blocks_steals=['blocks','steals'])
   b=b.sort_values('d')
+  if 'athlete_jersey' in b:nums('nba',b.k,b.athlete_jersey)
   for r in b.itertuples():
     PLAY[('nba',r.k)][r.d]=(r.opponent_team_abbreviation,r.home_away=='home',int(r.min),r.team_abbreviation);DONE.add(('nba',r.team_abbreviation,r.d));FULL[('nba',r.k)]=r.athlete_display_name;WHO[('nba',r.k)]=(r.k,r.pos,r.team_abbreviation)
   for m,cs in c.items():
@@ -147,6 +153,7 @@ def load_nfl():
   gm=p.drop_duplicates('game_id').set_index('game_id')[['d','home_team','away_team']]
   for g in gm.itertuples():DONE.update({('nfl',g.home_team,g.d),('nfl',g.away_team,g.d)})
   posm=ro.drop_duplicates('gsis_id').set_index('gsis_id').position.to_dict();ro['k']=ro.full_name.map(key)
+  if 'jersey_number' in ro:nums('nfl',ro.gsis_id,ro.jersey_number)
   for r in ro.itertuples():FULL[('nfl',r.gsis_id)]=r.full_name;WHO[('nfl',r.k,r.team)]=(r.gsis_id,r.position,r.team)
   s=s[s.game_id.isin(gm.index)]
   for r in s.itertuples():
@@ -951,6 +958,39 @@ for sp in rows:
       c=(r['pid'],r['mk'])
       if c not in main or sc(r)>sc(main[c]):main[c]=r
   FITS[sp]=[[[r['p'],r['m'],r['l'],r['d']] for r in(x,y)]+[k] for x,y,k in fit(sp,main.values())]
+# --- Prop of the day (his yes, Dec 29, 2026): one pick per sport on days it plays. His words: more of a lock type pick, regardless of price but price does help, one to sprinkle in, like Granderson over 2.5 tackles + assists at 1.55x.
+# So: an over the books give 60%+, worth .90+ (about what a normal over is worth there; .93 left too many days empty), 1.25x to 1.95x, 3+ books, full game, likeliest first. Not a regular in an NBA game with a 12+ spread. Tested first (nbalock.py, nflstar.py): NBA hit 60.3, needed 63.5 at sportsbooks, 67.9 and 65.4 on Underdog (28). Football at 65%+ 67.4 and 70.0. With the price ignored it does worse (.88 football), so the price floor stays.
+# It may change until 2 PM Central, or 75 minutes before the first game when that is sooner. Then it is locked, price and all, and only changes if he is ruled out before his game. Every one is graded. Underdog only, saved in log/star.json.
+STR=[] if PP else rd('log/star.json',[]);STAR={}
+def starpick(sp):
+  far={r['g'] for r in rows[sp] if r['mk']=='spreads' and abs(r['l'])>=12} if sp=='nba' else set()
+  blow=lambda r:r['g'] in far and bool(r.get('sn')) and st.mean(r['sn'])>=26  # minutes in his last 3
+  Z=[r for r in rows[sp] if r['d']==TODAY and r['n']>=3 and r['om'] and r['f']>=.6 and 1.25<=r['om']*1.87<=1.951 and r['f']*r['om']/BE>=.90 and not any(r.get(k) for k in('q','z','td','tm','pd','sk','wx','tp','ru','cu')) and not blow(r)]
+  z=max(Z,key=lambda r:(r['f'],r['om'],r['p'],r['mk']),default=None);return z and (z,'o')
+def stars(sp):
+  for e in STR:
+    if e['sport']==sp and not e['res']:
+      e['res']=leg(e,e)
+      if e['res'] not in('','void'):e['a']=float(actual(sp,e['pid'],e['mk'],e['t'],e['date']))
+  T_={g['k']:pd.Timestamp(g['t']) for g in games[sp]};up=[T_[r['g']] for r in rows[sp] if r['d']==TODAY];ns=notes.get(sp,notes);gone={key(x) for x in ns.get('out',[])}
+  lk=min([pd.Timestamp(TODAY+' 14:00',tz='America/Chicago').tz_convert('UTC')]+([min(up)-pd.Timedelta(minutes=75)] if up else []))
+  e=next((x for x in STR if x['sport']==sp and x['date']==TODAY),None);was=''
+  if e:
+    if e['g'] in T_ and not e['res']:e['t0']=T_[e['g']].strftime('%Y-%m-%dT%H:%M:%SZ')
+    if e['res'] or pd.Timestamp(e['t0'])<=NOW:e['lock']=1
+    elif not e.get('lock') or key(e['p']) in gone:was=e['p'] if key(e['p']) in gone and e.get('lock') else e.get('was','');STR.remove(e);e=None
+  if not e:
+    z=starpick(sp)
+    if z:
+      r,s=z;e=dict(date=TODAY,sport=sp,g=r['g'],t=r['t'],o=r['o'],hm=r['hm'],p=r['p'],pid=r['pid'],num=NUM.get((sp,r['pid']),''),m=r['m'],mk=r['mk'],l=r['l'],s=s,x=mu(r,s),f=round(f(r,s),3),n=r['n'],lg=r['lg'],t0=T_[r['g']].strftime('%Y-%m-%dT%H:%M:%SZ'),lock=0,was=was,res='');STR.append(e)
+  if e and NOW>=lk:e['lock']=1
+  D=[x for x in STR if x['sport']==sp and x['res'] in('won','lost')];W_=[x for x in D if x['res']=='won'];show=lambda x:{k:v for k,v in x.items() if k not in('pid','mk','sport')}
+  old=[x for x in STR if x['sport']==sp and x['date']<TODAY]
+  return dict(d=TODAY,on=bool(up),lk=lk.strftime('%Y-%m-%dT%H:%M:%SZ'),cur=show(e) if e else None,last=show(old[-1]) if old else None,w=len(W_),k=len(D)-len(W_),said=round(100*sum(x['f'] for x in D)/len(D),1) if D else 0,need=round(100*sum(1/(1.87*x['x']) for x in D)/len(D),1) if D else 0,back=round(sum(1.87*x['x'] for x in W_)/len(D),2) if D else 0,past=[show(x) for x in old[-10:]][::-1])
+if not PP:
+  for sp in rows:
+    try:STAR[sp]=stars(sp)
+    except Exception as e:print('WARNING: no Prop of the day for',sp,type(e).__name__)  # never stops the board
 # --- record
 def rec(R):
   R=list(R);return [len(R),round(100*sum(a for a,b in R)/len(R)),round(100*sum(b for a,b in R)/len(R))] if R else [0,0,0]
@@ -1003,9 +1043,9 @@ for r in LOG:
     G_=[z for z in sorted(played(sp,r['pid'],m)) if z<TODAY][-10:]
     LIVE[sp][pk_(r['player'])+'|'+m]=dict(g=[round(A_.get(z,0)) for z in G_],o=r['opp'],k=int(float(r['rank'])) if r['rank']!='' else None,s=r.get('pos',''),p=r['player'],t=r['team'],l=float(r['line']),v=[round(A_.get(z,0)-B_.get(z,0)) for z in D_],w='ru' if sp=='nfl' and m in RUNS and r['rank']!='' and float(r['rank'])>=25 else 'cu' if str(r.get('cu',''))[:1]=='1' else '')
   except Exception as e:print('WARNING: live notes skipped one line:',type(e).__name__)
-DATA=dict(lv=LIVE,lg=LVG,asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],story=STORY[sp],rec=record(sp)) for sp in rows})
+DATA=dict(lv=LIVE,lg=LVG,asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],story=STORY[sp],rec=record(sp),**({'star':STAR[sp]} if sp in STAR else {})) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
-json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));json.dump(QL,open(W+'/log/quiet.json','w'),separators=(',',':'));json.dump(CLV,open(W+'/log/clv.json','w'),separators=(',',':'))
+json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));PP or json.dump(STR,open(W+'/log/star.json','w'),separators=(',',':'));json.dump(QL,open(W+'/log/quiet.json','w'),separators=(',',':'));json.dump(CLV,open(W+'/log/clv.json','w'),separators=(',',':'))
 cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','sm','gs','lo','tp','cu','gdp','pos','res'];by=collections.defaultdict(list)
 for r in LOG:by[r['date'][:7]].append(r)
 for m,R in by.items():pd.DataFrame(R).reindex(columns=cols).fillna('').to_csv(f'{W}/log/lines-{m}.csv',index=False)

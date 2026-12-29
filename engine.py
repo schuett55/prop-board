@@ -24,6 +24,7 @@ nm=lambda x:re.sub(r' \([A-Z]+\)$','',x or '');ip=lambda a:-a/(-a+100) if a<0 el
 STAT=collections.defaultdict(dict)   # (sport,market,pid)->{date:value}
 PLAY=collections.defaultdict(dict)   # (sport,pid)->{date:(opp,home,share)}
 FULL={};DONE=set();RK={};WHO={}              # finished (sport,team,date); (sport,market,pos)->{team:rank}; (sport,namekey,team)->(pid,pos)
+USE=collections.defaultdict(dict)  # (sport,kind,pid)->{date: shots, threes tried, kicks tried}, for the player card only
 NUM={}  # jersey numbers, for the Prop of the day
 def nums(sp,ids,v):
   for k,x in zip(ids,v):
@@ -117,6 +118,9 @@ def load_nba():
     v=b[cs].astype(float).sum(axis=1)
     for k,d,x in zip(b.k,b.d,v):STAT[('nba','player_'+m,k)][d]=x
     ranks('nba','player_'+m,pd.DataFrame(dict(pos=b.pos,opp=b.opponent_team_abbreviation,v=v)))
+  for k_,c_ in(('sh','field_goals_attempted'),('th','three_point_field_goals_attempted')):
+    if c_ in b:
+      for k,d,x in zip(b.k,b.d,b[c_].astype(float).fillna(0)):USE[('nba',k_,k)][d]=x
   num=lambda c:b[c].astype(float).fillna(0);u=b.assign(poss=num('field_goals_attempted')+.44*num('free_throws_attempted')-num('offensive_rebounds')+num('turnovers'))
   for m,col in(('pts','points'),('th','three_point_field_goals_made'),('ast','assists'),('reb','rebounds')):trank('nba',m,u.assign(z=num(col)).groupby(['opponent_team_abbreviation','d']).z.sum(),10)
   x=u.groupby(['team_abbreviation','d']).poss.sum();y_=u.groupby(['opponent_team_abbreviation','d']).poss.sum();y_.index.names=x.index.names;trank('nba','pace',(x+y_)/2,10)
@@ -185,6 +189,7 @@ def load_nfl():
     for (i,d),n in x[x.yardline_100<=10].groupby([c,'d']).size().items():RZ[i][d]=RZ[i].get(d,0)+int(n)
   f=k.field_goal_result.apply(lambda v:(v=='made').sum());x=k.extra_point_result.apply(lambda v:(v=='good').sum());put('player_field_goals_made',f);put('player_extra_points_made',x);put('player_kicking_points',3*f+x)
   for i,d,o in f.index:PLAY[('nfl',i)].setdefault(d,(o,None,(0,0),None))
+  for (i,d),v in kk[kk.play_type=='field_goal'].groupby(['kicker_player_id','d']).size().items():USE[('nfl','fg',i)][d]=int(v)
   for n,hi in(('q1',1),('h1',2)):
     T,R_,Q=[x[x.qtr<=hi] for x in(t,r,q)];g=G(T,'receiver_player_id');h=G(R_,'rusher_player_id');z=G(Q,'passer_player_id');P=lambda m,v:put(f'{m}@{n}',v,0)
     P('player_receptions',g.complete_pass.sum());a=g.receiving_yards.sum();P('player_reception_yds',a);b=h.rushing_yards.sum();P('player_rush_yds',b);P('player_rush_attempts',h.size());a.index.names=b.index.names=['i','d','o'];P('player_rush_reception_yds',a.add(b,fill_value=0))
@@ -195,6 +200,13 @@ def load_nfl():
   put('player_sacks',tk(r'sack_player_id$').add(tk(r'half_sack_\d_player_id')*.5,fill_value=0),0)
   a=p[p.posteam.notna()].groupby(['posteam','d']).sack.sum().groupby(level=0).mean().sort_values(ascending=False);SKA.update({t:(round(float(v),1),i+1) for i,(t,v) in enumerate(a.items())})
   return NFLT
+# --- how much he gets the ball, for "What we like" and "What to watch" on the player card. Shown only, it never touches a pick: shots, targets and carries did not beat the books in any test.
+UKIND={'nba':{'player_threes':'th',**{m:'sh' for m in('player_points','player_points_rebounds_assists','player_points_rebounds','player_points_assists')}},
+'nfl':{**{m:'player_reception_targets' for m in('player_receptions','player_reception_yds','player_reception_longest')},**{m:'player_rush_attempts' for m in('player_rush_yds','player_rush_longest')},**{m:'player_pass_attempts' for m in('player_pass_yds','player_pass_completions','player_pass_tds','player_longest_completion','player_pass_interceptions')},'player_kicking_points':'fg','player_field_goals_made':'fg'}}
+def usage(sp,m,pid,D):  # [kind, a game this season, a game in his last 5], games he played
+  k=UKIND[sp].get(m);A=(STAT.get((sp,k,pid)) if k and k.startswith('player_') else USE.get((sp,k,pid))) if k else None
+  if not A or len(D)<5:return None
+  v=[A.get(d,0) for d in D];return [{'player_reception_targets':'t','player_rush_attempts':'c','player_pass_attempts':'p'}.get(k,k),round(st.mean(v),1),round(st.mean(v[-5:]),1)]
 # --- what is needed
 # Good price before kickoff (buzz.py, his yes, Dec 28, 2026): full-game unders and pass yards overs, 3+ books, worth .97+, nothing over 1.95x. On the last board before kickoff, Nov 28 to Dec 27, 2026: 253 picks, 57.3% hit, needed about 54, both halves; 33 buzzes in 18 days, 3 on a Sunday. Only for the alert, its box and Record, never for slips. Unders on under 1 catch are bench players, left out.
 GPM={'player_pass_yds','player_pass_attempts','player_pass_completions','player_longest_completion','player_rush_yds','player_rush_attempts','player_rush_longest','player_reception_yds','player_receptions','player_reception_longest','player_rush_reception_yds'}
@@ -643,6 +655,8 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       if sh_ and sh_[0]+sh_[1]>0:r['sh']=sh_
     if m=='player_sacks':
       r['sk']=list(SKA.get(op,()))
+    us_=usage(sp,m,pid,D) if '@' not in m else None
+    if us_:r['us']=us_
     if own and (PP or not um):r['rg']=1
     if mv:r['mb']=mv  # not mv, that is the opening line
     if '@' in m:r['pd']=m.partition('@')[2]
