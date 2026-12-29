@@ -27,6 +27,8 @@ for sp in('nfl','nba'):
 for sp in('nfl','nba'):
   q=B['new'][0]['sports'][sp].get('star');o_,n_=[json.dumps({k:v for k,v in B[k0][0]['sports'][sp].items() if k!='star'},sort_keys=True) for k0 in('old','new')]
   c=q and q['cur'];print('STAR',sp,'there',bool(q),'games today',q and q['on'],'pick',bool(c),'| the rest of the board the same',o_==n_,'| has a number',bool(c and c['num']),'60+',bool(c and c['f']>=.6 and c['s']=='o'),'5+ books',bool(c and c['n']>=5),'locked',c and c['lock'],'hits listed',c and len(c['lg']),'on the board',bool(c and any(r['p']==c['p'] and r['m']==c['m'] and r['l']==c['l'] for r in B['new'][0]['sports'][sp]['rows'])))
-r=subprocess.run([sys.executable,HERE+'/engine.py',W]+sorted(glob.glob(W+'/odds-*.json')),capture_output=True,text=True);print('STAR second run',r.returncode,'saved',len(json.load(open(W+'/log/star.json'))),'same pick',json.loads(open(W+'/data.js').read()[len('window.BOARD='):-1].replace('<\\/','</'))['sports']['nba']['star']['cur']['p']==(B['new'][0]['sports']['nba']['star']['cur'] or {}).get('p'))
-r=subprocess.run([sys.executable,HERE+'/engine.py',W+'/pp2']+sorted(glob.glob(W+'/odds-*.json')),capture_output=True,text=True,env={**os.environ,'APP':'pp','CACHE':W+'/cache'}) if not (os.makedirs(W+'/pp2/log',exist_ok=True) or shutil.copy(W+'/notes.json',W+'/pp2')) is None else None
-print('STAR PrizePicks build',r.returncode if r else '-','has a star',"\"star\"" in open(W+'/pp2/data.js').read() if r else '-','file',os.path.exists(W+'/pp2/log/star.json'))
+N=B['new'][0]['sports']['nba']['rows'];O=[r for r in N if not r.get('tm') and not r.get('pd') and not r.get('q') and r['om'] and r['om']*1.87>=1.25]
+v=lambda r:r['f']*r['om']/.5373
+for nb in(0,1,3):
+  Q=[r for r in O if r['n']>=nb];print('STAR overs with books',nb,len(Q),'60%+',sum(r['f']>=.6 for r in Q),'60%+ worth .90+',sum(r['f']>=.6 and v(r)>=.9 for r in Q),'60%+ worth .93+',sum(r['f']>=.6 and v(r)>=.93 for r in Q),'57%+ worth .93+',sum(r['f']>=.57 and v(r)>=.93 for r in Q),'55%+ worth .93+',sum(r['f']>=.55 and v(r)>=.93 for r in Q),'pay under 1.75x',sum(r['om']*1.87<1.75 for r in Q))
+print('STAR unders 60%+ worth .93+, 3 books',sum(1-r['f']>=.6 and (r['um'] or 0)*(1-r['f'])/.5373>=.93 and r['n']>=3 for r in N if not r.get('tm')))
