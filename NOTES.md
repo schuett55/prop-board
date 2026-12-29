@@ -2321,3 +2321,6 @@ LKA 2b cleaned names shared by two active skill players the same week: 0 | of th
 
 
 **Bubbles up top, NFL / NBA / Both, Dec 29, 2026 (his pick, "number two").** One slip shows at a time instead of one long page. More slips block and button gone, folds always open. Both = two separate main slips, no mixed slip (untested). Picks unchanged: 300 practice boards identical. Good prices, Looks low, Early lines and Game script rows open in place, slip legs and Pairs open the player card.
+
+
+**Pairs, Dec 29, 2026 (his ask).** One tap anywhere on a pair opens both players in one card, card2(). Offered to drop the bubble, or make it a price check; no answer yet.
