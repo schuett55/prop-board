@@ -80,3 +80,21 @@ def day2(cap):
   return o
 for c in(3,6,8):P(f'NEW LIST every uc with a book + the rest, top {c}',day2(c))
 q=day2(6);P('  its uc part',[r for r in q if uc(r)]);P('  its other part',[r for r in q if not uc(r)]);print('  RB SM3 new list days',len({r['d'] for r in q}),'players uc',len({r['p'] for r in A if r['F']}))
+
+E1=lambda r:q1(r) and not uc(r) and 'receptions@' not in r['mk'] and not(r['mk']=='player_rush_yds@q1' and r['pos']=='QB')
+def rk_(f,k):  # his place on the day's list, one bet a player
+  o=[]
+  for d in sorted({r['d'] for r in O}):
+    seen=set();c=0
+    for r in sorted((r for r in O if r['d']==d and f(r)),key=k):
+      if r['p'] in seen:continue
+      seen.add(r['p']);c+=1;o.append((c,r))
+  return o
+q=rk_(uc,lambda r:-r['w'])
+for a,c in((1,3),(1,6),(7,99),(1,99)):P(f'SPOTS best kind, places {a} to {c}',[r for i,r in q if a<=i<=c])
+print('  RB SM3 best kind a day',sorted(collections.Counter(r['d'] for _,r in q).values()))
+up={(r['d'],r['p']) for _,r in q}
+for n,k in(('price',lambda r:-r['w']),('chance',lambda r:-r['F']),('runs first, then price',lambda r:('rush' not in r['mk'],-r['w']))):
+  e=rk_(lambda r:E1(r) and (r['d'],r['p']) not in up,k)
+  for a,c in((1,3),(4,6),(7,10),(11,99),(1,6),(1,10),(1,99)):P(f'SPOTS about even by {n}, places {a} to {c}',[r for i,r in e if a<=i<=c])
+print('  RB SM3 about even a day',sorted(collections.Counter(r['d'] for _,r in e).values()))
