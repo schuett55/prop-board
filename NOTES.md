@@ -2336,3 +2336,6 @@ LKA 2b cleaned names shared by two active skill players the same week: 0 | of th
 
 
 **Boards on time, Dec 29, 2026, 10:37 AM (his yes).** GitHub ran the hourly schedule 30 to 45 minutes late on Dec 27 to 29 and skipped some (nothing 7:52 to 10:04 PM Dec 28, 5:38 to 7:10 PM Dec 27, 10:07 AM Dec 29). hourly() in news.py now asks, about 8 requests a board. Separate from redo(), so alerts keep their 25 minute clock. nextup() on the page shows the same clock; the yellow old price note starts at 35 minutes instead of 20. Not graded tag was gray on cream in dark mode, fixed.
+
+
+**NBA Overs + unders slips graded, Dec 29, 2026, 10:50 AM (his yes).** engine.py saves the slip the page shows with that switch on: 603 to 605, k 0 main and 1 to 6 shuffles, own table, main ones in injury alerts as Overs + unders 3, 4, 5 (the old NBA main slips now say Overs only). Drift test 300 boards x 3 sizes: 900 of 900 main, 5,400 of 5,400 shuffles, football and Overs only unchanged. Dry run on the real board: 21 saved, 3 of 3 main hold an under, all from different games, every other Record table the same.
