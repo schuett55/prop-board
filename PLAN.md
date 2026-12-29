@@ -287,6 +287,18 @@ The copy's real page (22eaa6a) on past nights: 537 boards, every slider stop, 3 
 - NBA stand-in prices promise too much (Auto 1.17 predicted), do not believe returns over 1.
 - Missing: weather, questionable tags, NBA Nov 1 to 27 (under 3 books saved).
 
+## Football with the correction off, half and full (Dec 29, 2026, 4 PM, his ask, sent as Audit 7, ChatGPT reviews it)
+Same replay, slips rebuilt on each setting, sportsbook prices, 50 nights, simulated: none 12.3 said, 10.3 hit, .68; half 12.0, 11.0, .75; full 11.8, 11.3, .78; Auto 1.03 to 1.04. On 2024 + 2025, which it was not learned on: 12.2 / 9.0 / .59, 11.8 / 9.8 / .66, 11.6 / 10.4 / .72. So full closes most of the gap, but still paid less than Auto. Nothing decided: the frozen test and his review come first. Both corrections stay off.
+
+## NBA release (candidate ready Dec 29, 2026, 4:30 PM, NOT LIVE, needs his yes)
+- Branch `nba-release` = main + index.html (eafa1e7), one commit. The engine is NOT in it, so the lines, grading and Record stay as they are; the engine parts of steps 1 and 2 wait for football.
+- `CZSP={nba:1}` on the page is the switch. In football the row is not there and a saved setting does nothing. My slips can only be saved from the NBA row. Football turns on with nfl:1, only after its own pass.
+- ALSO in it, both sports, approved earlier: no chance on a slip with a game bet and a player from that game; links turned around for over + under; the kicker sentence.
+- PASSED: live board (0 of 2,022 items with other picks, 73 with other words, all from the two corrections), 4 game and 9 game practice boards, steps 1 to 3 and links, dev/release.py (football off in every size, kind, app, Both, and coming back from the NBA), 26,790 NBA replay slips the same as Audit 6, put up and taken back on a made-up site: lines kept, main came back exactly.
+- NOT CHECKED: a full football Sunday (Jan 3), a real iPhone, PrizePicks slips on past nights.
+- TO GO LIVE, only on his yes: merge main into `nba-release` and run rulecheck on `customize-dev` again if main's page changed; merge to main; start page.yml (no requests); look at the live page; watch the first evening.
+- TO UNDO: revert that one commit, start page.yml. A few minutes, plus up to 10 for the phone's saved copy.
+
 ## The three way correction test (branch `corrtest`, frozen Dec 29, 2026, fingerprint a04a0a866320)
 None, half and full version 1 on new football games from Dec 31. It reads the app's own saved lines and results, no requests, read only. First look at 2,000 overs or after the Super Bowl. It may stay too close to call this season. `shown` stays off until he has seen it.
 
