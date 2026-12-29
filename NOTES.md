@@ -1499,3 +1499,53 @@ LK OVER pass SITUATION home: 863 said 51.2 hit 54.3 gap +3.1 back 1.03 | 2024 +7
 LK OVER pass SITUATION away: 877 said 51.3 hit 51.6 gap +0.3 back 0.97 | 2024 +0.2 0.98 (190) | 2025 -1.8 0.94 (444) | 2026 +4.0 1.04 (243) | UD +7.0 1.10 (45)
 LK OVER pass SITUATION indoors: 575 said 51.3 hit 54.0 gap +2.6 back 1.02 | 2024 +0.9 0.99 (144) | 2025 +2.9 1.03 (294) | 2026 +4.0 1.04 (137) | UD +11.5 1.20 (29)
 ```
+
+- THE WEEKEND, OLD AND NEW (weekend.py run 52444622721).
+
+```
+LK sides 1412 no game 0 snaps found 1378
+LK 2026-12-26 games 2 unders worth .95+ 0 of 5 overs 10 of 16
+LK   unders with a reason 9 of 18
+LK   overs with a reason 0 of 0
+LK   overs to skip 21 of 33
+LK OLD 2026-12-26 3 main: lost 2 of 3, shown 6.5
+LK OLD 2026-12-26 3 overs only: lost 2 of 3, shown 7.22
+LK NEW 2026-12-26 3 main: 2 of 3, unders 3, with a reason 3, games 2, pays 6.50, back on $5 0.00
+LK PICKY, NO REASONS 2026-12-26 3 main: 0 of 3, unders 3, with a reason 1, games 2, pays 6.50, back on $5 0.00
+LK NEW 2026-12-26 3 overs only: 2 of 3, unders 0, with a reason 0, games 2, pays 6.50, back on $5 0.00
+LK OLD 2026-12-26 4 main: lost 2 of 4, shown 12.0
+LK OLD 2026-12-26 4 overs only: lost 3 of 4, shown 13.32
+LK NEW 2026-12-26 4 main: 2 of 4, unders 4, with a reason 4, games 2, pays 12.00, back on $5 0.00
+LK PICKY, NO REASONS 2026-12-26 4 main: 1 of 4, unders 4, with a reason 1, games 2, pays 12.00, back on $5 0.00
+LK NEW 2026-12-26 4 overs only: 3 of 4, unders 0, with a reason 0, games 2, pays 12.00, back on $5 0.00
+LK OLD 2026-12-26 5 main: lost 2 of 5, shown 20.0
+LK OLD 2026-12-26 5 overs only: lost 3 of 5, shown 20.87
+LK NEW 2026-12-26 5 main: 2 of 5, unders 5, with a reason 4, games 2, pays 20.01, back on $5 0.00
+LK PICKY, NO REASONS 2026-12-26 5 main: 1 of 5, unders 5, with a reason 2, games 2, pays 20.01, back on $5 0.00
+LK NEW 2026-12-26 5 overs only: 3 of 5, unders 0, with a reason 0, games 2, pays 20.01, back on $5 0.00
+LK 2026-12-27 games 9 unders worth .95+ 39 of 59 overs 39 of 82
+LK   unders with a reason 34 of 56
+LK   overs with a reason 6 of 13
+LK   overs to skip 27 of 60
+LK OLD 2026-12-27 3 main: lost 1 of 3, shown 6.5
+LK OLD 2026-12-27 3 overs only: lost 2 of 3, shown 6.92
+LK NEW 2026-12-27 3 main: 1 of 3, unders 3, with a reason 3, games 3, pays 6.17, back on $5 0.00
+LK PICKY, NO REASONS 2026-12-27 3 main: 1 of 3, unders 3, with a reason 1, games 3, pays 6.50, back on $5 0.00
+LK NEW 2026-12-27 3 overs only: 2 of 3, unders 0, with a reason 3, games 3, pays 6.50, back on $5 0.00
+LK OLD 2026-12-27 4 main: lost 2 of 4, shown 12.0
+LK OLD 2026-12-27 4 overs only: lost 2 of 4, shown 12.77
+LK NEW 2026-12-27 4 main: 2 of 4, unders 4, with a reason 4, games 4, pays 11.40, back on $5 0.00
+LK PICKY, NO REASONS 2026-12-27 4 main: 2 of 4, unders 4, with a reason 1, games 4, pays 12.00, back on $5 0.00
+LK NEW 2026-12-27 4 overs only: 2 of 4, unders 0, with a reason 3, games 4, pays 12.00, back on $5 0.00
+LK OLD 2026-12-27 5 main: lost 3 of 5, shown 20.0
+LK OLD 2026-12-27 5 overs only: lost 2 of 5, shown 21.28
+LK NEW 2026-12-27 5 main: 3 of 5, unders 4, with a reason 5, games 5, pays 19.01, back on $5 0.00
+LK PICKY, NO REASONS 2026-12-27 5 main: 3 of 5, unders 4, with a reason 2, games 5, pays 20.01, back on $5 0.00
+LK NEW 2026-12-27 5 overs only: 3 of 5, unders 0, with a reason 4, games 5, pays 20.01, back on $5 0.00
+LK TOTAL ('old', 0) slips 6 won 0 bet 30 back 0.0 legs 12
+LK TOTAL ('old', 1) slips 6 won 0 bet 30 back 0.0 legs 14
+LK TOTAL ('new', 0) slips 6 won 0 bet 30 back 0 legs 12
+LK TOTAL ('picky, no reasons', 0) slips 6 won 0 bet 30 back 0 legs 8
+LK TOTAL ('new', 1) slips 6 won 0 bet 30 back 0 legs 15
+LK EVERY GRADED SLIP [((103, 'lost'), 2), ((104, 'lost'), 2), ((105, 'lost'), 2), ((203, 'lost'), 2), ((204, 'lost'), 2), ((205, 'lost'), 2), ((3, 'lost'), 2), ((303, 'lost'), 24), ((303, 'won'), 2), ((304, 'lost'), 26), ((305, 'lost'), 26), ((4, 'lost'), 2), ((5, 'lost'), 2), ((9, 'lost'), 2), ((94, 'lost'), 2), ((95, 'lost'), 2)]
+```
