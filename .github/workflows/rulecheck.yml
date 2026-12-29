@@ -1,29 +1,43 @@
-name: Rules on other seasons
+# SHADOW BRANCH ONLY. Same file name as on main because GitHub starts a workflow by hand only when main has one with that name; on main it is something else.
+# It cannot touch the live app: it never publishes the page, never pushes to main, history, news, alerts or live, and sits in its own queue.
+name: Shadow board
 on:
   workflow_dispatch:
     inputs:
       run:
-        description: Script and season
-        default: "rulecheck.py 2025"
+        description: watch, grade, report, replay DATE, payouts, quote DATE N X
+        default: "watch"
 permissions:
-  contents: read
+  contents: write
+  actions: write
+concurrency:
+  group: shadow-${{ github.ref_name }}-${{ startsWith(inputs.run, 'watch') && 'watch' || github.run_id }}
+  cancel-in-progress: false
 jobs:
-  rules:
+  shadow:
+    if: github.ref_name == 'shadow'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+      - name: The live code, to read only
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: live_src
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q pandas pyarrow cryptography numpy
-      - name: Load what was saved
-        run: |
-          git fetch -q --depth 1 origin past && mkdir -p past && git show FETCH_HEAD:past.json > past/past.json; for f in ud bk; do git show FETCH_HEAD:$f.json > past/$f.json; done
-          git fetch -q --depth 1 origin lastyear && mkdir -p lastyear && git show FETCH_HEAD:lines.json > lastyear/lines.json
-      - name: Test
+      - run: pip install -q pandas pyarrow cryptography numpy scipy
+      - name: Run
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.run }}
-        run: python $RUN
+        run: python -u shadow.py $RUN
+      - name: Carry on in a fresh run when games are left
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: if [ -f /tmp/again ]; then gh api -X POST repos/$GITHUB_REPOSITORY/actions/workflows/rulecheck.yml/dispatches -f ref=shadow -f "inputs[run]=watch"; fi

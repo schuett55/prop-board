@@ -1,0 +1,8 @@
+# Shadow board: how it works (branch `shadow`, his ask, Dec 29, 2026)
+Never merge or push any of this to main without his yes. main's CLAUDE.md is the one to follow for everything else.
+- `shadow.py` is all of it, `shadowtest.py` checks it, `.github/workflows/rulecheck.yml` ON THIS BRANCH runs it (main's file of the same name is the test runner; GitHub only starts a workflow by hand if main has that file name). `shadowlog` branch: the locked log.
+- Start: gh api -X POST repos/schuett55/prop-board/actions/workflows/rulecheck.yml/dispatches -f ref=shadow -f "inputs[run]=watch". Same with grade, report, probe, "replay 2026-12-27", "quote 2027-01-03 2 11.4".
+- It reads the published board and the `history` branch. It writes only `shadowlog`. The closing look runs main's own code in a scratch folder about 6 minutes before each kickoff, about 25 requests each.
+- Start watch about an hour before the first kickoff. It ends by itself after the last closing look, or starts itself again after 5.5 hours. Grade the next morning, after the 8:07 AM refresh.
+- Core: 2, 3 and 4 legs Standard, up to 2 slips a size, one leg a game, 2 slips a player over the whole board, two slips never share two legs, chance x payout over 1. Live safety rules kept: 3+ books, no questionable, TDs, team picks, interceptions, under .5 lines, nothing over 1.95x, no overs in bad weather or the share trap. Matchup points are NOT in it. One game on the day = no Core slip.
+- "Core, no gate" is a study copy to judge the gate, never a suggestion. Price + Hot, Hail Mary and Game + Players are the live ones after the limit (swap, else left out).
