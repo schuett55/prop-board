@@ -1,0 +1,18 @@
+date,sport,legs,games,same_game,kind,full_x,shown_x
+2026-12-25,nfl,3,1,yes,QB yards + his receiver + other QB 1Q yards,6.5,4.54
+2026-12-25,nfl,3,1,yes,three unrelated legs,6.5,6.5
+2026-12-25,nfl,3,1,yes,1Q catches + 1H catches + 1H rush yards,6.5,5.38
+2026-12-25,nfl,3,1,yes,longest catch + interceptions + longest rush,6.5,6.37
+2026-12-25,nba,2,2,no,two players,3.75,3.74
+2026-12-25,nba,3,2,yes,two of three from one game,7.3,6.54
+2026-12-25,nba,2,1,yes,two players one game,3.68,3.29
+2026-12-26,nfl,5,5,no,touchdowns + 1H + yards,31.4,31.44
+2026-12-27,nfl,5,5,no,five players,16.6,16.6
+2026-12-27,nfl,3,3,no,three players,5.395,5.39
+2026-12-27,nfl,3,2,yes,team spread + its kicker + other game,6.19,4.48
+2026-12-28,nfl,3,1,yes,back over + two other backs under,6.5,4.16
+2026-12-28,nfl,4,1,yes,same + QB attempts under,12,7.2
+2026-12-28,nfl,5,1,yes,same + receiver catches under,20,11.51
+2026-12-28,nfl/nba,3,2,yes,back + own QB + NBA player,6.5,5.32
+2026-12-28,nfl,3,1,yes,game story (full price estimated),6.15,4.12
+2026-12-28,nba,2,2,no,two players,3.5,3.5

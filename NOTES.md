@@ -2097,3 +2097,39 @@ LKG   2 legs, all games left that day: chances 15, slip there 15, won 4, back 0.
 LKG   3 legs, all games left that day: chances 11, slip there 11, won 1, back 0.47, pays 5.7
 LKG   2 legs, same kickoff time: chances 10, slip there 10, won 5, back 1.54, pays 3.3
 LKG   3 legs, same kickoff time: chances 9, slip there 9, won 3, back 2.04, pays 6.1
+
+- TIMING, PAYOUT LOG AND SPORTSBOOKS (base4.py, payout.py, payouts.csv, Dec 28, 2026, 11:45 PM, outside request). Later is safer, not cheaper: rushing and catching unders worth .97+ said 53.4 at 75 minutes and 53.0 at 25; by kickoff the same numbers were 52.7 and 52.8 (nine slates). Every group: picks good at 75 and still good at 25 hit 59.5 (163), faded by 25 50.6 (89). Books: others move toward DraftKings (.50), Fanatics (.64), theScore (.61); Bovada, Hard Rock, BetMGM follow; FanDuel, Pinnacle hardly move; Novig prices these unders 1.9 points higher than the rest, only 33% of the picks keep .97 without it. A third of picks keep .97 whichever ONE book is dropped, and those hit the same (56.1 against 56.6). Same number as the books 58.5, needed 53.4 (142); Underdog's number higher 53.8, 54.6 (106). His screenshots go in with python payout.py add. Different games: 5 slips, cut 0. OFFERED: a fresh board about 30 minutes before kickoff.
+LKT set,minutes,picks,book_chance,ud_own_chance,gap_pts,worth,needed,chance_at_kick_same_number,clv_pts,up_pct,down_pct,ud_number_down,ud_number_up,hit
+LKT 9 slates with 3+ games (9),75,175,53.4,50.8,+2.6,0.989,54.0,52.7,-0.73,14,41,14,2,54.9
+LKT 9 slates with 3+ games (9),45,166,53.0,50.7,+2.3,0.985,53.9,52.8,-0.27,10,28,11,0,56.6
+LKT 9 slates with 3+ games (9),25,167,53.0,50.7,+2.3,0.985,53.9,52.8,-0.22,10,23,10,1,59.9
+LKT 9 slates with 3+ games (9),10,184,52.9,50.7,+2.2,0.984,53.9,52.8,-0.14,5,18,7,1,59.2
+LKT every kickoff group (33),75,252,53.1,50.7,+2.4,0.987,53.9,52.5,-0.56,16,39,14,2,56.3
+LKT every kickoff group (33),45,238,53.0,50.8,+2.2,0.985,53.9,52.8,-0.21,11,26,9,0,55.0
+LKT every kickoff group (33),25,237,53.0,50.8,+2.2,0.985,53.8,52.8,-0.18,9,21,8,2,58.6
+LKT every kickoff group (33),10,261,52.9,50.8,+2.1,0.984,53.9,52.9,-0.08,7,15,5,2,58.6
+LKT same picks followed from 75 minutes
+LKT 9 slates with 3+ games: at 75 175, still good at 45 125, still good at 25 115, new at 45 41, new at 25 24 | hit: stayed good to 25 59.1, faded by 25 46.7 (60), new since 75 61.5 (52)
+LKT every kickoff group: at 75 252, still good at 45 178, still good at 25 163, new at 45 60, new at 25 32 | hit: stayed good to 25 59.5, faded by 25 50.6 (89), new since 75 56.8 (74)
+LKT legs shared by the three slips, of 3: 75 and 45 1.5555555555555556 75 and 25 1.4444444444444444 45 and 25 1.8888888888888888
+LKB book,picks_priced,exact_number_pct,avg_vs_others_pts,avg_abs_gap,min_since_last_change,moves_last_75m_per_pick,others_follow_slope,follows_others_slope,brier_own,brier_others,edge_share_if_dropped
+LKB betmgm,141,39,+0.2,1.8,368,0.9,-0.07,+0.43,0.2446,0.2429,53
+LKB betrivers,73,22,-0.4,2.0,340,0.5,+0.07,+0.15,0.2525,0.2530,56
+LKB bovada,243,69,-0.2,1.3,94,1.5,+0.01,+0.54,0.2458,0.2435,56
+LKB draftkings,243,80,-1.0,1.6,78,1.2,+0.50,+0.12,0.2475,0.2443,59
+LKB fanatics,108,61,-1.0,1.5,5,12.4,+0.64,+0.14,0.2433,0.2427,66
+LKB fanduel,149,48,-0.1,1.9,1127,0.4,+0.09,+0.30,0.2451,0.2458,51
+LKB hardrock,245,52,+0.0,1.3,154,1.1,+0.06,+0.47,0.2435,0.2444,50
+LKB novig,218,49,+1.9,2.5,42,3.3,+0.00,+0.29,0.2449,0.2474,33
+LKB pinnacle,116,59,+0.1,1.5,474,0.3,+0.09,-0.06,0.2466,0.2432,58
+LKB thescorebet,110,65,-0.7,1.6,183,0.5,+0.61,+0.01,0.2421,0.2425,59
+LKW == one book or the whole market
+LKW books a pick, middle 6.0 | share of books that agree it is worth .97+, average 50 | still .97+ whichever ONE book is dropped 33 %
+LKW under 60% of books agree: 160 picks, hit 55.6, needed 53.6, back 1.04
+LKW 60 to 79%: 54 picks, hit 59.3, needed 54.0, back 1.10
+LKW 80%+ agree: 38 picks, hit 55.3, needed 54.7, back 1.00
+LKW safe from dropping one book: 82 picks, hit 56.1, needed 54.2, back 1.03
+LKW leans on one book: 166 picks, hit 56.6, needed 53.6, back 1.06
+LKW Underdog's number higher than the books' middle: 106 picks, hit 53.8, needed 54.6, back 0.98
+LKW Underdog's number same than the books' middle: 142 picks, hit 58.5, needed 53.4, back 1.09
+LKW Underdog's number lower than the books' middle: 4 picks, hit 50.0, needed 52.0, back 0.95
