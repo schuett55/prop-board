@@ -2210,3 +2210,34 @@ LKX if only under a quarter of snaps voided,2730,54.0,56.2,54.1,+2.1,+0.2,+3.9,0
 LKX == D. payout cuts on the 3 leg slip (won, back at each cut)
 LKX three different games: 47 days or games, won 21.1%, no cut 1.34 [0.97 1.78], 10% cut 1.21, 22% 1.05, 28% 0.97, 36% 0.86, 42% 0.78
 LKX one game only: 231 days or games, won 21.0%, no cut 1.36 [1.04 1.69], 10% cut 1.22, 22% 1.06, 28% 0.98, 36% 0.87, 42% 0.79
+
+- CAN WE SEE LOST SNAPS COMING? (rules3.py, lockseed.py, Dec 29, 2026, 12:10 AM; three rules named by an outside AI before looking, each run once; rushing and catching unders worth .97+, every bet once). 1 Questionable, or limited or out of the last practice: 58.1, needed 54.3 (227), against 57.3 for everyone else; they do lose snaps more (21% under 75% of usual, against 15%), but it is in the price: worth .90+ 53.4 (3,012), same as everyone. 2 spread 10+, starter: 58.0 (181), against 56.7; worth .90+ 51.2 (2,548), no more lost snaps than usual. 3 weeks 17 and 18, seed locked or out, 60%+ snaps: 16 bets, 2025 only (no saved 2024 lines that late), 11 of 16; worth .90+ 53.0 (417). Dropped, too few. NONE added to the plain list.
+LKR bets with a game 37729 on the injury list 8847
+LKR BASE all worth .97+,3135 bets,2541 players,142 days,said 54.0,HIT 57.4 [55.6 59.1],needed 54.1,p 1.000,2024:55(682) 2025:57(1638) 2026:59(815),under 75% of usual snaps 16%, under half 5%
+LKR BASE all worth .90+,37729 bets,8890 players,146 days,said 50.9,HIT 53.4 [52.4 54.3],needed 54.3,p 0.024,2024:52(8782) 2025:54(18904) 2026:53(10043),under 75% of usual snaps 12%, under half 4%
+LKR RULE 1 questionable or limited,227 bets,173 players,69 days,said 54.2,HIT 58.1 [49.5 66.1],needed 54.3,p 0.814,2024:43(49) 2025:58(95) 2026:67(83),under 75% of usual snaps 21%, under half 8%,predicted 58.5,drop under 55.0 or top under 56.5
+LKR       same, worth .90+,3012 bets,674 players,110 days,said 50.9,HIT 53.4 [49.6 57.0],needed 54.3,p 0.320,2024:51(832) 2025:56(1316) 2026:52(864),under 75% of usual snaps 21%, under half 7%
+LKR   not rule 1,2908 bets,2368 players,142 days,said 54.0,HIT 57.3 [55.5 59.1],needed 54.1,p 1.000,2024:56(633) 2025:57(1543) 2026:58(732),under 75% of usual snaps 15%, under half 5%
+LKR       same, worth .90+,34717 bets,8216 players,145 days,said 50.9,HIT 53.4 [52.4 54.3],needed 54.3,p 0.021,2024:52(7950) 2025:54(17588) 2026:53(9179),under 75% of usual snaps 11%, under half 4%
+LKR   part: Questionable,155 bets,116 players,53 days,said 54.6,HIT 56.1 [45.9 66.0],needed 54.6,p 0.627,2024:38(32) 2025:61(64) 2026:61(59),under 75% of usual snaps 24%, under half 11%
+LKR       same, worth .90+,1687 bets,379 players,87 days,said 51.0,HIT 52.2 [47.1 57.0],needed 54.3,p 0.203,2024:50(443) 2025:53(753) 2026:54(491),under 75% of usual snaps 23%, under half 9%
+LKR   part: limited or missed last practice, not Questionable,72 bets,57 players,41 days,said 53.5,HIT 62.5 [49.3 75.0],needed 53.8,p 0.907,2024:53(17) 2025:52(31) 2026:83(24),under 75% of usual snaps 15%, under half 3%
+LKR       same, worth .90+,1325 bets,295 players,86 days,said 50.7,HIT 54.9 [50.1 59.8],needed 54.2,p 0.609,2024:52(389) 2025:60(563) 2026:50(373),under 75% of usual snaps 19%, under half 4%
+LKR   on the list but full practice, no tag,476 bets,386 players,95 days,said 53.8,HIT 57.1 [52.2 62.1],needed 53.8,p 0.904,2024:60(104) 2025:54(239) 2026:62(133),under 75% of usual snaps 15%, under half 6%
+LKR       same, worth .90+,5831 bets,1329 players,131 days,said 50.9,HIT 55.9 [53.8 58.1],needed 54.3,p 0.936,2024:56(1291) 2025:57(2796) 2026:54(1744),under 75% of usual snaps 12%, under half 5%
+LKR RULE 2 spread 10+, starter,181 bets,148 players,35 days,said 53.9,HIT 58.0 [49.1 65.5],needed 54.1,p 0.813,2024:45(29) 2025:58(107) 2026:67(45),under 75% of usual snaps 14%, under half 2%,predicted 56.5,drop under 54.5
+LKR       same, worth .90+,2548 bets,568 players,38 days,said 50.8,HIT 51.2 [47.1 54.9],needed 54.3,p 0.053,2024:43(419) 2025:53(1524) 2026:53(605),under 75% of usual snaps 13%, under half 2%
+LKR   starters, spread under 10,1612 bets,1345 players,121 days,said 53.9,HIT 56.7 [54.2 59.2],needed 54.1,p 0.977,2024:54(413) 2025:58(791) 2026:58(408),under 75% of usual snaps 15%, under half 5%
+LKR       same, worth .90+,23910 bets,5268 players,127 days,said 50.8,HIT 52.4 [51.1 53.6],needed 54.2,p 0.001,2024:51(6307) 2025:53(11077) 2026:53(6526),under 75% of usual snaps 11%, under half 3%
+LKR   part: his team favored by 10+,98 bets,79 players,31 days,said 54.3,HIT 54.1 [44.2 64.6],needed 54.3,p 0.490,2024:67(15) 2025:45(55) 2026:64(28),under 75% of usual snaps 15%, under half 1%
+LKR       same, worth .90+,1398 bets,310 players,38 days,said 50.8,HIT 48.6 [43.4 53.5],needed 54.3,p 0.013,2024:45(231) 2025:46(827) 2026:56(340),under 75% of usual snaps 12%, under half 2%
+LKR   part: his team behind by 10+,83 bets,69 players,32 days,said 53.5,HIT 62.7 [44.0 76.8],needed 53.8,p 0.840,2024:21(14) 2025:71(52) 2026:71(17),under 75% of usual snaps 13%, under half 4%
+LKR       same, worth .90+,1150 bets,258 players,38 days,said 50.8,HIT 54.4 [47.8 60.3],needed 54.2,p 0.511,2024:41(188) 2025:60(697) 2026:49(265),under 75% of usual snaps 13%, under half 3%
+LKR RULE 3 weeks 17-18, seed locked or out, 60%+ snaps,16 bets,13 players,2 days,said 53.9,HIT 68.8 [63.6 80.0],needed 54.1,p 1.000,2025:69(16),under 75% of usual snaps 31%, under half 25%,predicted 59.5,drop under 55.5 or under 50 bets
+LKR       same, worth .90+,417 bets,75 players,4 days,said 50.6,HIT 53.0 [45.1 80.6],needed 54.0,p 0.394,2025:53(417),under 75% of usual snaps 13%, under half 8%
+LKR   part: seed locked,0 bets, too few
+LKR       same, worth .90+,7 bets, too few
+LKR   part: out of it,16 bets,13 players,2 days,said 53.9,HIT 68.8 [63.6 80.0],needed 54.1,p 1.000,2025:69(16),under 75% of usual snaps 31%, under half 25%
+LKR       same, worth .90+,410 bets,74 players,4 days,said 50.6,HIT 52.4 [44.2 80.6],needed 54.0,p 0.384,2025:52(410),under 75% of usual snaps 14%, under half 8%
+LKR   weeks 17-18, still playing for something, 60%+ snaps,38 bets,29 players,5 days,said 54.4,HIT 55.3 [38.5 66.7],needed 54.3,p 0.537,2025:55(38),under 75% of usual snaps 11%, under half 5%
+LKR       same, worth .90+,527 bets,103 players,6 days,said 50.8,HIT 63.0 [54.9 70.9],needed 54.2,p 0.981,2025:63(527),under 75% of usual snaps 9%, under half 3%
