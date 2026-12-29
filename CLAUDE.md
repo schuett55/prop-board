@@ -160,7 +160,7 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 
 **Leads to finish (all could be luck)**
 - Rushing unders with 3+ reasons for 1.14 (611). Unders on big play receivers 1.12 (236) and part time backs 1.08 (645). QB rush yards unders 60.4, needed 53.7 (194). LATE POSTED PLAYERS (late5.py, fair rerun): receiving yards unders 57.6, needed 55.4, 1.04 (344), their overs .80; the first 1.18 used things not known in time. PrizePicks plain picks the books put at .55+: 60.4 (192), needs 54 to 56.
-- The quiet recipe: log/quiet.json, graded, never shown. python quietlog.py in a workflow. Report weekly, judge at 100+ slips a size.
+- The quiet recipe: log/quiet.json, graded, never shown. python quietlog.py in a workflow. Judge at 100+ slips a size.
 
 **Saved data, do not delete**
 - Branches `past`, `nbapast`, `halfpast`, `lastyear` (524 games of 2024 to 2026 he paid $19 for; never pass those lines on or show them in bulk), `apps` (python shop.py pull adds games, one request each, stops at 1,800 left).
