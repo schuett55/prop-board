@@ -112,14 +112,17 @@ def early(S,B,now):  # only the two kinds that beat Underdog's price in testing 
   if not R:return 0
   R.sort(key=lambda r:not r.get('lo'));n=len(R);E['n']+=1;E['sent'].update({k(r):r['l'] for r in R})
   alerts.send(KEYFILE,f"{n} line{'s' if n>1 else ''} worth a look",'; '.join(f"{r['p']} over {r['l']:g} {r['m'][:2]+r['m'][2:].lower()}"+(f" (books near {r['lo'][0]:g})" if r.get('lo') else '') for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+'. They move fast.','early','./?go=low&b=ud&s=nfl');return 1
-def good(S,B,now):  # good prices on either side, once per group of games, on the last board 20 to 90 minutes before kickoff, so after the inactives (his yes, Dec 28, 2026; buzz.py). gdp comes from goodp() in engine.py. No daily cap needed: a Sunday has 3 or 4 kickoff times
+def good(S,B,now):  # good prices on either side, once per group of games, about 30 minutes before kickoff (was up to 90 until Dec 28, 2026, base4.py), so after the inactives (his yes, Dec 28, 2026; buzz.py). gdp comes from goodp() in engine.py. No daily cap needed: a Sunday has 3 or 4 kickoff times
   d=str(datetime.fromtimestamp(now,CT).date());E=S.get('good') or {}
   if E.get('d')!=d:E=dict(d=d,g=[])
-  S['good']=E;D=B['sports']['nfl'];G={g['k']:ts(g['t']) for g in D['games'] if 1200<=ts(g['t'])-now<=5400 and g['k'] not in E['g']}
-  if not G or not B.get('asof') or min(G.values())-ts(B['asof'])>5700:return 0  # wait for a board from close to kickoff
-  R=sorted((r for r in D['rows'] if r.get('gdp') and r['g'] in G and S['st'].get('nfl',{}).get(key(r['p']))!='out'),key=lambda r:(not r.get('gdm'),-((1-r['f'])*r['um'] if r['gdp']=='u' else r['f']*r['om'])));P={};[P.setdefault(key(r['p']),r) for r in R];R=list(P.values())
+  S['good']=E;D=B['sports']['nfl'];G={g['k']:ts(g['t']) for g in D['games'] if 900<=ts(g['t'])-now<=5400 and g['k'] not in E['g']}
+  if not G or not B.get('asof'):return 0
+  t0=min(G.values());w=t0-now;age=t0-ts(B['asof'])
+  if w>2040 or age>5700 or age>2700 and w>1440:return 0  # about 30 minutes out, on the board checks() asked for. If that one never came, 24 minutes out on the last one
+  G={k:t for k,t in G.items() if t-t0<=3000}  # games kicking off soon after go in the same buzz
+  R=sorted((r for r in D['rows'] if r.get('gdp') and r['g'] in G and S['st'].get('nfl',{}).get(key(r['p']))!='out'),key=lambda r:(not r.get('gdm'),not r.get('gds'),-((1-r['f'])*r['um'] if r['gdp']=='u' else r['f']*r['om'])));P={};[P.setdefault(key(r['p']),r) for r in R];R=list(P.values())
   if not R:return 0
-  E['g']+=sorted(G);n=len(R);alerts.send(KEYFILE,f"{n} good price{'s' if n>1 else ''} before kickoff",'; '.join(f"{r['p']} {'under' if r['gdp']=='u' else 'over'} {r['l']:g} {r['m'].lower()}" for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+f". First game {when(min(G.values()))}. Check the number first.",'good','./?go=good&b=ud&s=nfl');return 1
+  hd=sum(bool(r.get('gds') and r.get('gdm')) for r in R);E['g']+=sorted(G);n=len(R);alerts.send(KEYFILE,f"{n} good price{'s' if n>1 else ''} before kickoff",(f"{hd} held {'their' if hd>1 else 'its'} price: " if hd else '')+'; '.join(f"{r['p']} {'under' if r['gdp']=='u' else 'over'} {r['l']:g} {r['m'].lower()}" for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+f". First game {when(min(G.values()))}. Check the number first.",'good','./?go=good&b=ud&s=nfl');return 1
 def gaps(S,L,O,now):  # O: every NFL game's odds. Returns lines where Underdog just fell out of step. L keeps the last look, in memory only.
   F=[]
   for d in O:
@@ -147,6 +150,12 @@ def gaps(S,L,O,now):  # O: every NFL game's odds. Returns lines where Underdog j
       else:continue
       F.append(dict(i=i,p=p,mk=k[1],l=pt,z=z,n=len(N),y=y,g=(z-pt)/max(1,z)))
   return F
+def checks(S,B,now):  # asks for a fresh football board about 80 and 40 minutes before each kickoff, so the good prices are current and engine.py can tell which held. True while one is on its way
+  T=[ts(g['t']) for g in B['sports']['nfl']['games'] if ts(g['t'])>now+900 and g['k'] not in (S.get('good') or {}).get('g',[])]
+  if not T or not B.get('asof'):return False
+  w=(min(T)-now)/60;bm=(min(T)-ts(B['asof']))/60  # minutes to kickoff now, and when the board was made
+  if not(66<=w<=84 and bm>100 or 26<=w<=42 and bm>45):return False
+  redo(S,now);return True
 def newface(S,B,O,now):  # a player Underdog just put up for a game in the next 12 hours who is not on the board yet, like a backup after the starter is ruled out: ask for a fresh board
   D=B['sports']['nfl'];have={key(r['p']) for r in D['rows']};day=str(datetime.fromtimestamp(now,CT).date());A=S.get('faces') or {}
   if A.get('d')!=day:A=dict(d=day,n=[])
@@ -174,7 +183,7 @@ def main():
     now=time.time();h=datetime.fromtimestamp(now,CT).hour
     if h>=22 or h<8:break
     before=json.dumps(S,sort_keys=True)
-    if now-bt>300:
+    if now-bt>(60 if B and checks(S,B,now) else 300):
       b=board(B);bt=now
       if b:B=b;learn(S,B,now);sent+=early(S,B,now)+good(S,B,now)
     A=[];low=LEFT[0] is not None and LEFT[0]<45

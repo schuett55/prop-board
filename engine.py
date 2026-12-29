@@ -669,6 +669,14 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
   SW[sp]+=swing(sp,A,H,g,date,ALT,{**{k:{} for k in POST},**U},TB,TMN,out,qs|skip,gn,NEW,BU,inj)
 for r in rows.get('nfl',[]):
   if goodp(r):r['gdp']=goodp(r);r.update({'gdm':1} if goodm(r) else {})
+# held: a good price 62 to 110 minutes before kickoff that is still good at the same number closer to it. Last month those hit 59.5 (163), the ones that faded 50.6 (89) (base4.py, Dec 28, 2026). Order and a note only
+GH=rd('log/goodheld.json',{});GT={g['k']:pd.Timestamp(g['t']).timestamp() for g in games.get('nfl',[])};GH={k:t for k,t in GH.items() if t>NOW.timestamp()-86400}
+for r in rows.get('nfl',[]):
+  if r.get('gdp') and r['g'] in GT:
+    k=f"{r['pid']}|{r['mk']}|{r['l']}|{r['gdp']}|{r['g']}";m_=(GT[r['g']]-NOW.timestamp())/60
+    if 62<=m_<=110:GH[k]=NOW.timestamp()
+    elif 0<m_<62 and k in GH:r['gds']=1
+json.dump(GH,open(W+'/log/goodheld.json','w'),separators=(',',':'))
 best={}
 for sp in rows:
   for r in rows[sp]:

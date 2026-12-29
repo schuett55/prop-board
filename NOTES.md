@@ -2133,3 +2133,5 @@ LKW leans on one book: 166 picks, hit 56.6, needed 53.6, back 1.06
 LKW Underdog's number higher than the books' middle: 106 picks, hit 53.8, needed 54.6, back 0.98
 LKW Underdog's number same than the books' middle: 142 picks, hit 58.5, needed 53.4, back 1.09
 LKW Underdog's number lower than the books' middle: 4 picks, hit 50.0, needed 52.0, back 0.95
+
+- KICKOFF ALERT MOVED LATER (live Dec 28, 2026, 11:55 PM, he passed on the outside plan after I offered the extra update). checks() in news.py asks for a fresh football board about 80 and 40 minutes before each kickoff (two extra boards a kickoff group), good() buzzes about 30 minutes out, 24 at the latest if the board never comes. `gds` on a row = held: good at 62 to 110 minutes and still good at the same number closer in (log/goodheld.json), listed first, 'held its price'. Simulated a Sunday, a Thursday, an injury refresh in between and a refresh that never comes. Order only, no pick rule changed. Different games stays the default as it was, loosened only when there are too few games.
