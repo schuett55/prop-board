@@ -64,3 +64,19 @@ def day(f,k,cap=6):
 K=lambda r:(not uc(r),-r['w'])
 P('SHOWN each day now (top 6)',day(lambda r:1,K));P('SHOWN 1Q only (top 6)',day(q1,K));P('SHOWN 1Q only, no other catches, no QB runs',day(lambda r:uc(r) or q1(r) and 'receptions@' not in r['mk'] and not(r['mk']=='player_rush_yds@q1' and r['pos']=='QB'),K));P('SHOWN uc + 1Q worth 1+',day(lambda r:uc(r) or q1(r) and r['w']>=1,K));P('SHOWN best kind only',day(uc,K))
 c=collections.Counter(r['d'] for r in O if uc(r));print('  RB SM3 days with one of the best kind',len(c),'of',len({r['d'] for r in Z}),'typical day',st.median(c.values()) if c else 0)
+
+A=[r for r in Z if r['s']=='o' and uc(r)];on=lambda r:r['F'] and r['F']>=.45 and r['w']>=.9
+P('uc on the list now',[r for r in A if on(r)]);P('uc left out, all',[r for r in A if not on(r)]);P('uc left out, has a book',[r for r in A if r['F'] and not on(r)]);P('uc left out, no book',[r for r in A if not r['F']])
+P('uc left out, chance under 45',[r for r in A if r['F'] and r['F']<.45]);P('uc left out, chance 45+, worth under .9',[r for r in A if r['F'] and r['F']>=.45 and r['w']<.9]);P('uc with a book, worth under .8',[r for r in A if r['F'] and r['w']<.8]);P('uc with a book, paying over 2.35x',[r for r in A if r['F'] and r['dec']>2.35]);P('uc with a book, all',[r for r in A if r['F']])
+G1=lambda r:uc(r) or q1(r) and 'receptions@' not in r['mk'] and not(r['mk']=='player_rush_yds@q1' and r['pos']=='QB')
+def day2(cap):
+  o=[]
+  for d in sorted({r['d'] for r in Z}):
+    seen=set();c=0
+    for r in sorted([r for r in O if r['d']==d and G1(r)]+[r for r in A if r['d']==d and r['F'] and r not in O],key=lambda r:(not uc(r),-r['w'])):
+      if r['p'] in seen:continue
+      seen.add(r['p']);o.append(r);c+=1
+      if c==cap:break
+  return o
+for c in(3,6,8):P(f'NEW LIST every uc with a book + the rest, top {c}',day2(c))
+q=day2(6);P('  its uc part',[r for r in q if uc(r)]);P('  its other part',[r for r in q if not uc(r)]);print('  RB SM3 new list days',len({r['d'] for r in q}),'players uc',len({r['p'] for r in A if r['F']}))
