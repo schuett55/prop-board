@@ -195,6 +195,10 @@ def goodp(r):  # 'u', 'o' or ''
   if PP or r['mk'] not in GPM or r['n']<3 or r.get('q') or r.get('z') or r.get('tm'):return ''
   if r['um'] and r['um']*1.87<=1.951 and (1-r['f'])*r['um']/BE>=.97 and not(r['mk']=='player_receptions' and r['l']<1):return 'u'
   return 'o' if r['mk']=='player_pass_yds' and r['om'] and r['om']*1.87<=1.951 and not r.get('wx') and r['f']*r['om']/BE>=.97 else ''
+# Locks (his ask, Dec 28, 2026; locksrev.py): the two likeliest full-game unders from two games, 56%+ by 3+ books and Underdog worth .93+. No catches, no interceptions: with them it did worse, and so did every overs version.
+# Three seasons, 49 days: both hit 49.4%, about 2.85x. Expect less, about 40%. Football on Underdog only. The row gets lk, locks() in index.html picks from those the same way.
+LKM=(GPM-{'player_receptions'})|{'player_pass_tds','player_kicking_points','player_field_goals_made'};LKF,LKW=.56,.93
+def lockp(r):return int(not PP and r['mk'] in LKM and r['n']>=3 and bool(r['um']) and not(r.get('q') or r.get('z') or r.get('tm') or r.get('td')) and 1-r['f']>=LKF and (1-r['f'])*r['um']/BE>=LKW)
 LOG=[]
 for f in sorted(glob.glob(W+'/log/lines-*.csv')):LOG+=pd.read_csv(f,dtype=str,keep_default_na=False).to_dict('records')
 SL=rd('log/slips.json',[]);QL=rd('log/quiet.json',[]);OD=[json.load(open(f)) for f in FILES]
@@ -668,6 +672,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
   SW[sp]+=swing(sp,A,H,g,date,ALT,{**{k:{} for k in POST},**U},TB,TMN,out,qs|skip,gn,NEW,BU,inj)
 for r in rows.get('nfl',[]):
   if goodp(r):r['gdp']=goodp(r)
+  if lockp(r):r['lk']=1
 best={}
 for sp in rows:
   for r in rows[sp]:
@@ -699,7 +704,7 @@ def lows1(P,sp,s=lambda r:'o'):  # the pool without them, and the pool with them
 def windy(r,G):return bool(r.get('wx'))
 def tied(a,b):  # a passer with his own team's catcher: Underdog cut this by 30% in the owner's Dec 25, 2026 test
   P,C=re.compile(r'pass (y|a|t|\+)|completion',re.I),re.compile('recepti|receiving|targets|anytime|first td',re.I);return a['t']==b['t'] and a['g']==b['g'] and bool(P.search(a['m']) and C.search(b['m']) or P.search(b['m']) and C.search(a['m']))
-szs=lambda sp,ng:(2,3,4,5) if sp=='nfl' and ng>1 and not PP else (3,4,5)  # 2 legs since Dec 28, 2026: football with two or more games. Same as szs() in index.html
+szs=lambda sp,ng:(3,4,5)  # the standard 2 legs came off Dec 28, 2026, Locks took its place. Same as szs() in index.html
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None)
   pool=sorted((dict(r,s=s) for r in rows[sp] if r['d']==day and r['n']>=3 and not r.get('q') and not r.get('z') and not r.get('td') for s in('o','u') if mu(r,s) and (not windy(r,G) and not r.get('tp') if s=='o' else r.get('ru') or r.get('cu')==1)),key=lambda r:-sc(r,sp,r['s']));ng=len({r['g'] for r in rows[sp] if r['d']==day}) or 1
@@ -871,6 +876,15 @@ if not PP and 'nfl' in rows:
     if o is None:SL.append(n)
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
   for x in STORY['nfl']:x['L']=[[r['p'],r['m'],r['l'],r['d']] for r in x.pop('R')]
+# --- Locks: size 502 in slips.json, only in its own Record table. Same as locks() in index.html
+if not PP and rows.get('nfl'):
+  G={g['k']:g for g in games['nfl']};day=min(r['d'] for r in rows['nfl']);K=sorted((r for r in rows['nfl'] if r.get('lk') and r['d']==day and pd.Timestamp(G[r['g']]['t'])>NOW),key=lambda r:(r['f'],-r['um'],r['p'],r['m']));b=next((r for r in K if r['g']!=K[0]['g']),None)
+  o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'])==(day,'nfl',502)),None)
+  if b:
+    L=[K[0],b];n=dict(date=day,sport='nfl',size=502,prob=round((1-L[0]['f'])*(1-b['f']),4),pay=round(BASE[2]*L[0]['um']*b['um'],2),t0=min(G[r['g']]['t'] for r in L),legs=[dict(p=r['p'],pid=r['pid'],t=r['t'],m=r['m'],mk=r['mk'],l=r['l'],s='u',x=r['um'],f=round(1-r['f'],3)) for r in L],res='',ret=0)
+    if o is None:SL.append(n)
+    elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
+  elif o is not None and not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL.pop(o)  # the price is gone before kickoff, so there is no lock to grade
 # --- did we beat the line: the sportsbooks' chance when a pick first showed up, next to the last check before its game, at the same number
 # Wins take months to mean much. Prices moving our way show sooner whether the picks are good. 'all' is every line with 3+ books, to compare with.
 CLV=rd('log/clv.json',[]);NW=NOW.timestamp();ROW={};START={};MAIN={}
@@ -949,7 +963,8 @@ def record(sp):
   pv=lambda c:rec((w,q) for r,w,q in X if r['om']!='' and r['hit10']!='' and float(r['books'] or 0)>=3 and c(q*float(r['om'])/BE,float(r['hit10'])))
   mv=lambda s:rec((w,q) for r,w,q in X if (float(r['line'])-float(r['line0']))*s>0);top=30 if sp=='nba' else 32
   S=[s for s in SL if s['sport']==sp and s['size']<300];D=[s for s in S if s['res']]
-  ST=[s for s in SL if s['sport']==sp and s['size']>400]  # Game story, only in its own table
+  LK=[s for s in SL if s['sport']==sp and s['size']==502];LD=[s for s in LK if s['res'] in('won','lost')]
+  ST=[s for s in SL if s['sport']==sp and 400<s['size']<500]  # Game story, only in its own table
   SH=[s for s in SL if s['sport']==sp and 300<s['size']<400];SD=[s for s in SH if s['res']]  # shuffles stay out of every other table
   shl=lambda c:rec({(s['date'],l['pid'],l['mk'],l['l'],l['s']):(l['r']=='won',l['f']) for s in SH for l in s['legs'] if l.get('r') in('won','lost') and c(s,l)}.values())
   shr=dict(sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(2,3,4,5) for q in [[s for s in SD if s['size']==300+z]] if q],
@@ -960,7 +975,8 @@ def record(sp):
   sme=rec((w,q) for r,w,q in Z if str(r.get('sm',''))[:1]=='1');sme2=rec((w,q) for r,w,q in Z if str(r.get('sm',''))[:1]=='2')
   return dict(n=len(X),shuf=shr,top=[len(UQ),sum(a for a,_ in UQ),round(sum(b for _,b in UQ),1),len(MY),sum(s['res']=='won' for s in MY),2*len(MY),round(sum(s['ret'] for s in MY),2)],sme=sme,sme2=sme2,fx=[flexes([s for s in D if s['size']<9]),flexes([s for s in D if s['size']>=9])],clv=beat(sp),hot=dict(legs=rec(hl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in H9 if s['size']==100+z]] if q]),mix=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in M9 if s['size']==200+z]] if q],swing=dict(legs=rec(sl),sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2)] for z,c in SWSZ.items() for q in [[s for s in SW9 if s['size']==c]] if q]),fit=fr,teams=ex(True),early=ex(False),types=sorted([[k]+rec(v) for k,v in bm.items()],key=lambda z:-z[1])+([['Anytime TD']+rec(TDS)] if TDS else [])+([['First TD']+rec(TD1)] if TD1 else []),edges=[['Price + Hot']+pv(lambda v,h:v>=.93 and h>=.6),['Best price']+pv(lambda v,h:v>=.96),['Hot but pricey']+pv(lambda v,h:v<.9 and h>=.6),['Fits the game script']+rec((w,q) for r,w,q in X if str(r.get('gs',''))[:1]=='1' and float(r['books'] or 0)>=3),['Rushing under, tough defense']+rec((not w,1-q) for r,w,q in X if sp=='nfl' and r['market'] in RUNS and r['rank']!='' and int(float(r['rank']))>=25 and float(r['books'] or 0)>=3),['Good price before kickoff']+rec((not w,1-q) if r['gdp']=='u' else (w,q) for r,w,q in X if sp=='nfl' and str(r.get('gdp','')) in('u','o')),['Receiving yards under, cold']+rec((not w,1-q) for r,w,q in X if sp=='nfl' and r['market']=='player_reception_yds' and r['hit10']!='' and float(r['hit10'])<=.3 and float(r['books'] or 0)>=3),['Cold, but over in his last 3, under']+rec((not w,1-q) for r,w,q in X if str(r.get('cu',''))[:1]=='1' and float(r['books'] or 0)>=3),['Skipped for his share, over']+rec((w,q) for r,w,q in X if str(r.get('tp',''))[:1]=='1'),['Skipped, hardly runs it, rush yards over']+rec((w,q) for r,w,q in X if str(r.get('tp',''))[:1]=='2'),['Yards overs, line under 20']+rec((w,q) for r,w,q in X if sp=='nfl' and 'yds' in r['market'] and '@' not in r['market'] and float(r['line'])<20 and float(r['books'] or 0)>=3),['Early line far under a sportsbook']+rec((float(r['res'])>float(r['line']),float(r['fair'])) for r in LOG if r['sport']==sp and '@' in r['market'] and str(r.get('lo',''))[:1]=='1' and r['res'] not in('','void') and float(r['res'])!=float(r['line'])),['Looks low, last 3 hours']+rec((w,q) for r,w,q in X if str(r.get('lo',''))[:1]=='1'),['1Q over .5 catches, usually has one']+rec((w,q) for r,w,q in Z if sp=='nfl' and r['market']=='player_receptions@q1' and float(r['line'])==.5 and r['hit10']!='' and float(r['hit10'])>.5),['1Q over .5 catches, usually has one, 1.7x+']+rec((w,q) for r,w,q in Z if sp=='nfl' and r['market']=='player_receptions@q1' and float(r['line'])==.5 and r['hit10']!='' and float(r['hit10'])>.5 and r['om']!='' and float(r['om'])*1.87>=1.695),['1Q catches, left out of slips']+rec((w,q) for r,w,q in Z if sp=='nfl' and r['market']=='player_receptions@q1' and r['om']!='' and r['hit10']!='' and q*float(r['om'])/BE>=.93 and not(float(r['hit10'])>.5 and float(r['om'])*1.87>=1.695)),['Overs past 1.95x, left out']+rec((w,q) for r,w,q in X if sp=='nfl' and r['om']!='' and float(r['om'])>HICAP and float(r['books'] or 0)>=3),['Touchdown, 2 to 2.6x, scored in 4+ of 10']+rec((w,q) for r,w,q in Z if r['market']=='player_anytime_td' and r['om']!='' and 1.995<=float(r['om'])*1.87<=2.605 and r['hit10']!='' and float(r['hit10'])>=.395),['1H receiving yards under, tough']+rec((not w,1-q) for r,w,q in Z if sp=='nfl' and r['market']=='player_reception_yds@h1' and r['rank']!='' and int(float(r['rank']))>=25),['Bigger role from an injury']+rec((w,q) for r,w,q in X if r.get('bump')),['Hot: over in 8+ of last 10']+hh(.8,1),['Cold: over in 2 or fewer of 10']+hh(0,.2),['Easiest 5 matchups']+rk(lambda x:x<=5),['Toughest 5 matchups']+rk(lambda x:x>top-5),['Line moved up']+mv(1),['Line moved down']+mv(-1)],
    sizes=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(2,3,4,5) for q in [[s for s in D if s['size']==z]] if q or z>2],
-   slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],up=s.get('up',0),res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']],**({'g':s['g']} if s.get('g') else {})) for s in sorted(S+ST,key=lambda s:(s['date'],s['size']),reverse=True)[:120]],
+   slips=[dict(d=s['date'],z=s['size'],pay=s['pay'],up=s.get('up',0),res=s['res'],legs=[[l['p'],l['s'],l['l'],l['m'],l.get('r',''),l.get('say','')] for l in s['legs']],**({'g':s['g']} if s.get('g') else {})) for s in sorted(S+ST+LK,key=lambda s:(s['date'],s['size']),reverse=True)[:120]],
+   locks=[len(LD),sum(s['res']=='won' for s in LD),round(sum(s['prob'] for s in LD),2),2*len(LD),round(sum(s['ret'] for s in LD),2),sum(l.get('r')=='won' for s in LD for l in s['legs']),sum(l.get('r') in('won','lost') for s in LD for l in s['legs'])],
    story=[[z,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q),2),2*len(q),round(sum(s['ret'] for s in q),2)] for z in(3,4,5) for q in [[s for s in ST if s['res'] and s['size']==400+z]] if q])
 # For Live now, once a game is on and off the board: the last line before the game, what he usually adds after halftime (last 10), and whether a tested under applied.
 LVM={'nfl':('pass_attempts','pass_completions','pass_yds','pass_tds','rush_attempts','rush_yds','rush_reception_yds','receptions','reception_yds'),'nba':('points','rebounds','assists','points_rebounds_assists')}
