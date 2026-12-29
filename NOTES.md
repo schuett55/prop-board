@@ -2286,3 +2286,19 @@ LKP out,431 bets,67 players,said 50.4,hit 49.0 [37.2 82.1],needed 54.8,over need
 LKP week 17-18, still playing, 60%+ snaps,687 bets,108 players,said 50.4,hit 59.0 [52.6 63.9],needed 54.9,over needed +4.1 p 0.905 | under half his snaps 1.7%, under 75% 6.7% (687) | 2025 59.0 (687)
 
 - GEMINI AS A SECOND READER (Dec 29, 2026, 12:10 AM, his ask). Its GitHub import (public repos too) works only on a computer, then the chat goes on by phone; it cannot run our tests or change the repo. He got a text file to upload instead: rules, results, already tested list, the pick code. No key, lines or picks in it. Make a fresh one when the rules change.
+
+- OUTSIDE AUDIT OF THE KICKOFF ALERT (audit3.py, Dec 29, 2026, 12:20 AM; pass marks committed before running; Underdog's month). PASS: 95% of the 40 minute picks had the same number and price 15 minutes later, back the same. PASS: sportsbooks standing in are not flattering, same days +2.7 over needed (849) against +5.8 at Underdog's own prices (251). PASS: no two players share a cleaned name. LEAVE IT: a pick good at a NEW number loses the held label, 2 of 237. LEAVE IT: a second bet on the same player is left out of the buzz, 23 of 237 (9.7%, mark was 10), they hit 61. The held file is saved with every other log file. REFUND THEORY NOT SUPPORTED: DraftKings and Fanatics do price unders 1.2 points under Novig, which met the mark, but so do Hard Rock and Bovada (1.2), and all run and catch unders on those numbers hit 46 to 49 while Novig said 50 to 51, so Novig is the one too high on unders. The mark was badly chosen. The guess in the attack.py entry (refunds make over prices too rosy) is unproven. Its third question, the old slip weights, was already answered by gem.py: pure price .89 / .76 / .68, as now .95 / 1.00 / .85.
+52462213245 completed
+LKA 1a picks on the 40 minute board 241: 15 minutes later same number and price 95%, same number lower payout 1%, number moved 3%, off the board 0% | same bets back at the board price 1.043, at the later price 1.043 | PASS
+LKA 2a good at 75 and at 25: same number 163, new number 2 (0.8% of the list) hit 50, number went up 1 | LEAVE IT
+LKA 2c 25 minute list 237 bets on 214 players: left out of the buzz as a second bet 23 (10%) hit 61, back 1.14 | kept 214 hit 58, back 1.08 | LEAVE IT
+LKA 1b same month at kickoff: sportsbooks standing in 849 bets hit 56.8 needed 54.1 over +2.7 | Underdog's own prices 251 hit 59.8 needed 53.9 over +5.8 | PASS
+LKA 1c draftkings and novig on the same number: 1616 bets, under hit 47.8, draftkings said 49.9, novig said 51.3, apart -1.33 [-1.47 -1.19]
+LKA 1c fanatics and novig on the same number: 769 bets, under hit 45.8, fanatics said 50.4, novig said 51.2, apart -0.88 [-1.03 -0.72]
+LKA 1c fanduel and novig on the same number: 1124 bets, under hit 48.5, fanduel said 49.9, novig said 50.5, apart -0.58 [-0.73 -0.43]
+LKA 1c betmgm and novig on the same number: 907 bets, under hit 46.1, betmgm said 49.7, novig said 50.6, apart -0.91 [-1.08 -0.76]
+LKA 1c hardrock and novig on the same number: 1678 bets, under hit 48.7, hardrock said 49.9, novig said 51.0, apart -1.15 [-1.27 -1.03]
+LKA 1c bovada and novig on the same number: 1579 bets, under hit 47.9, bovada said 49.9, novig said 51.2, apart -1.24 [-1.41 -1.09]
+LKA 1c thescorebet and novig on the same number: 674 bets, under hit 45.7, thescorebet said 49.9, novig said 50.4, apart -0.53 [-0.70 -0.37]
+LKA 1c refund books together: understate the under by +1.18 points more than Novig | PASS
+LKA 2b cleaned names shared by two active skill players the same week: 0 | of those with a line on Underdog last month: 0 | PASS
