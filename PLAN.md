@@ -58,7 +58,7 @@ Today `tx` only reorders the Overs only slip (scv() and pscore()). The chance sh
 **Entry amount** beside the slider, the same amount as Your bet, with the dollars back.
 **Lock** on each leg, only while customizing. **Shuffle** keeps the target. **More options**, folded: lowest chance for any leg (Any, 45, 50, 55%), skip players in slips played today.
 **Compare with Auto**, folded, only while customizing: chance to hit, pays, if it hits, needed to break even, average back, average return. One sentence in plain words says the trade.
-**Past 30%**: "we have limited history to check this against." It does not say the number is wrong.
+**From 30% up**: "we have limited history to check this against." It does not say the number is wrong.
 **One game chosen**: the sliders are off and it says why. **PrizePicks**: no Payout slider, standard picks all pay the same. **Both**: the row is hidden.
 **I played this** asks what went in and what it pays at checkout, compares that with our estimate, and saves to My slips under Record. This phone only.
 **Done when**
@@ -250,6 +250,30 @@ Changes the chance and the advice words only, no picks. His yes 2:38 PM.
 | Steps 1 and 2 again | pass |
 That one is on purpose: Flex with two misses now uses the links like the rest, it multiplied plainly before.
 
+## Step 3 result (Dec 29, 2026, 3:20 PM): Customize on Main slip, in the copy
+**How it treats the limits.** One pick a game, players only. So no two legs ever share a game: no link, no same game cut and no unproven chance can enter a slip or a slider end. Game bets stay out because what they pay is our estimate. Every leg comes from the list Auto fills from first (3+ books, not questionable or out, not started, weather, the football left out rules, two of a bet type at most). The chance is the one the app shows, the payout the app's own. Kicker links cannot come up.
+| Check | Result |
+|---|---|
+| Auto: never opened, opened, used then set back, every size, both kinds and apps | same picks and same words |
+| Page against the copy before this step, 4 saved football games | 0 of 661 items differ |
+| Against a slow search of every combination, full and thinned out boards, 3 to 5 legs | 0% worse in 44 million combinations on the made up nine game board, 1.3 million on the football board |
+| Slider stops | every one filled: within .6 points of the chance, 2.7% of the payout |
+| Locks | 560 random taps on two boards: none lost, a lock never changes the slip on screen |
+| Locked player out, questionable, started, number moved | let go with a sentence, or kept on his new number |
+| Legs Auto would refuse, two from a game, a player twice, three of a bet type | 0 |
+| Chance, payout, average back against the app's own numbers | same on every stop |
+| One game, too few games, no lines, Both, PrizePicks (no Payout) | each says why, Both stays on Auto |
+| My slips | checkout total kept apart from the estimate, survives a refresh, undo and delete, skip played players works |
+| Speed, nine games, browser slowed 4 times | about 10 ms a slide, up to .8 s the first time a mode is opened |
+| 390 and 360 wide, light and dark | 0 errors, no sideways scroll |
+| Limited history note | from 30% up |
+**Found and fixed on the way:** the slider took .9 s a move on a big NBA night; a locked player whose game started stayed locked when too few games were left; the slider text quoted another slip after a lock.
+**Not real boards:** the nine game board is one real practice game copied with nudged numbers. "20 saved boards" in the plan is met with thinned out copies of real ones, not 20 different nights. The full football board on Jan 3 still counts.
+**Still to do:** step 4, replaying Customize as built on saved games.
+
+## The three way correction test (branch `corrtest`, frozen Dec 29, 2026, fingerprint a04a0a866320)
+None, half and full version 1 on new football games from Dec 31. It reads the app's own saved lines and results, no requests, read only. First look at 2,000 overs or after the Super Bowl. It may stay too close to call this season. `shown` stays off until he has seen it.
+
 ## Rollback
 Each step goes to main as one commit of its own. To undo: revert that commit, start page.yml (page only, no requests) or refresh.yml (engine), then run the baseline check: 0 differences from the step before. `cv` on old rows stays. My slips on the phone are kept, just not shown. Whole thing: app files back to `2c85636`.
 
@@ -261,6 +285,7 @@ These are in the copy only. Production has none of them.
 4. **Step 1.** Record: new slips of that kind carry a mark (`un`). They count in hits and money, "Expected" leaves them out and says how many it covers. Slips graded before have no mark and do not change.
 5. **Step 2 (his yes, 2:29 PM).** Each NFL line, slip leg and log row also saves the corrected chance and its version. Nothing on the screen changes while `shown` is off.
 6. **Links (his yes, 2:38 PM).** They flip when one leg is over and the other under, stay inside the bounds, and count for two misses on Flex. The kicker note shows on those too.
+7. **Step 3.** A Customize row on Main slip, closed and on Auto when the app opens. My slips on top of Record, only once one is saved.
 Later differences get a line here with the date and his yes.
 
 ## Later, only when he asks
