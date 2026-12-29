@@ -67,9 +67,13 @@ def share(m,pos,pid,tm):  # his part of the team's targets or carries, in percen
   if len(D)<4:return None
   v=[100*SHR[z].get((pid,tm,d),0)/SHR[z+'n'][tm,d] for d in D];return [round(st.mean(v)),round(st.mean(v[-3:])),z]
 # How far football overs run from the books' chance by bet type, full game lines, 7,745 bets this season (overtax.py, Dec 28, 2026). Only the Overs only box ranks by it. Rerun it now and then and update these.
-TAX={'player_pass_rush_yds':-.042,'player_reception_longest':-.04,'player_solo_tackles':-.036,'player_rush_yds':-.031,'player_rush_longest':-.03,'player_rush_attempts':-.03,'player_rush_reception_yds':-.02,'player_pass_interceptions':-.02,'player_pass_attempts':-.019,'player_extra_points_made':-.018,'player_pass_completions':-.017,'player_reception_yds':-.017,'player_tackles_assists':-.014,'player_longest_completion':-.008,'player_receptions':-.005,'player_assists':0,'player_field_goals_made':.008,'player_kicking_points':.014,'player_pass_yds':.014}
-TAXE={'player_reception_yds@h1':-.043,'player_rush_yds@h1':-.043,'player_rush_yds@q1':-.044,'player_pass_yds@q1':-.04,'player_receptions@q1':0,'player_reception_yds@q1':0}  # early lines measured on their own, Dec 26, 2026 (study.py part 17, mostly 1 book). Any other early line: its full game number or -.0165 (all overs), whichever is lower
-def tax(m):b,_,e=m.partition('@');return TAXE[m] if m in TAXE else min(-.0165,TAX.get(b,0)) if e else TAX.get(b,-.0165)
+# The numbers live in correction.json, by version (Dec 29, 2026, step 2). tax() is the ranking's version, cor() the one saved as fa beside f. Both can change apart, so a new version never moves Auto's picks by itself
+CORR=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'correction.json')))
+def tax(m,v=None):
+  T=CORR['versions'][str(v or CORR['rank'])];b,_,e=m.partition('@');return T['early'][m] if m in T['early'] else min(T['other'],T['full'].get(b,0)) if e else T['full'].get(b,T['other'])
+def cor(sp,m,f):  # the books' chance of the over with the correction taken out once, or None where there is no correction: the NBA, game bets, touchdowns. The under is always 1 minus this
+  if sp!='nfl' or m in TEAM or 'anytime' in m or '1st_td' in m:return None
+  return round(min(.98,max(.02,f+tax(m,CORR['store']))),4)
 def fewrun(m,pid):  # rush yards for someone with under 3 carries a game in his last 4, mostly quarterbacks: overs hit 35.6%, needed 52.1 (99), and 38.6, 52.0 (70) on Underdog
   if m!='player_rush_yds':return 0
   D=sorted(PLAY[('nfl',pid)])[-4:];C=STAT.get(('nfl','player_rush_attempts',pid),{});return int(len(D)==4 and sum(C.get(z,0) for z in D)<12)
@@ -651,6 +655,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       elif fewrun(m,pid):r['tp']=2
       if 'yds' in m and '@' not in m and pt<20:r['sy']=1
       if tax(m):r['tx']=tax(m)
+      if cor(sp,m,r['f']) is not None:r['fa']=cor(sp,m,r['f'])
       sh_=share(m,pos,pid,tm)
       if sh_ and sh_[0]+sh_[1]>0:r['sh']=sh_
     if m=='player_sacks':
@@ -710,7 +715,7 @@ for c,r in best.items():
   o=IDX.get(c);h=round(sum(v>r['l'] for v in r['lg'])/len(r['lg']),2) if r['lg'] else ''
   if o is None:o=IDX[c]=dict(date=c[0],sport=c[1],game=r['g'],team=r['t'],opp=r['o'],player=r['p'],pid=c[2],market=c[3],line0=r['l'],res='');LOG.append(o)
   if o['res']!='':continue
-  o.update(pos=r['pos'],line=r['l'],fair=r['f'],books=r['n'],om=r['om'] or '',um=r['um'] or '',hit10=h,rank=r['rk'] or '',bump=round(r['bu'][1]/r['bu'][0]-1,2) if r.get('bu') else '',sm=r.get('sm',''),gs=r.get('gs',''),lo=1 if r.get('lo') else '',tp=r.get('tp',''),cu=r.get('cu',''),gdp=r.get('gdp',''))
+  o.update(pos=r['pos'],line=r['l'],fair=r['f'],books=r['n'],om=r['om'] or '',um=r['um'] or '',hit10=h,rank=r['rk'] or '',bump=round(r['bu'][1]/r['bu'][0]-1,2) if r.get('bu') else '',sm=r.get('sm',''),gs=r.get('gs',''),lo=1 if r.get('lo') else '',tp=r.get('tp',''),cu=r.get('cu',''),gdp=r.get('gdp',''),fa=r.get('fa',''),cv=CORR['store'] if r.get('fa') is not None else '')
   if float(o['line0'])!=r['l']:r['mv']=float(o['line0'])
 # --- pick slips (same rules as the page)
 f=lambda r,s:r['f'] if s=='o' else 1-r['f'];mu=lambda r,s:(r['om'] if s=='o' else r['um']) or 0
@@ -839,6 +844,10 @@ def swlist(C):  # best leg per player, strongest research first, for swapping on
     if all(q['p']!=c['p'] or ('@' in q['mk'])!=('@' in c['mk']) for q in O):O.append(c)
   O+=[c for c in {c['p']:c for _,c in sorted(C,key=lambda x:x[0]) if tdleg(c)}.values() if not any(c is q for q in O)]  # touchdowns that can fill the saved spots, also when he has a better leg
   n=collections.Counter();return [c for c in O if tdleg(c) or not n.update([(c['g'],'@' in c['mk'])]) and n[(c['g'],'@' in c['mk'])]<=(6 if '@' in c['mk'] else 12)]
+for sp in rows:
+  for _,c in SW[sp]:
+    z_=cor(sp,c['mk'],c['f'])
+    if z_ is not None:c['fa']=z_
 SWING={};SWSZ={3:9,4:94,5:95}  # how the 3, 4 and 5 leg long shots are marked in slips.json
 for sp in rows:
   G={g['k']:g for g in games[sp]};day=min((r['d'] for r in rows[sp]),default=None);SWING[sp]={}
@@ -1014,6 +1023,11 @@ def unp(s):
 def srow(q,*k):  # one Record row: slips, won, expected, bet, back, and how many are left out of expected
   u=sum(bool(s.get('un')) for s in q);return [*k,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q if not s.get('un')),2),2*len(q),round(sum(s['ret'] for s in q),2)]+([u] if u else [])
 for s_ in SL:
+  if not s_['res'] and s_['date']>=TODAY and s_['sport']=='nfl':  # each leg keeps f, the books' chance, and gets fa, the corrected one for its own side. cv: which version. Slips from before have neither and are version 0
+    s_['cv']=CORR['store']
+    for l in s_['legs']:
+      o_=cor('nfl',l['mk'],l['f'] if l['s']=='o' else 1-l['f']);l['fa']=round(l['f'] if o_ is None else o_ if l['s']=='o' else 1-o_,4)
+for s_ in SL:
   if not s_['res'] and s_['date']>=TODAY and s_['sport'] in games:
     s_.pop('un',None)
     if unp(s_):s_['un']=1
@@ -1066,10 +1080,10 @@ for r in LOG:
     G_=[z for z in sorted(played(sp,r['pid'],m)) if z<TODAY][-10:]
     LIVE[sp][pk_(r['player'])+'|'+m]=dict(g=[round(A_.get(z,0)) for z in G_],o=r['opp'],k=int(float(r['rank'])) if r['rank']!='' else None,s=r.get('pos',''),p=r['player'],t=r['team'],l=float(r['line']),v=[round(A_.get(z,0)-B_.get(z,0)) for z in D_],w='ru' if sp=='nfl' and m in RUNS and r['rank']!='' and float(r['rank'])>=25 else 'cu' if str(r.get('cu',''))[:1]=='1' else '')
   except Exception as e:print('WARNING: live notes skipped one line:',type(e).__name__)
-DATA=dict(lv=LIVE,lg=LVG,asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],story=STORY[sp],rec=record(sp),**({'star':STAR[sp]} if sp in STAR else {})) for sp in rows})
+DATA=dict(cor=dict(rank=CORR['rank'],store=CORR['store'],shown=CORR['shown']),lv=LIVE,lg=LVG,asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],story=STORY[sp],rec=record(sp),**({'star':STAR[sp]} if sp in STAR else {})) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
 json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));PP or json.dump(STR,open(W+'/log/star.json','w'),separators=(',',':'));json.dump(QL,open(W+'/log/quiet.json','w'),separators=(',',':'));json.dump(CLV,open(W+'/log/clv.json','w'),separators=(',',':'))
-cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','sm','gs','lo','tp','cu','gdp','pos','res'];by=collections.defaultdict(list)
+cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','sm','gs','lo','tp','cu','gdp','pos','res','fa','cv'];by=collections.defaultdict(list)
 for r in LOG:by[r['date'][:7]].append(r)
 for m,R in by.items():pd.DataFrame(R).reindex(columns=cols).fillna('').to_csv(f'{W}/log/lines-{m}.csv',index=False)
 print('long shots',{k:list(v.get('',{})) for k,v in SWING.items()});print('touchdown legs in them',[sum(tdleg(c) for c in b['legs']) for b in SWING.get('nfl',{}).get('',{}).values()],'| slip overs past the cutoff',sum(high(r,'nfl') for v in HOT.get('nfl',{}).values() for q in v.values() for r in rows['nfl'] if [r['p'],r['m'],r['l'],r['d']] in q));print('quiet test slips',len(QL),'graded',sum(bool(s['res']) for s in QL));print('as of',asof,'| rows',{k:len(v) for k,v in rows.items()},'| graded now',new,'| waiting',sum(r['res']=='' for r in LOG),'| names not matched',len(miss))

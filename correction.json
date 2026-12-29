@@ -1,0 +1,11 @@
+{
+ "about": "How far football overs run from the sportsbooks' chance, in chance points / 100. Never edit a version that has been used: add a new one. rank = the version Auto's Overs only ranking uses. store = the version saved beside the books' chance as fa. shown = true shows fa in the app, false shows the books' chance. Game bets and touchdowns have no corrected chance.",
+ "rank": 1,
+ "store": 1,
+ "shown": false,
+ "versions": {
+  "1": {"date": "2026-12-28", "status": "provisional", "learned_on": "7,745 full game bets of the 2026 season; early lines Dec 26, 2026", "other": -0.0165,
+   "full": {"player_pass_rush_yds": -0.042, "player_reception_longest": -0.04, "player_solo_tackles": -0.036, "player_rush_yds": -0.031, "player_rush_longest": -0.03, "player_rush_attempts": -0.03, "player_rush_reception_yds": -0.02, "player_pass_interceptions": -0.02, "player_pass_attempts": -0.019, "player_extra_points_made": -0.018, "player_pass_completions": -0.017, "player_reception_yds": -0.017, "player_tackles_assists": -0.014, "player_longest_completion": -0.008, "player_receptions": -0.005, "player_assists": 0, "player_field_goals_made": 0.008, "player_kicking_points": 0.014, "player_pass_yds": 0.014},
+   "early": {"player_reception_yds@h1": -0.043, "player_rush_yds@h1": -0.043, "player_rush_yds@q1": -0.044, "player_pass_yds@q1": -0.04, "player_receptions@q1": 0, "player_reception_yds@q1": 0}}
+ }
+}
