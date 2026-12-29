@@ -8,7 +8,7 @@ on:
         default: "all"
 permissions:
   contents: write
-  concurrency: auditexport-${{ inputs.run }}
+concurrency: auditexport-${{ inputs.run }}
 jobs:
   export:
     runs-on: ubuntu-latest
