@@ -60,21 +60,18 @@ D_['UD']=[dict(r,x=r['sx']) for r in Q if r.get('sx') and r['n']>=3]
 for v in D_.values():
   for r in v:r['w']=r['f']*r['x']/1.87/.5373
 
-WAY={'A over, 65%+, best price':(lambda r:r['s']=='o' and r['f']>=.65,lambda r:r['w']),'B over, 60%+, best price':(lambda r:r['s']=='o' and r['f']>=.6,lambda r:r['w']),'C over, likeliest worth .93+':(lambda r:r['s']=='o' and r['w']>=.93,lambda r:r['f']),'D over, likeliest, price ignored':(lambda r:r['s']=='o',lambda r:r['f']),'E either side, 65%+, best price':(lambda r:r['f']>=.65,lambda r:r['w']),'T tackles over, 60%+':(lambda r:r['s']=='o' and 'tackle' in r['mk'] and r['f']>=.6,lambda r:r['w'])}
-for n,(ok_,ky) in WAY.items():
-  for top in(1,3):
-    A=[];o=[]
-    for y,v in D_.items():
-      B=collections.defaultdict(list);[B[r['d'],r['b']].append(r) for r in v if 1.25<=r['x']<=1.96 and ok_(r)];P=collections.defaultdict(list)
-      for (d,b),q in B.items():
-        sn=set()
-        for r in sorted(q,key=lambda r:-ky(r)):
-          if r['p'] in sn:continue
-          sn.add(r['p']);P[d].append((r['y'],r['f'],r['x'],r['s']=='u'))
-          if len(sn)==top:break
-      q=[a for z_ in P.values() for a in z_]
-      if y!='UD':A+=list(P.values())
-      o.append(f"{y} {100*st.mean(a[0] for a in q):.1f} needed {100*st.mean(1/a[2] for a in q):.1f} back {st.mean(a[0]*a[2] for a in q):.2f} ({len(q)}, {len(P)} days)" if q else f'{y} none')
-    if not A:print('LKS',n,'none');continue
-    f=lambda V:st.mean(a[0]*a[2] for z_ in V for a in z_);bs=sorted(f(rnd.choices(A,k=len(A))) for _ in range(500));q=[a for z_ in A for a in z_]
-    print(f"LKS {n}, top {top}: {len(q)} said {100*st.mean(a[1] for a in q):.1f} hit {100*st.mean(a[0] for a in q):.1f} needed {100*st.mean(1/a[2] for a in q):.1f} pays {st.mean(a[2] for a in q):.2f}x back {f(A):.2f} [{bs[12]:.2f} {bs[-13]:.2f}] unders {100*st.mean(a[3] for a in q):.0f}% | "+' | '.join(o))
+
+def ci(q):
+  G=collections.defaultdict(list);[G[r['d']].append(r['y']-r['f']) for r in q];z=[(sum(v),len(v)) for v in G.values()];b=sorted((lambda k:sum(a for a,_ in k)/sum(n for _,n in k))(rnd.choices(z,k=len(z))) for _ in range(400));return b[10],b[-11]
+def show(n,q):
+  if len(q)<60:print('CAL',n,len(q),'too few');return
+  lo,hi=ci(q);print(f"CAL {n}: {len(q)} lines, {len({r['d'] for r in q})} days, said {100*st.mean(r['f'] for r in q):.1f} hit {100*st.mean(r['y'] for r in q):.1f} gap {100*st.mean(r['y']-r['f'] for r in q):+.1f} [{100*lo:+.1f} {100*hi:+.1f}]")
+L_={}
+for y in(2024,2025,2026):
+  for r in D_[y]:
+    if r['s']=='o':L_.setdefault((r['d'],r['p'],r['mk'],r['l']),r)
+ON=list(L_.values());UO=[r for r in D_['UD'] if r['s']=='o']
+for nm_,Q in(('NFL each number once, 3 seasons',ON),("NFL UNDERDOG'S LINES 30 days",UO)):
+  for a,b in((0,.3),(.3,.4),(.4,.45),(.45,.5),(.5,.55),(.55,.6),(.6,.65),(.65,.7),(.7,1)):show(f'{nm_} over {int(100*a)}-{int(100*b)}%',[r for r in Q if a<=r['f']<b])
+  B=lambda g:st.mean((r['y']-g(r))**2 for r in Q);print(f"CAL {nm_} Brier books {B(lambda r:r['f']):.4f} | everything 50% {B(lambda r:.5):.4f} | overs down 1 {B(lambda r:r['f']-.01):.4f} | down 2 {B(lambda r:r['f']-.02):.4f} | down 3 {B(lambda r:r['f']-.03):.4f}")
+  for t,c in(('all moved, none on it',lambda r:r['ex']==0),('1 or 2 on it',lambda r:1<=r['ex']<=2),('3+ on it',lambda r:r['ex']>=3),('exactly 3 books',lambda r:r['n']==3),('6+ books',lambda r:r['n']>=6)):show(f'{nm_}, {t}',[r for r in Q if c(r)])
