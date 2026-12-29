@@ -35,12 +35,14 @@ def tell(n,D):
   wu=[(1-st.median(F[k].values()))*U[k]['U']/.5373 for k in L if len(F[k])>=3 and isinstance(U[k].get('U'),(int,float)) and 0<U[k]['U']<4]
   if wu:print('LKN   unders with 3+ books and an Underdog price',len(wu),'worth .97+',sum(x>=.97 for x in wu),'1.00+',sum(x>=1 for x in wu),'middle',round(st.median(wu),3))
   return F
-now=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M')
-R=[g for g in api('/sports/basketball_ncaab/odds',ok404=True,markets=','.join(MK)) or [] if g['commence_time']>now];tell('NOW, all college games in the feed',R)
-by=collections.Counter(g['commence_time'][:10] for g in R if any(m['key'] in MK for b in g['bookmakers'] for m in b['markets']));print('LKN games with player bets by UTC day',dict(sorted(by.items())))
-I=json.load(open('sportids.json'))['basketball_ncaab'];random.Random(3).shuffle(I);D=[]
-for i,t in I[:40]:
-  if LEFT[0] is not None and LEFT[0]<2500:break
-  d=api(f'/sports/basketball_ncaab/events/{i}/odds/closing',ok404=True,markets=','.join(MK))
-  if d:d.setdefault('id',i);D.append(d)
-tell('CLOSING, 40 random games Nov 20 on',D);print('LKN requests left',LEFT[0])
+def main():
+  now=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M')
+  R=[g for g in api('/sports/basketball_ncaab/odds',ok404=True,markets=','.join(MK)) or [] if g['commence_time']>now];tell('NOW, all college games in the feed',R)
+  by=collections.Counter(g['commence_time'][:10] for g in R if any(m['key'] in MK for b in g['bookmakers'] for m in b['markets']));print('LKN games with player bets by UTC day',dict(sorted(by.items())))
+  I=json.load(open('sportids.json'))['basketball_ncaab'];random.Random(3).shuffle(I);D=[]
+  for i,t in I[:40]:
+    if LEFT[0] is not None and LEFT[0]<2500:break
+    d=api(f'/sports/basketball_ncaab/events/{i}/odds/closing',ok404=True,markets=','.join(MK))
+    if d:d.setdefault('id',i);D.append(d)
+  tell('CLOSING, 40 random games Nov 20 on',D);print('LKN requests left',LEFT[0])
+if __name__=='__main__':main()
