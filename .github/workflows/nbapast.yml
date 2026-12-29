@@ -9,7 +9,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: nbapast
+  group: clocktest
   cancel-in-progress: false
 jobs:
   nba:
@@ -35,16 +35,23 @@ jobs:
             if [ "$code" != "2" ]; then exit 1; fi
             echo "Nothing saved yet, starting fresh."
           fi
+      - name: More saved data
+        run: |
+          git fetch -q --depth 1 origin past && mkdir -p past && git show FETCH_HEAD:past.json > past/past.json; for f in ud bk; do git show FETCH_HEAD:$f.json > past/$f.json; done
+          git fetch -q --depth 1 origin halfpast && mkdir -p halfpast && git show FETCH_HEAD:half.json > halfpast/half.json
+          mkdir -p clockpast; if git fetch -q --depth 1 origin clockpast; then for f in nba nfl news; do git show FETCH_HEAD:$f.json > clockpast/$f.json; done; fi
       - name: Pull
         if: ${{ inputs.pull }}
-        run: python nbapast.py
+        run: python -u clockpull.py
       - name: Keep it
         if: ${{ inputs.pull }}
         run: |
-          rm -rf /tmp/h && mkdir /tmp/h && cp nbapast/close.json nbapast/moves.json /tmp/h/ && cd /tmp/h
-          git init -q -b nbapast
+          rm -rf /tmp/h && mkdir /tmp/h && cp clockpast/*.json /tmp/h/ && cd /tmp/h
+          git init -q -b clockpast
           git config user.name "board" && git config user.email "board@users.noreply.github.com"
-          git add . && git commit -qm "NBA test data"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nbapast
+          git add . && git commit -qm "Clock test data"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" clockpast
       - name: Test
-        run: python -u follow.py
+        run: |
+          for s in nba nfl; do python -u clock.py $s || true; done
+          python -u clockhalf.py || true
