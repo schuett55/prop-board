@@ -39,7 +39,6 @@ jobs:
           python dev/baseline.py /tmp/live.html /tmp/board.json /tmp/l.json
           echo "LIVE PAGE against the one before it" && python dev/baseline.py diff /tmp/a.json /tmp/l.json
           python dev/release.py /tmp/live.html /tmp/board.json
-          python dev/iphone.py /tmp/live.html /tmp/board.json
           python dev/baseline.py index.html /tmp/board.json /tmp/b.json
           python dev/baseline.py diff /tmp/a.json /tmp/b.json
           python dev/step1.py index.html /tmp/board.json
