@@ -1,29 +1,44 @@
-name: Rules on other seasons
+name: Rule check
+# DEVELOPMENT COPY. The only workflow on this branch: read only, by hand, no odds key, no schedule. Same file name as on main, because GitHub only starts a file by hand when main has it too.
 on:
   workflow_dispatch:
     inputs:
       run:
-        description: Script and season
-        default: "rulecheck.py 2025"
+        description: "What to run"
+        default: "dev"
 permissions:
   contents: read
+concurrency: devcheck
 jobs:
-  rules:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q pandas pyarrow cryptography numpy
-      - name: Load what was saved
+      - run: pip install -q playwright cryptography
+      - name: Copies to compare
         run: |
-          git fetch -q --depth 1 origin past && mkdir -p past && git show FETCH_HEAD:past.json > past/past.json; for f in ud bk; do git show FETCH_HEAD:$f.json > past/$f.json; done
-          git fetch -q --depth 1 origin lastyear && mkdir -p lastyear && git show FETCH_HEAD:lines.json > lastyear/lines.json
-      - name: Test
+          curl -sf "https://schuett55.github.io/prop-board/board.json" -o /tmp/board.json
+          curl -sf "https://raw.githubusercontent.com/schuett55/prop-board/main/index.html" -o /tmp/main.html
+          curl -sf "https://raw.githubusercontent.com/schuett55/prop-board/history/history.json" -o /tmp/history.json
+      - name: Isolation
+        run: python dev/isolated.py
+      - name: Compare
         env:
-          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-          RUN: ${{ inputs.run }}
-        run: python $RUN
+        run: |
+          python dev/baseline.py /tmp/main.html /tmp/board.json /tmp/a.json
+          python dev/baseline.py index.html /tmp/board.json /tmp/b.json
+          python dev/baseline.py diff /tmp/a.json /tmp/b.json
+          python dev/graded.py /tmp/history.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: locked
+          path: |
+            /tmp/board.json
+            /tmp/history.json
