@@ -27,12 +27,13 @@ def board(old=None):
     x=json.loads(urllib.request.urlopen(urllib.request.Request(BOARD+f'?{int(time.time())}',headers={'User-Agent':'prop-board/1.0'}),timeout=60).read())
     return old if old and x['iv']==old['iv'] else dict(json.loads(unlock(x)),iv=x['iv'],at=x.get('at'))
   except Exception as e:print('board not read:',type(e).__name__);return old
+def main_(sp,z):return f'Overs + unders {z-600}' if z>600 else f'Overs only {z}' if sp=='nba' else f'Best {z}'  # the two kinds of NBA main slip, 603 to 605 are the ones with unders
 def learn(S,B,now):  # who matters: everyone with a line today, and which of today's slips he is in. He stays known after his lines come down.
   for sp,D in B['sports'].items():
     G={g['k']:g for g in D['games']};P={}
     for s in D['rec']['slips']:
       if not s['res']:
-        for l in s['legs']:P.setdefault(key(l[0]),set()).add('Game story' if s['z']>400 else 'Game + Players' if s['z']>200 else 'Price + Hot' if s['z']>100 else LONG[sp] if s['z']>=9 else f"Best {s['z']}")
+        for l in s['legs']:P.setdefault(key(l[0]),set()).add(main_(sp,s['z']) if s['z']>600 or s['z']<9 else 'Game story' if s['z']>400 else 'Game + Players' if s['z']>200 else 'Price + Hot' if s['z']>100 else LONG[sp])
     for r in D['rows']:
       g=G.get(r['g'])
       if g and not r.get('tm') and ts(g['t'])>now:S['rel'][sp+'|'+key(r['p'])]=dict(n=r['p'],t=r['t'],g=g['n'],t0=ts(g['t']),k=sorted(P.get(key(r['p']),[])))
@@ -41,7 +42,7 @@ def learn(S,B,now):  # who matters: everyone with a line today, and which of tod
     G={g['k']:g for g in D['games']};P={}
     for s in D['rec']['slips']:
       if not s['res']:
-        for l in s['legs']:P.setdefault(key(l[0]),set()).add('Price + Hot' if s['z']>100 else LONG[sp] if s['z']>=9 else f"Best {s['z']}")
+        for l in s['legs']:P.setdefault(key(l[0]),set()).add(main_(sp,s['z']) if s['z']>600 or s['z']<9 else 'Price + Hot' if s['z']>100 else LONG[sp])
     for r in D['rows']:
       g=G.get(r['g']);i=sp+'|'+key(r['p'])
       if g and ts(g['t'])>now:S['rel'].setdefault(i,dict(n=r['p'],t=r['t'],g=g['n'],t0=ts(g['t']),k=[],po=1))['pk']=sorted(P.get(key(r['p']),[]))
