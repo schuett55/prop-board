@@ -1010,7 +1010,7 @@ def rec(R):
   R=list(R);return [len(R),round(100*sum(a for a,b in R)/len(R)),round(100*sum(b for a,b in R)/len(R))] if R else [0,0,0]
 # A game bet with a player from that game moves together by an amount nobody has proven, so such a slip carries un=1 and stays out of "Expected" (Dec 29, 2026, his yes). Hits and money still count it. Slips graded before have no mark and are not touched. Same as unp() in index.html
 def unp(s):
-  g=lambda t:next((x['k'] for x in games[s['sport']] if x['d']==s['date'] and t in x['k'].split('@')),t);T={g(l['t']) for l in s['legs'] if l['mk'] in TEAM};return any(l['mk'] not in TEAM and g(l['t']) in T for l in s['legs'])
+  g=lambda t:next((r['g'] for r in rows[s['sport']] if r['d']==s['date'] and r['t']==t),t);T={g(l['t']) for l in s['legs'] if l['mk'] in TEAM};return any(l['mk'] not in TEAM and g(l['t']) in T for l in s['legs'])
 def srow(q,*k):  # one Record row: slips, won, expected, bet, back, and how many are left out of expected
   u=sum(bool(s.get('un')) for s in q);return [*k,len(q),sum(s['res']=='won' for s in q),round(sum(s['prob'] for s in q if not s.get('un')),2),2*len(q),round(sum(s['ret'] for s in q),2)]+([u] if u else [])
 for s_ in SL:
