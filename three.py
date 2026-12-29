@@ -4,8 +4,8 @@ src=open('nbastudy.py').read();src=src[:src.index("UQ=lambda s,c=lambda r:1:")]
 def R_(a,b):
   global src
   assert src.count(a)==1,a;src=src.replace(a,b)
-R_("  return (st.median(o),len(o)) if o else (None,0)","  globals()['XO']=list(o)\n  return (st.median(o),len(o)) if o else (None,0)")
-R_("E.append(dict(F,","E.append(dict(F,ol=XO,");R_("f,n=chance(P.get((k,mk),{}),l,mk)\n","f,n=chance(P.get((k,mk),{}),l,mk);xo=list(XO) if P.get((k,mk)) else []\n");R_("X.append(dict(feats(k,d,mk,l,fv,tot),","X.append(dict(feats(k,d,mk,l,fv,tot),ol=xo,")
+R_("  return (st.median(o),len(o)) if o else (None,0)","  globals()['XO']=list(o);globals()['XE']=sum(l in N for b,N in B.items() if b!=skip)\n  return (st.median(o),len(o)) if o else (None,0)")
+R_("E.append(dict(F,","E.append(dict(F,ol=XO,ex=XE,");R_("f,n=chance(P.get((k,mk),{}),l,mk)\n","f,n=chance(P.get((k,mk),{}),l,mk);xo=list(XO) if P.get((k,mk)) else [];xe=XE if P.get((k,mk)) else 0\n");R_("X.append(dict(feats(k,d,mk,l,fv,tot),","X.append(dict(feats(k,d,mk,l,fv,tot),ol=xo,ex=xe,")
 with contextlib.redirect_stdout(io.StringIO()):exec(compile(src,'nbastudy','exec'))
 rnd=random.Random(11);SMB={'bet99','tonybet','betonlineag','onexbet','stoiximan','superbet_ro'};BP={3:6.5/1.87**3,4:12/1.87**4,5:20/1.87**5};BV=1/.5373/1.87
 v9=lambda r,s:(r['f'] if s=='o' else 1-r['f'])*r[s];ch=lambda s,r:r['f'] if s=='o' else 1-r['f'];Y=lambda s,r:r['y'] if s=='o' else 1-r['y']
@@ -27,49 +27,14 @@ def night(q,cap):
     O.append((z,t,L))
   return O,tot
 for src_,Q,k in(('SEASON',[r for r in E if r['b'] in SMB and r['n']>=3],1),("UNDERDOG'S MONTH",[r for r in X if r['f'] and r['n']>=3],1/BV)):
-  D=collections.defaultdict(list);[D[r['d'],r.get('b','UD')].append(r) for r in Q]
-  for kind,sd in(('Overs only','o'),('Overs + unders','ou')):
-    BD={c:sorted([(s,r) for r in v for s in sd if r[s]],key=lambda a:-sc(*a)) for c,v in D.items()};BD={c:q for c,q in BD.items() if len({r['g'] for _,r in q})>=5};pay=lambda L,z:math.prod(x[s] for s,x in L)*BP[z]*k**z
-    for cap in(99,4,3,2,1):
-      N=[];W=[];LG=collections.defaultdict(list);w_=[];P_=[];mx=[];sims=[];zero=[];ns=[];one=[];evs=[]
-      for c,q in BD.items():
-        O,tot=night(q,cap)
-        if len(O)<9:continue
-        mx.append(max(tot.values()));ret=[all(Y(*a) for a in L)*pay(L,z) for z,t,L in O];N.append((c[0],st.mean(ret)));W+=[x>0 for x in ret];zero.append(not any(ret))
-        for z,t,L in O:
-          p=math.prod(ch(*a) for a in L);P_.append(p);evs.append(p*pay(L,z));w_+=[v9(r,s) for s,r in L]
-          for a in L:LG[c[0]].append(Y(*a)-ch(*a))
-        U={(r['p'],r['mk'],s):ch(s,r) for _,_,L in O for s,r in L};IX=[[(r['p'],r['mk'],s) for s,r in L] for _,_,L in O];PY=[pay(L,z) for z,_,L in O]
-        for _ in range(60):
-          h={u:rnd.random()<p for u,p in U.items()};x=[all(h[i] for i in I)*y for I,y in zip(IX,PY)];sims.append(st.mean(x));ns.append(not any(x))
-        lose=collections.Counter(r['p'] for _,_,L in O for s,r in L if not Y(s,r));one.append(max(lose.values(),default=0))
-      if len(N)<8:print('THR1',src_,kind,'cap',cap,'too few nights',len(N));continue
-      G=collections.defaultdict(list);[G[d].append(v) for d,v in N];lo,hi=ci(G)
-      print(f"THR1 {src_} {kind} cap {cap if cap<99 else 'none'}: nights {len(N)} on {len(G)} days | leg value {100*st.mean(w_):.2f} | slip chance {100*st.mean(P_):.2f}% | paper return a $1 {st.mean(evs):.3f} | busiest player on {st.mean(mx):.1f} of 9, most {max(mx)} | if chances are right: swing of a night {st.pstdev(sims):.2f}, nights with no winner {100*st.mean(ns):.1f}% | what happened: slips won {100*st.mean(W):.1f}%, back {st.mean(v for _,v in N):.2f} [{lo:.2f} {hi:.2f}], no winner {100*st.mean(zero):.0f}%, slips one missed player sank {st.mean(one):.1f}")
-    # 2: the legs of the main slips and the top of the list
-    for nm_,f_ in(('main slip legs, 3 to 5',lambda q:[a for z,t,L in night(q,99)[0] if t==0 for a in L]),('best 3 by our score',lambda q:q[:3]),('best 10',lambda q:q[:10]),('11 to 50',lambda q:q[10:50]),('51 to 200',lambda q:q[50:200])):
-      S_={}
-      for c,q in BD.items():
-        for s,r in f_(q):S_.setdefault((r['g'],r['p'],r['mk'],s),[]).append(r)
-      if len(S_)<40:continue
-      G=collections.defaultdict(list);sd_=[];hh=[];nd=[]
-      for (g,p,mk,s),v in S_.items():a,b=st.mean(ch(s,r) for r in v),st.mean(Y(s,r) for r in v);G[v[0]['d']].append(b-a);sd_.append(a);hh.append(b);nd.append(st.mean(1/(r[s]*k) for r in v))
-      lo,hi=ci(G);print(f"THR2 {src_} {kind}, {nm_}: {len(S_)} picks {len(G)} days, said {100*st.mean(sd_):.1f} hit {100*st.mean(hh):.1f} needed {100*st.mean(nd):.1f} gap {100*st.mean(x for v in G.values() for x in v):+.1f} [{100*lo:+.1f} {100*hi:+.1f}]")
-    # picked with half the books, checked with the other half
-    for top in(3,10,50):
-      a1,a2,al=[],[],[]
-      for c,v in D.items():
-        q=[]
-        for r in v:
-          o=r['ol'][:]
-          if len(o)<6:continue
-          rnd.shuffle(o);x,y=st.median(o[::2]),st.median(o[1::2])
-          for s in sd:
-            if r[s]:q.append(((x if s=='o' else 1-x)*r[s],x if s=='o' else 1-x,y if s=='o' else 1-y))
-        q.sort(reverse=True)
-        if len(q)<60:continue
-        for _,x,y in q[:top]:a1.append(x);a2.append(y)
-      if a1:print(f"THR2 {src_} {kind}, best {top} chosen with half the books: those books say {100*st.mean(a1):.1f}, the other half says {100*st.mean(a2):.1f}, drop {100*(st.mean(a1)-st.mean(a2)):.1f} points ({len(a1)})")
+  for sd,kind in(('o','overs'),('u','unders'),('ou','both')):
+    for a,b in((.88,.92),(.92,.95),(.95,.98),(.98,1.01),(1.01,1.04),(1.04,1.08),(1.08,1.15),(1.15,9)):
+      for en,ec in(('all',lambda r:1),('3+ books on his number',lambda r:r['ex']>=3)):
+        S_=collections.defaultdict(list);[S_[r['g'],r['p'],r['mk'],s].append(r) for r in Q for s in sd if r[s] and a<=v9(r,s)*k<b and ec(r)]
+        if len(S_)<60:continue
+        G=collections.defaultdict(list);x=[];y=[];nd=[];bk=[]
+        for (g,p,mk,s),v in S_.items():p_,q_=st.mean(ch(s,r) for r in v),Y(s,v[0]);G[v[0]['d']].append(q_-p_);x.append(p_);y.append(q_);nd.append(st.mean(1/(r[s]*k) for r in v));bk.append(st.mean(q_*r[s]*k for r in v))
+        lo,hi=ci(G);print(f"THR2b {src_} {kind} worth {a} to {b}, {en}: {len(x)} picks {len(G)} days said {100*st.mean(x):.1f} hit {100*st.mean(y):.1f} needed {100*st.mean(nd):.1f} gap {100*(st.mean(y)-st.mean(x)):+.1f} [{100*lo:+.1f} {100*hi:+.1f}] back {st.mean(bk):.2f}")
 # 3: the clock, Underdog's month
 at=lambda q,h:next((z for z in reversed(q) if z[0]>=h),None)
 MD=lambda a:dec(a)*BEV if a is not None else None
@@ -103,15 +68,16 @@ for kind,sd in(('Overs only','o'),('Overs + unders','ou')):
     out=[]
     for wait in(5,15,30,60,120):
       if wait/60>=h:continue
-      same=low=gone=keep=0;dv=[]
+      same=low=gone=keep=0;dv=[];g0=lost=0;need_=1/1.0047*1.0
       for s,r in P:
-        c=look(r,h-wait/60)
+        c=look(r,h-wait/60);gd=v9(r,s)/BV>=1;g0+=gd
+        if gd:lost+=not c or not c[s] or c['l']!=r['l'] and not (c['l']<r['l'])==(s=='o') or c['l']==r['l'] and (c['f'] if s=='o' else 1-c['f'])*c[s]/BV<1
         if not c or not c[s]:gone+=1;continue
         if c['l']!=r['l']:
           better=(c['l']<r['l'])==(s=='o')
           low+=not better;keep+=better;continue
         w=(c['f'] if s=='o' else 1-c['f'])*c[s];dv.append(w-v9(r,s));same+=abs(c[s]-r[s])<.005;keep+=w>=v9(r,s)-.02
-      n=len(P);out.append(f"{wait} min: same number and price {100*same/n:.0f}%, still as good {100*keep/n:.0f}%, number moved against us {100*low/n:.1f}%, gone {100*gone/n:.1f}%, value change {100*st.mean(dv):+.2f}")
+      n=len(P);out.append(f"{wait} min: same number and price {100*same/n:.0f}%, still as good {100*keep/n:.0f}%, number moved against us {100*low/n:.1f}%, gone {100*gone/n:.1f}%, value change {100*st.mean(dv):+.2f}, of {g0} above break-even {100*lost/max(1,g0):.0f}% fell under")
     G=collections.defaultdict(list);H=[]
     for s,r in P:
       if r['a']==r['l']:continue
