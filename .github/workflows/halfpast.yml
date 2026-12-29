@@ -1,0 +1,47 @@
+name: Halftime numbers of finished games
+on:
+  workflow_dispatch:
+    inputs:
+      pull:
+        description: Ask PropLine for new games (two requests each)
+        type: boolean
+        default: false
+      run:
+        description: Script to test with
+        default: "halfbets.py"
+permissions:
+  contents: write
+jobs:
+  half:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pandas pyarrow cryptography numpy
+      - name: Load what was saved
+        run: |
+          git fetch -q --depth 1 origin past && mkdir -p past && for f in past ud bk; do git show FETCH_HEAD:$f.json > past/$f.json; done
+          if git fetch -q --depth 1 origin halfpast; then mkdir -p halfpast && git show FETCH_HEAD:half.json > halfpast/half.json; fi
+      - name: Pull
+        if: ${{ inputs.pull }}
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+        run: python halfpull.py
+      - name: Keep it
+        if: ${{ inputs.pull }}
+        run: |
+          rm -rf /tmp/h && mkdir /tmp/h && cp halfpast/half.json /tmp/h/ && cd /tmp/h
+          git init -q -b halfpast
+          git config user.name "board" && git config user.email "board@users.noreply.github.com"
+          git add -A && git commit -qm "Saved halftime numbers"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" halfpast
+      - name: Test
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          RUN: ${{ inputs.run }}
+        run: if [ -f "${RUN%% *}" ]; then python $RUN; fi
