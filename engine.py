@@ -852,8 +852,8 @@ for sp in rows:
       if o is None:SL.append(n)
       elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
 # --- Game story, football on Underdog only: a favorite of 3 to 7 gets ahead and runs, the other team has to throw. His lead back's carries, his kicker's points and the other quarterback's attempts, all overs.
-# The owner's yes, Dec 28, 2026. 21 seasons on stand-in lines: 3 legs hit 17 to 22% and need about 16. Sizes 403 (one a game, g = which), 404 and 405 (two games) in slips.json. STP, STC and the order are read by the page too: change STP and STC there as well.
-STORY={sp:[] for sp in rows};STP={3:.19,4:.1,5:.06};STC=.986  # how often each size has hit, a bit under the best seasons. STC: what Underdog kept back on the one slip we saw, 6.41x of 6.5x
+# The owner's yes, Dec 28, 2026. 21 seasons on stand-in lines: 3 legs hit 17 to 22%. Sizes 403 (one a game, g = which), 404 and 405 (two games) in slips.json. STP, STC and the order are read by the page too: change STP and STC there as well.
+STORY={sp:[] for sp in rows};STP={3:.17,4:.1,5:.06};STC=.67  # how often each size has hit, a bit under the best seasons. STC: what is left after Underdog's one-game cut. The slip the owner placed paid 4.12x, an earlier quote on the same legs 6.41x
 if not PP and 'nfl' in rows:
   for g in games['nfl']:
     if not g.get('fv') or not 3<=g['fv'][1]<=7 or pd.Timestamp(g['t'])<=NOW:continue
