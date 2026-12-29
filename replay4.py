@@ -3,7 +3,7 @@ Every past night and price source becomes one board in the page's own format, th
 import os,sys,json,io,pickle,collections,statistics as st,contextlib,hashlib,re,subprocess,time
 import pandas as pd
 SP=sys.argv[1];HERE=os.getcwd();OUT='/tmp/out/replay';os.makedirs(OUT,exist_ok=True)
-ENG=open('engine.py').read();ns={};exec(re.search(r"^LAB=.*$",ENG,re.M)[0],ns);LAB=ns['LAB']
+ENG=open('engine.py').read();ns={};exec(ENG[ENG.index('\nLAB={'):ENG.index('\nTEAM={')],ns);LAB=ns['LAB']
 LAB_=lambda sp,m:LAB[sp].get(m) or (lambda b,e:{'q1':'1Q ','h1':'1H '}[e]+LAB[sp][b])(*m.split('@'))
 TAX={'player_pass_rush_yds':-.042,'player_reception_longest':-.04,'player_solo_tackles':-.036,'player_rush_yds':-.031,'player_rush_longest':-.03,'player_rush_attempts':-.03,'player_rush_reception_yds':-.02,'player_pass_interceptions':-.02,'player_pass_attempts':-.019,'player_extra_points_made':-.018,'player_pass_completions':-.017,'player_reception_yds':-.017,'player_tackles_assists':-.014,'player_longest_completion':-.008,'player_receptions':-.005,'player_assists':0,'player_field_goals_made':.008,'player_kicking_points':.014,'player_pass_yds':.014}
 TAXE={'player_reception_yds@h1':-.043,'player_rush_yds@h1':-.043,'player_rush_yds@q1':-.044,'player_pass_yds@q1':-.04,'player_receptions@q1':0,'player_reception_yds@q1':0}
