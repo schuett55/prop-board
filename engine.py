@@ -959,13 +959,13 @@ for sp in rows:
       if c not in main or sc(r)>sc(main[c]):main[c]=r
   FITS[sp]=[[[r['p'],r['m'],r['l'],r['d']] for r in(x,y)]+[k] for x,y,k in fit(sp,main.values())]
 # --- Prop of the day (his yes, Dec 29, 2026): one pick per sport on days it plays. His words: more of a lock type pick, regardless of price but price does help, one to sprinkle in, like Granderson over 2.5 tackles + assists at 1.55x.
-# So: an over the books give 60%+, worth .93+, 1.25x to 1.95x, 3+ books, full game, likeliest first. Not a regular in an NBA game with a 12+ spread. Tested first (nbalock.py, nflstar.py): NBA hit 60.3, needed 63.5 at sportsbooks, 67.9 and 65.4 on Underdog (28). Football at 65%+ 67.4 and 70.0. With the price ignored it does worse (.88 football), so the price floor stays.
+# So: an over the books give 60%+, worth .90+ (about what a normal over is worth there; .93 left too many days empty), 1.25x to 1.95x, 3+ books, full game, likeliest first. Not a regular in an NBA game with a 12+ spread. Tested first (nbalock.py, nflstar.py): NBA hit 60.3, needed 63.5 at sportsbooks, 67.9 and 65.4 on Underdog (28). Football at 65%+ 67.4 and 70.0. With the price ignored it does worse (.88 football), so the price floor stays.
 # It may change until 2 PM Central, or 75 minutes before the first game when that is sooner. Then it is locked, price and all, and only changes if he is ruled out before his game. Every one is graded. Underdog only, saved in log/star.json.
 STR=[] if PP else rd('log/star.json',[]);STAR={}
 def starpick(sp):
   far={r['g'] for r in rows[sp] if r['mk']=='spreads' and abs(r['l'])>=12} if sp=='nba' else set()
   blow=lambda r:r['g'] in far and bool(r.get('sn')) and st.mean(r['sn'])>=26  # minutes in his last 3
-  Z=[r for r in rows[sp] if r['d']==TODAY and r['n']>=3 and r['om'] and r['f']>=.6 and 1.25<=r['om']*1.87<=1.951 and r['f']*r['om']/BE>=.93 and not any(r.get(k) for k in('q','z','td','tm','pd','sk','wx','tp','ru','cu')) and not blow(r)]
+  Z=[r for r in rows[sp] if r['d']==TODAY and r['n']>=3 and r['om'] and r['f']>=.6 and 1.25<=r['om']*1.87<=1.951 and r['f']*r['om']/BE>=.90 and not any(r.get(k) for k in('q','z','td','tm','pd','sk','wx','tp','ru','cu')) and not blow(r)]
   z=max(Z,key=lambda r:(r['f'],r['om'],r['p'],r['mk']),default=None);return z and (z,'o')
 def stars(sp):
   for e in STR:

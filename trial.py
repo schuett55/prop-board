@@ -32,3 +32,4 @@ v=lambda r:r['f']*r['om']/.5373
 for nb in(0,1,3):
   Q=[r for r in O if r['n']>=nb];print('STAR overs with books',nb,len(Q),'60%+',sum(r['f']>=.6 for r in Q),'60%+ worth .90+',sum(r['f']>=.6 and v(r)>=.9 for r in Q),'60%+ worth .93+',sum(r['f']>=.6 and v(r)>=.93 for r in Q),'57%+ worth .93+',sum(r['f']>=.57 and v(r)>=.93 for r in Q),'55%+ worth .93+',sum(r['f']>=.55 and v(r)>=.93 for r in Q),'pay under 1.75x',sum(r['om']*1.87<1.75 for r in Q))
 print('STAR unders 60%+ worth .93+, 3 books',sum(1-r['f']>=.6 and (r['um'] or 0)*(1-r['f'])/.5373>=.93 and r['n']>=3 for r in N if not r.get('tm')))
+q=B['new'][0]['sports']['nba']['star']['cur'];print('STAR today there is one',bool(q),'60%+',bool(q and q['f']>=.6),'has a number',bool(q and q['num']))
