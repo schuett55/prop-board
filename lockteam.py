@@ -39,6 +39,10 @@ def two(n,c,lo=1.8,hi=2.2,z=2,mode='likely'):
   w=[p[1]*p[3] for p in P];print(f"TWO {n:34} {len(P)} of {days} days won {100*st.mean(p[3] for p in P):.1f} said {100*st.mean(p[2] for p in P):.1f} pays {st.mean(p[1] for p in P):.2f} back {st.mean(w):.2f} {ci(w)} | "+' '.join(f"{e} {st.mean(p[1]*p[3] for p in q):.2f} ({len(q)})" for e,a,b in era for q in [[p for p in P if a<=p[4]<=b]] if q))
 two('two favorites to win',M);two('two favorites, closest to 2x',M,mode='mid');two('two home favorites',lambda r:M(r) and r['home']);two('two road favorites',lambda r:M(r) and not r['home'])
 two('two favorites, 2.0 to 2.4',M,2.0,2.4);two('three favorites',M,1.8,2.2,3);two('anything team',lambda r:True);two('a big favorite and any side',lambda r:True,2.2,2.8)
+for z in(2,3,4):
+  for lo,hi in((2.8,3.5),(3.5,5)):
+    try:two(f'{z} favorites, {lo} to {hi}x',M,lo,hi,z)
+    except Exception:print(z,lo,'none')
 print('RECENT, two favorites to win');
 for d,v in sorted(D.items())[-14:]:
   L=sorted((r for r in v if M(r) and r['f']>.5),key=lambda r:-r['f']);b=None

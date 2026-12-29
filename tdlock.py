@@ -58,3 +58,9 @@ mx=lambda C:0<sum(r['k']=='td' for r in C)<len(C)
 for z in(2,3,4):
   for lo,hi in((2.8,3.5),(3.5,5)):
     stack('favorites only',lambda r:r['k']=='ml',z,lo,hi);stack('touchdowns only',lambda r:r['k']=='td',z,lo,hi);stack('favorites + touchdowns',lambda r:True,z,lo,hi,mx)
+
+FB=lambda r:r['k']=='td' and r['pos']=='RB' and r['fav']>=3
+leg('BACK, favored by 3+, 50+',[r for r in T5 if FB(r)]);leg('BACK, favored by 3+, 55+',[r for r in T5 if FB(r) and r['f']>=.55]);leg('BACK, favored by 3+, 40 to 50',[r for r in TD if FB(r) and .4<=r['f']<.5])
+for z in(2,3,4):
+  for lo,hi in((2.8,3.5),(3.5,5)):
+    stack('favored backs + favorites',lambda r:r['k']=='ml' or FB(r),z,lo,hi,mx);stack('ONE favored back + favorites',lambda r:r['k']=='ml' or FB(r),z,lo,hi,lambda C:sum(r['k']=='td' for r in C)==1);stack('favored backs only',FB,z,lo,hi)
