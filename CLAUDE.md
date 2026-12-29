@@ -213,7 +213,7 @@ Good price only button, Betr and PrizePicks payouts, own projections (last, only
 ## Work list (his ask, Dec 28, 2026, 6:16 PM: break it up, stay on one thing). Work ONE number at a time, finish or park it before the next, and say which one you are on
 1. Alert before kickoff: DONE, live. Judge in Record.
 2. Main slips, 3 to 5 legs (picky list): tested, sits in `picky-test`. Needs his review, then yes or no.
-3. Bigger bet 2 legs: replaces the 2 leg option, Mitch style (see HIS SPEC under THE BIGGER BET 2). In review with him, no building until his yes.
+3. LOCKS (his name, Dec 28, 2026, 7:58 PM; the BIGGER BET 2 above): its own picks, NOT a standard 2 leg slip, so the 2 leg size goes away. ON THIS ONE NOW, before number 2. Proposed to him: own box at the top of Picks, same on both switches, two picks from two games, real chance shown, nothing on days without a pair. Waiting on his yes.
 4. Small early lines: DONE, live Dec 28, 2026. Judge the new list in Record at 150+.
 5. Game story: live. The twelve reasons are in the test copy. Needs payouts from Ravens at Bengals (Dec 31) and Sunday Jan 3.
 6. Picks tab order: sample sent Dec 28, 2:35 PM, never answered.
