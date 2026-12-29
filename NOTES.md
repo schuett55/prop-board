@@ -2135,3 +2135,78 @@ LKW Underdog's number same than the books' middle: 142 picks, hit 58.5, needed 5
 LKW Underdog's number lower than the books' middle: 4 picks, hit 50.0, needed 52.0, back 0.95
 
 - KICKOFF ALERT MOVED LATER (live Dec 28, 2026, 11:55 PM, he passed on the outside plan after I offered the extra update). checks() in news.py asks for a fresh football board about 80 and 40 minutes before each kickoff (two extra boards a kickoff group), good() buzzes about 30 minutes out, 24 at the latest if the board never comes. `gds` on a row = held: good at 62 to 110 minutes and still good at the same number closer in (log/goodheld.json), listed first, 'held its price'. Simulated a Sunday, a Thursday, an injury refresh in between and a refresh that never comes. Order only, no pick rule changed. Different games stays the default as it was, loosened only when there are too few games.
+
+- FIVE HALFTIME RULES WRITTEN DOWN FIRST (half5.py, Dec 29, 2026, 12 AM; an outside AI named them before anyone looked; `halfpast` branch, 71 games, Underdog's number about 90 seconds before the 3rd quarter, graded by play by play, 2 of 2,708 totals off the box score). Slip prices at the half are mapped from pregame slips, so needed is an estimate. 1 back under, down 7+, 6+ carries 55.2, needed 55.2 (29): even. 2 WR under, up 10+, 3+ targets 38.4, needed 55.6 (73 bets, 38 players): DEAD. 3 back under, margin 14+, 8+ carries 73.7, needed 54.5 (19, 13 games): passes, far too few. 4 quiet WR under, within 3: 50.0, needed 60.0 (112): DEAD. 5 QB yards over, within 6, 140+: 50.0, needed 56.1 (14): DEAD. Every under at the half .91 (needs 58.4), every over .87. The open scan in halfbets.py was NOT run on purpose; any new idea needs new games.
+- THREE ATTACKS ON THE UNDERS (attack.py, same night; rushing and catching unders, 3 seasons, each bet once). A: the .97 is not a lucky cutoff, points over needed climb with price: .90 to .92 -2.5, .92 to .94 -1.4, .94 to .95 -.6, .95 to .96 +.4, .96 to .97 +.9, .97 to .98 +2.1, .98 to 1.0 +3.7, 1.0 to 1.03 +2.6, 1.03+ +7.6. B: picks do not win and lose together (links about 0), wind no difference. C: THE EDGE IS PLAYERS WHO LEAVE EARLY OR SIT: 75%+ of usual snaps 53.2, needed 54.2 (2,339); 50 to 75% 71.2 (278); under 50% 81.6 (152). If all of those under half were voided 55.1, 54.1. Underdog's help pages (help.underdogsports.com 11146189 and 8923389): Rescue is for overs only, a player who took a snap is graded, so the under still wins. Likely reason for the lean: sportsbooks refund hurt players' overs, so their over price is too rosy (a guess). If Underdog ever voids unders, the edge is about gone. D: 3 legs from three games 1.34, a 25% cut brings it to even.
+== 52459555406 completed
+LK games 71 halftime minutes middle 14.2 {('early', 'numbers'): 5637, ('early', 'kind not graded'): 1545, ('late', 'numbers'): 5852, ('late', 'kind not graded'): 1635, ('early', 'name'): 119, ('late', 'name'): 126}
+LKH grading check: totals compared 2708 different 2
+LKH == THE FIVE, as written
+LKH 1 trailing back rush yards UNDER,bets 29,players 29,games 29,hit 55.2,ci 37.9 72.4,needed 55.2,ud_chance 49.5,books 49.7 (26),back 1.01,ci 0.68 1.36,predicted 55.5,drop_line 53.0
+LKH     same rule, number 4 minutes into the half,bets 28,players 28,games 28,hit 57.1,ci 39.3 75.0,needed 55.0,ud_chance 49.5,books 50.1 (23),back 1.05,ci 0.71 1.39,predicted None,drop_line None
+LKH 2 leading WR rec UNDER,bets 73,players 38,games 23,hit 38.4,ci 24.4 53.0,needed 55.6,ud_chance 49.6,books 49.3 (66),back 0.71,ci 0.44 0.99,predicted 56.0,drop_line 53.5
+LKH     catches only,bets 38,players 38,games 23,hit 36.8,ci 22.9 51.4,needed 56.0,ud_chance 49.2,books 49.7 (38),back 0.68,ci 0.41 0.97,predicted None,drop_line None
+LKH     receiving yards only,bets 35,players 35,games 22,hit 40.0,ci 24.2 57.6,needed 55.1,ud_chance 50.0,books 48.7 (28),back 0.73,ci 0.44 1.06,predicted None,drop_line None
+LKH     same rule, number 4 minutes into the half,bets 72,players 38,games 23,hit 38.9,ci 24.4 54.1,needed 55.2,ud_chance 49.3,books 49.7 (64),back 0.71,ci 0.44 1.00,predicted None,drop_line None
+LKH 3 blowout back rush yards UNDER,bets 19,players 19,games 13,hit 73.7,ci 50.0 94.4,needed 54.5,ud_chance 48.9,books 50.9 (17),back 1.37,ci 0.91 1.75,predicted 54.5,drop_line 52.5
+LKH     same rule, number 4 minutes into the half,bets 15,players 15,games 12,hit 73.3,ci 50.0 93.3,needed 55.1,ud_chance 48.8,books 53.3 (11),back 1.35,ci 0.90 1.71,predicted None,drop_line None
+LKH 4 close game quiet WR rec UNDER,bets 112,players 58,games 17,hit 50.0,ci 38.5 63.0,needed 60.0,ud_chance 54.0,books 52.1 (93),back 0.85,ci 0.64 1.09,predicted 55.0,drop_line 53.0
+LKH     catches only,bets 56,players 56,games 17,hit 48.2,ci 36.5 61.2,needed 59.8,ud_chance 53.0,books 52.6 (51),back 0.82,ci 0.59 1.06,predicted None,drop_line None
+LKH     receiving yards only,bets 56,players 56,games 17,hit 51.8,ci 37.7 67.9,needed 60.2,ud_chance 54.9,books 51.4 (42),back 0.88,ci 0.63 1.15,predicted None,drop_line None
+LKH     same rule, number 4 minutes into the half,bets 108,players 58,games 17,hit 48.1,ci 36.5 61.5,needed 60.2,ud_chance 54.1,books 52.2 (88),back 0.82,ci 0.60 1.07,predicted None,drop_line None
+LKH 5 close game QB pass yards OVER,bets 14,players 14,games 11,hit 50.0,ci 26.7 75.0,needed 56.1,ud_chance 50.6,books 50.5 (11),back 0.89,ci 0.47 1.32,predicted 52.0,drop_line 53.5
+LKH     same rule, number 4 minutes into the half,bets 14,players 14,games 11,hit 50.0,ci 26.7 75.0,needed 56.0,ud_chance 50.5,books 50.1 (10),back 0.89,ci 0.47 1.32,predicted None,drop_line None
+LKH == YARDSTICKS, no rule
+LKH every back rush yards under,bets 246,players 246,games 70,hit 55.3,ci 49.8 60.6,needed 57.2,ud_chance 51.6,books 51.0 (187),back 0.98,ci 0.88 1.07,predicted None,drop_line None
+LKH every WR rec under,bets 873,players 449,games 71,hit 49.7,ci 45.2 54.2,needed 58.1,ud_chance 52.2,books 51.0 (714),back 0.85,ci 0.77 0.93,predicted None,drop_line None
+LKH every QB pass yards over,bets 124,players 124,games 70,hit 50.8,ci 42.3 59.5,needed 54.8,ud_chance 49.3,books 49.1 (107),back 0.93,ci 0.77 1.09,predicted None,drop_line None
+LKH every under,bets 2868,players 1079,games 71,hit 53.2,ci 51.0 55.4,needed 58.4,ud_chance 52.4,books 51.0 (2017),back 0.91,ci 0.87 0.95,predicted None,drop_line None
+LKH every over,bets 2868,players 1079,games 71,hit 46.8,ci 44.6 49.0,needed 53.8,ud_chance 47.6,books 49.0 (2017),back 0.87,ci 0.83 0.91,predicted None,drop_line None
+== 52459557798 completed
+LK 2024 ok
+LK 2025 ok
+LK 2026 ok
+LK month ok
+LK legs with a game found {2024: (96526, 96526), 2025: (201432, 201432), 2026: (94290, 94290), 'UD': (10878, 10862)}
+LKX == A. is .97 a lucky cutoff? group,bets,said,hit,needed,over,low,high,p
+LKX worth 0.9 to 0.92,12454,50.5,52.8,55.3,-2.5,-3.6,-1.4,0.000
+LKX worth 0.92 to 0.94,15072,50.5,52.8,54.1,-1.4,-2.4,-0.3,0.007
+LKX worth 0.94 to 0.95,6441,51.1,53.3,53.9,-0.6,-2.0,+0.8,0.216
+LKX worth 0.95 to 0.96,2930,51.7,54.4,54.0,+0.4,-1.4,+2.3,0.690
+LKX worth 0.96 to 0.97,2156,52.1,54.7,53.9,+0.9,-1.2,+3.0,0.794
+LKX worth 0.97 to 0.98,1080,52.9,56.2,54.1,+2.1,-0.5,+4.7,0.946
+LKX worth 0.98 to 1.0,1194,53.7,58.0,54.2,+3.7,+0.6,+6.8,0.990
+LKX worth 1.0 to 1.03,583,54.9,56.8,54.2,+2.6,-1.3,+6.4,0.906
+LKX worth 1.03 to 2,297,58.2,62.0,54.4,+7.6,+3.1,+12.0,0.999
+LKX 2024 worth 0.9 to 0.95,7156,50.4,52.1,54.3,-2.1,-4.3,+0.3,0.040
+LKX 2024 worth 0.95 to 0.97,1153,51.7,50.5,53.8,-3.3,-5.9,-0.3,0.015
+LKX 2024 worth 0.97 to 2,682,54.1,55.4,54.2,+1.3,-2.3,+4.5,0.770
+LKX 2025 worth 0.9 to 0.95,15129,50.5,53.5,54.4,-0.9,-2.2,+0.4,0.090
+LKX 2025 worth 0.95 to 0.97,2566,51.9,56.0,54.0,+2.0,-0.1,+4.0,0.972
+LKX 2025 worth 0.97 to 2,1638,54.0,57.2,54.2,+3.0,+0.5,+5.4,0.989
+LKX 2026 worth 0.9 to 0.95,8062,50.7,52.2,54.7,-2.5,-4.4,-0.7,0.004
+LKX 2026 worth 0.95 to 0.97,1299,51.9,55.7,53.9,+1.7,-0.8,+4.3,0.919
+LKX 2026 worth 0.97 to 2,815,54.0,59.4,54.0,+5.3,+1.8,+9.1,0.998
+LKX == B. do they win and lose together?
+LKX counted as separate bets,3135,54.0,57.4,54.1,+3.2,+1.5,+5.0,1.000
+LKX   swing of the result, points: 0.88
+LKX by player,3135,54.0,57.4,54.1,+3.2,+1.3,+5.2,1.000
+LKX   swing of the result, points: 0.99
+LKX by game,3135,54.0,57.4,54.1,+3.2,+1.4,+5.1,1.000
+LKX   swing of the result, points: 0.96
+LKX by day,3135,54.0,57.4,54.1,+3.2,+1.5,+5.0,1.000
+LKX   swing of the result, points: 0.89
+LKX   link between two players: same team -0.007 (2321), same game -0.011 (5069), different games same day -0.001 (45566)
+LKX windy 13+ outdoors,206,53.8,58.3,54.0,+4.3,-2.7,+10.8,0.879
+LKX no wind,2929,54.1,57.3,54.2,+3.2,+1.3,+5.1,1.000
+LKX == C. is it only players who got hurt or benched?
+LKX all with snaps known,2769,54.0,56.6,54.1,+2.4,+0.6,+4.2,0.995
+LKX normal game, 75%+ of usual snaps,2339,54.0,53.2,54.2,-0.9,-3.0,+1.1,0.182
+LKX some less, 50 to 75%,278,54.1,71.2,54.0,+17.2,+12.0,+22.3,1.000
+LKX left early or benched, under 50%,152,54.4,81.6,54.2,+27.4,+19.7,+34.2,1.000
+LKX   share under half his usual snaps: these picks 5.5 all run and catch unders worth .90+ 3.8
+LKX if every one of those were voided,2617,54.0,55.1,54.1,+1.0,-0.9,+2.8,0.854
+LKX if only under a quarter of snaps voided,2730,54.0,56.2,54.1,+2.1,+0.2,+3.9,0.986
+LKX == D. payout cuts on the 3 leg slip (won, back at each cut)
+LKX three different games: 47 days or games, won 21.1%, no cut 1.34 [0.97 1.78], 10% cut 1.21, 22% 1.05, 28% 0.97, 36% 0.86, 42% 0.78
+LKX one game only: 231 days or games, won 21.0%, no cut 1.36 [1.04 1.69], 10% cut 1.22, 22% 1.06, 28% 0.98, 36% 0.87, 42% 0.79
