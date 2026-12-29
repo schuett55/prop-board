@@ -1962,3 +1962,55 @@ LKD closing (5 min before kickoff),slip legs,9,108,55.5,59.3,54.5,1.08
 LKF closing (5 min before kickoff),3,9,2,1.29,5.9
 LKF closing (5 min before kickoff),4,9,0,0.00,10.8
 LKF closing (5 min before kickoff),5,9,0,0.00,18.1
+
+- DAY BOOTSTRAP AND EVERY BET ONCE (boot.py, Dec 28, 2026, 11:25 PM, outside request; simple list, 10,000 draws of whole days). Not settled on slips: every 2026 range includes 1.00. Every single pick worth .97+ at the close, unders, each bet once: 55.9 / 56.8 / 58.8 hit in 2024 / 2025 / 2026, needed 54.1 (3,733 bets), the best sign so far, but the list and the .97 were chosen after seeing these seasons. Pass yards overs 57.4 / 47.5 / 68.9: 2026 was a hot year.
+LKA legs,sample,days,slips,mean,ci_low,ci_high,p_mean_over_1,day_sd
+LKA 3,all 20 days,20,155,1.34,0.83,1.92,0.890,1.29
+LKA 3,different games only,18,128,1.57,0.95,2.26,0.961,1.48
+LKA 3,drop 10-04 and 11-26,18,-,1.02,0.64,1.40,0.537,0.84
+LKA 3,different games, drop both days,16,-,1.24,0.72,1.83,0.799,1.16
+LKA 3,2024 for comparison,13,-,1.26,0.84,1.71,0.882,0.84
+LKA 3,2025 for comparison,32,-,1.08,0.76,1.41,0.670,0.96
+LKA 3,all 65 days,65,-,1.20,0.95,1.45,0.943,1.04
+LKN 3: day swing 1.04, days needed for 80% odds of proving a true 1.05: 3421, 1.10: 855, 1.20: 214, 1.34: 74
+LKA 4,all 20 days,20,152,1.46,0.84,2.13,0.924,1.50
+LKA 4,different games only,16,105,1.50,0.73,2.39,0.881,1.78
+LKA 4,drop 10-04 and 11-26,18,-,1.22,0.63,1.86,0.747,1.36
+LKA 4,different games, drop both days,15,-,1.38,0.59,2.32,0.799,1.78
+LKA 4,2024 for comparison,13,-,1.25,0.65,1.96,0.766,1.24
+LKA 4,2025 for comparison,32,-,1.39,0.90,1.93,0.935,1.54
+LKA 4,all 65 days,65,-,1.39,1.05,1.75,0.988,1.45
+LKN 4: day swing 1.45, days needed for 80% odds of proving a true 1.05: 6596, 1.10: 1649, 1.20: 412, 1.34: 143
+LKA 5,all 20 days,20,148,1.28,0.58,2.06,0.769,1.71
+LKA 5,different games only,16,100,1.33,0.46,2.35,0.743,2.02
+LKA 5,drop 10-04 and 11-26,18,-,1.17,0.46,1.91,0.671,1.60
+LKA 5,different games, drop both days,15,-,1.42,0.50,2.46,0.791,2.05
+LKA 5,2024 for comparison,13,-,1.93,0.92,3.02,0.966,2.04
+LKA 5,2025 for comparison,32,-,1.64,0.96,2.42,0.963,2.14
+LKA 5,all 65 days,65,-,1.59,1.13,2.08,0.995,1.98
+LKN 5: day swing 1.98, days needed for 80% odds of proving a true 1.05: 12278, 1.10: 3069, 1.20: 767, 1.34: 266
+LKB pool,group,copies,unique_with_line,hit_pct,needed_pct,ci_low,ci_high,p_hit_over_needed,unique_player_prop,hit_pct
+LKB 2026 slip legs, sizes 3 to 5 together,all,1813,670,58.2,54.2,54.6,61.8,0.984,639,57.6
+LKB 2026 slip legs, sizes 3 to 5 together,unders,1701,632,57.1,54.2,53.5,60.9,0.940,607,56.7
+LKB 2026 slip legs, sizes 3 to 5 together,unders rushing,687,239,57.3,54.1,50.6,63.4,0.834,230,57.0
+LKB 2026 slip legs, sizes 3 to 5 together,unders catching,765,282,55.0,54.2,50.2,59.9,0.633,272,55.1
+LKB 2026 slip legs, sizes 3 to 5 together,unders passing,162,71,63.4,54.2,52.5,74.0,0.953,66,60.6
+LKB 2026 slip legs, sizes 3 to 5 together,QB pass yards overs,112,38,76.3,55.0,62.2,89.5,0.999,32,75.0
+LKB 2024 EVERY pick worth .97+ (not only slips),all,1137,834,56.0,54.0,52.0,59.6,0.839,785,56.1
+LKB 2024 EVERY pick worth .97+ (not only slips),unders,1083,787,55.9,54.1,51.6,59.7,0.817,743,56.0
+LKB 2024 EVERY pick worth .97+ (not only slips),unders rushing,396,284,53.2,54.1,47.7,58.9,0.349,263,53.4
+LKB 2024 EVERY pick worth .97+ (not only slips),unders catching,541,398,57.0,54.2,52.2,61.2,0.902,378,56.9
+LKB 2024 EVERY pick worth .97+ (not only slips),unders passing,145,104,58.7,53.6,42.9,71.4,0.750,101,59.4
+LKB 2024 EVERY pick worth .97+ (not only slips),QB pass yards overs,54,47,57.4,53.6,47.4,68.6,0.768,42,57.1
+LKB 2025 EVERY pick worth .97+ (not only slips),all,2888,2096,56.2,54.1,53.8,58.5,0.957,1964,56.7
+LKB 2025 EVERY pick worth .97+ (not only slips),unders,2724,1957,56.8,54.1,54.2,59.2,0.978,1858,57.1
+LKB 2025 EVERY pick worth .97+ (not only slips),unders rushing,1044,742,57.5,53.7,53.5,61.3,0.970,695,58.3
+LKB 2025 EVERY pick worth .97+ (not only slips),unders catching,1242,896,56.9,54.6,53.2,60.2,0.893,864,57.1
+LKB 2025 EVERY pick worth .97+ (not only slips),unders passing,415,302,54.6,53.6,47.5,61.2,0.604,285,54.7
+LKB 2025 EVERY pick worth .97+ (not only slips),QB pass yards overs,164,139,47.5,53.6,37.5,58.3,0.127,106,49.1
+LKB 2026 EVERY pick worth .97+ (not only slips),all,1384,1063,59.5,54.1,56.0,63.4,0.999,1021,59.2
+LKB 2026 EVERY pick worth .97+ (not only slips),unders,1299,989,58.8,54.0,55.3,62.6,0.997,957,58.4
+LKB 2026 EVERY pick worth .97+ (not only slips),unders rushing,448,331,61.9,53.9,57.2,66.8,0.999,318,61.3
+LKB 2026 EVERY pick worth .97+ (not only slips),unders catching,648,484,57.6,54.1,53.3,62.3,0.941,472,57.4
+LKB 2026 EVERY pick worth .97+ (not only slips),unders passing,138,116,55.2,53.9,46.6,64.1,0.601,111,54.1
+LKB 2026 EVERY pick worth .97+ (not only slips),QB pass yards overs,85,74,68.9,54.7,59.3,79.5,0.999,64,70.3
