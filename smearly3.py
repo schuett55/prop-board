@@ -37,7 +37,7 @@ q1=lambda r:r['mk'].endswith('@q1');ds=sorted({(r['d'],r['g']) for r in O});CT=d
 def P(n,q):
   if len(q)<15:return print(f'  RB SM3 {n:56} few ({len(q)})')
   G=collections.defaultdict(list);[G[r['g']].append(r['y']*r['dec']*BEV) for r in q];v=list(G.values());b=sorted((lambda z:sum(map(sum,z))/sum(map(len,z)))(random.choices(v,k=len(v))) for _ in range(400));h=lambda e:(f"{st.mean(r['y']*r['dec']*BEV for r in e):.2f}" if len(e)>9 else '-')
-  print(f"  RB SM3 {n:56} said {100*st.mean(r['F'] for r in q):.1f} hit {100*st.mean(r['y'] for r in q):.1f} needs {100*st.mean(1/(r['dec']*BEV) for r in q):.1f} back {st.mean(r['y']*r['dec']*BEV for r in q):.2f} [{b[20]:.2f} {b[-21]:.2f}] ({len(q)}) halves {h([r for r in q if r['d']<CT])} {h([r for r in q if r['d']>=CT])}")
+  print(f"  RB SM3 {n:56} said {100*st.mean([r['F'] for r in q if r['F']] or [0]):.1f} hit {100*st.mean(r['y'] for r in q):.1f} needs {100*st.mean(1/(r['dec']*BEV) for r in q):.1f} back {st.mean(r['y']*r['dec']*BEV for r in q):.2f} [{b[20]:.2f} {b[-21]:.2f}] ({len(q)}) halves {h([r for r in q if r['d']<CT])} {h([r for r in q if r['d']>=CT])}")
 print('  RB SM3 games',len({r['g'] for r in O}),'days',len({r['d'] for r in O}),'on the list',len(O))
 P('the list as it is',O)
 for per,f in(('1Q',q1),('1H',lambda r:not q1(r))):
