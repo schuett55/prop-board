@@ -26,13 +26,20 @@ jobs:
           curl -sf "https://schuett55.github.io/prop-board/board.json" -o /tmp/board.json
           curl -sf "https://raw.githubusercontent.com/schuett55/prop-board/main/index.html" -o /tmp/main.html
           curl -sf "https://raw.githubusercontent.com/schuett55/prop-board/history/history.json" -o /tmp/history.json
+          curl -sf "https://schuett55.github.io/prop-board/index.html?$RANDOM" -o /tmp/live.html
+          curl -sf "https://raw.githubusercontent.com/schuett55/prop-board/7a04af0/index.html" -o /tmp/before.html
       - name: Isolation
         run: python dev/isolated.py
       - name: Compare
         env:
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
         run: |
-          python dev/baseline.py /tmp/main.html /tmp/board.json /tmp/a.json
+          python dev/livecheck.py
+          python dev/baseline.py /tmp/before.html /tmp/board.json /tmp/a.json
+          python dev/baseline.py /tmp/live.html /tmp/board.json /tmp/l.json
+          echo "LIVE PAGE against the one before it" && python dev/baseline.py diff /tmp/a.json /tmp/l.json
+          python dev/release.py /tmp/live.html /tmp/board.json
+          python dev/iphone.py /tmp/live.html /tmp/board.json
           python dev/baseline.py index.html /tmp/board.json /tmp/b.json
           python dev/baseline.py diff /tmp/a.json /tmp/b.json
           python dev/step1.py index.html /tmp/board.json
