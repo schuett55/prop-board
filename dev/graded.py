@@ -1,6 +1,7 @@
 """Counts only: how often graded slips shared a game, what multiplying said, and how many won. python dev/graded.py history.json"""
 import sys,os,io,json,csv,zipfile,collections,hashlib
-sys.path.insert(0,'.');from common import unlock
+sys.path.insert(0,'.');os.environ.setdefault('PROPLINE_KEY','none')  # common.py wants a name there; nothing here ever calls PropLine
+from common import unlock
 Z=zipfile.ZipFile(io.BytesIO(unlock(json.load(open(sys.argv[1])))))
 K=lambda z:'Main' if z<9 else 'Long shot' if z<100 else 'Price+Hot' if z<200 else 'Game+Players' if z<300 else 'Shuffle' if z<400 else 'Game story' if z<500 else 'Locks' if z<600 else 'NBA O+U'
 for pre in('','pp/'):
