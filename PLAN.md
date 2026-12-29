@@ -310,6 +310,16 @@ Still his: a try on his own iPhone. Practice copy with made-up numbers, a privat
 Words only, no pick changed: combined chances say estimate; Compare names what is before and with the boost, and has the payout needed to break even; "Pass if under" says it is a guide for a normal cut, not the break-even. Boost checked on his checkout: 3.92x, 4.65x with 25%. A boost changes no pick and no chance, and both sides of Compare use the same one. Fixed on the way: a longer label pushed the big number out of the box. 152 iPhone checks. The nine game practice board fails dev/step1.py because 72 of its made-up lines share an id; real boards do not.
 Football beta stays off: Saturday check, then a fresh Sunday board. Advice: paper only until its chances land closer.
 
+## NBA CUSTOMIZE IS LIVE (his yes, Dec 29, 2026, 5:10 PM; up at 5:11 PM), Underdog only, commit f7bca81
+Checked on the page that is up: it is main's page, 0 picks differ from the page before, 0 failed checks. The first board refresh after it passed. TO UNDO: revert f7bca81, start page.yml.
+**Waiting on his yes:** the small "Auto" over the slider was only a label and he took it for a reset. In `customize-dev` it is a button that does what the top Auto does (both tested as a full reset). 0 other words or picks change.
+
+## Football next (his split, Dec 29, 2026, 5:14 PM)
+- Beta on `nfl-beta-dev`, its words now say paper only. Checks: Thursday 4:50 PM, Saturday 5:20 PM, then Sunday's board. On Dec 29 no day on the live board had 3 football games with lines yet.
+- With one player a game it can make nothing on a one or two game day. Picking several games by hand reaches other days.
+- ChatGPT: Audit 7 for accuracy, Audit 2 and 3 for links, Audit 8 (new) for small slates, spreads and totals, and what the rules refuse. replay8.py on `step4-replay`.
+- FOUND: Customize refuses 93% of football unders. Those said 50.2 and hit 51.3 to 53.1 by season (Underdog month 50.3, 50.1); overs held back 47, 42 to 44. So the limits on overs look right and the limit on unders is the one to test, on 2024 + 2025 first. Nothing changes before that.
+
 ## The three way correction test (branch `corrtest`, frozen Dec 29, 2026, fingerprint a04a0a866320)
 None, half and full version 1 on new football games from Dec 31. It reads the app's own saved lines and results, no requests, read only. First look at 2,000 overs or after the Super Bowl. It may stay too close to call this season. `shown` stays off until he has seen it.
 
