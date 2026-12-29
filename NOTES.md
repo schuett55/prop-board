@@ -1830,3 +1830,135 @@ LK TOP5 ours + reasons from 2024+2025 (2024,) picks 1200 hit 57.7 needed 54.2 ba
 LK TOP5 ours + reasons from 2024+2025 (2025,) picks 2545 hit 62.2 needed 53.9 back 1.16 [1.07 1.23]
 LK TOP5 ours + reasons from 2024+2025 (2026,) picks 1888 hit 53.1 needed 54.3 back 0.98 [0.90 1.07]
 LK TOP5 ours + reasons from 2024+2025 ('UD',) picks 90 hit 47.8 needed 54.2 back 0.88 [0.64 1.10]
+
+- DIAGNOSTICS ON THE SIMPLE LIST (diag1.py, diag2.py, Dec 28, 2026, 11:20 PM, outside request). 2026 day table, payout cut, kind of bet; then Underdog's own month at 8 AM, 11 AM and close. PRICES DRIFT AGAINST THE PICKS: best 5 a day at 8 AM said 54.3, at the close 52.5 on the same number, 21% our way, 64% against, needed 54.5; 11 AM -.91. So a good part of a good looking price is one side being out of line for a moment. Same-game pairs in the slip .63 / 1.08 / .71, different games 1.57 / 1.50 / 1.33 (few days). Real payouts were never seen for these slips.
+LKA table,date,games,legs,slips,different_slips,winners,avg_return_per_1,slip_hit_pct,leg_hit_pct,avg_payout_x
+LKA perday,2026-09-13,6,3,5,5,2,2.60,40,67,6.1
+LKA perday,2026-09-20,11,3,6,6,1,1.08,17,56,6.5
+LKA perday,2026-09-27,14,3,8,8,2,1.54,25,58,5.9
+LKA perday,2026-10-04,14,3,7,7,4,3.62,57,86,6.4
+LKA perday,2026-10-11,13,3,8,8,3,2.44,38,67,6.5
+LKA perday,2026-10-18,12,3,9,9,0,0.00,0,44,6.2
+LKA perday,2026-10-25,12,3,8,8,0,0.00,0,42,6.4
+LKA perday,2026-11-01,12,3,8,8,0,0.00,0,42,6.5
+LKA perday,2026-11-08,13,3,8,8,1,0.81,12,62,6.1
+LKA perday,2026-11-15,12,3,8,7,1,0.81,12,62,6.5
+LKA perday,2026-11-22,11,3,8,8,2,1.55,25,71,6.3
+LKA perday,2026-11-26,3,3,8,8,6,4.88,75,88,6.5
+LKA perday,2026-11-29,10,3,8,8,1,0.74,12,54,6.4
+LKA perday,2026-12-06,12,3,8,7,1,0.81,12,67,6.3
+LKA perday,2026-12-13,13,3,8,7,2,1.62,25,71,6.3
+LKA perday,2026-12-19,2,3,7,7,1,0.84,14,38,5.9
+LKA perday,2026-12-20,12,3,8,8,0,0.00,0,38,6.2
+LKA perday,2026-12-25,3,3,9,9,3,1.88,33,70,5.8
+LKA perday,2026-12-26,2,3,8,8,0,0.00,0,38,5.8
+LKA perday,2026-12-27,9,3,8,8,2,1.62,25,62,6.2
+LKA perday,2026-09-13,6,4,4,4,0,0.00,0,69,11.4
+LKA perday,2026-09-20,11,4,6,6,1,2.00,17,54,11.2
+LKA perday,2026-09-27,14,4,7,7,1,1.54,14,54,10.5
+LKA perday,2026-10-04,14,4,7,7,2,3.26,29,79,11.7
+LKA perday,2026-10-11,13,4,8,8,3,4.50,38,72,11.4
+LKA perday,2026-10-18,12,4,9,9,0,0.00,0,47,11.1
+LKA perday,2026-10-25,12,4,8,8,0,0.00,0,44,11.7
+LKA perday,2026-11-01,12,4,8,8,0,0.00,0,50,12.0
+LKA perday,2026-11-08,13,4,8,8,0,0.00,0,56,11.3
+LKA perday,2026-11-15,12,4,8,8,1,1.50,12,69,12.0
+LKA perday,2026-11-22,11,4,8,8,2,2.87,25,69,11.6
+LKA perday,2026-11-26,3,4,8,8,3,4.05,38,78,10.8
+LKA perday,2026-11-29,10,4,8,8,1,1.37,12,56,11.9
+LKA perday,2026-12-06,12,4,8,7,1,1.50,12,66,11.6
+LKA perday,2026-12-13,13,4,8,7,1,1.50,12,69,11.7
+LKA perday,2026-12-19,2,4,7,7,0,0.00,0,36,10.8
+LKA perday,2026-12-20,12,4,8,8,0,0.00,0,47,11.2
+LKA perday,2026-12-25,3,4,9,9,3,3.46,33,67,10.3
+LKA perday,2026-12-26,2,4,8,8,0,0.00,0,38,10.7
+LKA perday,2026-12-27,9,4,7,7,1,1.71,14,68,11.5
+LKA perday,2026-09-13,6,5,4,4,0,0.00,0,70,19.0
+LKA perday,2026-09-20,11,5,6,6,1,3.33,17,60,18.2
+LKA perday,2026-09-27,14,5,7,7,0,0.00,0,57,17.2
+LKA perday,2026-10-04,14,5,7,7,0,0.00,0,71,18.6
+LKA perday,2026-10-11,13,5,8,8,1,2.50,12,70,19.1
+LKA perday,2026-10-18,12,5,9,9,0,0.00,0,56,18.5
+LKA perday,2026-10-25,12,5,8,8,0,0.00,0,58,19.5
+LKA perday,2026-11-01,12,5,8,8,0,0.00,0,50,20.0
+LKA perday,2026-11-08,13,5,8,8,0,0.00,0,55,18.4
+LKA perday,2026-11-15,12,5,8,8,1,2.50,12,70,19.4
+LKA perday,2026-11-22,11,5,8,8,0,0.00,0,55,19.4
+LKA perday,2026-11-26,3,5,8,8,2,4.50,25,72,18.0
+LKA perday,2026-11-29,10,5,8,8,1,2.28,12,55,19.8
+LKA perday,2026-12-06,12,5,8,7,0,0.00,0,62,19.3
+LKA perday,2026-12-13,13,5,8,7,1,2.50,12,68,19.5
+LKA perday,2026-12-19,2,5,6,6,0,0.00,0,40,18.0
+LKA perday,2026-12-20,12,5,7,7,0,0.00,0,51,19.1
+LKA perday,2026-12-25,3,5,9,9,3,4.69,33,69,16.1
+LKA perday,2026-12-26,2,5,7,7,0,0.00,0,43,17.8
+LKA perday,2026-12-27,9,5,6,6,1,3.33,17,60,19.7
+LKB table,legs,group,days,slips,winners,payout_before_cut_x,assumed_cut_payout_x,return_with_10pct_cut,return_no_cut,return_with_33pct_cut
+LKB cut,3,different games,18,128,29,6.35,6.35,1.57,1.57,
+LKB cut,3,has a same-game pair,8,27,3,6.30,5.67,0.63,0.70,0.47
+LKB cut,4,different games,16,105,13,11.62,11.62,1.50,1.50,
+LKB cut,4,has a same-game pair,12,47,7,11.64,10.47,1.08,1.20,0.80
+LKB cut,5,different games,16,100,6,19.34,19.34,1.33,1.33,
+LKB cut,5,has a same-game pair,13,48,5,19.30,17.37,0.71,0.79,0.53
+LKC table,legs,group,days,leg_picks,different_legs,said_pct,hit_pct,needed_pct,return_per_leg
+LKC type,3,unders,20,433,384,54.0,57.0,54.1,1.06
+LKC type,3,unders rushing,20,176,152,54.4,57.9,54.1,1.07
+LKC type,3,unders catching,20,201,178,53.7,56.7,54.0,1.06
+LKC type,3,unders passing,17,37,36,53.8,58.3,54.8,1.07
+LKC type,3,unders other,9,19,18,52.7,50.0,53.6,0.94
+LKC type,3,QB pass yards overs,15,32,27,54.7,74.1,55.6,1.33
+LKC slips,3,slips with a QB pass yards over,15,30,won 8,return 1.25
+LKC slips,3,slips all unders,20,125,won 24,return 1.33
+LKC type,4,unders,20,572,500,53.7,57.2,54.1,1.06
+LKC type,4,unders rushing,20,236,197,54.0,56.9,54.0,1.05
+LKC type,4,unders catching,20,256,225,53.6,55.6,54.1,1.03
+LKC type,4,unders passing,19,53,52,53.4,67.3,54.3,1.24
+LKC type,4,unders other,11,27,26,52.5,53.8,53.6,1.01
+LKC type,4,QB pass yards overs,17,36,30,54.2,76.7,55.0,1.40
+LKC slips,4,slips with a QB pass yards over,17,32,won 4,return 0.72
+LKC slips,4,slips all unders,20,120,won 16,return 1.59
+LKC type,5,unders,20,696,604,53.5,57.6,54.1,1.07
+LKC type,5,unders rushing,20,275,226,53.8,58.0,54.0,1.07
+LKC type,5,unders catching,20,308,270,53.5,55.2,54.2,1.02
+LKC type,5,unders passing,19,72,68,53.1,64.7,54.2,1.20
+LKC type,5,unders other,14,41,40,52.4,60.0,53.9,1.11
+LKC type,5,QB pass yards overs,18,44,37,54.1,78.4,55.0,1.43
+LKC slips,5,slips with a QB pass yards over,18,38,won 4,return 0.97
+LKC slips,5,slips all unders,20,110,won 7,return 1.28
+LKD table,when,days,legs,said_pct,hit_pct,needed_pct,return_per_leg
+LKE table,when,legs,avg_fair_at_pick,avg_fair_at_close,avg_change_pts,moved_our_way_pct,moved_against_pct
+LKF table,when,slip_legs,days,winners,avg_return,avg_payout_x
+LKD 8 AM Central,best 5 a day,18,90,54.3,52.2,54.5,0.96
+LKE 8 AM Central,best 5 a day,90,54.3,52.5,-1.84,21,64
+LKD 8 AM Central,all worth .97+,18,295,53.1,56.6,53.9,1.05
+LKE 8 AM Central,all worth .97+,295,53.1,52.0,-1.05,18,56
+LKD 8 AM Central,best 5, unders,18,88,54.4,52.3,54.6,0.96
+LKE 8 AM Central,best 5, unders,88,54.4,52.5,-1.88,20,65
+LKD 8 AM Central,best 5, pass yards overs,2,2,51.2,50.0,52.6,0.97
+LKE 8 AM Central,best 5, pass yards overs,2,51.2,51.2,-0.05,50,50
+LKD 8 AM Central,slip legs,9,108,56.0,63.0,54.7,1.15
+LKE 8 AM Central,slip legs,108,56.0,53.4,-2.54,16,69
+LKF 8 AM Central,3,9,2,1.08,5.9
+LKF 8 AM Central,4,9,2,2.00,10.7
+LKF 8 AM Central,5,9,2,3.33,17.9
+LKD 11 AM Central,best 5 a day,18,90,54.0,53.3,54.4,0.98
+LKE 11 AM Central,best 5 a day,90,54.0,53.1,-0.91,19,58
+LKD 11 AM Central,all worth .97+,18,284,53.0,57.7,53.9,1.07
+LKE 11 AM Central,all worth .97+,284,53.0,52.5,-0.51,14,42
+LKD 11 AM Central,best 5, unders,18,88,54.1,53.4,54.4,0.98
+LKE 11 AM Central,best 5, unders,88,54.1,53.2,-0.93,19,59
+LKD 11 AM Central,best 5, pass yards overs,2,2,51.7,50.0,52.6,0.97
+LKE 11 AM Central,best 5, pass yards overs,2,51.7,51.8,+0.12,0,0
+LKD 11 AM Central,slip legs,9,108,55.5,62.0,54.8,1.13
+LKE 11 AM Central,slip legs,108,55.5,54.9,-0.68,18,47
+LKF 11 AM Central,3,9,2,1.29,5.8
+LKF 11 AM Central,4,9,0,0.00,10.6
+LKF 11 AM Central,5,9,0,0.00,17.7
+LKD closing (5 min before kickoff),best 5 a day,18,90,54.1,58.9,54.4,1.09
+LKD closing (5 min before kickoff),all worth .97+,18,285,52.9,59.6,53.9,1.11
+LKD closing (5 min before kickoff),best 5, unders,18,89,54.1,58.4,54.5,1.08
+LKD closing (5 min before kickoff),best 5, pass yards overs,1,1,52.3,100.0,53.6,1.87
+LKD closing (5 min before kickoff),slip legs,9,108,55.5,59.3,54.5,1.08
+LKF closing (5 min before kickoff),3,9,2,1.29,5.9
+LKF closing (5 min before kickoff),4,9,0,0.00,10.8
+LKF closing (5 min before kickoff),5,9,0,0.00,18.1
