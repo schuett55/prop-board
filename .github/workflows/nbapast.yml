@@ -9,7 +9,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: nbapast
+  group: buildertest
   cancel-in-progress: false
 jobs:
   nba:
@@ -47,4 +47,4 @@ jobs:
           git add . && git commit -qm "NBA test data"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nbapast
       - name: Test
-        run: python -u follow.py
+        run: python -u bt_nba.py
