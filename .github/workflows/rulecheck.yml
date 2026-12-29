@@ -1,0 +1,42 @@
+name: Rule check
+# STEP 4 REPLAY, Dec 29, 2026, his ask. Opens the saved files, writes tables, encrypts them, and puts them on their own branch `audit-export-out`. No odds key, no schedule, nothing else is written.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "part"
+        default: "all"
+permissions:
+  contents: write
+concurrency: auditexport-${{ inputs.run }}
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pandas pyarrow cryptography numpy scipy playwright
+      - name: Load what was saved
+        run: |
+          get(){ git fetch -q --depth 1 origin $1 && mkdir -p $2 && shift && d=$1 && shift && for f in "$@"; do git show FETCH_HEAD:$f > $d/$f; done; }
+          get past past past.json ud.json bk.json
+          get lastyear lastyear lines.json
+          get nbapast nbapast close.json moves.json
+      - name: Export
+        env:
+          PROPLINE_KEY: none
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          GH_TOKEN: ${{ github.token }}
+          PART: ${{ inputs.run }}
+        run: python -u replay8.py nfl
+      - name: Hand over, encrypted
+        run: |
+          python seal.py ${{ inputs.run }}
+          rm -rf /tmp/h && mkdir /tmp/h && cp /tmp/sealed/* /tmp/h/ && cd /tmp/h
+          git init -q -b audit-export-out-${{ inputs.run }}
+          git config user.name "board" && git config user.email "board@users.noreply.github.com"
+          git add . && git commit -qm "Audit export, encrypted"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audit-export-out-${{ inputs.run }}
