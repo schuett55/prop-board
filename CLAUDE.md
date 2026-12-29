@@ -167,15 +167,16 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 
 **NBA, full season to Dec 27, 2026 (478 games, nbastudy.py; Underdog's own prices for the last 30 days, 196 games, 21,057 bets). Replaces the 22-game look, about 500 looks in all**
 - All overs 49.7 said, 49.1 hit (28,569). On Underdog overs are worth .92 (hit 47.5, needed 51.9), unders .97 (52.1, 53.8).
-- Matchup in general: nothing. Soft 49.7, 49.8; tough 49.7, 49.0. The threes finding did not hold (soft 48.6, 48.3). Rebounds are the exception: overs against the 8 toughest 49.2, 44.5 (1,123, both halves), Underdog 42.9, needed 51.3 (736).
+- Matchup in general: nothing. Soft 49.7, 49.8; tough 49.7, 49.0. Rebounds are the exception: overs against the 8 toughest 49.2, 44.5 (1,123, both halves), Underdog 42.9, needed 51.3 (736).
 - Recent form: nothing. 6+ of 10 51.4, 50.8; 3 or fewer 47.7, 47.1. On Underdog hot 50.6, needed 54.9.
 - Starters with a spread of 12+: overs 49.7, 44.6 (1,541, both halves), Underdog 44.2, needed 52.3 (997). Their rebounds 41.9, Underdog 34.4, needed 50.8 (122).
 - Rebounds overs, 30+ minutes, second night in a row: 49.7, 41.3 (230), Underdog 38.7, needed 51.9 (155). Small.
+- MY SWAPS REPLAYED (nbagut.py, Dec 29): do not swap legs of the app's NBA slips by feel, slips won the same. Red Careful overs 49.7, 49.0 (2,979), average at his number and only 3 books: nothing. Unders after a minutes jump 50.5, 54.6 (921): a lead. Only the 12+ spread leans right, unproven by day.
 - Playing more lately is NOT a reason: minutes up 10%+ 49.7, 47.8, Underdog 45.0, needed 51.8 (3,695). Shots up 20%+ 48.0, points only 46.2.
 - Assists with a regular out 49.6, 52.5 (1,563, both halves), but Underdog has it priced: 50.5, needed 51.2.
 - The matchup and form nudges on the best 5% of picks: 51.9 with both, 50.0 without, inside the noise. The 1.95x cutoff wins more often (3 legs 19.9 against 16.1%, Underdog 11.8 and 8.1) but pays less, no better for money.
 - Underdog out of step: overs under every book 54.3, needed 56.4 (1,250): no NBA low line alert. Lead only: Underdog 5%+ over every book in the last hour, the under 62.4, needed 56.2 (348).
-- OFFERED, not built, needs his yes: keep NBA overs out of every prebuilt slip for starters with a spread of 12+ and for rebounds against the 8 toughest; drop more playing time as a Buzzer Beater reason; drop the form nudge. Taking those overs out did not improve rebuilt slips (161 slips, too few to tell).
+- OFFERED, not built, needs his yes: keep NBA overs out of every prebuilt slip for starters with a spread of 12+ and for rebounds against the 8 toughest; drop more playing time as a Buzzer Beater reason; drop the form nudge. It did not improve rebuilt slips.
 
 **Live and halftime** (never call live lines good bets or an edge)
 - Down 7 to 13 threw more than usual after the half 66% of the time, down 14+ 72; ahead 7 to 13 ran more 64, ahead 14+ 70. Down but run heavy before the half only 57. So say "about 2 times in 3" and that it can flip.
@@ -184,10 +185,9 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 - HALFTIME GRADED (half5.py, `halfpast` branch, 71 games, five rules named before looking): every under .91, every over .87, WR unders dead, QB yards over dead, back under when down 7+ even (29), back under with 14+ margin and 8+ carries 73.7% but only 19. By need left (halfneed.py): nothing pays. BY SCORE (halfsit.py, his idea): catching overs with nothing at the half: down 14+ 58.6, needed 52.2 (70), close .86, ahead 7+ .62. 2022-26 plays (garbage.py): ahead 7+ .56x his usual, every season; behind only back to usual. Skip rule turned down. LEAD: their UNDERS, ahead 7+, 71.1, needed 66 (159), HE SAID YES if it passes on 70+ new lines from Dec 31 (bar in NOTES.md). He said no to cutting overs from the halftime alert.
 
 **Other sports** (show nothing until 500+ graded lines say it is worth it)
-- Hockey: scratched from the app, scout still runs. 652 overs 46.5 said, 44.3 hit; matchup and form ran backwards. Overs priced badly, so it would need unders.
+- Hockey: scratched, scout still runs. 652 overs 46.5 said, 44.3 hit.
 - College basketball: next in line. Overs 44, needed 52; unders 59, needed 55 (few posted). Closing prices are the follow-up.
 - Esports (the son plays CS2, LoL, Valorant, Dota): no book prices maps 1+2. Against Courtside's per-map lines: 1+ kills over Underdog, overs 60.5, needed 53.6 (169); 2+ under, unders 60.4, 53.3 (135). Leads only, real kills needed first. One Valorant slip was cut to 3.99x of 6.5x.
-- The owner dropped the search across other sports. Baseball in spring and college football in August are only ideas.
 
 ## Record: what to judge, and when
 - Game story 3 legs at 50+ slips: expect about 17% all hit. What it needs is 1 / the payout (about 24% at 4.12x), so the payout decides first. Drop it if it is under 14% at 100+. Drop 4 or 5 legs if Underdog's payout is under the pass number.
