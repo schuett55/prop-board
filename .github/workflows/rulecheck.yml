@@ -36,7 +36,12 @@ jobs:
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.run }}
-        run: python -u shadow.py $RUN
+        run: |
+          if [ "$RUN" = "sizes" ]; then
+            git fetch -q --depth 1 origin past && mkdir -p past && git show FETCH_HEAD:past.json > past/past.json; for f in ud bk; do git show FETCH_HEAD:$f.json > past/$f.json; done
+            git fetch -q --depth 1 origin lastyear && mkdir -p lastyear && git show FETCH_HEAD:lines.json > lastyear/lines.json
+            python -u shadowsizes.py
+          else python -u shadow.py $RUN; fi
       - name: Carry on in a fresh run when games are left
         env:
           GH_TOKEN: ${{ github.token }}

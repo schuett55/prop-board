@@ -13,14 +13,18 @@ ET=ZoneInfo('America/New_York');HERE=os.path.dirname(os.path.abspath(__file__));
 # --- payouts: help.underdogsports.com 13780101, read Dec 29, 2026. (all hit, one miss)
 STD={2:3.5,3:6.5,4:12,5:20};FLEX={3:(3.25,1.09),4:(6,1.4),5:(10,2.5)};BE=.5373
 CAP=2;SIZES=(2,3,4);PER=2;POOL=22;HI=1.951;STALE=2700;CUT=.98
+FRESH=20*60;ODD=.15;SCORE='ev';LMAX=None  # Core needs a board under 20 minutes old. A leg 15%+ better than its price is held out as a likely old or wrong line. SCORE: ev = most total EV, risk = EV for each unit of swing. LMAX: longest play lines allowed in the pool
 TSV=lambda s:datetime.fromisoformat(s.replace('Z','+00:00')).timestamp();iso=lambda t:datetime.fromtimestamp(t,timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ');day=lambda t:datetime.fromtimestamp(t,ET).strftime('%Y-%m-%d')
 who=lambda l:l.get('pid') or l['p'];lid=lambda l:(who(l),l['mk'],float(l['l']),l['s'])
 def prod(v):
   o=1
   for x in v:o*=x
   return o
-def quoted(L):return STD[len(L)]*prod(l['x'] or .8 for l in L)  # what the feed's own multipliers come to. No legs share a game here, and those have paid in full (5 of 5 slips so far)
-def ev(L,pay=None):return prod(l['f'] for l in L)*(pay or quoted(L))-1
+def quoted(L):return STD[len(L)]*prod(l['x'] for l in L) if len(L) in STD and all(l.get('x') for l in L) else None  # None when any price is missing: never a guess. what the feed's own multipliers come to. No legs share a game here, and those have paid in full (5 of 5 slips so far)
+def ev(L,pay=None):
+  q=pay or quoted(L);return None if q is None else prod(l['f'] for l in L)*q-1
+def risk(L):  # EV for each unit of swing, so a 4 leg does not win just because its payout is bigger
+  p=prod(l['f'] for l in L);q=quoted(L);return (p*q-1)/(q*(p*(1-p))**.5)
 def rescue(l,flex=False):  # why Underdog's Rescue would NOT cover this leg, '' = it can (help article 16910268)
   if l['s']!='o':return 'under'
   if '@' in l['mk']:return 'quarter or half line'
@@ -67,9 +71,18 @@ def legs(rows,d):  # both sides of every line, no filter yet
     for s,k in(('o','om'),('u','um')):
       if r.get(k):o.append(dict(p=r['p'],pid=r['pid'],t=r['t'],g=r['g'],m=r['m'],mk=r['mk'],l=float(r['l']),s=s,x=r[k],f=round(r['f'] if s=='o' else 1-r['f'],4),n=r['n'],gdp=r.get('gdp')==s,gds=bool(r.get('gds')),gdm=bool(r.get('gdm')),**({'tm':1} if r.get('tm') else {}),**{a:1 for a in('q','z','wx','tp','td') if r.get(a)}))
   return o
-worth=lambda l:l['f']*l['x']/BE
+worth=lambda l:l['f']*l['x']/BE if l.get('x') else 0
+LONG={'player_longest_completion','player_rush_longest','player_reception_longest'}
+RANK={'held':0,'new':1}  # held first, then newly good, then no early look to compare with
+def mark(L,early=None):  # early: worth of every leg about 75 minutes out, {} when that look never came. good = worth .97+
+  for l in L:
+    if '@' not in l['mk'] and not l.get('tm') and not l.get('td') and l['n']>=3 and worth(l)-1>=ODD:l['odd']=1
+    e=(early or {}).get(l['g'])
+    if e is not None:
+      a=e.get('|'.join(map(str,lid(l))),0);b=worth(l);l['held']='held' if a>=.97 and b>=.97 else 'faded' if a>=.97 else 'new' if b>=.97 else ''
+  return L
 def core(l):  # who may be on a Core slip: the live app's own safety rules, then the exact EV gate decides on the slip
-  return l['n']>=3 and '@' not in l['mk'] and not any(l.get(k) for k in('q','z','td','tm')) and 'interceptions' not in l['mk'] and l['x']*1.87<=HI and not(l['s']=='o' and (l.get('wx') or l.get('tp'))) and not(l['s']=='u' and l['l']<1)
+  return bool(l.get('x')) and l['n']>=3 and not l.get('odd') and l.get('held')!='faded' and '@' not in l['mk'] and not any(l.get(k) for k in('q','z','td','tm')) and 'interceptions' not in l['mk'] and l['x']*1.87<=HI and not(l['s']=='o' and (l.get('wx') or l.get('tp'))) and not(l['s']=='u' and l['l']<1)
 def optimize(L,gate=True,taken=None):
   """The whole board in one go: up to PER slips of each size, every leg from a different game, nobody on more than CAP slips, no two slips sharing two legs, and the most total EV. gate=True keeps only slips where product(chance) x multiplier - 1 > 0."""
   import numpy as np
@@ -77,7 +90,14 @@ def optimize(L,gate=True,taken=None):
   from scipy.sparse import lil_matrix
   taken=taken or {};best={}
   for l in sorted((l for l in L if core(l) and taken.get(who(l),0)<CAP),key=lambda l:(-worth(l),-l['f'],str(lid(l)))):best.setdefault(who(l),l)
-  P=list(best.values())[:POOL];C=[(c,ev([P[i] for i in c])) for z in SIZES for c in itertools.combinations(range(len(P)),z) if len({P[i]['g'] for i in c})==z]
+  P=[];nl=0
+  for l in sorted(best.values(),key=lambda l:(-round(worth(l),2),RANK.get(l.get('held'),2),-worth(l),str(lid(l)))):  # about the same worth: the one that held its price goes first
+    if l['mk'] in LONG:
+      if LMAX is not None and nl>=LMAX:continue
+      nl+=1
+    P.append(l)
+    if len(P)==POOL:break
+  C=[(c,ev([P[i] for i in c])) for z in SIZES for c in itertools.combinations(range(len(P)),z) if len({P[i]['g'] for i in c})==z]
   if gate:C=[x for x in C if x[1]>0]
   if not C:return [],P
   pairs={p:i for i,p in enumerate(sorted({p for c,_ in C for p in itertools.combinations(c,2)}))};nP,nS=len(P),len(SIZES);M=lil_matrix((nP+nS+len(pairs),len(C)));ub=[CAP-taken.get(who(l),0) for l in P]+[PER]*nS+[1]*len(pairs)
@@ -85,7 +105,8 @@ def optimize(L,gate=True,taken=None):
     for i in c:M[i,j]=1
     M[nP+SIZES.index(len(c)),j]=1
     for p in itertools.combinations(c,2):M[nP+nS+pairs[p],j]=1
-  r=milp(-np.array([e+(0 if gate else 100) for _,e in C]),constraints=LinearConstraint(M.tocsr(),-np.inf,ub),integrality=np.ones(len(C)),bounds=Bounds(0,1),options=dict(time_limit=60))
+  sc=[risk([P[i] for i in c]) if SCORE=='risk' else e for c,e in C]
+  r=milp(-np.array([v+(0 if gate else 100) for v in sc]),constraints=LinearConstraint(M.tocsr(),-np.inf,ub),integrality=np.ones(len(C)),bounds=Bounds(0,1),options=dict(time_limit=60))
   if r.x is None:return [],P
   return [[P[i] for i in c] for (c,_),v in sorted(zip(C,r.x),key=lambda z:(len(z[0][0]),-z[0][1])) if v>.5],P
 def swapin(old,sl,L,cnt):  # the same kind of leg from someone under the limit: side, full game or early, touchdown or not, about the same chance
@@ -93,7 +114,7 @@ def swapin(old,sl,L,cnt):  # the same kind of leg from someone under the limit: 
   return max(c,key=lambda l:(worth(l),l['f'],str(lid(l))),default=None)
 SHELF={103:'Price + Hot',104:'Price + Hot',105:'Price + Hot',9:'Hail Mary',94:'Hail Mary',95:'Hail Mary',203:'Game + Players',204:'Game + Players',205:'Game + Players',3:'Best',4:'Best',5:'Best'}
 def slipof(kind,L,**k):
-  q=quoted(L) if len(L) in STD else 0;return dict(kind=kind,legs=[dict(l,rescue=rescue(l)) for l in L],base=STD.get(len(L)),quoted=round(q,3),shown=None,prob=round(prod(l['f'] for l in L),4),ev=round(ev(L,q),4) if q else None,**k)
+  q=quoted(L);return dict(kind=kind,legs=[dict(l,rescue=rescue(l)) for l in L],base=STD.get(len(L)),quoted=round(q,3) if q else None,shown=None,prob=round(prod(l['f'] for l in L),4),ev=round(ev(L,q),4) if q else None,**k)
 def build(L,live):  # the three shelves, Core first
   C,P=optimize(L);cnt=collections.Counter(who(l) for s in C for l in s);out=[slipof('Core',s) for s in C]
   N,_=optimize(L,gate=False);out+=[slipof('Core, no gate',s,study=1) for s in N]  # never a suggestion, only there so the gate itself can be judged
@@ -110,7 +131,7 @@ def build(L,live):  # the three shelves, Core first
       for l in S:
         if l['mk'] not in('h2h','spreads','totals'):cnt[who(l)]+=1
       out.append(slipof(k,S,swaps=sw))
-  return out,dict(pool=len(P),over1=sum(worth(l)>1 for l in L if core(l)),over97=sum(worth(l)>=.97 for l in L if core(l)),legs=sum(core(l) for l in L),games=len({l['g'] for l in L if core(l)}))
+  return out,dict(pool=len(P),over1=sum(worth(l)>1 for l in L if core(l)),over97=sum(worth(l)>=.97 for l in L if core(l)),legs=sum(core(l) for l in L),longest=sum(l['mk'] in LONG for l in P),held=sum(l.get('held')=='held' for l in P),new=sum(l.get('held')=='new' for l in P),faded_out=sum(l.get('held')=='faded' for l in L),odd_out=sum(bool(l.get('odd')) for l in L),no_price=sum(not l.get('x') for l in L),games=len({l['g'] for l in L if core(l)}))
 # --- playing time and role, last 3 games against the ones before
 def roles(ids,season,date):
   import pandas as pd
@@ -188,7 +209,7 @@ def settle(S,LG):
     for s in D['slips']+D['live']:
       for l in s['legs']:leg(l)
       v=[l['res'] for l in s['legs']];s['res']='lost' if 'lost' in v else '' if '' in v else 'void' if all(x in('void','push') for x in v) else 'won'
-      k=[l for l in s['legs'] if l['res']=='won'];s['ret']=0 if s['res']=='lost' else None if not s['res'] else 1 if s['res']=='void' else (s['shown'] or s['quoted']) if len(k)==len(s['legs']) else STD[len(k)]*prod(l['x'] or .8 for l in k) if len(k) in STD else 1
+      k=[l for l in s['legs'] if l['res']=='won'];s['ret']=0 if s['res']=='lost' else None if not s['res'] else 1 if s['res']=='void' else (s['shown'] or s['quoted']) if len(k)==len(s['legs']) else (quoted(k) if len(k) in STD else 1)
       n+=bool(s['res'])
     for a in D['alert'].values():
       for l in a['picks']:leg(l)
@@ -196,7 +217,9 @@ def settle(S,LG):
 def swing(q,N=20000):  # what these slips would do over and over at the books' chances; one leg lands the same way on every slip it is on
   rnd=random.Random(5);K={};Q=[]
   for d,s in q:
-    ks=[(d,)+lid(l) for l in s['legs']];K.update({k:l['f'] for k,l in zip(ks,s['legs'])});Q.append((ks,(s['shown'] or s['quoted'])))
+    ks=[(d,)+lid(l) for l in s['legs']];
+    if not(s['shown'] or s['quoted']):continue
+    K.update({k:l['f'] for k,l in zip(ks,s['legs'])});Q.append((ks,(s['shown'] or s['quoted'])))
   o=[]
   for _ in range(N):
     y={k for k,f in K.items() if rnd.random()<f};o.append(sum(2*p*all(k in y for k in ks)-2 for ks,p in Q))
@@ -204,7 +227,7 @@ def swing(q,N=20000):  # what these slips would do over and over at the books' c
 def line(n,q):
   if not q:return print(f'LK {n}: no slips')
   g=[(d,s) for d,s in q if s.get('res') in('won','lost')];mx=max((v for v in collections.Counter((d,who(l)) for d,s in q for l in s['legs'] if l['mk'] not in('h2h','spreads','totals')).values()),default=0);m,sd,z=swing(q);L=[l for _,s in g for l in s['legs'] if l['res'] in('won','lost')]
-  print(f"LK {n}: slips {len(q)}, graded {len(g)}, won {sum(s['res']=='won' for _,s in g)}, expected {sum(s['prob'] for _,s in g):.2f}, money at $2 {sum(2*s['ret']-2 for _,s in g):+.2f} | legs hit {100*st.mean(l['res']=='won' for l in L) if L else 0:.1f} said {100*st.mean(l['f'] for l in L) if L else 0:.1f} | average EV {100*st.mean(s['ev'] or 0 for _,s in q):+.1f}% | most slips one player is on {mx} | usual result {m:+.1f}, swing {sd:.1f}, nothing wins {100*z:.0f}%")
+  print(f"LK {n}: slips {len(q)}, graded {len(g)}, won {sum(s['res']=='won' for _,s in g)}, expected {sum(s['prob'] for _,s in g):.2f}, money at $2 {sum(2*s['ret']-2 for _,s in g if s['ret'] is not None):+.2f} | legs hit {100*st.mean(l['res']=='won' for l in L) if L else 0:.1f} said {100*st.mean(l['f'] for l in L) if L else 0:.1f} | average EV {100*st.mean(s['ev'] or 0 for _,s in q):+.1f}% | most slips one player is on {mx} | usual result {m:+.1f}, swing {sd:.1f}, nothing wins {100*z:.0f}%")
 def report(S):
   D={d:v for d,v in S.items() if 'slips' in v};print('LK days',{d:dict(pool=v['pool'],alerts=len(v['alert']),fallback=sum(a['stale'] for a in v['alert'].values()),closing=sum(bool(c) for c in v['close'].values())) for d,v in D.items()})
   print('LK == LIVE');A=[(d,s) for d,v in D.items() for s in v['live']];[line(n,[x for x in A if c(x[1])]) for n,c in(('all main slips',lambda s:True),('Best 3, 4, 5',lambda s:s['kind']=='Live Best'),('Price + Hot',lambda s:s['kind']=='Live Price + Hot'),('Hail Mary',lambda s:s['kind']=='Live Hail Mary'),('Game + Players',lambda s:s['kind']=='Live Game + Players'))]
