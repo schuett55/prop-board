@@ -137,7 +137,7 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 - Boosts are the best math found: 20% on 3 legs takes back per $1 from about .97 to 1.13. A helper was turned down.
 - When to bet: 1 hour before kickoff was best (1.14, 284, one month); a good price seen early should still be taken.
 - NEAR MISSES ARE LUCK.
-- PLAYER LIMIT (three.py, nflstar.py, nine slips a night): 2 a player costs about 7% of paper return in football, 13 to 15 NBA, cuts the swing 29 to 43%; 3 or 4 costs about half as much. PICKED LEGS run about 1 point rosy, football overs 2 to 5. NBA prices: 15 minutes later 2% lost their value, 10 to 19% in the last hour. NOT LIVE.
+- PLAYER LIMIT (three.py, nflstar.py, nine slips a night): 2 a player costs about 7% of paper return in football, 13 to 15 NBA, cuts the swing 29 to 43%; 3 or 4 costs about half as much. PICKED LEGS about 1 point rosy, NFL overs 1 to 5, NFL unders not. NBA worth 1.08+: warning (follow.py). NBA prices: 15 minutes later 2% lost their value, 10 to 19% in the last hour. NOT LIVE.
 
 - EVERY KIND OF PICK, FACTORS (factors.py, factorsnba.py, Dec 28, 2026, 3 seasons): main slip legs worth .95+: unders beat the books by 2.0 points, 1.01 (27,873), overs miss by 2.5, .92 (28,061); number of books changes nothing. Unders with a tough defense 1.03, overs into one .88, overs hit in 7+ of 10 .89. Hail Mary overs .88, reasons no help; best pass yards .98 (268). TDs .91, soft defense .86. Buzzer Beater overs 46.6 said, 45.4 hit: starters with a 12+ spread miss by 5.2, minutes up by 2.5.
 - MORE BOOKS (bookadd.py, bookboard.py): PropLine sends about 30 graded books. ADD Fliff (.5 points off ours, on 5 kinds more games) and Kalshi (graded best in football, few lines; keep it out of TDs). HOLD Heritage (89% the same as DraftKings in football), Bet99 (2.5 to 3 points off, often far off; Sportzino, Elabet, SevenBet are the same book), Polymarket US (leans 3.4 points in the NBA). All five: NFL numbers with 3+ books 108 to 153, NBA 480 to 534, 5+ 234 to 471, chances move .17. Accuracy no better in the NBA. NOT LIVE.
@@ -165,7 +165,7 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 
 **Saved data, do not delete**
 - Branches `past`, `nbapast`, `halfpast`, `lastyear` (524 games of 2024 to 2026 he paid $19 for; never pass those lines on or show them in bulk), `apps` (python shop.py pull adds games, one request each, stops at 1,800 left).
-- Mitch Carl (DFSnDONUTS, MySpariEdge): self-reported 57.9% on single bets at 25+ sportsbooks.
+- Mitch Carl: self-reported 57.9% on single bets at 25+ sportsbooks.
 
 **NBA, full season to Dec 27, 2026 (478 games, nbastudy.py; Underdog's own prices for the last 30 days, 196 games, 21,057 bets).**
 - CHANCES ARE HONEST (cal.py): 60 to 65% overs hit 60.2 NBA, 61.3 NFL. All overs 49.7 said, 49.1 hit (28,569). On Underdog overs are worth .92 (hit 47.5, needed 51.9), unders .97 (52.1, 53.8).
@@ -191,7 +191,7 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 - Esports (the son plays CS2, LoL, Valorant, Dota): no book prices maps 1+2. Against Courtside's per-map lines: 1+ kills over Underdog, overs 60.5, needed 53.6 (169); 2+ under, unders 60.4, 53.3 (135). Leads only, real kills needed first.
 
 ## Record: what to judge, and when
-- Game story 3 legs at 50+ slips: expect about 17% all hit. What it needs is 1 / the payout (about 24% at 4.12x), so the payout decides first. Drop it if it is under 14% at 100+.
+- Game story 3 legs at 50+ slips: expect about 17% all hit. It needs 1 / the payout (24% at 4.12x). Drop it if it is under 14% at 100+.
 - Best 5 easiest and toughest matchups, Fits the game script, Price + Hot (compare with Best at 500+), Best price, Hot but pricey, Flex or Standard (50+ slips a size), Did we beat the line (100+ picks; beat(), log/clv.json; "Every line" is the yardstick; under legs of slips and Game + Players are not in it), Shuffles (150+ legs a row), Small early lines as a whole.
 - Drop the rule if, at 150+: Yards overs, line under 20 hits 52%+; Skipped, hardly runs it, rush yards over hits 50%+; Rushing under, tough defense is under 54%; Receiving yards under, cold, or Cold but over in his last 3, under 54%; Skipped for his share overs hit 50%+; Overs past 1.95x beat the books' number; 1Q catches, left out of slips, hit more than about 46%.
 - Judge at 150+: Underdog looks low; Looks low, last 3 hours; Early line far under a sportsbook; 1Q over .5 catches 1.7x+; 1H receiving yards under, tough; TD 2 to 2.6x (needs about 44%). Sack lines before any sack goes in the Hail Mary.
