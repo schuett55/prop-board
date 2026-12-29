@@ -891,3 +891,238 @@ LK TWO no pass TDs likely 1.8-2.2: 63 days won 58.7 said 43.2 pays 1.86 back 1.0
 LK TWO not a line of .5 likely 1.8-2.2: 63 days won 60.3 said 43.1 pays 1.86 back 1.12 [0.92 1.30] | 2024 12 of 13 won 75 back 1.43 | 2025 31 of 32 won 48 back 0.90 | 2026 20 of 20 won 70 back 1.30 | UD 9 of 9 won 56 back 1.14 | APP 3 of 3 won 100 back 1.96
 LK TWO kind receptions likely 1.8-2.2: 63 days won 57.1 said 43.0 pays 1.87 back 1.07 [0.88 1.25] | 2024 12 of 13 won 75 back 1.43 | 2025 31 of 32 won 55 back 1.02 | 2026 20 of 20 won 50 back 0.93 | UD 9 of 9 won 44 back 0.90 | APP 3 of 3 won 100 back 2.03
 ```
+
+- OUT OF THE BOX (lockteam.py, factors.py, factorsnba.py, bookboard.py, Dec 28, 2026, 9:30 PM).
+
+```
+LEG moneyline 0.5 to 0.55                634 said 52.5 hit 51.9 back 0.95 [0.89 1.01] | 2010-15 0.96 (229) 2016-20 0.99 (192) 2021-23 0.87 (109) 2024-26 0.94 (104)
+LEG moneyline 0.55 to 0.6                823 said 57.5 hit 57.5 back 0.96 [0.91 1.00] | 2010-15 0.92 (263) 2016-20 0.93 (210) 2021-23 1.00 (181) 2024-26 1.02 (169)
+LEG moneyline 0.6 to 0.65                849 said 62.5 hit 60.0 back 0.92 [0.88 0.97] | 2010-15 0.93 (286) 2016-20 0.85 (254) 2021-23 0.94 (171) 2024-26 1.02 (138)
+LEG moneyline 0.65 to 0.7                685 said 67.5 hit 69.1 back 0.98 [0.94 1.03] | 2010-15 1.01 (253) 2016-20 0.98 (210) 2021-23 0.88 (105) 2024-26 1.01 (117)
+LEG moneyline 0.7 to 0.75                662 said 72.6 hit 74.6 back 0.99 [0.95 1.02] | 2010-15 0.95 (247) 2016-20 1.04 (206) 2021-23 0.90 (97) 2024-26 1.04 (112)
+LEG moneyline 0.75 to 0.8                506 said 77.5 hit 78.3 back 0.97 [0.93 1.00] | 2010-15 0.96 (162) 2016-20 1.00 (151) 2021-23 1.04 (107) 2024-26 0.85 (86)
+LEG moneyline 0.8 to 0.95                448 said 84.7 hit 85.9 back 0.97 [0.94 1.01] | 2010-15 0.97 (166) 2016-20 0.97 (115) 2021-23 0.94 (84) 2024-26 1.01 (83)
+LEG home favorites 60 to 75             1389 said 67.3 hit 66.5 back 0.95 [0.92 0.98] | 2010-15 0.96 (512) 2016-20 0.95 (435) 2021-23 0.89 (233) 2024-26 0.99 (209)
+LEG road favorites 60 to 75              807 said 66.8 hit 68.5 back 0.98 [0.95 1.03] | 2010-15 0.98 (274) 2016-20 0.96 (235) 2021-23 0.95 (140) 2024-26 1.06 (158)
+LEG moneyline dogs 35 to 50             2260 said 41.9 hit 43.0 back 0.99 [0.95 1.03] | 2010-15 1.00 (760) 2016-20 1.04 (640) 2021-23 0.98 (455) 2024-26 0.90 (405)
+LEG spread, favorite                    4479 said 49.9 hit 48.9 back 0.94 [0.92 0.97] | 2010-15 0.94 (1557) 2016-20 0.93 (1300) 2021-23 0.92 (826) 2024-26 0.98 (796)
+LEG spread, dog                         4479 said 50.1 hit 51.1 back 0.98 [0.96 1.01] | 2010-15 0.99 (1557) 2016-20 0.99 (1300) 2021-23 1.00 (826) 2024-26 0.95 (796)
+LEG over                                4556 said 50.1 hit 49.7 back 0.95 [0.93 0.98] | 2010-15 0.97 (1580) 2016-20 0.95 (1326) 2021-23 0.87 (844) 2024-26 1.01 (806)
+LEG under                               4556 said 49.9 hit 50.3 back 0.97 [0.95 0.99] | 2010-15 0.95 (1580) 2016-20 0.97 (1326) 2021-23 1.05 (844) 2024-26 0.91 (806)
+TWO two favorites to win               363 of 451 days won 52.9 said 49.6 pays 1.87 back 0.98 [0.89 1.06] | 2010-15 0.95 (121) 2016-20 0.96 (105) 2021-23 0.94 (72) 2024-26 1.14 (65)
+TWO two favorites, closest to 2x       363 of 451 days won 43.3 said 46.1 pays 2.01 back 0.87 [0.78 0.95] | 2010-15 0.84 (121) 2016-20 0.91 (105) 2021-23 0.81 (72) 2024-26 0.89 (65)
+TWO two home favorites                 332 of 451 days won 50.9 said 49.2 pays 1.88 back 0.96 [0.87 1.05] | 2010-15 0.97 (112) 2016-20 0.84 (94) 2021-23 0.92 (66) 2024-26 1.17 (60)
+TWO two road favorites                 223 of 451 days won 52.5 said 47.9 pays 1.93 back 1.01 [0.90 1.11] | 2010-15 0.78 (73) 2016-20 1.06 (66) 2021-23 1.05 (42) 2024-26 1.27 (42)
+TWO two favorites, 2.0 to 2.4          364 of 451 days won 43.7 said 45.2 pays 2.04 back 0.90 [0.81 0.98] | 2010-15 0.83 (124) 2016-20 0.96 (102) 2021-23 0.98 (71) 2024-26 0.84 (67)
+TWO three favorites                    241 of 451 days won 50.2 said 46.3 pays 1.92 back 0.96 [0.87 1.06] | 2010-15 0.75 (86) 2016-20 1.15 (70) 2021-23 1.08 (43) 2024-26 0.96 (42)
+TWO anything team                      374 of 451 days won 52.7 said 49.5 pays 1.87 back 0.98 [0.91 1.06] | 2010-15 0.98 (124) 2016-20 0.95 (108) 2021-23 0.89 (76) 2024-26 1.15 (66)
+TWO a big favorite and any side        439 of 451 days won 39.0 said 40.8 pays 2.27 back 0.88 [0.79 0.96] | 2010-15 0.78 (142) 2016-20 0.86 (130) 2021-23 1.05 (85) 2024-26 0.92 (82)
+LK BOOKS NFL: numbers with 3+ of ours 1262, all numbers 67548
+LK BOOK NFL bet99: numbers 153, copy check sevenbet 100%, elabet 88%, bovada 42% | better with it in +1.7 [-13.8 +15.8]
+LK BOOK NFL elabet: only 145
+LK BOOK NFL sevenbet: only 84
+LK BOOK NFL sportzino: numbers 523, copy check betway 19%, stoiximan 16%, courtside 11% | better with it in +1.9 [-7.2 +10.2]
+LK BOOK NFL fliff: numbers 191, copy check hardrock 28%, bovada 25%, betmgm 22% | better with it in +10.4 [-4.2 +24.2]
+LK BOOK NFL jazzsports: only 93
+LK BOOK NFL bet105: only 69
+LK BOOK NFL polymarket_us: only 13
+LK BOOK NFL thrillzz: only 26
+LK BOOK NFL tonybet: only 101
+LK BOOK NFL betway: numbers 226, copy check bovada 44%, betonlineag 22%, sportzino 19% | better with it in +2.9 [-11.0 +20.2]
+LK BOOK NFL stoiximan: only 128
+LK BOOK NFL prophetx: numbers 611, copy check draftkings 28%, courtside 24%, pinnacle 21% | better with it in +10.0 [+1.4 +17.5]
+LK BOOK NFL dst_propbuilder: only 146
+LK BOOK NFL betparx: only 23
+LK BOOK NFL rebet: numbers 327, copy check tonybet 59%, dst_propbuilder 48%, bovada 35% | better with it in -1.1 [-10.6 +8.2]
+LK BOOK NFL courtside: numbers 218, copy check draftkings 83%, prophetx 24%, bovada 22% | better with it in +8.1 [-5.5 +17.0]
+LK SET NFL bet99 + fliff + heritage: +5.6 [-5.5 +17.0] on 331 | 3+ books 1262 becomes 2328, 5+ 11 becomes 61 | the new ones said 49.5 hit 46.5
+LK SET NFL those five: +6.2 [-4.5 +17.7] on 344 | 3+ books 1262 becomes 2334, 5+ 11 becomes 66 | the new ones said 49.5 hit 46.5
+LK SET NFL fliff + heritage + kalshi + polymarket_us: +11.1 [-0.9 +25.3] on 204 | 3+ books 1262 becomes 1737, 5+ 11 becomes 46 | the new ones said 49.8 hit 44.6
+LK SET NFL five + thrillzz + bet105: +8.9 [-1.6 +20.5] on 363 | 3+ books 1262 becomes 2516, 5+ 11 becomes 147 | the new ones said 49.6 hit 45.5
+LK SET NFL all but copies: +6.0 [-1.8 +15.2] on 915 | 3+ books 1262 becomes 7154, 5+ 11 becomes 1301 | the new ones said 49.5 hit 46.8
+LK TWO LOCKS now, tested kinds, no .5 likely 1.8-2.2: 63 days won 58.7 said 43.1 pays 1.86 back 1.10 [0.91 1.28] | 2024 12 of 13 won 75 back 1.43 | 2025 31 of 32 won 48 back 0.90 | 2026 20 of 20 won 65 back 1.20 | UD 9 of 9 won 44 back 0.92 | APP 3 of 3 won 100 back 2.03
+LK TWO LOCKS and 4+ books likely 1.8-2.2: 61 days won 55.7 said 42.9 pays 1.87 back 1.04 [0.84 1.24] | 2024 12 of 13 won 75 back 1.43 | 2025 31 of 32 won 48 back 0.90 | 2026 18 of 20 won 56 back 1.04 | UD 9 of 9 won 56 back 1.15 | APP 3 of 3 won 100 back 2.03
+LK TWO LOCKS and 5+ books likely 1.8-2.2: 60 days won 61.7 said 42.8 pays 1.88 back 1.16 [0.94 1.36] | 2024 12 of 13 won 75 back 1.44 | 2025 31 of 32 won 52 back 0.97 | 2026 17 of 20 won 71 back 1.32 | UD 8 of 9 won 50 back 1.04 | APP 3 of 3 won 100 back 2.00
+LK TWO LOCKS and 6+ books likely 1.8-2.2: 57 days won 61.4 said 42.7 pays 1.88 back 1.16 [0.95 1.36] | 2024 12 of 13 won 67 back 1.31 | 2025 29 of 32 won 52 back 0.97 | 2026 16 of 20 won 75 back 1.40 | UD 8 of 9 won 50 back 1.04 | APP 3 of 3 won 100 back 2.00
+LK TWO LOCKS and 7+ books likely 1.8-2.2: 53 days won 54.7 said 41.9 pays 1.91 back 1.05 [0.84 1.27] | 2024 11 of 13 won 55 back 1.11 | 2025 28 of 32 won 46 back 0.88 | 2026 14 of 20 won 71 back 1.34 | UD 7 of 9 won 71 back 1.50 | APP 3 of 3 won 100 back 2.09
+LK TWO LOCKS 5+ books and .5 lines likely 1.8-2.2: 60 days won 61.7 said 42.8 pays 1.88 back 1.16 [0.97 1.35] | 2024 12 of 13 won 75 back 1.44 | 2025 31 of 32 won 52 back 0.97 | 2026 17 of 20 won 71 back 1.32 | UD 8 of 9 won 50 back 1.04 | APP 3 of 3 won 100 back 2.00
+LK TWO LOCKS 5+, 1.7 to 2.3 likely 1.7-2.3: 60 days won 55.0 said 43.7 pays 1.84 back 1.03 [0.82 1.22] | 2024 12 of 13 won 67 back 1.28 | 2025 31 of 32 won 45 back 0.83 | 2026 17 of 20 won 65 back 1.20 | UD 8 of 9 won 50 back 1.04 | APP 3 of 3 won 100 back 2.00
+LK TWO LOCKS 5+, 1.8 to 2.4 likely 1.8-2.4: 61 days won 62.3 said 42.6 pays 1.88 back 1.18 [0.98 1.36] | 2024 13 of 13 won 77 back 1.51 | 2025 31 of 32 won 52 back 0.97 | 2026 17 of 20 won 71 back 1.32 | UD 9 of 9 won 56 back 1.19 | APP 3 of 3 won 100 back 2.00
+LK FAC MAIN UNDERS all: 27873 said 50.6 hit 52.7 gap +2.0 [+1.2 +2.9] back 1.01 | 2024 +1.7 1.00 (6453) 2025 +2.8 1.02 (13438) 2026 +1.0 0.99 (7982)
+LK FAC MAIN UNDERS 3 or 4 books: 6282 said 50.9 hit 53.2 gap +2.3 [+1.0 +3.8] back 1.02 | 2024 +2.0 1.00 (1468) 2025 +2.8 1.02 (2854) 2026 +2.0 1.02 (1960)
+LK FAC MAIN UNDERS 5 or 6 books: 7292 said 50.6 hit 52.5 gap +1.9 [+0.7 +3.1] back 1.01 | 2024 +3.3 1.03 (2395) 2025 +1.8 1.01 (3417) 2026 -0.1 0.97 (1480)
+LK FAC MAIN UNDERS 7+ books: 14299 said 50.6 hit 52.5 gap +2.0 [+0.9 +3.2] back 1.01 | 2024 +0.1 0.97 (2590) 2025 +3.3 1.03 (7167) 2026 +1.0 0.98 (4542)
+LK FAC MAIN UNDERS his side in 7+ of 10: 4160 said 51.7 hit 53.4 gap +1.7 [+0.0 +3.4] back 1.00 | 2024 +2.5 1.01 (1148) 2025 +1.9 1.00 (1836) 2026 +0.6 0.98 (1176)
+LK FAC MAIN UNDERS 4 to 6 of 10: 12347 said 50.6 hit 52.9 gap +2.3 [+1.2 +3.8] back 1.01 | 2024 +0.7 0.98 (3494) 2025 +3.9 1.04 (5522) 2026 +1.4 1.00 (3331)
+LK FAC MAIN UNDERS 3 or fewer of 10: 3775 said 49.6 hit 52.0 gap +2.4 [+0.7 +4.2] back 1.02 | 2024 +3.6 1.04 (1078) 2025 +3.7 1.04 (1502) 2026 -0.2 0.96 (1195)
+LK FAC MAIN UNDERS matchup helps: 6171 said 50.9 hit 54.2 gap +3.4 [+1.7 +5.0] back 1.03 | 2024 +0.9 0.98 (1650) 2025 +5.5 1.08 (2709) 2026 +2.4 1.02 (1812)
+LK FAC MAIN UNDERS matchup hurts: 6007 said 50.4 hit 51.3 gap +0.8 [-0.5 +2.3] back 0.99 | 2024 +0.1 0.97 (1658) 2025 +1.4 1.00 (2574) 2026 +0.6 0.98 (1775)
+LK FAC MAIN UNDERS worth .95 to .97: 17311 said 50.5 hit 52.4 gap +1.8 [+1.0 +2.8] back 1.00 | 2024 +1.1 0.98 (4289) 2025 +2.6 1.01 (8320) 2026 +1.1 0.98 (4702)
+LK FAC MAIN UNDERS worth .97 to 1.0: 7913 said 50.7 hit 53.6 gap +2.9 [+1.6 +3.8] back 1.03 | 2024 +2.1 1.02 (1656) 2025 +3.6 1.05 (3837) 2026 +2.2 1.02 (2420)
+LK FAC MAIN UNDERS worth 1.0+: 2649 said 51.2 hit 52.2 gap +1.0 [-0.8 +2.7] back 1.02 | 2024 +5.7 1.11 (508) 2025 +1.5 1.03 (1281) 2026 -2.5 0.96 (860)
+LK FAC MAIN UNDERS chance under 48: 3707 said 45.1 hit 45.3 gap +0.2 [-1.5 +1.9] back 0.98 | 2024 +0.8 0.99 (866) 2025 +1.2 1.00 (1695) 2026 -1.7 0.94 (1146)
+LK FAC MAIN UNDERS chance 48 to 54: 21030 said 50.6 hit 52.8 gap +2.2 [+1.3 +3.2] back 1.01 | 2024 +1.4 0.99 (4965) 2025 +3.1 1.03 (10306) 2026 +1.5 1.00 (5759)
+LK FAC MAIN UNDERS chance 54+: 3136 said 57.6 hit 60.4 gap +2.8 [+1.0 +4.5] back 1.03 | 2024 +5.3 1.06 (622) 2025 +2.8 1.03 (1437) 2026 +1.4 1.00 (1077)
+LK FAC MAIN UNDERS interceptions: 1005 said 50.1 hit 52.0 gap +1.9 [-1.1 +5.0] back 1.00 | 2024 +7.1 1.10 (236) 2025 +1.2 0.99 (495) 2026 -1.1 0.95 (274)
+LK FAC MAIN UNDERS not interceptions: 26868 said 50.7 hit 52.7 gap +2.0 [+1.1 +2.9] back 1.01 | 2024 +1.5 1.00 (6217) 2025 +2.9 1.03 (12943) 2026 +1.1 0.99 (7708)
+LK FAC MAIN OVERS all: 28061 said 50.2 hit 47.8 gap -2.5 [-3.4 -1.5] back 0.92 | 2024 -1.5 0.94 (6649) 2025 -3.4 0.91 (13549) 2026 -1.6 0.94 (7863)
+LK FAC MAIN OVERS 3 or 4 books: 6305 said 50.3 hit 48.1 gap -2.3 [-3.4 -1.1] back 0.93 | 2024 +0.0 0.96 (1540) 2025 -3.4 0.91 (2931) 2026 -2.4 0.93 (1834)
+LK FAC MAIN OVERS 5 or 6 books: 7275 said 50.2 hit 47.4 gap -2.8 [-4.3 -1.3] back 0.92 | 2024 -3.6 0.90 (2480) 2025 -3.0 0.92 (3414) 2026 -0.8 0.95 (1381)
+LK FAC MAIN OVERS 7+ books: 14481 said 50.2 hit 47.8 gap -2.4 [-3.3 -1.1] back 0.92 | 2024 -0.4 0.96 (2629) 2025 -3.6 0.90 (7204) 2026 -1.5 0.94 (4648)
+LK FAC MAIN OVERS his side in 7+ of 10: 2677 said 51.3 hit 47.1 gap -4.2 [-6.4 -1.7] back 0.89 | 2024 -5.3 0.87 (716) 2025 -4.2 0.89 (1162) 2026 -3.3 0.90 (799)
+LK FAC MAIN OVERS 4 to 6 of 10: 12166 said 50.3 hit 47.8 gap -2.5 [-3.9 -1.3] back 0.92 | 2024 +0.0 0.97 (3522) 2025 -4.5 0.88 (5404) 2026 -1.9 0.93 (3240)
+LK FAC MAIN OVERS 3 or fewer of 10: 5606 said 49.2 hit 47.0 gap -2.2 [-3.9 -0.9] back 0.92 | 2024 -2.8 0.91 (1642) 2025 -2.4 0.93 (2377) 2026 -1.5 0.94 (1587)
+LK FAC MAIN OVERS matchup helps: 6023 said 50.4 hit 49.4 gap -1.1 [-2.5 +0.8] back 0.95 | 2024 +0.3 0.98 (1675) 2025 -2.2 0.93 (2579) 2026 -0.7 0.96 (1769)
+LK FAC MAIN OVERS matchup hurts: 6212 said 50.0 hit 45.7 gap -4.3 [-6.1 -2.7] back 0.88 | 2024 -1.6 0.93 (1691) 2025 -6.1 0.85 (2728) 2026 -4.1 0.89 (1793)
+LK FAC MAIN OVERS worth .95 to .97: 16707 said 50.2 hit 48.2 gap -2.0 [-3.1 -1.0] back 0.92 | 2024 -1.7 0.93 (3941) 2025 -2.7 0.91 (8256) 2026 -1.0 0.94 (4510)
+LK FAC MAIN OVERS worth .97 to 1.0: 8378 said 50.2 hit 47.6 gap -2.6 [-3.7 -1.3] back 0.92 | 2024 -1.2 0.95 (2087) 2025 -4.1 0.90 (3983) 2026 -1.2 0.95 (2308)
+LK FAC MAIN OVERS worth 1.0+: 2976 said 50.3 hit 45.7 gap -4.7 [-6.2 -2.9] back 0.91 | 2024 -1.6 0.96 (621) 2025 -5.7 0.89 (1310) 2026 -5.2 0.91 (1045)
+LK FAC MAIN OVERS chance under 48: 4619 said 44.4 hit 39.1 gap -5.3 [-6.9 -4.1] back 0.85 | 2024 -4.1 0.87 (979) 2025 -6.1 0.84 (2116) 2026 -5.0 0.86 (1524)
+LK FAC MAIN OVERS chance 48 to 54: 20909 said 50.7 hit 48.9 gap -1.8 [-3.1 -0.9] back 0.93 | 2024 -0.6 0.96 (5079) 2025 -2.7 0.92 (10288) 2026 -1.3 0.95 (5542)
+LK FAC MAIN OVERS chance 54+: 2533 said 57.1 hit 54.6 gap -2.5 [-4.4 -0.4] back 0.94 | 2024 -5.3 0.88 (591) 2025 -4.7 0.90 (1145) 2026 +2.8 1.03 (797)
+LK FAC MAIN OVERS interceptions: 1019 said 50.0 hit 47.3 gap -2.7 [-5.8 +0.2] back 0.91 | 2024 -7.7 0.81 (254) 2025 -1.3 0.95 (487) 2026 -0.8 0.96 (278)
+LK FAC MAIN OVERS not interceptions: 27042 said 50.2 hit 47.8 gap -2.4 [-3.3 -1.4] back 0.92 | 2024 -1.3 0.94 (6395) 2025 -3.5 0.90 (13062) 2026 -1.6 0.94 (7585)
+LK FAC HM OVERS all: 10923 said 48.4 hit 45.7 gap -2.7 [-4.0 -1.4] back 0.88 | 2024 -0.4 0.93 (2811) 2025 -4.5 0.84 (4286) 2026 -2.3 0.89 (3826)
+LK FAC HM OVERS 3 or 4 books: 5595 said 49.1 hit 47.1 gap -2.0 [-3.5 -0.2] back 0.89 | 2024 +0.3 0.94 (1669) 2025 -3.8 0.86 (2356) 2026 -1.7 0.90 (1570)
+LK FAC HM OVERS 5 or 6 books: 2736 said 48.5 hit 44.0 gap -4.5 [-6.4 -2.5] back 0.85 | 2024 -4.0 0.86 (750) 2025 -6.7 0.81 (1124) 2026 -2.0 0.90 (862)
+LK FAC HM OVERS 7+ books: 2592 said 46.9 hit 44.5 gap -2.3 [-4.2 -0.6] back 0.89 | 2024 +3.5 1.00 (392) 2025 -3.8 0.86 (806) 2026 -3.1 0.88 (1394)
+LK FAC HM OVERS hit in 7+ of 10: 1197 said 49.0 hit 44.7 gap -4.3 [-7.6 -1.0] back 0.85 | 2024 -1.9 0.90 (265) 2025 -5.1 0.83 (474) 2026 -4.8 0.84 (458)
+LK FAC HM OVERS hit in 5 or 6: 4435 said 48.6 hit 45.1 gap -3.5 [-5.3 -1.6] back 0.87 | 2024 -1.2 0.91 (1178) 2025 -6.1 0.82 (1727) 2026 -2.3 0.89 (1530)
+LK FAC HM OVERS hit in 3 or 4: 3646 said 48.3 hit 46.5 gap -1.7 [-3.5 +0.1] back 0.90 | 2024 +0.4 0.94 (915) 2025 -3.0 0.88 (1524) 2026 -1.8 0.90 (1207)
+LK FAC HM OVERS hit in 2 or fewer: 1645 said 47.8 hit 46.3 gap -1.5 [-3.9 +1.3] back 0.91 | 2024 +0.9 0.96 (453) 2025 -3.4 0.86 (561) 2026 -1.5 0.91 (631)
+LK FAC HM OVERS soft defense: 2571 said 48.4 hit 47.2 gap -1.2 [-3.3 +1.1] back 0.91 | 2024 +3.8 1.01 (619) 2025 -2.0 0.89 (1028) 2026 -3.6 0.87 (924)
+LK FAC HM OVERS tough defense: 2958 said 48.4 hit 43.7 gap -4.6 [-6.7 -2.7] back 0.85 | 2024 -1.3 0.91 (789) 2025 -8.1 0.78 (1165) 2026 -3.3 0.87 (1004)
+LK FAC HM OVERS no reason: 3637 said 48.1 hit 46.4 gap -1.7 [-3.7 +0.2] back 0.90 | 2024 +1.2 0.96 (959) 2025 -2.8 0.88 (1513) 2026 -2.7 0.88 (1165)
+LK FAC HM OVERS one reason: 6294 said 48.6 hit 45.4 gap -3.1 [-4.4 -1.5] back 0.87 | 2024 -1.3 0.91 (1607) 2025 -5.4 0.83 (2479) 2026 -1.9 0.90 (2208)
+LK FAC HM OVERS two or more: 992 said 48.7 hit 45.2 gap -3.5 [-7.2 +0.2] back 0.87 | 2024 -1.2 0.92 (245) 2025 -6.4 0.81 (294) 2026 -2.9 0.88 (453)
+LK FAC HM OVERS worth under .9: 1109 said 47.5 hit 41.5 gap -6.0 [-9.1 -3.5] back 0.80 | 2024 -5.1 0.83 (204) 2025 -7.9 0.76 (580) 2026 -3.2 0.84 (325)
+LK FAC HM OVERS worth .9 to .95: 7831 said 48.7 hit 46.0 gap -2.8 [-4.0 -1.6] back 0.88 | 2024 -0.9 0.92 (2278) 2025 -4.0 0.86 (2901) 2026 -3.0 0.88 (2652)
+LK FAC HM OVERS worth .95 to 1.0: 1795 said 47.8 hit 46.7 gap -1.0 [-3.7 +1.4] back 0.92 | 2024 +5.6 1.05 (311) 2025 -4.8 0.85 (720) 2026 -0.2 0.95 (764)
+LK FAC HM OVERS worth 1.0+: 188 said 46.8 hit 50.5 gap +3.8 [-1.9 +10.3] back 1.05 | 2024 +13.9 1.21 (18) 2025 +0.9 0.97 (85) 2026 +4.5 1.09 (85)
+LK FAC HM OVERS chance 40 to 45: 1239 said 42.8 hit 37.6 gap -5.2 [-7.6 -2.7] back 0.83 | 2024 -2.8 0.88 (275) 2025 -6.6 0.80 (503) 2026 -5.1 0.83 (461)
+LK FAC HM OVERS chance 45 to 50: 5661 said 48.5 hit 45.3 gap -3.2 [-4.6 -1.8] back 0.87 | 2024 -0.6 0.93 (1623) 2025 -5.3 0.83 (2230) 2026 -2.9 0.88 (1808)
+LK FAC HM TDS all: 1167 said 43.4 hit 41.0 gap -2.3 [-4.9 +0.3] back 0.91 | 2024 +1.0 0.98 (331) 2025 -5.4 0.84 (547) 2026 -0.4 0.95 (289)
+LK FAC HM TDS 3 or 4 books: 42 said 42.4 hit 47.6 gap +5.3 [-9.7 +14.8] back 1.10 | 2024 few 2025 few 2026 +10.2 1.19 (33)
+LK FAC HM TDS 5 or 6 books: 604 said 43.4 hit 39.4 gap -4.0 [-7.8 -0.7] back 0.87 | 2024 +6.8 1.08 (32) 2025 -5.3 0.84 (538) 2026 +6.4 1.11 (34)
+LK FAC HM TDS 7+ books: 521 said 43.5 hit 42.4 gap -1.1 [-4.1 +3.8] back 0.94 | 2024 +0.4 0.97 (299) 2025 few 2026 -3.0 0.89 (222)
+LK FAC HM TDS hit in 7+ of 10: 76 said 48.8 hit 47.4 gap -1.4 [-13.2 +9.2] back 0.93 | 2024 +7.0 1.10 (25) 2025 -11.7 0.70 (28) 2026 +1.8 1.02 (23)
+LK FAC HM TDS hit in 5 or 6: 429 said 45.0 hit 41.7 gap -3.3 [-7.8 +0.6] back 0.88 | 2024 -3.2 0.88 (107) 2025 -5.5 0.85 (218) 2026 +1.3 0.96 (104)
+LK FAC HM TDS hit in 3 or 4: 411 said 42.4 hit 39.7 gap -2.8 [-7.5 +1.4] back 0.89 | 2024 +2.2 1.01 (111) 2025 -5.7 0.82 (198) 2026 -2.6 0.90 (102)
+LK FAC HM TDS hit in 2 or fewer: 251 said 40.6 hit 40.2 gap -0.4 [-6.5 +5.5] back 0.98 | 2024 +2.9 1.04 (88) 2025 -3.0 0.91 (103) 2026 -0.6 1.00 (60)
+LK FAC HM TDS soft defense: 293 said 43.3 hit 37.9 gap -5.4 [-10.2 -0.1] back 0.86 | 2024 -3.7 0.88 (86) 2025 -5.3 0.86 (143) 2026 -7.7 0.82 (64)
+LK FAC HM TDS tough defense: 278 said 43.2 hit 41.7 gap -1.5 [-7.4 +4.5] back 0.92 | 2024 +2.4 1.02 (85) 2025 -7.9 0.78 (119) 2026 +4.4 1.04 (74)
+LK FAC HM TDS no reason: 263 said 40.2 hit 41.1 gap +0.9 [-4.7 +5.6] back 0.99 | 2024 +1.9 1.02 (83) 2025 -0.2 0.96 (123) 2026 +1.5 1.03 (57)
+LK FAC HM TDS one reason: 464 said 42.7 hit 39.4 gap -3.2 [-6.9 +0.7] back 0.89 | 2024 +0.2 0.96 (145) 2025 -8.3 0.79 (211) 2026 +2.1 0.98 (108)
+LK FAC HM TDS two or more: 440 said 46.1 hit 42.7 gap -3.3 [-7.7 +1.6] back 0.88 | 2024 +1.5 0.99 (103) 2025 -5.6 0.83 (213) 2026 -3.4 0.90 (124)
+LK FAC HM TDS worth under .9: 169 said 43.0 hit 36.7 gap -6.3 [-13.3 +0.4] back 0.81 | 2024 +0.2 0.93 (45) 2025 -13.0 0.68 (96) 2026 +6.0 1.08 (28)
+LK FAC HM TDS worth .9 to .95: 382 said 44.8 hit 44.5 gap -0.3 [-4.9 +4.3] back 0.96 | 2024 +4.8 1.06 (109) 2025 -2.8 0.90 (190) 2026 -1.3 0.93 (83)
+LK FAC HM TDS worth .95 to 1.0: 462 said 43.1 hit 39.4 gap -3.7 [-8.4 +0.5] back 0.88 | 2024 -0.3 0.95 (121) 2025 -7.5 0.79 (195) 2026 -1.2 0.93 (146)
+LK FAC HM TDS worth 1.0+: 154 said 41.3 hit 42.2 gap +0.9 [-7.5 +9.9] back 1.00 | 2024 -2.7 0.93 (56) 2025 +4.3 1.05 (66) 2026 +0.2 1.01 (32)
+LK FAC HM TDS chance 40 to 45: 717 said 39.2 hit 38.6 gap -0.6 [-4.7 +2.6] back 0.94 | 2024 +1.8 1.00 (207) 2025 -2.5 0.90 (341) 2026 +0.3 0.97 (169)
+LK FAC HM TDS chance 45 to 50: 219 said 47.4 hit 45.2 gap -2.2 [-9.2 +3.7] back 0.91 | 2024 +3.2 1.02 (59) 2025 -9.4 0.76 (95) 2026 +3.4 1.02 (65)
+LK FAC HM KIND kicking_points: 43 said 47.8 hit 58.1 gap +10.3 [-2.7 +21.5] back 1.10 | 2024 few 2025 few 2026 +10.3 1.10 (43)
+LK FAC HM KIND longest_completion: 265 said 49.5 hit 49.4 gap -0.1 [-4.9 +6.1] back 0.93 | 2024 -0.4 0.93 (106) 2025 -2.3 0.89 (131) 2026 +11.2 1.14 (28)
+LK FAC HM KIND pass_attempts: 430 said 48.7 hit 45.1 gap -3.6 [-8.5 +1.6] back 0.87 | 2024 -4.1 0.85 (101) 2025 -3.0 0.88 (206) 2026 -4.2 0.85 (123)
+LK FAC HM KIND pass_completions: 423 said 48.2 hit 42.8 gap -5.5 [-10.2 -1.5] back 0.83 | 2024 -5.3 0.84 (105) 2025 -7.0 0.80 (192) 2026 -3.2 0.88 (126)
+LK FAC HM KIND pass_yds: 268 said 49.9 hit 52.2 gap +2.4 [-3.9 +8.8] back 0.98 | 2024 +9.8 1.12 (67) 2025 +2.8 0.98 (78) 2026 -1.9 0.90 (123)
+LK FAC HM KIND reception_longest: 1724 said 49.2 hit 47.1 gap -2.1 [-4.4 +0.5] back 0.89 | 2024 +0.3 0.94 (695) 2025 -4.0 0.85 (717) 2026 -3.4 0.86 (312)
+LK FAC HM KIND reception_yds: 2890 said 49.8 hit 48.5 gap -1.2 [-2.9 +0.7] back 0.91 | 2024 +0.6 0.95 (676) 2025 -4.0 0.86 (949) 2026 -0.1 0.94 (1265)
+LK FAC HM KIND receptions: 2307 said 45.3 hit 40.7 gap -4.5 [-6.7 -2.6] back 0.85 | 2024 +0.5 0.95 (530) 2025 -6.5 0.80 (927) 2026 -5.6 0.83 (850)
+LK FAC HM KIND rush_attempts: 697 said 47.7 hit 43.3 gap -4.3 [-7.8 -1.4] back 0.85 | 2024 -2.8 0.87 (141) 2025 -4.8 0.84 (297) 2026 -4.6 0.84 (259)
+LK FAC HM KIND rush_longest: 553 said 49.1 hit 47.9 gap -1.1 [-5.0 +3.1] back 0.91 | 2024 +1.5 0.96 (99) 2025 -3.4 0.86 (350) 2026 +3.9 1.00 (104)
+LK FAC HM KIND rush_yds: 1266 said 49.5 hit 44.9 gap -4.7 [-7.8 -1.6] back 0.85 | 2024 -5.1 0.84 (291) 2025 -4.8 0.84 (439) 2026 -4.3 0.86 (536)
+LK BOOKS NBA: numbers with 3+ of ours 22389, all numbers 112259
+LK BOOK NBA bet99: numbers 8714, copy check sevenbet 98%, elabet 97%, sportzino 96% | better with it in -0.5 [-2.1 +1.2]
+LK BOOK NBA elabet: numbers 14196, copy check sevenbet 98%, bet99 97%, sportzino 97% | better with it in +0.4 [-0.8 +1.7]
+LK BOOK NBA sevenbet: numbers 1609, copy check bet99 98%, elabet 98%, sportzino 97% | better with it in -1.5 [-4.5 +1.5]
+LK BOOK NBA sportzino: numbers 14269, copy check elabet 97%, sevenbet 97%, bet99 96% | better with it in +0.3 [-1.0 +1.8]
+LK BOOK NBA fliff: only 43
+LK BOOK NBA jazzsports: numbers 443, copy check draftkings 25%, fanduel 22%, thrillzz 19% | better with it in +1.2 [-3.4 +5.1]
+LK BOOK NBA bet105: numbers 163, copy check pinnacle 45%, dst_propbuilder 14%, superbet_ro 11% | better with it in +1.5 [-6.4 +14.5]
+LK BOOK NBA thrillzz: numbers 359, copy check hardrock 21%, thescorebet 20%, jazzsports 19% | better with it in -0.4 [-9.8 +7.9]
+LK BOOK NBA tonybet: numbers 8491, copy check rebet 47%, dst_propbuilder 25%, thrillzz 17% | better with it in -0.3 [-1.5 +0.7]
+LK BOOK NBA stoiximan: numbers 4217, copy check thescorebet 11%, hardrock 9%, bovada 9% | better with it in -0.3 [-2.1 +1.8]
+LK BOOK NBA prophetx: numbers 268, copy check superbet_ro 11%, betrivers 11%, novig 10% | better with it in +7.1 [-6.4 +19.0]
+LK BOOK NBA dst_propbuilder: numbers 11032, copy check rebet 27%, tonybet 25%, thrillzz 18% | better with it in +0.8 [-0.1 +1.7]
+LK BOOK NBA onexbet: numbers 7539, copy check draftkings 15%, fanduel 11%, thrillzz 10% | better with it in -0.7 [-1.9 +0.5]
+LK BOOK NBA superbet_ro: numbers 12257, copy check thrillzz 15%, fanduel 12%, dst_propbuilder 12% | better with it in +0.1 [-0.8 +1.3]
+LK BOOK NBA rebet: only 138
+LK BOOK NBA courtside: only 0
+LK SET NBA bet99 + fliff + heritage: -0.4 [-2.3 +1.3] on 8729 | 3+ books 22389 becomes 23928, 5+ 16927 becomes 17694 | the new ones said 51.3 hit 51.7
+LK SET NBA those five: -0.4 [-2.3 +1.2] on 8729 | 3+ books 22389 becomes 23928, 5+ 16927 becomes 17694 | the new ones said 51.3 hit 51.7
+LK SET NBA five + thrillzz + bet105: -0.5 [-2.3 +1.6] on 8889 | 3+ books 22389 becomes 23970, 5+ 16927 becomes 17742 | the new ones said 51.2 hit 51.2
+LK SET NBA all but copies: -0.5 [-1.6 +0.9] on 17917 | 3+ books 22389 becomes 26396, 5+ 16927 becomes 19627 | the new ones said 50.3 hit 49.2
+LK NBA 40 to 50%, all                                       said 46.6 hit 45.4 gap  -1.2 [-2.4 to +0.0] | early  -1.2 (3271) | late  -1.2 (9909)
+LK NBA 40 to 50%, 3 or 4 books                              said 46.1 hit 45.0 gap  -1.1 [-2.4 to +0.3] | early  -1.1 (3256) | late  -1.1 (1484)
+LK NBA 40 to 50%, 5 or 6 books                              said 46.7 hit 44.4 gap  -2.4 [-5.1 to +0.8] | early   - (15) | late  -2.1 (1217)
+LK NBA 40 to 50%, 7+ books                                  said 47.0 hit 45.8 gap  -1.1 [-2.5 to +0.7] | early   - (0) | late  -1.1 (7208)
+LK NBA 40 to 50%, hit in 7+ of 10                           said 47.6 hit 46.6 gap  -0.9 [-3.9 to +1.6] | early  -0.9 (216) | late  -1.0 (1030)
+LK NBA 40 to 50%, hit in 5 or 6                             said 46.9 hit 45.4 gap  -1.5 [-3.1 to -0.0] | early  -0.7 (909) | late  -1.7 (3884)  HOLDS
+LK NBA 40 to 50%, hit in 4 or fewer                         said 46.3 hit 45.4 gap  -0.8 [-2.3 to +0.6] | early  +0.2 (1241) | late  -1.1 (4800)
+LK NBA 40 to 50%, soft defense                              said 46.7 hit 46.3 gap  -0.3 [-2.4 to +1.7] | early  +2.0 (679) | late  -0.9 (2663)
+LK NBA 40 to 50%, tough defense                             said 46.6 hit 45.9 gap  -0.7 [-2.6 to +1.2] | early  -0.4 (701) | late  -0.8 (2755)
+LK NBA 40 to 50%, minutes up 10%+                           said 46.7 hit 44.1 gap  -2.5 [-5.4 to +0.5] | early  -4.7 (419) | late  -2.0 (1648)
+LK NBA 40 to 50%, regular out                               said 46.7 hit 46.0 gap  -0.7 [-2.7 to +1.3] | early  +3.1 (978) | late  -1.5 (4513)
+LK NBA 40 to 50%, nobody out                                said 46.6 hit 45.0 gap  -1.6 [-2.9 to -0.2] | early  -3.0 (2293) | late  -1.0 (5396)  HOLDS
+LK NBA 40 to 50%, starter, spread 12+                       said 46.6 hit 41.4 gap  -5.2 [-11.4 to +0.7] | early  -3.5 (256) | late  -6.2 (438)
+LK NBA 40 to 50%, starter, spread under 12                  said 46.7 hit 46.0 gap  -0.7 [-2.2 to +0.9] | early  +2.8 (1329) | late  -1.5 (6092)
+LK NBA 40 to 50%, 30+ minutes                               said 46.7 hit 45.7 gap  -1.0 [-2.9 to +0.8] | early  +2.5 (992) | late  -1.9 (4256)
+LK NBA 40 to 50%, under 24 minutes                          said 46.6 hit 46.9 gap  +0.3 [-2.1 to +2.6] | early  -3.5 (609) | late  +1.3 (2296)
+LK NBA 40 to 50%, second night                              said 46.8 hit 48.0 gap  +1.2 [-1.8 to +4.2] | early  +1.7 (466) | late  +1.1 (1495)
+LK NBA 40 to 50%, Assists                                   said 45.1 hit 43.4 gap  -1.7 [-4.0 to +0.2] | early  -2.9 (730) | late  -1.0 (1175)
+LK NBA 40 to 50%, Blocks                                    said 44.2 hit 40.8 gap  -3.4 [-10.3 to +3.4] | early   - (3) | late  -3.8 (181)
+LK NBA 40 to 50%, Blocks + steals                           said 44.8 hit 44.2 gap  -0.5 [-9.7 to +7.6] | early   - (0) | late  -0.5 (113)
+LK NBA 40 to 50%, Points                                    said 48.5 hit 48.3 gap  -0.1 [-2.1 to +2.0] | early  -1.9 (654) | late  +0.7 (1344)
+LK NBA 40 to 50%, Pts + ast                                 said 48.5 hit 46.1 gap  -2.4 [-5.9 to +0.9] | early  -7.2 (32) | late  -2.3 (1057)
+LK NBA 40 to 50%, Pts + reb                                 said 48.6 hit 47.2 gap  -1.4 [-4.1 to +1.4] | early  -2.7 (35) | late  -1.4 (1100)
+LK NBA 40 to 50%, Pts + reb + ast                           said 48.8 hit 48.2 gap  -0.6 [-3.7 to +2.2] | early   - (25) | late  -0.3 (1027)
+LK NBA 40 to 50%, Rebounds                                  said 45.9 hit 44.0 gap  -1.9 [-4.0 to +0.0] | early  -2.3 (989) | late  -1.7 (1449)
+LK NBA 40 to 50%, Reb + ast                                 said 47.2 hit 43.8 gap  -3.3 [-6.1 to -0.3] | early   - (22) | late  -2.9 (1066)
+LK NBA 40 to 50%, Steals                                    said 43.1 hit 38.7 gap  -4.5 [-10.3 to +0.2] | early   - (4) | late  -4.6 (322)
+LK NBA 40 to 50%, Threes made                               said 44.3 hit 45.8 gap  +1.5 [-0.6 to +3.6] | early  +3.7 (777) | late  -0.2 (1075)
+LK NBA 50 to 60%, all                                       said 52.7 hit 52.6 gap  -0.1 [-1.3 to +0.9] | early  +0.8 (2737) | late  -0.3 (11561)
+LK NBA 50 to 60%, 3 or 4 books                              said 53.6 hit 53.6 gap  +0.0 [-1.4 to +1.3] | early  +0.9 (2727) | late  -1.0 (2260)
+LK NBA 50 to 60%, 5 or 6 books                              said 52.8 hit 53.5 gap  +0.7 [-2.2 to +3.1] | early   - (10) | late  +0.7 (1498)
+LK NBA 50 to 60%, 7+ books                                  said 52.2 hit 51.9 gap  -0.3 [-1.9 to +0.9] | early   - (0) | late  -0.3 (7803)
+LK NBA 50 to 60%, hit in 7+ of 10                           said 53.5 hit 53.4 gap  -0.1 [-2.5 to +1.9] | early  +0.8 (403) | late  -0.3 (2517)
+LK NBA 50 to 60%, hit in 5 or 6                             said 52.8 hit 53.5 gap  +0.7 [-0.8 to +1.9] | early  +1.7 (968) | late  +0.5 (5161)
+LK NBA 50 to 60%, hit in 4 or fewer                         said 52.1 hit 50.8 gap  -1.3 [-3.0 to +0.4] | early  +1.4 (614) | late  -1.7 (3676)
+LK NBA 50 to 60%, soft defense                              said 52.7 hit 53.0 gap  +0.2 [-1.9 to +2.5] | early  +3.2 (540) | late  -0.3 (3049)
+LK NBA 50 to 60%, tough defense                             said 52.7 hit 52.2 gap  -0.5 [-2.7 to +1.3] | early  +1.1 (555) | late  -0.8 (3114)
+LK NBA 50 to 60%, minutes up 10%+                           said 52.7 hit 51.5 gap  -1.2 [-4.0 to +1.9] | early  +0.2 (362) | late  -1.5 (1880)
+LK NBA 50 to 60%, regular out                               said 52.7 hit 53.6 gap  +0.9 [-0.7 to +2.9] | early  +1.7 (876) | late  +0.8 (5268)
+LK NBA 50 to 60%, nobody out                                said 52.8 hit 51.9 gap  -0.9 [-2.3 to +0.6] | early  +0.5 (1861) | late  -1.3 (6293)
+LK NBA 50 to 60%, starter, spread 12+                       said 52.7 hit 47.4 gap  -5.3 [-9.7 to -0.6] | early  -4.0 (218) | late  -5.8 (579)  HOLDS
+LK NBA 50 to 60%, starter, spread under 12                  said 52.7 hit 53.3 gap  +0.6 [-0.7 to +2.1] | early  +2.3 (1138) | late  +0.3 (7281)
+LK NBA 50 to 60%, 30+ minutes                               said 52.7 hit 51.5 gap  -1.2 [-3.3 to +0.7] | early  -1.0 (829) | late  -1.2 (5250)
+LK NBA 50 to 60%, under 24 minutes                          said 52.7 hit 52.1 gap  -0.7 [-2.8 to +1.5] | early  +1.8 (506) | late  -1.2 (2516)
+LK NBA 50 to 60%, second night                              said 52.8 hit 52.4 gap  -0.4 [-3.0 to +2.6] | early  -1.1 (399) | late  -0.2 (1758)
+LK NBA 50 to 60%, Assists                                   said 54.3 hit 56.0 gap  +1.8 [-0.7 to +3.7] | early  +1.6 (668) | late  +1.9 (1199)
+LK NBA 50 to 60%, Blocks                                    said 55.6 hit 56.5 gap  +0.9 [-3.8 to +5.6] | early   - (6) | late  +0.0 (311)
+LK NBA 50 to 60%, Blocks + steals                           said 54.5 hit 48.2 gap  -6.3 [-14.8 to +2.5] | early   - (0) | late  -6.3 (112)
+LK NBA 50 to 60%, Points                                    said 51.1 hit 50.2 gap  -1.0 [-2.7 to +0.8] | early  +1.3 (661) | late  -2.0 (1538)
+LK NBA 50 to 60%, Pts + ast                                 said 51.0 hit 50.7 gap  -0.3 [-3.1 to +2.3] | early   - (21) | late  -0.1 (1258)
+LK NBA 50 to 60%, Pts + reb                                 said 51.0 hit 51.4 gap  +0.4 [-1.7 to +2.7] | early   - (25) | late  +0.5 (1557)
+LK NBA 50 to 60%, Pts + reb + ast                           said 50.8 hit 48.9 gap  -1.9 [-4.4 to +0.6] | early   - (21) | late  -1.8 (1330)
+LK NBA 50 to 60%, Rebounds                                  said 53.5 hit 52.9 gap  -0.5 [-2.5 to +1.4] | early  +0.4 (674) | late  -1.0 (1364)
+LK NBA 50 to 60%, Reb + ast                                 said 52.4 hit 51.4 gap  -1.0 [-3.8 to +1.8] | early   - (26) | late  -1.2 (1207)
+LK NBA 50 to 60%, Steals                                    said 56.5 hit 58.2 gap  +1.6 [-1.9 to +5.1] | early   - (3) | late  +1.6 (700)
+LK NBA 50 to 60%, Threes made                               said 54.9 hit 55.8 gap  +0.9 [-1.4 to +3.2] | early  +0.3 (632) | late  +1.2 (985)
+LK NBA PRICE all, fair or better price                            hit 48.9 needs 49.1 back 0.99 [0.96 to 1.03] n 4292 bets 3821 | early 1.01 | late 0.98
+LK NBA PRICE 3 or 4 books, fair or better price                   hit 48.7 needs 48.7 back 1.00 [0.95 to 1.05] n 2437 bets 2153 | early 1.02 | late 0.95
+LK NBA PRICE 5 or 6 books, fair or better price                   hit 45.8 needs 48.6 back 0.95 [0.81 to 1.13] n 216 bets 198 | early 0.00 | late 0.96
+LK NBA PRICE 7+ books, fair or better price                       hit 49.7 needs 49.6 back 1.00 [0.92 to 1.07] n 1639 bets 1472 | early 0.00 | late 1.00
+LK NBA PRICE hit in 7+ of 10, fair or better price                hit 55.2 needs 53.1 back 1.04 [0.95 to 1.13] n 567 bets 529 | early 1.03 | late 1.04
+LK NBA PRICE hit in 5 or 6, fair or better price                  hit 51.1 needs 50.2 back 1.02 [0.96 to 1.08] n 1415 bets 1274 | early 1.02 | late 1.01
+LK NBA PRICE hit in 4 or fewer, fair or better price              hit 44.8 needs 46.7 back 0.96 [0.90 to 1.02] n 1749 bets 1529 | early 1.01 | late 0.93
+LK NBA PRICE soft defense, fair or better price                   hit 51.3 needs 48.9 back 1.05 [0.97 to 1.12] n 1055 bets 924 | early 1.07 | late 1.04
+LK NBA PRICE tough defense, fair or better price                  hit 48.5 needs 48.9 back 0.99 [0.92 to 1.06] n 1033 bets 922 | early 1.02 | late 0.97
+LK NBA PRICE minutes up 10%+, fair or better price                hit 47.3 needs 49.5 back 0.95 [0.86 to 1.05] n 742 bets 655 | early 0.92 | late 0.98
+LK NBA PRICE regular out, fair or better price                    hit 49.7 needs 49.1 back 1.01 [0.94 to 1.07] n 1951 bets 1734 | early 1.07 | late 0.98
+LK NBA PRICE nobody out, fair or better price                     hit 48.3 needs 49.0 back 0.98 [0.94 to 1.04] n 2341 bets 2087 | early 0.98 | late 0.99
+LK NBA PRICE starter, spread 12+, fair or better price            hit 45.0 needs 48.9 back 0.92 [0.73 to 1.08] n 218 bets 196 | early 1.03 | late 0.80
+LK NBA PRICE starter, spread under 12, fair or better price       hit 48.5 needs 48.1 back 1.00 [0.95 to 1.06] n 1770 bets 1597 | early 1.09 | late 0.97
+LK NBA PRICE 30+ minutes, fair or better price                    hit 49.0 needs 47.9 back 1.02 [0.95 to 1.09] n 1133 bets 1021 | early 1.13 | late 0.97
+LK NBA PRICE under 24 minutes, fair or better price               hit 49.8 needs 50.0 back 1.00 [0.92 to 1.06] n 1414 bets 1240 | early 0.97 | late 1.01
+LK NBA PRICE second night, fair or better price                   hit 47.8 needs 49.2 back 0.97 [0.87 to 1.07] n 720 bets 642 | early 1.04 | late 0.91
+```
