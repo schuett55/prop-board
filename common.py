@@ -27,3 +27,6 @@ def api(path,ok404=False,**q):
     except Exception as e:err=type(e).__name__;wait=5
     time.sleep(wait)
   print('SKIPPED',path,err);return None
+
+# AUDIT EXPORT BRANCH: nothing here may ask PropLine for anything
+def api(*a,**k):raise SystemExit("export makes no requests")

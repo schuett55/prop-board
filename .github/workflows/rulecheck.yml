@@ -1,29 +1,52 @@
-name: Rules on other seasons
+name: Rule check
+# AUDIT EXPORT BRANCH, Dec 29, 2026, his ask. Opens the saved files, writes tables, encrypts them, and puts them on their own branch `audit-export-out`. No odds key, no schedule, nothing else is written.
 on:
   workflow_dispatch:
     inputs:
       run:
-        description: Script and season
-        default: "rulecheck.py 2025"
+        description: "part"
+        default: "all"
 permissions:
-  contents: read
+  contents: write
+  actions: read
+concurrency: auditexport-${{ inputs.run }}
 jobs:
-  rules:
+  export:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q pandas pyarrow cryptography numpy
+      - run: pip install -q pandas pyarrow cryptography numpy scipy playwright
       - name: Load what was saved
         run: |
-          git fetch -q --depth 1 origin past && mkdir -p past && git show FETCH_HEAD:past.json > past/past.json; for f in ud bk; do git show FETCH_HEAD:$f.json > past/$f.json; done
-          git fetch -q --depth 1 origin lastyear && mkdir -p lastyear && git show FETCH_HEAD:lines.json > lastyear/lines.json
-      - name: Test
+          get(){ git fetch -q --depth 1 origin $1 && mkdir -p $2 && shift && d=$1 && shift && for f in "$@"; do git show FETCH_HEAD:$f > $d/$f; done; }
+          get past past past.json ud.json bk.json
+          get lastyear lastyear lines.json
+          get nbapast nbapast close.json moves.json
+          get clockpast clockpast nba.json nfl.json news.json
+          get halfpast halfpast half.json
+          get apps apps apps.json
+          get history history history.json
+          get shadowlog shadowlog shadowlog.json
+          get nbashadowlog nbashadowlog nbashadowlog.json
+          get movelog movelog log.json
+          git fetch -q --depth 1 origin customize-dev && mkdir -p dev && git show FETCH_HEAD:dev/baseline.py > dev/baseline.py && git show FETCH_HEAD:dev/impact.py > dev/impact.py
+          curl -sf https://raw.githubusercontent.com/${{ github.repository }}/2c85636c96ac11c638eb795ccb9aecc8ff567daa/index.html -o dev/index_production.html
+      - name: Export
         env:
-          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          PROPLINE_KEY: none
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-          RUN: ${{ inputs.run }}
-        run: python $RUN
+          GH_TOKEN: ${{ github.token }}
+          PART: ${{ inputs.run }}
+        run: python -u export.py $PART
+      - name: Hand over, encrypted
+        run: |
+          python seal.py ${{ inputs.run }}
+          rm -rf /tmp/h && mkdir /tmp/h && cp /tmp/sealed/* /tmp/h/ && cd /tmp/h
+          git init -q -b audit-export-out-${{ inputs.run }}
+          git config user.name "board" && git config user.email "board@users.noreply.github.com"
+          git add . && git commit -qm "Audit export, encrypted"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audit-export-out-${{ inputs.run }}
