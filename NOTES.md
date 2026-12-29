@@ -835,3 +835,59 @@ LK TWO unders + pass yards overs likely 1.9-9: 65 days won 40.0 said 36.6 pays 2
 LK TWO unders + pass yards overs likely 2.2-2.8: 64 days won 39.1 said 34.7 pays 2.32 back 0.91 [0.68 1.14] | 2024 13 of 13 won 31 back 0.74 | 2025 32 of 32 won 38 back 0.89 | 2026 19 of 20 won 47 back 1.06 | UD 9 of 9 won 67 back 1.62 | APP 3 of 3 won 33 back 0.83
 LK TWO unders + pass yards overs value 1.8-2.4: 51 days won 41.2 said 35.6 pays 2.27 back 0.92 [0.67 1.21] | 2024 11 of 13 won 45 back 0.95 | 2025 23 of 32 won 48 back 1.11 | 2026 17 of 20 won 29 back 0.64 | UD 8 of 9 won 38 back 0.81 | APP 2 of 3 won 50 back 1.20
 ```
+
+- LOCKS FILTER REVIEW (locksfactor.py run 52437423367, Dec 28, 2026, 9:05 PM).
+
+```
+LK FACTOR every under: 3070 said 59.6 hit 63.7 back 0.96 | 2024 0.95 (527) | 2025 0.95 (1327) | 2026 0.97 (1216) | UD 1.02 (375)
+LK FACTOR under in 7+ of 10: 892 said 60.1 hit 64.2 back 0.95 | 2024 0.94 (185) | 2025 0.98 (364) | 2026 0.93 (343) | UD 1.03 (152)
+LK FACTOR under in 5 or 6: 973 said 59.3 hit 63.6 back 0.96 | 2024 0.98 (210) | 2025 0.92 (388) | 2026 0.98 (375) | UD 1.00 (126)
+LK FACTOR under in 4 or fewer: 385 said 59.0 hit 66.8 back 1.01 | 2024 0.93 (79) | 2025 0.99 (152) | 2026 1.08 (154) | UD 1.05 (66)
+LK FACTOR tough defense, 8 hardest: 716 said 59.8 hit 65.5 back 0.98 | 2024 0.93 (146) | 2025 1.00 (279) | 2026 0.99 (291) | UD 1.09 (106)
+LK FACTOR middle defense: 1300 said 59.5 hit 63.6 back 0.96 | 2024 0.98 (254) | 2025 0.93 (521) | 2026 0.97 (525) | UD 0.99 (173)
+LK FACTOR soft defense, 8 easiest: 627 said 59.4 hit 62.4 back 0.94 | 2024 0.93 (127) | 2025 0.93 (247) | 2026 0.95 (253) | UD 0.99 (96)
+LK FACTOR 3 or 4 books: 519 said 60.0 hit 63.4 back 0.94 | 2024 0.92 (57) | 2025 1.02 (153) | 2026 0.91 (309) | UD 1.07 (117)
+LK FACTOR 5+ books: 2551 said 59.5 hit 63.8 back 0.96 | 2024 0.96 (470) | 2025 0.94 (1174) | 2026 0.98 (907) | UD 1.00 (258)
+LK FACTOR 7+ books: 1819 said 59.4 hit 63.7 back 0.96 | 2024 0.92 (326) | 2025 0.96 (801) | 2026 0.98 (692) | UD 0.97 (209)
+LK FACTOR chance 60+: 1062 said 63.3 hit 66.4 back 0.94 | 2024 1.01 (168) | 2025 0.89 (448) | 2026 0.95 (446) | UD 1.03 (114)
+LK FACTOR chance under 60: 2008 said 57.7 hit 62.4 back 0.97 | 2024 0.93 (359) | 2025 0.97 (879) | 2026 0.97 (770) | UD 1.01 (261)
+LK FACTOR catches, line 1.5 or 2.5: 1213 said 60.9 hit 64.4 back 0.95 | 2024 0.98 (209) | 2025 0.97 (520) | 2026 0.91 (484) | UD 0.97 (186)
+LK FACTOR catches, line 3.5 or 4.5: 839 said 58.8 hit 61.4 back 0.93 | 2024 0.97 (167) | 2025 0.92 (399) | 2026 0.93 (273) | UD 0.98 (59)
+LK FACTOR catches, line 5.5+: 206 said 58.2 hit 65.0 back 0.99 | 2024 0.76 (45) | 2025 1.03 (88) | 2026 1.09 (73) | UD 1.16 (12)
+LK FACTOR running back catches: 556 said 60.8 hit 64.0 back 0.94 | 2024 0.94 (111) | 2025 0.93 (257) | 2026 0.97 (188) | UD 1.03 (83)
+LK FACTOR receiver catches: 1145 said 59.6 hit 62.9 back 0.94 | 2024 0.93 (199) | 2025 0.99 (508) | 2026 0.90 (438) | UD 1.01 (121)
+LK FACTOR tight end catches: 562 said 59.6 hit 63.3 back 0.95 | 2024 1.01 (111) | 2025 0.92 (242) | 2026 0.96 (209) | UD 0.90 (77)
+LK FACTOR no catches: 807 said 58.9 hit 65.1 back 0.99 | 2024 0.96 (106) | 2025 0.92 (320) | 2026 1.05 (381) | UD 1.12 (94)
+LK FACTOR no ints: 2902 said 59.7 hit 63.9 back 0.96 | 2024 0.95 (507) | 2025 0.95 (1233) | 2026 0.97 (1162) | UD 1.02 (375)
+LK FACTOR no pass TDs: 3070 said 59.6 hit 63.7 back 0.96 | 2024 0.95 (527) | 2025 0.95 (1327) | 2026 0.97 (1216) | UD 1.02 (375)
+LK FACTOR not a line of .5: 2852 said 59.7 hit 63.9 back 0.96 | 2024 0.95 (494) | 2025 0.95 (1209) | 2026 0.97 (1149) | UD 1.01 (312)
+LK FACTOR kind pass_interceptions: 168 said 58.6 hit 61.3 back 0.93 | 2024 1.16 (20) | 2025 0.89 (94) | 2026 0.93 (54) | UD few
+LK FACTOR kind reception_yds: 146 said 58.5 hit 65.8 back 1.00 | 2024 1.03 (21) | 2025 0.78 (28) | 2026 1.06 (97) | UD 1.07 (36)
+LK FACTOR kind receptions: 2263 said 59.9 hit 63.3 back 0.94 | 2024 0.95 (421) | 2025 0.95 (1007) | 2026 0.93 (835) | UD 0.99 (281)
+LK FACTOR kind rush_attempts: 128 said 57.8 hit 66.4 back 1.02 | 2024 1.05 (29) | 2025 0.97 (66) | 2026 1.12 (33) | UD 1.25 (18)
+LK FACTOR kind rush_longest: 26 said 58.0 hit 65.4 back 1.00 | 2024 few | 2025 0.95 (18) | 2026 few | UD few
+LK FACTOR kind rush_yds: 247 said 60.0 hit 67.2 back 1.00 | 2024 0.75 (33) | 2025 0.89 (92) | 2026 1.15 (122) | UD few
+LK TWO every under likely 1.8-2.2: 63 days won 58.7 said 43.2 pays 1.86 back 1.09 [0.88 1.27] | 2024 12 of 13 won 75 back 1.41 | 2025 31 of 32 won 45 back 0.84 | 2026 20 of 20 won 70 back 1.30 | UD 9 of 9 won 44 back 0.90 | APP 3 of 3 won 100 back 1.96
+LK TWO under in 7+ of 10 likely 1.8-2.2: 46 days won 67.4 said 42.4 pays 1.89 back 1.26 [1.05 1.48] | 2024 11 of 13 won 91 back 1.71 | 2025 20 of 32 won 65 back 1.21 | 2026 15 of 20 won 53 back 1.00 | UD 8 of 9 won 62 back 1.26 | APP 0 of 3
+LK TWO under in 5 or 6 likely 1.8-2.2: 42 days won 54.8 said 41.8 pays 1.92 back 1.05 [0.81 1.28] | 2024 9 of 13 won 67 back 1.24 | 2025 18 of 32 won 44 back 0.85 | 2026 15 of 20 won 60 back 1.17 | UD 8 of 9 won 75 back 1.51 | APP 0 of 3
+LK TWO under in 4 or fewer likely 1.8-2.2: 25 days won 40.0 said 38.7 pays 2.06 back 0.82 [0.50 1.16] | 2024 3 of 13 won 33 back 0.71 | 2025 12 of 32 won 33 back 0.68 | 2026 10 of 20 won 50 back 1.03 | UD 4 of 9 won 25 back 0.45 | APP 0 of 3
+LK TWO tough defense, 8 hardest likely 1.8-2.2: 41 days won 48.8 said 41.4 pays 1.94 back 0.94 [0.70 1.19] | 2024 9 of 13 won 44 back 0.84 | 2025 17 of 32 won 59 back 1.14 | 2026 15 of 20 won 40 back 0.77 | UD 6 of 9 won 50 back 1.05 | APP 3 of 3 won 67 back 1.39
+LK TWO middle defense likely 1.8-2.2: 51 days won 45.1 said 42.5 pays 1.89 back 0.86 [0.60 1.07] | 2024 12 of 13 won 58 back 1.12 | 2025 23 of 32 won 48 back 0.91 | 2026 16 of 20 won 31 back 0.58 | UD 8 of 9 won 38 back 0.74 | APP 3 of 3 won 100 back 1.95
+LK TWO soft defense, 8 easiest likely 1.8-2.2: 43 days won 51.2 said 40.7 pays 1.97 back 1.01 [0.74 1.26] | 2024 10 of 13 won 70 back 1.39 | 2025 20 of 32 won 30 back 0.60 | 2026 13 of 20 won 69 back 1.36 | UD 6 of 9 won 17 back 0.36 | APP 1 of 3 won 100 back 2.15
+LK TWO 3 or 4 books likely 1.8-2.2: 40 days won 50.0 said 41.2 pays 1.95 back 0.96 [0.71 1.22] | 2024 8 of 13 won 50 back 0.97 | 2025 19 of 32 won 53 back 1.03 | 2026 13 of 20 won 46 back 0.86 | UD 7 of 9 won 29 back 0.55 | APP 2 of 3 won 50 back 1.02
+LK TWO 5+ books likely 1.8-2.2: 60 days won 61.7 said 42.8 pays 1.87 back 1.16 [0.95 1.34] | 2024 12 of 13 won 75 back 1.44 | 2025 31 of 32 won 52 back 0.97 | 2026 17 of 20 won 71 back 1.32 | UD 8 of 9 won 62 back 1.28 | APP 3 of 3 won 100 back 1.93
+LK TWO 7+ books likely 1.8-2.2: 53 days won 52.8 said 42.0 pays 1.91 back 1.01 [0.82 1.22] | 2024 11 of 13 won 55 back 1.11 | 2025 28 of 32 won 46 back 0.88 | 2026 14 of 20 won 64 back 1.20 | UD 7 of 9 won 71 back 1.50 | APP 3 of 3 won 100 back 2.02
+LK TWO chance 60+ likely 1.8-2.2: 59 days won 54.2 said 43.4 pays 1.85 back 1.00 [0.82 1.19] | 2024 11 of 13 won 73 back 1.36 | 2025 29 of 32 won 45 back 0.83 | 2026 19 of 20 won 58 back 1.06 | UD 7 of 9 won 29 back 0.58 | APP 3 of 3 won 100 back 1.96
+LK TWO chance under 60 likely 1.8-2.2: 1 days won 100.0 said 36.0 pays 2.20 back 2.20 [2.20 2.20] | 2024 0 of 13 | 2025 0 of 32 | 2026 1 of 20 won 100 back 2.20 | UD 5 of 9 won 60 back 1.25 | APP 1 of 3 won 100 back 2.13
+LK TWO catches, line 1.5 or 2.5 likely 1.8-2.2: 61 days won 59.0 said 42.8 pays 1.87 back 1.10 [0.93 1.27] | 2024 12 of 13 won 83 back 1.59 | 2025 29 of 32 won 59 back 1.09 | 2026 20 of 20 won 45 back 0.83 | UD 9 of 9 won 44 back 0.92 | APP 3 of 3 won 100 back 2.03
+LK TWO catches, line 3.5 or 4.5 likely 1.8-2.2: 45 days won 37.8 said 39.3 pays 2.03 back 0.78 [0.56 1.06] | 2024 10 of 13 won 40 back 0.86 | 2025 21 of 32 won 43 back 0.86 | 2026 14 of 20 won 29 back 0.61 | UD 2 of 9 won 50 back 1.08 | APP 1 of 3 won 0 back 0.00
+LK TWO catches, line 5.5+ likely 1.8-2.2: 3 days won 66.7 said 44.5 pays 1.80 back 1.20 [0.60 1.81] | 2024 0 of 13 | 2025 0 of 32 | 2026 3 of 20 won 67 back 1.20 | UD 0 of 9 | APP 0 of 3
+LK TWO running back catches likely 1.8-2.2: 53 days won 43.4 said 41.8 pays 1.92 back 0.84 [0.62 1.05] | 2024 11 of 13 won 64 back 1.26 | 2025 24 of 32 won 33 back 0.62 | 2026 18 of 20 won 44 back 0.86 | UD 6 of 9 won 67 back 1.36 | APP 1 of 3 won 0 back 0.00
+LK TWO receiver catches likely 1.8-2.2: 57 days won 54.4 said 41.5 pays 1.94 back 1.05 [0.83 1.26] | 2024 10 of 13 won 50 back 0.94 | 2025 27 of 32 won 56 back 1.08 | 2026 20 of 20 won 55 back 1.06 | UD 8 of 9 won 62 back 1.27 | APP 3 of 3 won 67 back 1.33
+LK TWO tight end catches likely 1.8-2.2: 43 days won 51.2 said 40.9 pays 1.96 back 1.01 [0.77 1.24] | 2024 9 of 13 won 78 back 1.52 | 2025 21 of 32 won 52 back 1.05 | 2026 13 of 20 won 31 back 0.58 | UD 6 of 9 won 33 back 0.69 | APP 2 of 3 won 100 back 1.99
+LK TWO no catches likely 1.8-2.2: 41 days won 41.5 said 40.4 pays 1.98 back 0.81 [0.56 1.06] | 2024 10 of 13 won 60 back 1.18 | 2025 15 of 32 won 20 back 0.41 | 2026 16 of 20 won 50 back 0.94 | UD 7 of 9 won 29 back 0.58 | APP 2 of 3 won 100 back 1.98
+LK TWO no ints likely 1.8-2.2: 63 days won 58.7 said 43.2 pays 1.86 back 1.09 [0.91 1.27] | 2024 12 of 13 won 75 back 1.41 | 2025 31 of 32 won 45 back 0.84 | 2026 20 of 20 won 70 back 1.30 | UD 9 of 9 won 44 back 0.90 | APP 3 of 3 won 100 back 1.96
+LK TWO no pass TDs likely 1.8-2.2: 63 days won 58.7 said 43.2 pays 1.86 back 1.09 [0.90 1.27] | 2024 12 of 13 won 75 back 1.41 | 2025 31 of 32 won 45 back 0.84 | 2026 20 of 20 won 70 back 1.30 | UD 9 of 9 won 44 back 0.90 | APP 3 of 3 won 67 back 1.33
+LK TWO not a line of .5 likely 1.8-2.2: 63 days won 60.3 said 43.1 pays 1.86 back 1.12 [0.92 1.30] | 2024 12 of 13 won 75 back 1.43 | 2025 31 of 32 won 48 back 0.90 | 2026 20 of 20 won 70 back 1.30 | UD 9 of 9 won 56 back 1.14 | APP 3 of 3 won 100 back 1.96
+LK TWO kind receptions likely 1.8-2.2: 63 days won 57.1 said 43.0 pays 1.87 back 1.07 [0.88 1.25] | 2024 12 of 13 won 75 back 1.43 | 2025 31 of 32 won 55 back 1.02 | 2026 20 of 20 won 50 back 0.93 | UD 9 of 9 won 44 back 0.90 | APP 3 of 3 won 100 back 2.03
+```
