@@ -1,6 +1,6 @@
 # Pops & Props: notes for editing
 
-Private-use NFL and NBA pick'em board for a parent and adult son. Free data and hosting plus PropLine Hobby ($9 a month), no AI in the daily run. The owner edits from an iPhone and has no computer, so make the changes for them.
+Private-use NFL and NBA pick'em board for a parent and adult son. Free data and hosting plus PropLine Hobby ($9 a month), no AI in the daily run. The owner has only an iPhone, so make the changes for them.
 
 **Names** (his ask, Dec 28, 2026): the two kinds of slips are "Overs + unders" and "Overs only". Never call them his or his son's, in the app or in chat. Live the same day (his yes): a two-way switch under the sizes (#ou). In football Overs + unders means our two tested unders; in the NBA any under, marked preview (not graded). One choice per sport, S.side (Dec 29, 2026); sides() works out S.ov and S.oo.
 
@@ -79,7 +79,7 @@ This file is what is true now. The story behind each line (full numbers, dates, 
 - noc(): football 1Q catch overs that are not `uc` stay out of the same slips the same way (built Dec 27, 2026, the owner's yes). They can still be in Small early lines, Lines, Games and the Hail Mary.
 - Quarter and half player lines and team bets live in the Games tab, may enter Best under the same rules, and have their own Record tables.
 
-- Better as a 4: four(), box #b4 under a 5 leg slip (live Dec 27, 2026, the owner's yes). Names the leg with the lowest chance, both chances and payouts, a button to take it off; shows when the 4 is worth 3%+ more. On a 4, One to add says a 4 is usually the better deal. Never suggests going from 4 to 3.
+- Better as a 4: four(), box #b4 under a 5 leg slip (live Dec 27, 2026, the owner's yes). Names the leg with the lowest chance, both chances and payouts, a button to take it off; shows when the 4 is worth 3%+ more. On a 4, One to add says a 4 is usually the better deal. Never 4 to 3.
 
 **Hail Mary (NFL), Buzzer Beater (NBA)**: swing(), pickswing(), one overall and one per game. The owner wants one whenever there are games, believable, not lottery tickets. HIS ROLES (Dec 28, 2026): 3, 4 and 5 legs are the everyday slips, 6 to 10x is plenty; the Hail Mary and Buzzer Beater are the long shots that need a perfect game.
 - Overs at 40 to 50%, TDs 35 to 55%, 3+ books, ranked by matchup, then reasons, then price. At least one reason about the player. One-reason legs say they are thinner. Opens on the biggest size where every leg has two reasons and no tough matchup, else 3.
