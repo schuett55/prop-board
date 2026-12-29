@@ -165,12 +165,12 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 - Branches `past`, `nbapast`, `halfpast`, `clockpast`, `movelog`, `lastyear` (524 games of 2024 to 2026 he paid $19 for; never pass those lines on or show them in bulk), `apps` (python shop.py pull adds games, one request each, stops at 1,800 left).
 
 **NBA, full season to Dec 27, 2026 (478 games, nbastudy.py; Underdog's own prices for the last 30 days, 196 games, 21,057 bets).**
-- CHANCES ARE HONEST (cal.py): 60 to 65% overs hit 60.2 NBA, 61.3 NFL. All overs 49.7 said, 49.1 hit (28,569). On Underdog overs are worth .92 (hit 47.5, needed 51.9), unders .97 (52.1, 53.8).
+- CHANCES ARE HONEST (cal.py): 60 to 65% overs hit 60.2 NBA, 61.3 NFL. Any side 65 to 70: NFL 66.3, 73.2 (168), NBA 66.3, 58.8 (68), 70+ too few (bt_*.py). All overs 49.7 said, 49.1 hit (28,569). On Underdog overs are worth .92 (hit 47.5, needed 51.9), unders .97 (52.1, 53.8).
 - Matchup in general: nothing. Soft 49.7, 49.8; tough 49.7, 49.0. Rebounds are the exception: overs against the 8 toughest 49.2, 44.5 (1,123, both halves), Underdog 42.9, needed 51.3 (736).
 - Recent form: nothing. 6+ of 10 51.4, 50.8; 3 or fewer 47.7, 47.1. On Underdog hot 50.6, needed 54.9.
 - Starters with a spread of 12+: overs 49.7, 44.6 (1,541, both halves), Underdog 44.2, needed 52.3 (997). Their rebounds 41.9, Underdog 34.4, needed 50.8 (122).
 - MY SWAPS REPLAYED (nbagut.py, Dec 29): do not swap legs of the app's NBA slips by feel, slips won the same. Red Careful overs 49.7, 49.0 (2,979), average at his number and only 3 books: nothing. Unders after a minutes jump 50.5, 54.6 (921): a lead. Only the 12+ spread leans right, unproven by day.
-- ONE LIKELY OVER A DAY (nbalock.py, nflstar.py): NBA 60.3, needed 63.5 (39 days), Underdog 67.9, 65.4 (28); football 65%+ 67.4, 70.0 (81 days). Price ignored: worse (.88).
+- ONE LIKELY OVER A DAY (nbalock.py, nflstar.py): NBA 60.3, needed 63.5 (39 days), Underdog 67.9, 65.4 (28); football 65%+ 67.4, 70.0 (81 days).
 - Playing more lately is NOT a reason: minutes up 10%+ 49.7, 47.8, Underdog 45.0, needed 51.8 (3,695).
 - Assists with a regular out 49.6, 52.5 (1,563, both halves), but Underdog has it priced: 50.5, needed 51.2.
 - Underdog out of step: overs under every book 54.3, needed 56.4 (1,250): no NBA low line alert. Lead only: Underdog 5%+ over every book in the last hour, the under 62.4, needed 56.2 (348).
@@ -184,7 +184,7 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 
 **Other sports** (show nothing until 500+ graded lines say it is worth it)
 - Hockey: scratched, scout still runs. 652 overs 46.5 said, 44.3 hit.
-- College basketball: next in line. Overs 44, needed 52; unders 59, needed 55 (few posted). Closing prices are the follow-up.
+- College basketball: next in line. Overs 44, needed 52; unders 59, needed 55 (few posted).
 - Esports (the son plays CS2, LoL, Valorant, Dota): no book prices maps 1+2. Against Courtside's per-map lines: 1+ kills over Underdog, overs 60.5, needed 53.6 (169); 2+ under, unders 60.4, 53.3 (135). Leads only, real kills needed first.
 
 ## Record: what to judge, and when
