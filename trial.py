@@ -23,3 +23,10 @@ for sp in('nfl','nba'):
   a,b=[{(s['size'],s.get('k'),s.get('ov')):[(l['p'],l['mk'],l['l'],l['s']) for l in s['legs']] for s in B[k][1] if s['sport']==sp} for k in('old','new')];print(f'TRIAL {sp} slips the same {sum(a.get(k)==v for k,v in b.items())} of {len(b)}, legs changed {sum(len(set(v)-set(a.get(k) or [])) for k,v in b.items())}, sizes missing {sorted(k for k in a if k not in b)[:9]}')
   for ov in(0,1,None):
     q=[k for k in b if k[2]==ov];print(f'TRIAL {sp} box {ov}: slips {len(q)}, same as before {sum(a.get(k)==b[k] for k in q)}, before {sum(k[2]==ov for k in a)}')
+
+# the new NBA slips on the real board, counts only
+b_=B['new'][0]['sports']['nba']['rec']['ou'];S6=[s for s in B['new'][1] if s['size']>600];print('TRIAL OU saved',len(S6),collections.Counter(s['size'] for s in S6),'main with an under',sum(any(l['s']=='u' for l in s['legs']) for s in S6 if not s['k']),'of',sum(not s['k'] for s in S6),'different games',sum(len({l['t'] for l in s['legs']})==len(s['legs']) for s in S6),'| shuffles on the page',len(b_['slips']),'| main ones on the page',sum(x['z']>600 for x in B['new'][0]['sports']['nba']['rec']['slips']),'| football none',B['new'][0]['sports']['nfl']['rec']['ou'] is None if 'nfl' in B['new'][0]['sports'] else 'no football today')
+o_,n_=[json.dumps({k:v for k,v in B[k0][0]['sports']['nba']['rec'].items() if k not in('ou','slips')},sort_keys=True) for k0 in('old','new')];print('TRIAL every other Record table the same',o_==n_)
+import re as _re
+sys.modules['alerts']=type(sys)('alerts');os.environ.setdefault('GH_TOKEN','');import news,time
+Q=dict(news.fresh());news.learn(Q,B['new'][0],time.time());print('TRIAL alerts: players in an Overs + unders slip',sum(any('unders' in k for k in v['k']) for v in Q['rel'].values()),'labels',sorted({k for v in Q['rel'].values() for k in v['k']}))
