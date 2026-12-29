@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customize slip sample</title>
+<meta name="claude:search" content="Tappable sample of a phone sports picks app screen with a fold-out Customize control. A person picks Auto, Hit chance or Payout, moves a slider, locks legs and shuffles, and sees chance, payout, break-even and average return. Made-up players and prices, orange for basketball and green for football. A mock-up, prototype or design sample.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101512);--ink:light-dark(#14201a,#eff4ee);--mut:light-dark(#5a675f,#a2b0a7);--line:light-dark(#dde2dd,#2a352e);--soft:light-dark(#f1f4f0,#19211c);--top:#14532d;--good:light-dark(#0f7a3d,#5fd58d);--warn:light-dark(#a8341f,#ff9a84);--flag:#ffd21f;--tab:light-dark(#14532d,#5fd58d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.nba{--top:#a8450f;--tab:light-dark(#a8450f,#ff9c5c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+.w{max-width:560px;margin:auto;padding-inline:16px}
+button,select{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:6px}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+p{margin:0}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+.seg{display:flex;background:var(--soft);border-radius:8px;padding:3px}.seg button{flex:1;border:0;background:none;font-weight:600;padding:0 6px}.seg [aria-pressed=true]{background:var(--top);color:#fff}.seg button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body class="nba">
+<style>
+header{background:var(--top);color:#fff;padding:16px 0}header .w{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:32px}
+header .seg{background:#0000003d}header .seg button{min-width:56px}header .seg [aria-pressed=true]{background:#fff;color:#14201a}
+#note{background:#ffe9a8;color:#3a2b00;font-weight:600;font-size:15px;padding:9px 0}
+#jp{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 16px;border-bottom:1px solid var(--line);max-width:560px;margin:auto}#jp::-webkit-scrollbar{display:none}#jp button{flex:none;border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:0 15px;font-weight:600;font-size:15px}#jp [aria-pressed=true]{background:var(--top);border-color:var(--top);color:#fff}
+#tp{display:flex;gap:8px;margin:14px 0 12px}#tp>*{flex:1;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;padding:0 12px;text-align:left}
+</style>
+<header><div class="w"><h1>Pops &amp; Props</h1><div class="seg" id="sp" role="group" aria-label="Sport"><button data-v="nfl">NFL</button><button data-v="nba">NBA</button></div></div></header>
+<div id="note"><div class="w">Sample with made-up players and prices. Tap Customize to try it.</div></div>
+<div id="jp" role="group" aria-label="Which slip"></div>
+<main class="w">
+<div id="tp"><select id="ap" aria-label="Which app"><option value="ud">Underdog</option><option value="pp">PrizePicks</option></select><button id="gm">All games</button></div>
+<div class="seg" id="sz" role="group" aria-label="Number of legs"><button data-v="3">3 legs</button><button data-v="4">4 legs</button><button data-v="5">5 legs</button></div>
+<div class="seg" id="ou" role="group" aria-label="Kinds of picks" style="margin-top:10px"><button data-v="b">Overs + unders</button><button data-v="o">Overs only</button></div>
+<style>
+#cz{border:1.5px solid var(--line);border-radius:10px;margin-top:10px;overflow:hidden}#cz.on{border-color:var(--tab)}
+#ct{width:100%;border:0;background:none;display:flex;align-items:center;gap:10px;padding:0 12px;min-height:48px;text-align:left;font-weight:600;border-radius:0}#ct span{flex:1;color:var(--mut);font-weight:500;text-align:right}#cz.on #ct span{color:var(--tab);font-weight:600}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}#ct .c{width:18px;transition:transform .15s}#ct[aria-expanded=true] .c{transform:rotate(180deg)}
+#cp{padding:2px 12px 12px;display:grid;gap:12px}
+#am{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}#am .num{font-size:36px;color:var(--tab)}#am{align-items:center}#am small{display:block;font-size:15px;font-weight:500;color:var(--mut)}
+#sl{position:relative;padding-top:18px}#sl input{width:100%;height:44px;margin:0;accent-color:var(--top);display:block}#mk{position:absolute;top:0;transform:translateX(-50%);font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}#en{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+#sy{font-size:15px;color:var(--mut)}#be{display:flex;align-items:center;gap:10px;font-weight:600}#be span{flex:1}#be label{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:8px;padding:0 10px;min-height:44px}#be input{width:56px;border:0;background:none;color:inherit;font:600 17px Barlow,sans-serif;padding:0 0 0 2px;min-height:40px}#be input:focus{outline:0}#be label:focus-within{border-color:var(--tab)}#wh{font-size:15px;color:var(--mut)}#wh b{color:var(--ink);font-weight:600}
+#mo summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:600;border-top:1px solid var(--line)}#mo summary::-webkit-details-marker{display:none}#mo summary span{color:var(--mut);font-weight:500}
+#mo label.t{display:flex;align-items:center;gap:12px;min-height:44px;margin-top:8px}#mo label.t input{width:22px;height:22px;flex:none;accent-color:var(--top)}#mo small{display:block;color:var(--mut);font-size:14px}
+</style>
+<section id="cz" aria-label="Customize this slip"><button id="ct" aria-expanded="false" aria-controls="cp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg>Customize<span id="cs"></span><svg class="i c" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+<div id="cp" hidden><div class="seg" id="md" role="group" aria-label="How to build this slip"><button data-v="a">Auto</button><button data-v="h">Hit chance</button><button data-v="p">Payout</button></div>
+<div id="dl"><div id="be"><span id="bw">Your entry</span><label>$<input id="bt0" type="text" inputmode="decimal" value="5" maxlength="6" aria-labelledby="bw"></label></div><div id="am" style="margin-top:12px"><label for="rg"><span id="al"></span><small id="ax"></small></label><span class="num" id="av"></span></div><div id="sl"><span id="mk"></span><input type="range" id="rg" min="0" max="100" value="50"></div><div id="en"><span id="e0"></span><span id="e1"></span></div></div>
+<p id="wh"></p><p id="sy"></p>
+<details id="mo"><summary>More options<span id="ms"></span></summary><p id="ll" style="font-weight:600;margin:4px 0 6px">Lowest chance for any leg</p><div class="seg" id="mn" role="group" aria-labelledby="ll"><button data-v="0">Any</button><button data-v=".45">45%</button><button data-v=".5">50%</button><button data-v=".55">55%</button></div><label class="t"><input type="checkbox" id="us"><span>Skip players in slips I played today<small id="un"></small></span></label></details></div></section>
+<style>
+#rs{display:grid;grid-template-columns:auto auto auto 1fr;gap:4px 20px;margin:16px 0 6px}#rs .num{font-size:31px;white-space:nowrap}#rs small{display:block;color:var(--mut);font-size:14px;line-height:1.25}
+#lh{display:inline-block;font-size:14px;font-weight:600;color:light-dark(#6b4700,#ffdf8a);background:light-dark(#fff1cc,#3b2f0c);border-radius:6px;padding:3px 8px;margin:2px 0 8px}#cd{border:1px solid var(--line);border-radius:10px;padding:0 12px;margin:0 0 12px}#cd summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:600}#cd summary::-webkit-details-marker{display:none}#cd[open] .c{transform:rotate(180deg)}#cd .c{width:18px}#cm{width:100%;border-collapse:collapse;margin:0 0 8px}#cm th{font-weight:600;text-align:right;font-size:15px;padding:0 0 4px}#cm th+th+th,#cm td+td+td{color:var(--mut)}#cm td{border-top:1px solid var(--line);padding:5px 0;text-align:right;font-size:16px}#cm td:first-child,#cm th:first-child{text-align:left;color:var(--mut);font-size:15px;font-weight:500}#cm td:nth-child(2){font:700 21px/1.1 'Barlow Condensed',sans-serif}#pf{border:1.5px solid var(--tab);border-radius:12px;padding:12px;margin:10px 0;display:grid;gap:10px}#pf b{font-weight:600}#pf div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#pf label{font-size:15px;color:var(--mut)}#pf label span{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:8px;padding:0 10px;margin-top:4px;color:var(--ink);font-weight:600}#pf input{width:100%;border:0;background:none;color:inherit;font:600 17px Barlow,sans-serif;min-height:44px;padding:0 0 0 2px}#pf input:focus{outline:0}#pf span:focus-within{border-color:var(--tab)}#pq{font-size:15px;color:var(--mut)}.g.gg{background:var(--top);border-color:var(--top);color:#fff}#pl{width:100%;margin:10px 0}#pl[aria-pressed=true]{border-color:var(--good);color:var(--good)}#vd{font-size:15px;color:var(--mut);margin-bottom:12px}#vd b{color:var(--ink);font-weight:600}
+#bx{border:1px solid var(--line);border-radius:18px;padding:10px 12px 4px;margin:0 -8px}#bh{display:flex;align-items:center;gap:8px;padding-bottom:10px}#bh b{flex:1}.g{border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.l{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 12px;border-top:1px solid var(--line);padding:11px 0;align-items:center}.l b{font-size:17px;font-weight:600}.l p{color:var(--mut);font-size:15px}.l .b{display:flex;gap:6px}.l .k{width:44px;padding:0}.l .k[aria-pressed=true]{background:var(--top);border-color:var(--top);color:#fff}
+.br{height:6px;border-radius:9px;background:var(--line);margin-top:6px;position:relative;max-width:190px}.br i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:var(--good)}.br u{position:absolute;top:-3px;width:2px;height:12px;background:var(--ink)}
+.j{width:40px;height:36px}#st{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}#st h2{font-size:28px;margin-bottom:6px}
+#hs{padding-top:18px}#hs h2{font-size:28px}#hs .r{border-top:1px solid var(--line);padding:11px 0;display:grid;grid-template-columns:1fr auto;gap:0 12px}#hs .r p{color:var(--mut);font-size:15px;grid-column:1}#hs .r .num{font-size:24px;grid-row:1/3;grid-column:2;align-self:center}nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}nav .w{display:flex;padding-inline:6px}nav button{flex:1;border:0;background:none;font-size:13px;font-weight:600;color:var(--mut);padding:0;min-height:54px}nav [aria-pressed=true]{color:var(--tab)}
+#to{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);width:max-content;max-width:min(92vw,480px);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:15px;font-weight:500}
+</style>
+<section id="sv"><div id="rs" aria-live="polite"></div><p id="lh" hidden>Past 30%, we have limited history to check this against.</p><p id="vd"></p><details id="cd" hidden><summary>Compare with Auto<svg class="i c" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><table id="cm"></table></details><div id="bx"><div id="bh"><b id="bt"></b><button class="g" id="sh"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l9 10h5M3 17h4l3-3.300M13 10.300L16 7h5M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Shuffle</button></div><div id="lg"></div></div><button class="g" id="pl"></button><form id="pf" hidden><p><b>What did it say at checkout?</b></p><div><label>You put in<span>$<input id="pe" type="text" inputmode="decimal" maxlength="6"></span></label><label>It pays if it wins<span>$<input id="pw" type="text" inputmode="decimal" maxlength="8"></span></label></div><p id="pq"></p><div><button class="g" type="button" id="pc">Cancel</button><button class="g gg" type="submit">Save to My slips</button></div></form></section>
+<section id="st" hidden></section></main><main class="w" id="hs" hidden>
+</main>
+<nav aria-label="Views"><div class="w"><button aria-pressed="true">Picks</button><button>Injuries</button><button>Trends</button><button>Lines</button><button>Games</button><button>Record</button></div></nav><div id="to" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+// ---- made-up board, spread like the real NBA board of Dec 29: most sides 45 to 55%, few past 65%
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const FN='Marcus,Devon,Terrell,Jalen,Andre,Corey,Isaiah,Trey,Malik,Darius,Quentin,Nate,Eli,Roman,Caleb,Omar,Vince,Reggie,Luca,Theo,Dante,Wes,Kofi,Hugo'.split(','),LN='Holloway,Pruitt,Vance,Okafor,Bledsoe,Marsh,Tillery,Rainey,Colter,Boone,Fontaine,Whitlock,Draper,Sims,Kessler,Abara,Lindqvist,Moreau,Strand,Pike,Easley,Navarro,Hargrove,Tate'.split(',');
+const TM={nba:'BOS 007a33,CHI ce1141,MIA 98002e,DEN 0e2240,DAL 00538c,PHX 1d1160,NYK 006bb6,UTA 002b5c,OKC 007ac1,ORL 0077c0,LAL 552583,SAC 5a2d81,IND 002d62,CLE 860038,TOR ce1141,WAS 002b5c,POR 000000,HOU ce1141',nfl:'BUF 00338d,DAL 003594,DET 0076b6,GB 203731,KC b00d27,MIN 4f2683,NYG 0b2265,PHI 004c54,CIN fb4f14,BAL 2b1a78,DEN fb4f14,LAC 0069a6,SEA 002244,TB d50a0a,ATL a71930,NO 101820'};
+const KD={nba:[['points',8,28],['rebounds',3,11],['assists',2,9],['threes',1,4],['pts + reb',12,36],['pts + ast',12,36],['reb + ast',5,15]],nfl:[['rush yards',18,88],['receiving yards',18,82],['catches',2,7],['pass yards',188,276],['rush attempts',7,20],['pass attempts',26,36],['kicking points',5,8]]};
+const BE=.5373,BP={3:6.5,4:12,5:20};
+function board(sp){const r=rng(sp=='nba'?7:19),T=TM[sp].split(',').map(x=>x.split(' ')),L=[];let id=0;
+  for(let g=0;g<T.length/2;g++)for(let k=0;k<(sp=='nba'?11:12);k++){
+    const t=T[g*2+k%2],o=T[g*2+1-k%2],kd=KD[sp][Math.floor(r()*7)],z=r(),f=z<.05?.35+r()*.05:z<.17?.4+r()*.05:z<.52?.45+r()*.05:z<.88?.5+r()*.05:z<.965?.55+r()*.05:z<.98?.6+r()*.07:.68+r()*.13;
+    const n=FN[Math.floor(r()*24)]+' '+LN[Math.floor(r()*24)],l=Math.floor(kd[1]+r()*(kd[2]-kd[1]))+.5,b={g,n,t:t[0],c:t[1],o:o[0],k:kd[0],l},w=()=>.895+r()*.06,h=Math.max(1,Math.min(9,Math.round(f*10+(r()-.5)*4)));
+    if(L.some(x=>x.n==n))continue;
+    L.push({...b,id:++id,s:'o',f,m:w()*BE/f,h});L.push({...b,id:++id,s:'u',f:1-f,m:w()*BE/(1-f),h:10-h})}
+  return L}
+const B={nba:board('nba'),nfl:board('nfl')},GP={nba:{g:0,n:'Celtics to win',t:'BOS',c:'007a33',o:'CHI',k:'',l:'',id:9001,s:'g',f:.655,m:.49/.655,h:null},nfl:{g:0,n:'Bills to win',t:'BUF',c:'00338d',o:'DAL',k:'',l:'',id:9002,s:'g',f:.63,m:.49/.63,h:null}};
+const SL={nba:[['m','Main slip'],['s','Buzzer Beater'],['g','Game + Players'],['h','Price + Hot']],nfl:[['m','Main slip'],['s','Hail Mary'],['h','Price + Hot'],['y','Game story'],['g','Game + Players']]};
+const S={sp:'nba',j:'m',z:3,ou:'b',ap:'ud',md:'a',v:{h:30,p:6},mn:0,us:false,k:0,lock:[],open:false,cur:[],bet:5,one:false,pd:[],rec:false};
+const val=x=>x.f*x.m/BE;
+function pool(){let P=B[S.sp];
+  if(S.j=='s')P=P.filter(x=>x.s=='o'&&x.f>=.4&&x.f<=.5&&x.h>=4);else if(S.j=='h')P=P.filter(x=>x.s=='o'&&val(x)>=.915&&x.h>=6);else if(S.ou=='o'||S.j=='g')P=P.filter(x=>x.s=='o');
+  if(S.mn)P=P.filter(x=>x.f>=S.mn);if(S.us&&S.md!='a')P=P.filter(x=>!used().includes(x.n));return P}
+const used=()=>[...new Set(S.pd.filter(p=>p.sp==S.sp).flatMap(p=>p.n))];
+const X=x=>S.ap=='pp'?1:x.m,P1=(L)=>L.reduce((a,x)=>a*x.f,1),PY=L=>(S.ap=='pp'?{3:6,4:10,5:20}:BP)[S.z]*L.reduce((a,x)=>a*X(x),1);
+const byg=P=>{const G={};for(const x of P)(G[x.g]??=[]).push(x);return Object.values(G)};
+function fixed(){const L=S.j=='g'?[GP[S.sp]]:[];for(const x of S.lock)if(L.length<S.z&&L.every(y=>y.g!=x.g))L.push(x);return L}
+// every best slip at once: one pick a game, for each chance (or payout) keep the one that pays (or hits) the most
+function curve(by,bad){const F=fixed(),need=S.z-F.length,r=rng(S.k*97+5),P=pool().filter(x=>F.every(y=>y.g!=x.g)),A=by=='h'?x=>-Math.log(x.f):x=>Math.log(X(x))+2,C=by=='h'?x=>Math.log(X(x)):x=>Math.log(x.f),Q=.012;
+  let D=Array.from({length:need+1},()=>new Map());D[0].set(0,{a:0,c:0,L:[]});
+  for(const G of byg(P))for(let n=need;n>0;n--)for(const s of [...D[n-1].values()])for(const x of G){const a=s.a+A(x),c=s.c+C(x)+(S.k&&!bad?r()*.09:0),q=Math.round(a/Q),o=D[n].get(q);if(!o||(bad?c<o.c:c>o.c))D[n].set(q,{a,c,L:[...s.L,x]})}
+  return [...D[need].values()].map(s=>[...F,...s.L]).filter(L=>L.length==S.z).map(L=>({L,f:P1(L),x:PY(L)}))}
+function auto(){const F=fixed(),r=rng(S.k*31+3),P=pool().map(x=>[x,val(x)+(S.k?r()*.03:0)]).sort((a,b)=>b[1]-a[1]),L=[...F];for(const[x]of P)if(L.length<S.z&&L.every(y=>y.g!=x.g)&&L.filter(y=>y.k==x.k).length<2)L.push(x);return L}
+const roi=v=>{const p=Math.round(100*(v-1));return (p>0?'+':p<0?'\u2212':'')+Math.abs(p)+'%'};const usd=x=>'$'+(x>=100||x%1==0?Math.round(x):x.toFixed(2));const pc=f=>f>=.095?Math.round(100*f)+'%':(100*f).toFixed(1)+'%',xx=x=>(x>=10?x.toFixed(1):x.toFixed(2))+'x',mo=x=>'$'+x.toFixed(2);
+const PS=[1.5,1.75,2,2.25,2.5,2.75,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,9,10,11,12,14,16,18,20,25,30,40,50];
+let stops=[];
+function seg(id,v){for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v==v)}
+function shirt(x){return `<svg class="j" viewBox="0 0 40 36" role="img" aria-label="${x.t}"><path d="M13 2 4 7 1 16l7 2v16h24V18l7-2-3-9-9-5q-7 5-14 0z" fill="#${x.c}"/><text x="20" y="22" text-anchor="middle" fill="#fff" font-family="Barlow,sans-serif" font-weight="600" font-size="10">${x.t}</text></svg>`}
+function hist(){const P=S.pd;$('hs').innerHTML=`<h2>My slips</h2><p style="color:var(--mut);margin:4px 0 14px">Only slips you mark as played. Kept on this phone. They never count in the app's Record or our testing.</p>`+(P.length?P.map(p=>`<div class="r"><b>${p.t}, ${p.z} legs${p.c?' (yours)':' (Auto)'}</b><p>${p.n.join(', ')}</p><p>${usd(p.b)} in, ${xx(p.w/p.b)} at checkout${Math.abs(p.w/p.b/p.x-1)>.02?`, we said ${xx(p.x)}`:''}</p><p>${pc(p.f)} chance, not finished yet</p><span class="num">${usd(p.w)}</span></div>`).join(''):'<p>Nothing yet. Tap I played this under a slip.</p>')}
+function draw(){
+  $('pf').hidden=true;  document.querySelector('main').hidden=$('jp').hidden=S.rec;$('hs').hidden=!S.rec;[...document.querySelectorAll('nav button')].forEach((b,i)=>b.setAttribute('aria-pressed',i==(S.rec?5:0)));if(S.rec){document.body.className=S.sp;seg('sp',S.sp);return hist()}
+  document.body.className=S.sp;seg('sp',S.sp);seg('sz',S.z);seg('ou',S.ou);seg('mn',S.mn);
+  if(!SL[S.sp].some(j=>j[0]==S.j))S.j='m';
+  $('jp').innerHTML=SL[S.sp].map(([k,n])=>`<button data-v="${k}" aria-pressed="${k==S.j}">${n}</button>`).join('');
+  const story=S.j=='y';$('sv').hidden=story;$('st').hidden=!story;$('ou').hidden=S.j!='m';
+  $('ct').setAttribute('aria-expanded',S.open);$('cp').hidden=!S.open;
+  $('md').hidden=story;$('mo').hidden=story||S.md=='a';$('dl').hidden=story||S.md=='a';
+  if(story){$('wh').innerHTML='';$('cz').className='';$('cs').textContent='Not for this one';$('sy').textContent="These legs all come from one game, so their chances can't just be multiplied. We only know how often this exact kind of slip has hit, so there's nothing honest to slide.";
+    $('st').innerHTML=`<h2>Game story</h2><p style="color:var(--mut)">You still pick the game and the number of legs. The lead back's carries, his kicker's points and the other quarterback's throws, all overs.</p><div id="rs" style="margin-top:14px">${[['17%','has hit in tests'],['about 4x','last payout seen'],['24%','needed at 4.1x']].map(a=>`<div><div class="num">${a[0]}</div><small>${a[1]}</small></div>`).join('')}</div><p style="font-size:15px;color:var(--mut)"><b style="color:var(--ink)">Only play it at 6x or better.</b> Check the total in Underdog, because it cuts slips from one game.</p>`;return}
+  $('gm').textContent=S.one?'One game':'All games';
+  if(S.one){$('cz').className='';$('cs').textContent='Needs 2+ games';for(const i of['md','mo','dl'])$(i).hidden=true;$('wh').innerHTML='';$('sy').textContent="Players in one game affect each other, so we can't multiply their chances. Pick more games to use the sliders.";
+    const G=B[S.sp].filter(x=>x.g==1).sort((a,b)=>val(b)-val(a)),L=[];for(const x of G)if(L.length<S.z&&L.every(y=>y.n!=x.n))L.push(x);
+    $('rs').hidden=false;$('cd').hidden=true;$('lh').hidden=true;$('pl').hidden=true;$('rs').innerHTML=`<div><div class="num">Not shown</div><small>chance for the whole slip</small></div><div><div class="num">up to ${xx(PY(L))}</div><small>less if Underdog cuts it</small></div>`;$('vd').textContent='Each player still shows his own chance.';$('bx').hidden=false;$('bh').hidden=true;$('lg').innerHTML=L.map(l=>`<div class="l">${shirt(l)}<div><b>${l.n}</b><p>${(l.s=='o'?'Over ':'Under ')+l.l+' '+l.k}</p><p>Books say ${pc(l.f)}</p></div></div>`).join('');return}
+  $('pl').hidden=false;
+  if(S.ap=='pp'&&S.md=='p')S.md='h';
+  seg('md',S.md);$('md').children[2].disabled=S.ap=='pp';$('cz').className=S.md=='a'?'':'on';
+  const A=(()=>{const o=[S.k,S.lock];S.k=0;S.lock=[];const L=auto();[S.k,S.lock]=o;return L})(),af=P1(A),ax=PY(A);let L,msg='';
+  if(S.md=='a'){$('wh').innerHTML='';L=auto();$('sy').textContent="The app's own pick, same as today."+(S.ap=='pp'?' PrizePicks pays the same for any standard pick, so only Hit chance can be set there.':'')}
+  else{const C=curve(S.md).filter(c=>S.md=='h'||c.f>=.02);
+    if(C.length){
+      if(S.md=='h'){const a=Math.max(2,Math.ceil(100*Math.min(...C.map(c=>c.f)))),b=Math.floor(100*Math.max(...C.map(c=>c.f)));stops=[];for(let i=a;i<=b;i++)stops.push(i)}
+      else{const a=Math.min(...C.map(c=>c.x)),b=Math.max(...C.map(c=>c.x));stops=PS.filter(p=>p>=a*.99&&p<=b*1.01)}
+      if(!stops.length)stops=[S.md=='h'?Math.round(100*C[0].f):+C[0].x.toFixed(1)];
+      const want=S.v[S.md],v=stops.reduce((a,b)=>Math.abs(b-want)<Math.abs(a-want)?b:a),t=S.md=='h'?v/100:v,near=C.map(c=>({...c,d:Math.abs(Math.log((S.md=='h'?c.f:c.x)/t))})).sort((a,b)=>a.d-b.d),ok=near.filter(c=>c.d<=Math.max(.013,near[0].d));
+      L=ok.sort((a,b)=>S.md=='h'?b.x-a.x:b.f-a.f)[0].L;
+      const rg=$('rg');rg.max=stops.length-1;rg.value=stops.indexOf(v);rg.disabled=stops.length<2;rg.setAttribute('aria-valuetext',S.md=='h'?v+'% chance':v+'x');
+      $('al').textContent=S.md=='h'?'Chance the whole slip hits':'Payout you want';$('av').textContent=S.md=='h'?v+'%':v+'x';{const W=curve(S.md,1).map(c=>({...c,d:Math.abs(Math.log((S.md=='h'?c.f:c.x)/t))})).filter(c=>c.d<.03);const w=W.length?(S.md=='h'?Math.min(...W.map(c=>c.x)):Math.min(...W.map(c=>c.f))):null;$('wh').innerHTML=w==null?'':S.md=='h'?`Slips near this chance pay from ${xx(w)} to <b>${xx(PY(L))}</b> tonight. This is the top one.`:`Slips near this payout hit from ${pc(w)} to <b>${pc(P1(L))}</b> tonight. This is the top one.`}$('ax').textContent=S.md=='h'?`Pays ${xx(PY(L))}, ${usd(S.bet*PY(L))} back on ${usd(S.bet)}`:`${usd(S.bet*PY(L))} back on ${usd(S.bet)}, hits ${pc(P1(L))}`;$('e0').textContent=S.md=='h'?stops[0]+'%':stops[0]+'x';const lk=S.lock.length?` with ${S.lock.length} locked`:'';$('e1').textContent=S.md=='h'?stops.at(-1)+"% is the most"+(lk||' tonight'):stops.at(-1)+'x'+lk;
+      const q=S.md=='h'?100*af:ax,i=stops.findIndex(s=>s>=q),p=i<0?1:stops.length>1?i/(stops.length-1):0;$('mk').hidden=q<stops[0]*.9||q>stops.at(-1)*1.1;$('mk').textContent='Auto ▾';$('mk').style.left=`clamp(20px,calc(8px + (100% - 16px)*${p.toFixed(3)}),calc(100% - 20px))`;
+      $('sy').textContent={s:'Still only its own kind of long shots, so the range is short.',h:'Still only good prices on hot players, so the range is short.',g:'The game pick stays, and the players around it change.'}[S.j]||'';$('dl').hidden=false}
+    else{$('wh').innerHTML='';$('dl').hidden=true;$('sy').textContent='';msg="Not enough lines for that tonight. Try fewer legs, or a lower chance for each leg."}}
+  $('cs').textContent=S.md=='a'?'Auto':(S.md=='h'?'Hit chance ':'Payout ')+(msg?'':$('av').textContent);
+  const op=(S.mn?1:0)+(S.us?1:0);$('ms').textContent=op?op+' on':'';$('un').textContent=used().join(', ')||'Tap I played this under a slip first.';
+  S.cur=L||[];const full=L&&L.length==S.z;$('bh').hidden=!full;$('rs').hidden=!full;
+  if(!full){$('cd').hidden=true;$('lh').hidden=true;$('pl').hidden=true;$('vd').innerHTML=`<b>${msg||'Not enough lines for that tonight.'}</b>`;$('lg').innerHTML='';$('bx').hidden=true;return}$('bx').hidden=false;
+  const f=P1(L),x=PY(L),b=S.bet,cu=S.md!='a';$('cd').hidden=!cu;$('lh').hidden=f<=.305;
+  $('rs').innerHTML=[[pc(f),'hits, about 1 in '+Math.max(2,Math.round(1/f))],[xx(x),(S.j=='g'?'estimate, ':'')+usd(b*x)+' on '+usd(b)],[pc(1/x),'to break even']].map(a=>`<div><div class="num">${a[0]}</div><small>${a[1]}</small></div>`).join('');
+  $('cm').innerHTML='<tr><th></th><th>This slip</th><th>Auto</th></tr>'+[['Chance to hit',pc(f),pc(af)],[S.j=='g'?'Pays (estimate)':'Pays',xx(x),xx(ax)],['If it hits',usd(b*x),usd(b*ax)],['Needed to break even',pc(1/x),pc(1/ax)],[`Average back on ${usd(b)}`,usd(b*f*x),usd(b*af*ax)],['Average return',roi(f*x),roi(af*ax)]].map(a=>`<tr>${a.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+  const df=b*(f*x-af*ax),q=f/af,lk_=q>=1.08?(q>=1.85&&q<=2.2?'about twice as likely':q>2.2?`about ${Math.round(q*2)/2} times as likely`:q>=1.4?'about one and a half times as likely':'a little more likely'):q<=.93?(q<=.58&&q>=.42?'about half as likely':q<.42?'much less likely':'a little less likely'):'';
+  $('vd').innerHTML=`<b>A ${usd(b)} slip like this gives back about ${usd(b*f*x)} on average.</b>`+(cu?' '+(lk_?`It's ${lk_} to hit ${q>1?'than Auto, but it pays less when it wins':'than Auto, but it pays more when it wins'}.`.replace(/(twice as likely|times as likely|half as likely) to hit than/,'$1 to hit as'):"It's about as likely to hit as Auto.")+(Math.abs(df)<b*.012?' Over time the two come out about even.':` Over time it gives back ${usd(Math.abs(df))} ${df<0?'less':'more'} than Auto.`):'');
+  const key=L.map(l=>l.id).sort().join(),pi=S.pd.findIndex(p=>p.key==key);$('pl').setAttribute('aria-pressed',pi>=0);$('pl').textContent=pi>=0?'✓ Played, tap to undo':'I played this';S.now={key,sp:S.sp,n:L.filter(l=>l.s!='g').map(l=>l.n),z:S.z,t:SL[S.sp].find(j=>j[0]==S.j)[1],c:cu,f,x,b};
+  $('bt').textContent=S.md=='a'?(S.k?'Shuffle '+S.k:S.j=='m'?'Best '+S.z:SL[S.sp].find(j=>j[0]==S.j)[1]):'Your '+S.z;
+  $('lg').innerHTML=L.map((l,i)=>{const lk=S.lock.some(y=>y.id==l.id),ne=1/(l.m*1.87*.995);const lb=l.s=='g'||S.md=='a'?'':`<button class="g k" data-l="${i}" aria-pressed="${lk}" aria-label="${lk?'Unlock':'Keep'} ${l.n}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 ${lk?'8 0v3':'7.500-2'}"/></svg></button>`;return `<div class="l">${shirt(l)}<div><b>${l.n}</b><p>${l.s=='g'?'vs '+l.o:(l.s=='o'?'Over ':'Under ')+l.l+' '+l.k}</p><p>Books say ${pc(l.f)}${l.h==null?'':`<br>${l.s=='o'?'Over':'Under'} in ${l.h} of his last 10`}</p><div class="br"><i style="width:${100*l.f}%"></i><u style="left:${Math.min(98,100*(S.ap=='pp'?.55:ne))}%"></u></div></div><div class="b"><button class="g" data-w>Swap</button>${lb}</div></div>`}).join('')}
+let tt;function toast(t){$('to').textContent=t;$('to').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('to').hidden=true,2600)}
+const on=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){f(b.dataset.v,b);draw()}});
+on('sp',v=>{S.sp=v;S.k=0;S.lock=[]});on('jp',v=>{S.j=v;S.k=0;S.lock=[];setTimeout(()=>document.querySelector('#jp [aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'}))});on('sz',v=>{S.z=+v;S.k=0;S.lock=S.lock.slice(0,S.z-1)});on('ou',v=>{S.ou=v;S.k=0;if(v=='o')S.lock=S.lock.filter(x=>x.s=='o')});on('md',v=>{S.md=v;S.k=0;if(v=='a')S.lock=[]});on('mn',v=>{S.mn=+v;S.k=0;S.lock=S.lock.filter(x=>x.f>=S.mn)});
+on('ct',()=>S.open=!S.open);
+$('ap').addEventListener('change',e=>{S.ap=e.target.value;S.k=0;draw()});$('us').addEventListener('change',e=>{S.us=e.target.checked;S.k=0;draw()});
+$('rg').addEventListener('input',e=>{S.v[S.md]=stops[+e.target.value];S.k=0;draw()});
+on('sh',()=>{if(fixed().length>=S.z)return toast('Every leg is locked. Unlock one to shuffle.');const w=S.cur.map(x=>x.id).join();let n=0;do{S.k=S.k%12+1;draw()}while(S.cur.map(x=>x.id).join()==w&&++n<6)});
+$('lg').addEventListener('click',e=>{if(e.target.closest('[data-w]'))return toast('Swap works the way it does today.');const b=e.target.closest('[data-l]');if(!b)return;const x=S.cur[+b.dataset.l],h=S.lock.some(y=>y.id==x.id),keep=S.cur;S.lock=h?S.lock.filter(y=>y.id!=x.id):[...S.lock,x];toast(h?x.n+' can change again.':x.n+' stays. Shuffle or slide to rebuild the rest.');b.setAttribute('aria-pressed',!h);S.cur=keep;b.querySelector('path').setAttribute('d',`M6 11h12v9H6zM8 11V8a4 4 0 0 1 ${h?'7.500-2':'8 0v3'}`)});
+document.querySelector('nav').addEventListener('click',e=>{const t=e.target.textContent;if(t=='Picks'||t=='Record'){S.rec=t=='Record';draw();scrollTo(0,0)}else if(e.target.tagName=='BUTTON')toast("That tab wouldn't change.")});
+$('gm').addEventListener('click',()=>{S.one=!S.one;S.lock=[];S.k=0;draw()});
+$('bt0').addEventListener('input',e=>{const v=parseFloat(e.target.value);S.bet=v>0?Math.min(v,999):5;draw()});
+const num=i=>parseFloat($(i).value.replace(/[^0-9.]/g,''))||0,chk=()=>{const x=num('pw')/num('pe');$('pq').textContent=x>0&&isFinite(x)?`That's ${xx(x)}. We estimated ${xx(S.now.x)}${x<S.now.x*.97?', so Underdog paid less than expected':''}.`:'Enter both amounts.'};
+$('pl').addEventListener('click',()=>{const i=S.pd.findIndex(p=>p.key==S.now.key);if(i>=0){S.pd.splice(i,1);return draw()}$('pe').value=S.bet;$('pw').value=(S.bet*S.now.x).toFixed(2);$('pf').hidden=false;$('pl').hidden=true;chk();$('pf').scrollIntoView({block:'center'})});
+for(const i of['pe','pw'])$(i).addEventListener('input',chk);$('pc').addEventListener('click',()=>draw());
+$('pf').addEventListener('submit',e=>{e.preventDefault();const b=num('pe'),w=num('pw');if(!(b>0&&w>0))return chk();S.pd.unshift({...S.now,b,w});toast('Saved to My slips, under Record.');draw()});
+draw();
+}
+</script></body></html>
