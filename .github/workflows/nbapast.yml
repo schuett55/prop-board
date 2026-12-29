@@ -9,7 +9,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: clocktest
+  group: movestudy
   cancel-in-progress: false
 jobs:
   nba:
@@ -38,19 +38,29 @@ jobs:
       - name: More saved data
         run: |
           git fetch -q --depth 1 origin past && mkdir -p past && git show FETCH_HEAD:past.json > past/past.json; for f in ud bk; do git show FETCH_HEAD:$f.json > past/$f.json; done
-          git fetch -q --depth 1 origin halfpast && mkdir -p halfpast && git show FETCH_HEAD:half.json > halfpast/half.json
-          mkdir -p clockpast; if git fetch -q --depth 1 origin clockpast; then for f in nba nfl news; do git show FETCH_HEAD:$f.json > clockpast/$f.json; done; fi
-      - name: Pull
+          mkdir -p clockpast; git fetch -q --depth 1 origin clockpast; for f in nba nfl news; do git show FETCH_HEAD:$f.json > clockpast/$f.json; done
+          mkdir -p movelog
+          if git ls-remote --exit-code origin refs/heads/movelog >/dev/null; then
+            git fetch -q --depth 1 origin movelog; for f in $(git ls-tree --name-only FETCH_HEAD); do git show FETCH_HEAD:$f > movelog/$f; done
+          else
+            code=$?; if [ "$code" != "2" ]; then exit 1; fi; echo "MS first run, no log yet."
+          fi
+      - name: Old sample under these rules
+        if: ${{ !inputs.pull }}
+        run: |
+          python -u movetest.py
+          for s in nba nfl; do python -u movestudy.py discovery $s; done
+      - name: Collect
         if: ${{ inputs.pull }}
-        run: python -u clockpull.py
+        run: |
+          python -u movepull.py
+          for s in nba nfl; do python -u movestudy.py collect $s; done
+          python -u movestudy.py report
       - name: Keep it
         if: ${{ inputs.pull }}
         run: |
-          rm -rf /tmp/h && mkdir /tmp/h && cp clockpast/*.json /tmp/h/ && cd /tmp/h
-          git init -q -b clockpast
+          rm -rf /tmp/h && mkdir /tmp/h && cp movelog/* /tmp/h/ && cd /tmp/h
+          git init -q -b movelog
           git config user.name "board" && git config user.email "board@users.noreply.github.com"
-          git add . && git commit -qm "Clock test data"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" clockpast
-      - name: Test
-        run: |
-          for s in nba nfl; do python -u clock2.py $s || true; done
+          git add . && git commit -qm "Who moved, research log"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" movelog

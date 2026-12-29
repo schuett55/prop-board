@@ -1,0 +1,33 @@
+"""Prices and news for movestudy.py. One request a game, only finished games from Dec 30, 2026 on that are not saved yet. Locked, in the movelog branch. Counts only."""
+import os,json,gzip,time,glob
+from datetime import datetime,timezone,timedelta
+from concurrent.futures import ThreadPoolExecutor
+from common import api,lock,unlock,LEFT,BOOKS
+import nbapast,hist,clockpull
+FLOOR=1800;T=hist.T;NOW=datetime.now(timezone.utc);FIRST=datetime(2026,12,30,6,tzinfo=timezone.utc)
+rd=lambda f:json.loads(gzip.decompress(unlock(json.load(open(f)))))
+def wr(f,D):os.makedirs('movelog',exist_ok=True);json.dump(lock(gzip.compress(json.dumps(D,separators=(',',':')).encode())),open(f,'w'))
+def raw(s):
+  o={}
+  for f in sorted(glob.glob(f'movelog/raw-{s}-*.json')):o.update(rd(f))
+  return o
+def news():return rd('movelog/news.json') if os.path.exists('movelog/news.json') else {}
+def old_ids():return set(clockpull.load('nba'))|set(clockpull.load('nfl'))
+def pull(s,key,I,MK,H):
+  have=set(raw(s))|H;W=[i for i in I if i not in have];D={}
+  def one(i):
+    if LEFT[0] is not None and LEFT[0]<=FLOOR:return i,None
+    d=api(f'/sports/{key}/events/{i}/odds/history',ok404=True,bookmakers=BOOKS,markets=MK,changes_only='true',relative_from='-24h',relative_to='1m');return i,clockpull.compact(d) if d else None
+  with ThreadPoolExecutor(6) as P:
+    for i,c in P.map(one,W):
+      if c and c['r']:D[i]=c
+  if D:wr(f"movelog/raw-{s}-{NOW:%Y%m%d%H}.json",D)
+  print('MSP',s,'wanted',len(W),'saved',len(D),'left',LEFT[0],flush=True)
+if __name__=='__main__':
+  ok=lambda t:FIRST<=T(t)<NOW-timedelta(hours=6);N=news();H=old_ids();k=lambda c:json.dumps(c,sort_keys=True)
+  for s,key in(('nba','basketball_nba'),('nfl','football_nfl')):  # the feed keeps only the newest 2,000 changes, so this runs twice a week
+    for w in('injuries','lineups'):
+      n=[{x:c.get(x) for x in('player_name','team','team_abbr','old_status','new_status','old_role','new_role','changed_at','source_updated_at')} for c in (api(f'/sports/{key}/{w}/history',ok404=True,days=8) or {}).get('changes') or []];o=N.get(s+w) or [];seen={k(c) for c in o};gap=bool(o and n and min(c['changed_at'] for c in n)>max(c['changed_at'] for c in o));N[s+w]=o+[c for c in n if k(c) not in seen];print('MSP news',s,w,'new',len(N[s+w])-len(o),'total',len(N[s+w]),'back to',min((c['changed_at'] for c in n),default='-')[:16],'GAP' if gap else '')
+  wr('movelog/news.json',N)
+  pull('nba','basketball_nba',[str(i) for i,t in nbapast.ids() if ok(t)],nbapast.MK,H)
+  pull('nfl','football_nfl',[str(i) for i,t in hist.ids() if ok(t)],hist.MK,H)
