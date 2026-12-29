@@ -1189,3 +1189,5 @@ LK 3X favored backs + favorites, 4 picks, 3.5 to 5x: 43 of 43 days won 23% said 
 LK 3X ONE favored back + favorites, 4 picks, 3.5 to 5x: 43 of 43 days won 23% said 24% pays 3.54 back 0.85 [0.49 1.27] | 2024 2 of 10 2025 3 of 18 2026 5 of 15
 LK 3X favored backs only, 4 picks, 3.5 to 5x: 10 of 43 days won 30% said 19% pays 4.39 back 1.15 [0.35 2.30] | 2024 0 of 2 2025 0 of 3 2026 3 of 5
 ```
+
+- Moved from CLAUDE.md, easier Locks: Sources with Underdog's alternates: Apify logiover/underdog-fantasy-scraper (about $.25 per 1,000 rows, $5 free a month, 11 users, Underdog's terms may restrict it), The Odds API (500 free credits, may not be the full ladder). Offered a free test, waiting on him; price guesses for Ravens at Bengals are at the bottom of NOTES.md.
