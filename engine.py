@@ -195,10 +195,18 @@ def goodp(r):  # 'u', 'o' or ''
   if PP or r['mk'] not in GPM or r['n']<3 or r.get('q') or r.get('z') or r.get('tm'):return ''
   if r['um'] and r['um']*1.87<=1.951 and (1-r['f'])*r['um']/BE>=.97 and not(r['mk']=='player_receptions' and r['l']<1):return 'u'
   return 'o' if r['mk']=='player_pass_yds' and r['om'] and r['om']*1.87<=1.951 and not r.get('wx') and r['f']*r['om']/BE>=.97 else ''
-# Locks (his ask, Dec 28, 2026; locksrev.py): the two likeliest full-game unders from two games, 56%+ by 3+ books and Underdog worth .93+. No catches, no interceptions: with them it did worse, and so did every overs version.
-# Three seasons, 49 days: both hit 49.4%, about 2.85x. Expect less, about 40%. Football on Underdog only. The row gets lk, locks() in index.html picks from those the same way.
-LKM=(GPM-{'player_receptions'})|{'player_pass_tds','player_kicking_points','player_field_goals_made'};LKF,LKW=.56,.93
-def lockp(r):return int(not PP and r['mk'] in LKM and r['n']>=3 and bool(r['um']) and not(r.get('q') or r.get('z') or r.get('tm') or r.get('td')) and 1-r['f']>=LKF and (1-r['f'])*r['um']/BE>=LKW)
+# Locks (his ask, Dec 28, 2026; locks2x.py): two players he'd bet a little more on to about double, like a pro's single bet. The likeliest two full-game unders of any kind, two games, 3+ books, paying 1.8 to 2.2x at what a slip pays. Overs did far worse (.61).
+# Three seasons, 63 days: both hit 58.7%, 1.86x, back 1.09, but mostly luck: expect 45 to 50%, needs about 54. Football on Underdog only. The row gets lk, locks() in index.html picks from those the same way.
+LKF,LKLO,LKHI=.53,1.8,2.2
+def lockp(r):return int(not PP and r['mk'].startswith('player_') and '@' not in r['mk'] and 'sacks' not in r['mk'] and r['n']>=3 and bool(r['um']) and not(r.get('q') or r.get('z') or r.get('tm') or r.get('td')) and 1-r['f']>=LKF and r['um']*1.87>1.05)
+def lock2(K):  # K is likeliest first. The first pair wins a tie
+  b=None;K=K[:60]
+  for i,x in enumerate(K):
+    for y in K[i+1:]:
+      if x['g']!=y['g'] and x['p']!=y['p'] and LKLO<=round(3.4969*x['um']*y['um'],4)<=LKHI:
+        v=(1-x['f'])*(1-y['f'])
+        if b is None or v>b[0]+1e-9:b=(v,x,y)
+  return b and [b[1],b[2]]
 LOG=[]
 for f in sorted(glob.glob(W+'/log/lines-*.csv')):LOG+=pd.read_csv(f,dtype=str,keep_default_na=False).to_dict('records')
 SL=rd('log/slips.json',[]);QL=rd('log/quiet.json',[]);OD=[json.load(open(f)) for f in FILES]
@@ -878,10 +886,10 @@ if not PP and 'nfl' in rows:
   for x in STORY['nfl']:x['L']=[[r['p'],r['m'],r['l'],r['d']] for r in x.pop('R')]
 # --- Locks: size 502 in slips.json, only in its own Record table. Same as locks() in index.html
 if not PP and rows.get('nfl'):
-  G={g['k']:g for g in games['nfl']};day=min(r['d'] for r in rows['nfl']);K=sorted((r for r in rows['nfl'] if r.get('lk') and r['d']==day and pd.Timestamp(G[r['g']]['t'])>NOW),key=lambda r:(r['f'],-r['um'],r['p'],r['m']));b=next((r for r in K if r['g']!=K[0]['g']),None)
+  G={g['k']:g for g in games['nfl']};day=min(r['d'] for r in rows['nfl']);K=sorted((r for r in rows['nfl'] if r.get('lk') and r['d']==day and pd.Timestamp(G[r['g']]['t'])>NOW),key=lambda r:(r['f'],-r['um'],r['p'],r['m']));b=lock2(K)
   o=next((i for i,s in enumerate(SL) if (s['date'],s['sport'],s['size'])==(day,'nfl',502)),None)
   if b:
-    L=[K[0],b];n=dict(date=day,sport='nfl',size=502,prob=round((1-L[0]['f'])*(1-b['f']),4),pay=round(BASE[2]*L[0]['um']*b['um'],2),t0=min(G[r['g']]['t'] for r in L),legs=[dict(p=r['p'],pid=r['pid'],t=r['t'],m=r['m'],mk=r['mk'],l=r['l'],s='u',x=r['um'],f=round(1-r['f'],3)) for r in L],res='',ret=0)
+    L=b;n=dict(date=day,sport='nfl',size=502,prob=round((1-L[0]['f'])*(1-L[1]['f']),4),pay=round(BASE[2]*L[0]['um']*L[1]['um'],2),t0=min(G[r['g']]['t'] for r in L),legs=[dict(p=r['p'],pid=r['pid'],t=r['t'],m=r['m'],mk=r['mk'],l=r['l'],s='u',x=r['um'],f=round(1-r['f'],3)) for r in L],res='',ret=0)
     if o is None:SL.append(n)
     elif not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL[o]=n
   elif o is not None and not SL[o]['res'] and pd.Timestamp(SL[o]['t0'])>NOW:SL.pop(o)  # the price is gone before kickoff, so there is no lock to grade
