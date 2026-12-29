@@ -61,17 +61,54 @@ for v in D_.values():
   for r in v:r['w']=r['f']*r['x']/1.87/.5373
 
 
-def ci(q):
-  G=collections.defaultdict(list);[G[r['d']].append(r['y']-r['f']) for r in q];z=[(sum(v),len(v)) for v in G.values()];b=sorted((lambda k:sum(a for a,_ in k)/sum(n for _,n in k))(rnd.choices(z,k=len(z))) for _ in range(400));return b[10],b[-11]
-def show(n,q):
-  if len(q)<60:print('CAL',n,len(q),'too few');return
-  lo,hi=ci(q);print(f"CAL {n}: {len(q)} lines, {len({r['d'] for r in q})} days, said {100*st.mean(r['f'] for r in q):.1f} hit {100*st.mean(r['y'] for r in q):.1f} gap {100*st.mean(r['y']-r['f'] for r in q):+.1f} [{100*lo:+.1f} {100*hi:+.1f}]")
-L_={}
-for y in(2024,2025,2026):
-  for r in D_[y]:
-    if r['s']=='o':L_.setdefault((r['d'],r['p'],r['mk'],r['l']),r)
-ON=list(L_.values());UO=[r for r in D_['UD'] if r['s']=='o']
-for nm_,Q in(('NFL each number once, 3 seasons',ON),("NFL UNDERDOG'S LINES 30 days",UO)):
-  for a,b in((0,.3),(.3,.4),(.4,.45),(.45,.5),(.5,.55),(.55,.6),(.6,.65),(.65,.7),(.7,1)):show(f'{nm_} over {int(100*a)}-{int(100*b)}%',[r for r in Q if a<=r['f']<b])
-  B=lambda g:st.mean((r['y']-g(r))**2 for r in Q);print(f"CAL {nm_} Brier books {B(lambda r:r['f']):.4f} | everything 50% {B(lambda r:.5):.4f} | overs down 1 {B(lambda r:r['f']-.01):.4f} | down 2 {B(lambda r:r['f']-.02):.4f} | down 3 {B(lambda r:r['f']-.03):.4f}")
-  for t,c in(('all moved, none on it',lambda r:r['ex']==0),('1 or 2 on it',lambda r:1<=r['ex']<=2),('3+ on it',lambda r:r['ex']>=3),('exactly 3 books',lambda r:r['n']==3),('6+ books',lambda r:r['n']>=6)):show(f'{nm_}, {t}',[r for r in Q if c(r)])
+# The outside review's questions 1 and 2 for football (Dec 29, 2026), same measures as three.py. The app's rules, close to: price, its rushing and cold rules, no matchup nudge.
+rnd=random.Random(12);PZ={3:6.5,4:12,5:20}
+def ci(G):
+  z=[(sum(v),len(v)) for v in G.values() if v];b=sorted((lambda k:sum(a for a,_ in k)/sum(n for _,n in k))(rnd.choices(z,k=len(z))) for _ in range(500));return b[12],b[-13]
+BADO=lambda r:r['s']=='o' and (r['ru'] or r['cold'] or r['tp'] or r['few'])
+RLS={'Overs + unders':lambda r:(r['s']=='o' and not BADO(r) and r['x']<=1.951) or (r['s']=='u' and (r['ru'] or r['cu'])),'Overs only':lambda r:r['s']=='o' and not BADO(r) and r['x']<=1.951}
+SCO=lambda r:r['w']+(.07 if r['s']=='u' else 0)
+ORD=[(z,t) for t in range(3) for z in(3,4,5)]
+def one_(P,z,ng):
+  for cap in range(-(-z//ng),z+1):
+    L=[]
+    for r in P:
+      if any(q['p']==r['p'] for q in L) or sum(q['g']==r['g'] for q in L)>=cap or sum(q['mk']==r['mk'] for q in L)>1:continue
+      if any(q['t']==r['t'] and (q['mk'] in PASSM and r['mk'] in CATM or r['mk'] in PASSM and q['mk'] in CATM) for q in L):continue
+      if len(L)==z-1 and len({q['t'] for q in L+[r]})<2:continue
+      L.append(r)
+      if len(L)==z:return L
+def night(q,cap):
+  tot=collections.Counter();us=collections.defaultdict(collections.Counter);O=[];ng=len({r['g'] for r in q})
+  for z,t in ORD:
+    L=one_(sorted((r for r in q[:200] if tot[r['p']]<cap),key=lambda r:-(SCO(r)-.03*us[z][r['p']])),z,ng)
+    if not L:continue
+    for r in L:us[z][r['p']]+=1;tot[r['p']]+=1
+    O.append((z,t,L))
+  return O,tot
+SETS={'3 SEASONS':[(str(y)+b_,r) for y in(2024,2025,2026) for r in D_[y] for b_ in(str(r['b']),)],"UNDERDOG'S MONTH":[('UD',r) for r in D_['UD']]}
+for src_,V in SETS.items():
+  for kind,ok_ in RLS.items():
+    D=collections.defaultdict(list);[D[r['d'],b].append(r) for b,r in V if ok_(r)];BD={c:sorted(q,key=lambda r:-SCO(r)) for c,q in D.items() if len({r['g'] for r in q})>=5}
+    pay=lambda L,z:math.prod(r['x']/1.87 for r in L)*PZ[z]
+    for cap in(99,4,3,2,1):
+      N=[];W=[];w_=[];P_=[];mx=[];sims=[];zero=[];ns=[];one=[];evs=[]
+      for c,q in BD.items():
+        O,tot=night(q,cap)
+        if len(O)<9:continue
+        mx.append(max(tot.values()));ret=[all(r['y'] for r in L)*pay(L,z) for z,t,L in O];N.append((c[0],st.mean(ret)));W+=[x>0 for x in ret];zero.append(not any(ret))
+        for z,t,L in O:p=math.prod(r['f'] for r in L);P_.append(p);evs.append(p*pay(L,z));w_+=[r['w'] for r in L]
+        U={(r['p'],r['mk'],r['s']):r['f'] for _,_,L in O for r in L};IX=[[(r['p'],r['mk'],r['s']) for r in L] for _,_,L in O];PY=[pay(L,z) for z,_,L in O]
+        for _ in range(60):h={u:rnd.random()<p for u,p in U.items()};x=[all(h[i] for i in I)*y for I,y in zip(IX,PY)];sims.append(st.mean(x));ns.append(not any(x))
+        lose=collections.Counter(r['p'] for _,_,L in O for r in L if not r['y']);one.append(max(lose.values(),default=0))
+      if len(N)<5:print('THR1 NFL',src_,kind,'cap',cap,'too few',len(N));continue
+      G=collections.defaultdict(list);[G[d].append(v) for d,v in N];lo,hi=ci(G)
+      print(f"THR1 NFL {src_} {kind} cap {cap if cap<99 else 'none'}: nights {len(N)} on {len(G)} days | leg value {100*st.mean(w_):.2f} | slip chance {100*st.mean(P_):.2f}% | paper return a $1 {st.mean(evs):.3f} | busiest player on {st.mean(mx):.1f} of 9, most {max(mx)} | if chances are right: swing {st.pstdev(sims):.2f}, no winner {100*st.mean(ns):.1f}% | what happened: slips won {100*st.mean(W):.1f}%, back {st.mean(v for _,v in N):.2f} [{lo:.2f} {hi:.2f}], no winner {100*st.mean(zero):.0f}%, slips one missed player sank {st.mean(one):.1f}")
+    for nm_,f_ in(('main slip legs, 3 to 5',lambda q:[r for z,t,L in night(q,99)[0] if t==0 for r in L]),('its overs',lambda q:[r for z,t,L in night(q,99)[0] if t==0 for r in L if r['s']=='o']),('its unders',lambda q:[r for z,t,L in night(q,99)[0] if t==0 for r in L if r['s']=='u']),('best 10',lambda q:q[:10]),('11 to 50',lambda q:q[10:50]),('51 to 200',lambda q:q[50:200])):
+      S_={}
+      for c,q in BD.items():
+        for r in f_(q):S_.setdefault((r['d'],r['g'],r['p'],r['mk'],r['s']),[]).append(r)
+      if len(S_)<40:continue
+      G=collections.defaultdict(list);a_=[];h_=[];n_=[]
+      for k,v in S_.items():a,b=st.mean(r['f'] for r in v),st.mean(r['y'] for r in v);G[k[0]].append(b-a);a_.append(a);h_.append(b);n_.append(st.mean(1/r['x'] for r in v))
+      lo,hi=ci(G);print(f"THR2 NFL {src_} {kind}, {nm_}: {len(S_)} picks {len(G)} days, said {100*st.mean(a_):.1f} hit {100*st.mean(h_):.1f} needed {100*st.mean(n_):.1f} gap {100*(st.mean(h_)-st.mean(a_)):+.1f} [{100*lo:+.1f} {100*hi:+.1f}]")
