@@ -312,7 +312,7 @@ Football beta stays off: Saturday check, then a fresh Sunday board. Advice: pape
 
 ## NBA CUSTOMIZE IS LIVE (his yes, Dec 29, 2026, 5:10 PM; up at 5:11 PM), Underdog only, commit f7bca81
 Checked on the page that is up: it is main's page, 0 picks differ from the page before, 0 failed checks. The first board refresh after it passed. TO UNDO: revert f7bca81, start page.yml.
-**Waiting on his yes:** the small "Auto" over the slider was only a label and he took it for a reset. In `customize-dev` it is a button that does what the top Auto does (both tested as a full reset). 0 other words or picks change.
+**Added 5:50 PM, his yes:** the small "Auto" over the slider was only a label and he took it for a reset. Now it is a button that does what the top Auto does (both tested as a full reset). 0 other words or picks change.
 
 ## Football next (his split, Dec 29, 2026, 5:14 PM)
 - Beta on `nfl-beta-dev`, its words now say paper only. Checks: Thursday 4:50 PM, Saturday 5:20 PM, then Sunday's board. On Dec 29 no day on the live board had 3 football games with lines yet.
