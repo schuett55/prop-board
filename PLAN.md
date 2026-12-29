@@ -3,7 +3,7 @@
 Design finalized by the owner Dec 29, 2026, 1:41 PM. **Nothing here is built. Do not start until the last Week 18 game is graded AND he says go.** No more features: anything not on this page needs his yes first. The tappable sample is `design/customize-sample.html` (made-up players), the numbers behind it are in NOTES.md, search "Customize slip".
 
 ## Order. One step at a time, each one live and checked before the next
-1. Stop showing a combined chance when legs share a game.
+1. Legs from one game: WAITING ON HIS DECISION. The audit below does not support hiding the chance everywhere.
 2. The NFL overs correction, stored and versioned.
 3. Customize on Main slip, NFL and NBA.
 4. Check it all, in the app and on graded games.
@@ -20,7 +20,7 @@ Design finalized by the owner Dec 29, 2026, 1:41 PM. **Nothing here is built. Do
 - Injury, stale board, 3+ sportsbooks and eligibility rules are the ones Auto uses.
 - No profit promises. A higher chance is never shown as better value.
 
-## Step 1. Legs from one game
+## Step 1. Legs from one game (first version, ON HOLD: read the audit below first)
 Today every slip multiplies its legs' chances, one game or not. Places: main slip and Shuffle, Better as a 4, Your picks bar and sheet, Hail Mary and Buzzer Beater, Price + Hot, Game + Players, Both, the Live now slip, and every shared picture and text.
 **Done when**
 - If any two legs share a game, team picks included, none of those places shows a chance, "1 in", break-even against it, average back or return for the slip. It says "Not shown", and why, in one sentence.
@@ -75,6 +75,117 @@ Today `tx` only reorders the Overs only slip (scv() and pscore()). The chance sh
 | Hail Mary, Buzzer Beater | overs at 40 to 50%, its reasons and saved touchdown spots | short range, 3 legs about 12% at most |
 | Game + Players | the game pick | payout is an estimate, no chance shown if a player is in that game |
 | Game Story | everything | never a slider: one game, only its tested rate |
+
+## Audit of same-game chances (Dec 29, 2026, 2 PM). FOR HIS REVIEW, nothing approved, nothing changed
+Test: sg_nfl.py on branch `samegame-nfl`, sg_nba.py on `samegame-nba`, dev/impact.py on `customize-dev`. Real closing lines, saved games, no requests. NFL 648 games (2024 to 2026), 33,177 bets; NBA 405 games of this season, 28,569 bets. "Link" 0 = unrelated. Ranges are 95%, by game.
+
+**A. Pairs with a tested link (keep)**
+| Pair | App uses | Real lines | Pairs | Both over: multiplied, app, hit |
+|---|---|---|---|---|
+| QB pass yards + top receiver's yards | .22 | .33 [.28, .38] | 1,208 | 25.0, 30.5, 32.6 |
+| QB pass yards + 2nd or 3rd receiver's yards | .18 | .24 [.20, .28] | 2,320 | 25.0, 29.5, 31.1 |
+| QB completions + top receiver's catches | .21 | .25 [.19, .30] | 1,168 | 24.6, 29.8, 28.3 |
+| QB pass yards + his back's catches | .08 | .14 [.09, .19] | 1,549 | 24.7, 26.6, 28.0 |
+| QB pass yards + his top back's rush yards | -.08 | -.07 [-.12, -.01] | 1,185 | 25.0, 23.0, 23.6 |
+| NBA top passer's assists + top 2 scorers' points | .067 | .08 [.02, .14] | 1,058 | 24.3, 26.0, 26.0 |
+| NBA top passer's assists + top 3 shooters' threes | .051 | .06 [.02, .10] | 1,816 | 23.1, 24.3, 24.8 |
+| QB or back + own kicker | .07, .09 | not checked, no kicker lines in these files | | |
+Same sign in every season (NBA: both halves). The app's numbers are right or a bit careful.
+
+**B. Pairs the app only multiplies, and multiplying holds up**
+Players on opposite teams: NFL +.006 [-.002, .013] (427,161), NBA -.005 [-.012, .001] (558,424). Teammates: NFL +.022 (364,629), NBA -.011 (483,324). Largest small ones: NFL passing + rushing teammates -.06, rushers on opposite teams -.05, NBA two scorers on one team -.03, assists + points +.04.
+Whole player slips, hit against multiplying honest leg chances, ONE game (different games): NFL overs only 3, 4, 5 legs .98, .96, .94 (1.01, 1.00, 1.04), overs and unders 1.00, .98, .98; NBA overs only 1.04, .98, .95, overs and unders 1.01, .97, 1.06. Every range holds 1. Legs drawn at random inside the app's shape, not its own top picks. 5 legs is the least sure ([.84, 1.05]).
+NFL overs miss because overs run under the books, not because legs share a game: 3 legs said 12.4, hit 10.6 in one game and 10.9 across games. That is step 2.
+
+**C. Pairs the app only multiplies, and multiplying is wrong**
+| Pair | Link | Pairs | Both: multiplied, hit |
+|---|---|---|---|
+| NFL game total over + passing over | .12 [.09, .16] | 5,793 | 25.0, 29.1 |
+| NFL game total over + catching over | .09 [.07, .11] | 19,294 | 24.8, 27.2 |
+| NFL game total over + rushing over | .04 [.01, .06], 2024 was -.02 | 7,113 | 24.9, 25.6 |
+| NFL his team covers + rushing over | .13 [.10, .16] | 7,024 | 24.9, 26.8 |
+| NFL his team covers + passing over | -.05 [-.09, -.02] | 5,720 | 25.0, 23.6 |
+| NFL his team covers + catching over | none | 19,019 | |
+| NBA his team covers + assists, combined, points, rebounds over | .12, .10, .09, .06 | 3,856 to 9,809 | 24.7, 27.2 (assists) |
+| NBA game total over + points, combined, assists over | .09, .07, .07 | 3,875 to 9,807 | 24.6, 26.9 (points) |
+| NBA game total over + rebounds over | -.07 [-.10, -.04] | 4,492 | 24.7, 22.4 |
+| NFL passer + own catcher, the kinds not in A | about .13 | 91,796 with A's | 24.8, 26.6 |
+The other way round (total under + player over) the slip hits LESS than shown. The last row is only in slips he builds by hand, tied() keeps it out of ours. Moneylines not tested, they should lean like the spread. Touchdowns not tested, no lines in these files.
+
+**D. What each place does with the slip's chance**
+| Place | What it does with it |
+|---|---|
+| Picking legs: main, Shuffle, Swap, One to add, one-game slips, Price + Hot, Game + Players, Hail Mary, Buzzer Beater, Live now and halftime slips | NOTHING. Legs are ranked one at a time |
+| fits(), one-game slips | the tested -.08 pair is never put together. Real evidence, keep |
+| tied() | passer + own catcher never put together, because of the payout cut |
+| Good, Normal, Low price; needed payout, "pass if under"; average back | ADVICE |
+| Flex or Standard; Best use of the boost now; Better as a 4 | ADVICE, it ranks sizes and types |
+| Your picks bar and sheet, edited slips | ADVICE, same formula |
+| "1 in N", Both, shared pictures and texts, folded slips | shown only |
+| Hail Mary, Buzzer Beater, and the fair payout on PrizePicks | shown only, plain multiplying even when a tested pair is in it |
+| Live now and halftime | shown and price advice, plain multiplying, links never apply. Phone alerts send single legs, no slip chance |
+| Flex on 5 legs, two misses | plain multiplying while the rest uses the links. Tiny |
+| Record, "said" for slips | plain multiplying, so it can differ a hair from what the page said. Hits, misses and money do not use it |
+| Game Story | its own tested rate, never multiplied |
+
+**E. Our own graded slips** (Underdog board, to Dec 28): sharing a game 131, said 10.0 wins, won 5; different games 134, said 11.4, won 8. Overlapping slips from a few nights: too few to judge either.
+
+**F. What changing it would do**, all main and shuffle slips that share a game (NBA live board Dec 29, 376 slips; NFL practice board, 123)
+| Change | Picks | Price word | Flex or Standard | Better as a 4 | Largest move in chance |
+|---|---|---|---|---|---|
+| Take the tested links out | 0 | NFL 1, NBA 0 | 0 | NFL 3, NBA 1 | 6% |
+| Add the measured links in B and C | 0 | NFL 18, NBA 49 | NFL 9, NBA 64 | NFL 2, NBA 7 | NFL 25%, NBA 40% |
+| Hide the chance on every shared slip (old step 1) | 0 | all go quiet | all go quiet | all go quiet | - |
+A game bet with a player from that game was in 18 of 123 and 110 of 376. "Largest move" is of the chance itself, 5% can become 7%.
+
+**G. Suggested, his call**
+1. Keep the tested links.
+2. Keep multiplying for players who share a game. It is supported now, so do not hide it. Label it an estimate, more so at 5 legs.
+3. A game bet with a player from that game: the one real gap. Show no slip chance or slip advice there until links from table C pass on new games (week 17 on for the NFL, Dec 30 on for the NBA), then add them as a named correction.
+4. The big same-game problem is the PAYOUT: cuts of 0 to 42%. Keep "up to", and let him type the checkout payout in.
+5. Record and the page should use one formula from a set date on, old rows untouched.
+
+## Pass or fail, both sports. One fail = it does not go live
+| # | Check | NFL passes when | NBA passes when |
+|---|---|---|---|
+| 1 | Auto is the same as production, same board, every size, kind and app | 0 picks differ on 3 boards, one a full Sunday | 0 picks differ on 3 boards, one with 6+ games |
+| 2 | Approved corrections only | each difference is on the list below, by name | same |
+| 3 | Overs correction | `fa` - `f` = `tx` on every over, once; unders 0; one hand-worked slip matches | `fa` = `f` on every line |
+| 4 | Sliders | never offers an end it cannot fill, 20 boards; result within 1 point of chance or 3% of payout of a full search | same |
+| 5 | Lock | locked legs stay through Shuffle, rebuild, new board and slider moves, 200 random tries, 0 lost; one that is ruled out or started is dropped with a sentence | same |
+| 6 | Safeguards | 0 legs that Auto would refuse: 3+ books, questionable or out, started, stale board, weather, hardly runs it | 0 legs that Auto would refuse: 3+ books, questionable or out, started, stale board |
+| 7 | Said against hit, saved games | overs + unders legs within 1 point, overs only with `fa` within 1.5 | legs within 1.5 points |
+| 8 | Same-game slips | follow the rule he picks from G, in every place in table D | same |
+| 9 | Checkout payout | saved apart from our estimate, never overwrites it, survives a refresh, never sent anywhere | same |
+| 10 | The page | 390 and 360 wide, light and dark, no sideways scroll, 0 page errors, every tab reads the same as production | same |
+| 11 | Nothing else touched | 0 requests, 0 writes, graded results and both shadows unchanged | same |
+
+## The development copy: branch `customize-dev` (made Dec 29, 2026, NO FEATURE IN IT YET)
+| Worry | Answer | How we know |
+|---|---|---|
+| Production files | cannot change them | the other 12 workflows are deleted there; GitHub gives its one check a read-only pass ("Contents: read") |
+| Shared data (`history`, `live`, `news`, `past`, `nbapast`, `movelog`) | reads `history` only, cannot write | same pass |
+| Scheduled jobs | none | GitHub runs schedules from `main` only, and the copy has none |
+| Odds requests | none | the odds key is not given to it |
+| Phone alerts | none | the phone codes are not given to it |
+| Shadow engines | not read, not touched | own branches, own logs |
+| His phone | its settings live with the web address, so a test page must NEVER be put on the app's address. He sees pictures or a private sample | rule |
+The check (dev/isolated.py) fails the run if any of this changes. It holds as long as nobody adds a workflow to the branch, which that check looks for first.
+**Merging:** only index.html, engine.py and docs, one step at a time. Never merge the branch itself, it would delete main's workflows.
+
+## Baseline (Dec 29, 2026)
+- App code: main at `2c85636` (docs after that do not change the app).
+- dev/baseline.py runs the real page with the clock stopped and writes down every pick, swap, one to add, Shuffle, Price + Hot, Game + Players, Hail Mary, Buzzer Beater, Game Story, the words on each slip with and without Flex and a boost, and every tab, for both apps. Same answer twice in a row. Production against the copy, live board of 1:54 PM: 0 of 2,021 differ (fingerprint `df92f6b1fd003d70`).
+- It compares both pages on the same board on every run, so it does not go stale.
+- Graded slips: Underdog 265 (`17aa690b503221a6`), PrizePicks 60 (`e9418f7c1e668e9f`).
+- STILL NEEDED: a full NFL board. Today's has almost no football, so the NFL was only run on a saved two-game practice board. Do it Sunday, Jan 3.
+- engine.py changes also need trial.py with the old engine on ONE saved set of odds, no repeated pulls.
+
+## Rollback
+Each step goes to main as one commit of its own. To undo: revert that commit, start page.yml (page only, no requests) or refresh.yml (engine), then run the baseline check: 0 differences from the step before. `cv` on old rows stays. My slips on the phone are kept, just not shown. Whole thing: app files back to `2c85636`.
+
+## Differences from production, on purpose
+None. Each one gets a line here with its date, what changed, why and his yes, before it goes in.
 
 ## Later, only when he asks
 - Export and import for My slips: one button that saves a small file or a code, and one that reads it back, merging without doubles. The phone's storage can be cleared, so say so under My slips until then.
