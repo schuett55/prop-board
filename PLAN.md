@@ -189,11 +189,25 @@ The check (dev/isolated.py) fails the run if any of this changes. It holds as lo
 - STILL NEEDED: a full NFL board. Today's has almost no football, so the NFL was only run on a saved two-game practice board. Do it Sunday, Jan 3.
 - engine.py changes also need trial.py with the old engine on ONE saved set of odds, no repeated pulls.
 
+## Step 1 result (Dec 29, 2026, 2:30 PM)
+| Check | NFL (4 saved games) | NBA (live board, 9 games) |
+|---|---|---|
+| Picks that differ from production | 0 | 0 of 2,022 items |
+| Slips checked for the rule, wrong | 0 | 0 |
+| Engine: board and slips the same but for the mark | yes, both apps | yes, 1 game |
+| Page errors, sideways scroll at 390 and 360 | 0 | 0 |
+STILL OPEN: the full football board on Jan 3. Checks: dev/step1.py, dev/baseline.py, dev/engine_same.py. The engine check caught one crash before it got anywhere (the game list has no date).
+
 ## Rollback
 Each step goes to main as one commit of its own. To undo: revert that commit, start page.yml (page only, no requests) or refresh.yml (engine), then run the baseline check: 0 differences from the step before. `cv` on old rows stays. My slips on the phone are kept, just not shown. Whole thing: app files back to `2c85636`.
 
 ## Differences from production, on purpose
-None. Each one gets a line here with its date, what changed, why and his yes, before it goes in.
+These are in the copy only. Production has none of them.
+1. **Step 1, Dec 29, 2026 (his yes, 2:04 PM).** Slips with a game bet and a player from that game: "Not shown" for the chance, no price words, no Flex or Standard advice, no Better as a 4, on the slip, Your picks, Game + Players, Both, and shared pictures and texts.
+2. **Step 1.** A slip or pair card using a kicker link says it is not checked on real lines yet.
+3. **Step 1.** "Normal price" on a slip sharing a game now adds "if it pays in full", as "Good price" already did. Your picks says "up to" on those.
+4. **Step 1.** Record: new slips of that kind carry a mark (`un`). They count in hits and money, "Expected" leaves them out and says how many it covers. Slips graded before have no mark and do not change.
+Later differences get a line here with the date and his yes.
 
 ## Later, only when he asks
 - Export and import for My slips: one button that saves a small file or a code, and one that reads it back, merging without doubles. The phone's storage can be cleared, so say so under My slips until then.
