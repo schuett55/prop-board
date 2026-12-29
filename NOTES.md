@@ -2302,3 +2302,4 @@ LKA 1c bovada and novig on the same number: 1579 bets, under hit 47.9, bovada sa
 LKA 1c thescorebet and novig on the same number: 674 bets, under hit 45.7, thescorebet said 49.9, novig said 50.4, apart -0.53 [-0.70 -0.37]
 LKA 1c refund books together: understate the under by +1.18 points more than Novig | PASS
 LKA 2b cleaned names shared by two active skill players the same week: 0 | of those with a line on Underdog last month: 0 | PASS
+- MISSED BOARD CHECK (Dec 29, 2026, 12:15 AM): engine run with the 80 minute board missing, the 40 minute board missing and only a day old entry saved. No errors, the label is just absent when the early board is missed, old entries are cleared. The Gemini briefing file was updated with the audit.
