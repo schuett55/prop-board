@@ -155,7 +155,7 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 - LOCKS, the history (full line moved to NOTES.md, search "LOCKS, OLD LINE"): the first rule (unders at 56%+ worth .93+, 49.4%, 2.85x, 1.36) used sportsbook prices; at what an Underdog slip really pays it is nearly always empty, so it is DEAD. Always test on slip prices (chance x payout about .895 on likely players, .961 on team bets) and on what the app's board had. The double up version: likeliest two unders paying 1.8 to 2.2x, 58.7%, 1.86x, 1.09 [.91 to 1.27], 63 days, but 1.9x+ gives .84, so expect 45 to 50%, needs 54. Rushing only, 60%+, a third pick: nothing steady. See work list 3.
 - Picks tab order, sample sent Dec 28, 2026, 2:35 PM: Game story, Game + Players, Price + Hot last, then the long shot. Never answered.
 - HAIL MARY on 2024, 2025, 2026 (exam.py): 3 legs 8.2, 7.4, 10.1% won at 8.7x, back .72 [.51 to .99]; 4 legs 3.8%, .66; 5 legs 2.3%, .67. The old 1.16 was 2026 only. Its reasons do not help (legs with one .91, .83, .90, without .96, .88, .88), the saved touchdown spots do not either (.72 against .76), no overs version tried beat .96. So it is for fun, smallest size first.
-- Price + Hot is the weakest box (.86, .79).
+- Price + Hot is weakest (.86, .79).
 - OUTSIDE AUDIT (gem.py): dropping matchup points alone hurts (.89 / .76 / .68, now .95 / 1.00 / .85), all unders in helps 3 and 4 legs, a floor leaves most days empty and makes overs worse (.67). NOT LIVE.
 
 **Leads to finish (all could be luck)**
@@ -211,7 +211,7 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 - Turned down, do not offer again: a boost helper, a personal slip log, typing in Underdog's payout, a live slip tracker, a price on each line, cents, circles for teams, a flame for hot players, a note for one player on two slips, a floating message bubble, "hit all / miss one" chances under Flex, fantasy points unless they can be accurate.
 
 ## Ideas not built
-Good price only button, Betr and PrizePicks payouts, own projections (last, only if tested), injuries on the other defense, pass rush against the line. Test before any of it touches picks.
+Good price only button, Betr payouts, own projections (last, only if tested), injuries on the other defense, pass rush against the line. Test before any of it touches picks.
 
 ## Work list (his ask, Dec 28, 2026, 6:16 PM: break it up, stay on one thing). Work ONE number at a time, finish or park it before the next, and say which one you are on
 1. Alert before kickoff: DONE, live. Judge in Record.
