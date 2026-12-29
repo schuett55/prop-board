@@ -2241,3 +2241,46 @@ LKR   part: out of it,16 bets,13 players,2 days,said 53.9,HIT 68.8 [63.6 80.0],n
 LKR       same, worth .90+,410 bets,74 players,4 days,said 50.6,HIT 52.4 [44.2 80.6],needed 54.0,p 0.384,2025:52(410),under 75% of usual snaps 14%, under half 8%
 LKR   weeks 17-18, still playing for something, 60%+ snaps,38 bets,29 players,5 days,said 54.4,HIT 55.3 [38.5 66.7],needed 54.3,p 0.537,2025:55(38),under 75% of usual snaps 11%, under half 5%
 LKR       same, worth .90+,527 bets,103 players,6 days,said 50.8,HIT 63.0 [54.9 70.9],needed 54.2,p 0.981,2025:63(527),under 75% of usual snaps 9%, under half 3%
+
+- WHO LOSES SNAPS, THREE RULES WRITTEN DOWN FIRST (preg3.py, seeds.py, Dec 29, 2026, 12:10 AM; outside ideas, each run once on the rushing and catching unders worth .97+, which hit 57.4 in all). 1 on the injury report (questionable, limited or DNP) and active: 58.1 (227; 42.9, 57.9, 67.5 by season), the rest 57.3. They do lose snaps more (under half 8.3% against 5.3) but it is in the price. 2 spread 10+, starters: 55.3 (150), the rest 57.5, and no more snaps lost. 3 team locked or out, weeks 17 and 18: 14 of 20, all 2025, under its own floor of 50 bets; at any price 49.7 (439). NONE BETTER THAN THE LIST. The early exits look unpredictable, so keep the list whole. seeds.py works out locked and eliminated teams (checked on 2024 week 18).
+52460884592 completed
+LK 2024 ok
+LK 2025 ok
+LK 2026 ok
+LK month ok
+LK legs with a game found {2024: (96526, 96526), 2025: (201432, 201432), 2026: (94290, 94290), 'UD': (10878, 10862)}
+LKX rows 3135 49358 game found 3135 on an injury report 227
+LKP == .97+
+LKP everything,3135 bets,2541 players,said 54.0,hit 57.4 [55.6 59.1],needed 54.1,over needed +3.2 p 1.000 | under half his snaps 5.5%, under 75% 15.5% (2769) | 2024 55.4 (682) 2025 57.2 (1638) 2026 59.4 (815)
+LKP RULE 1 questionable, limited or DNP,227 bets,173 players,said 54.2,hit 58.1 [49.6 66.1],needed 54.3,over needed +3.8 p 0.822 | under half his snaps 8.3%, under 75% 21.4% (206) | 2024 42.9 (49) 2025 57.9 (95) 2026 67.5 (83)
+LKP    the rest,2908 bets,2368 players,said 54.0,hit 57.3 [55.5 59.0],needed 54.1,over needed +3.2 p 0.999 | under half his snaps 5.3%, under 75% 15.1% (2563) | 2024 56.4 (633) 2025 57.2 (1543) 2026 58.5 (732)
+LKP RULE 2 spread 10+, starters,150 bets,123 players,said 53.9,hit 55.3 [45.0 64.3],needed 54.2,over needed +1.1 p 0.590 | under half his snaps 4.0%, under 75% 18.0% (150) | 2024 48.5 (33) 2025 54.8 (84) 2026 63.6 (33)
+LKP    the rest,2985 bets,2418 players,said 54.0,hit 57.5 [55.6 59.3],needed 54.1,over needed +3.4 p 1.000 | under half his snaps 5.6%, under 75% 15.4% (2619) | 2024 55.8 (649) 2025 57.3 (1554) 2026 59.2 (782)
+LKP RULE 3 locked or out, weeks 17-18,20 bets,16 players,said 53.8,hit 70.0 [68.8 75.0],needed 54.0,over needed +16.0 p 1.000 | under half his snaps 20.0%, under 75% 25.0% (20) | 2025 70.0 (20)
+LKP    the rest,3115 bets,2525 players,said 54.0,hit 57.3 [55.5 59.0],needed 54.1,over needed +3.2 p 1.000 | under half his snaps 5.4%, under 75% 15.5% (2749) | 2024 55.4 (682) 2025 57.0 (1618) 2026 59.4 (815)
+LKP -- pieces, to understand, not to pick from
+LKP questionable,155 bets,116 players,said 54.6,hit 56.1 [46.0 66.0],needed 54.6,over needed +1.5 p 0.622 | under half his snaps 10.7%, under 75% 24.3% (140) | 2024 37.5 (32) 2025 60.9 (64) 2026 61.0 (59)
+LKP limited, no tag,62 bets,50 players,said 53.5,hit 64.5 [50.9 77.1],needed 53.9,over needed +10.7 p 0.940 | under half his snaps 3.6%, under 75% 14.3% (56) | 2024 52.9 (17) 2025 58.3 (24) 2026 81.0 (21)
+LKP DNP, no tag,10 bets, too few to grade, hit 5
+LKP big favorite starters,79 bets,65 players,said 54.2,hit 50.6 [39.1 62.0],needed 54.4,over needed -3.8 p 0.261 | under half his snaps 3.8%, under 75% 19.0% (79) | 2024 61.9 (21) 2025 41.0 (39) 2026 57.9 (19)
+LKP big underdog starters,71 bets,58 players,said 53.6,hit 60.6 [42.5 76.4],needed 54.0,over needed +6.5 p 0.763 | under half his snaps 4.2%, under 75% 16.9% (71) | 2024 25.0 (12) 2025 66.7 (45) 2026 71.4 (14)
+LKP locked,0 bets, too few to grade
+LKP out,20 bets,16 players,said 53.8,hit 70.0 [68.8 75.0],needed 54.0,over needed +16.0 p 1.000 | under half his snaps 20.0%, under 75% 25.0% (20) | 2025 70.0 (20)
+LKP week 17-18, still playing, 60%+ snaps,37 bets,28 players,said 53.7,hit 56.8 [40.0 64.2],needed 54.0,over needed +2.7 p 0.661 | under half his snaps 2.7%, under 75% 5.4% (37) | 2025 56.8 (37)
+LKP == any price
+LKP everything,49358 bets,9017 players,said 50.6,hit 53.0 [52.1 53.9],needed 55.3,over needed -2.4 p 0.000 | under half his snaps 3.8%, under 75% 12.2% (44622) | 2024 51.3 (11230) 2025 53.5 (24167) 2026 53.3 (13961)
+LKP RULE 1 questionable, limited or DNP,3904 bets,677 players,said 50.6,hit 53.3 [49.6 56.7],needed 55.4,over needed -2.1 p 0.116 | under half his snaps 6.5%, under 75% 21.8% (3596) | 2024 50.5 (1050) 2025 55.8 (1660) 2026 52.2 (1194)
+LKP    the rest,45454 bets,8340 players,said 50.6,hit 53.0 [52.1 53.8],needed 55.3,over needed -2.4 p 0.000 | under half his snaps 3.6%, under 75% 11.4% (41026) | 2024 51.4 (10180) 2025 53.4 (22507) 2026 53.4 (12767)
+LKP RULE 2 spread 10+, starters,3252 bets,518 players,said 50.5,hit 51.5 [47.2 55.3],needed 55.3,over needed -3.8 p 0.023 | under half his snaps 2.7%, under 75% 13.7% (3252) | 2024 47.4 (555) 2025 52.6 (1877) 2026 51.7 (820)
+LKP    the rest,46106 bets,8499 players,said 50.6,hit 53.1 [52.1 54.0],needed 55.3,over needed -2.3 p 0.000 | under half his snaps 3.9%, under 75% 12.1% (41370) | 2024 51.5 (10675) 2025 53.6 (22290) 2026 53.4 (13141)
+LKP RULE 3 locked or out, weeks 17-18,439 bets,68 players,said 50.4,hit 49.7 [40.3 82.1],needed 54.8,over needed -5.2 p 0.253 | under half his snaps 9.3%, under 75% 15.9% (439) | 2025 49.7 (439)
+LKP    the rest,48919 bets,8949 players,said 50.6,hit 53.0 [52.1 53.9],needed 55.3,over needed -2.3 p 0.000 | under half his snaps 3.7%, under 75% 12.2% (44183) | 2024 51.3 (11230) 2025 53.6 (23728) 2026 53.3 (13961)
+LKP -- pieces, to understand, not to pick from
+LKP questionable,2176 bets,380 players,said 50.7,hit 52.3 [47.2 57.0],needed 55.4,over needed -3.1 p 0.102 | under half his snaps 8.5%, under 75% 23.8% (1974) | 2024 50.1 (553) 2025 53.1 (950) 2026 53.0 (673)
+LKP limited, no tag,1343 bets,227 players,said 50.6,hit 55.8 [50.2 61.6],needed 55.5,over needed +0.4 p 0.551 | under half his snaps 4.9%, under 75% 18.3% (1274) | 2024 53.5 (413) 2025 61.4 (502) 2026 51.6 (428)
+LKP DNP, no tag,385 bets,70 players,said 50.4,hit 49.6 [40.3 58.5],needed 55.3,over needed -5.7 p 0.111 | under half his snaps 1.1%, under 75% 23.0% (348) | 2024 38.1 (84) 2025 54.8 (208) 2026 48.4 (93)
+LKP big favorite starters,1743 bets,277 players,said 50.5,hit 48.6 [43.8 53.2],needed 55.2,over needed -6.6 p 0.002 | under half his snaps 2.4%, under 75% 12.8% (1743) | 2024 50.3 (322) 2025 46.6 (972) 2026 51.7 (449)
+LKP big underdog starters,1509 bets,241 players,said 50.5,hit 54.8 [48.2 60.6],needed 55.4,over needed -0.6 p 0.423 | under half his snaps 3.1%, under 75% 14.6% (1509) | 2024 43.3 (233) 2025 59.0 (905) 2026 51.8 (371)
+LKP locked,8 bets, too few to grade, hit 7
+LKP out,431 bets,67 players,said 50.4,hit 49.0 [37.2 82.1],needed 54.8,over needed -5.9 p 0.257 | under half his snaps 9.5%, under 75% 16.2% (431) | 2025 49.0 (431)
+LKP week 17-18, still playing, 60%+ snaps,687 bets,108 players,said 50.4,hit 59.0 [52.6 63.9],needed 54.9,over needed +4.1 p 0.905 | under half his snaps 1.7%, under 75% 6.7% (687) | 2025 59.0 (687)
