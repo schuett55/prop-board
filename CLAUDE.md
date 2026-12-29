@@ -157,7 +157,6 @@ The full write-up of every line here, word for word, is in NOTES.md under "MOVED
 - HAIL MARY on 2024, 2025, 2026 (exam.py): 3 legs 8.2, 7.4, 10.1% won at 8.7x, back .72 [.51 to .99]; 4 legs 3.8%, .66; 5 legs 2.3%, .67. The old 1.16 was 2026 only. Its reasons do not help (legs with one .91, .83, .90, without .96, .88, .88), the saved touchdown spots do not either (.72 against .76), no overs version tried beat .96. So it is for fun: smallest size first, honest odds. Buzzer Beater never replayed; he wants the NBA left until football is done.
 - Price + Hot is the weakest everyday box (.86, .79).
 - NBA clean up, see the NBA lines below.
-- He said Dec 28, 2026 to keep researching before building; do not ask again until he brings it up.
 
 **Leads to finish (all could be luck)**
 - Rushing unders with 3+ reasons for 1.14 (611). Unders on big play receivers 1.12 (236) and part time backs 1.08 (645). QB rush yards unders 60.4, needed 53.7 (194). Tackle overs: too few saved. PrizePicks plain picks the books put at .55+: 60.4 (192), needs 54 to 56.
