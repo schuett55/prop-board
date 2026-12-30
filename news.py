@@ -87,15 +87,18 @@ def start(now):  # ask GitHub for a fresh board. True only when it took the requ
   if not tok:return False
   try:urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{REPO}/actions/workflows/refresh.yml/dispatches',data=b'{"ref":"main"}',method='POST',headers={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','User-Agent':'prop-board'}),timeout=30);return True
   except Exception as e:print('no fresh board this time:',type(e).__name__);return False
-def redo(S,now):  # a fresh board because of news, at most every 25 minutes. When it is too soon it is remembered (want) and asked for as soon as it can be, it used to be dropped
+def redo(S,now,news=None):  # a fresh board because of news, at most every 25 minutes. When it is too soon it is remembered and asked for as soon as it can be, it used to be dropped. want: when the news came. A retry never moves it (Audit 21 review)
   if LEFT[0] is not None and LEFT[0]<120:return False
-  if now-S['redo']<1500 or not start(now):S['want']=now;return False
-  S['redo']=now;S['want']=0;return True
+  S['want']=news or now  # let go in later(), once a board made after the news is up
+  if now-S['redo']<1500 or not start(now):return False
+  S['redo']=now;return True
 def later(S,B,now):  # the board that had to wait. Not needed any more when a board made after the news is up
   w=S.get('want') or 0
   if not w:return False
   if B and B.get('at') and ts(B['at'])>w:S['want']=0;return False
-  return redo(S,now)
+  return redo(S,now,w)
+def priced(B,g):  # when the prices of this game were last seen. at is only when the board was built, and a board built now can hold old prices (Audit 21 review)
+  return min(made(B),ts(g.get('pa') or B.get('asof') or '1970-01-01T00:00:00Z'))
 def made(B):  # when the board that is up was built. asof is only when Underdog last changed a price
   return ts(B['at']) if B and B.get('at') else 0
 def tell(S,A,now,B=None):
@@ -119,7 +122,7 @@ def early(S,B,now):  # only the two kinds that beat Underdog's price in testing 
   if E['d']!=str(d):E=dict(d=str(d),n=0,sent={})
   S['early']=E
   if E['n']>=3 or now-made(B)>1800:return 0  # these move in minutes, so never from a board over 30 minutes old
-  D=B['sports']['nfl'];G={g['k'] for g in D['games'] if ts(g['t'])>now and datetime.fromtimestamp(ts(g['t']),CT).date()==d};k=lambda r:key(r['p'])+'|'+r['m']
+  D=B['sports']['nfl'];G={g['k'] for g in D['games'] if ts(g['t'])>now and datetime.fromtimestamp(ts(g['t']),CT).date()==d and now-priced(B,g)<=1800};k=lambda r:key(r['p'])+'|'+r['m']
   R=sorted((r for r in D['rows'] if (r.get('lo') or r.get('sm') and r.get('uc')) and r['om'] and r['g'] in G and r['l']<E['sent'].get(k(r),1e9)),key=lambda r:-r['f']*r['om'])
   if not R:return 0
   R.sort(key=lambda r:not r.get('lo'));n=len(R);E['n']+=1;E['sent'].update({k(r):r['l'] for r in R})
@@ -127,10 +130,10 @@ def early(S,B,now):  # only the two kinds that beat Underdog's price in testing 
 def good(S,B,now):  # good prices on either side, once per group of games, about 30 minutes before kickoff (was up to 90 until Dec 28, 2026, base4.py), so after the inactives (his yes, Dec 28, 2026; buzz.py). gdp comes from goodp() in engine.py. No daily cap needed: a Sunday has 3 or 4 kickoff times
   d=str(datetime.fromtimestamp(now,CT).date());E=S.get('good') or {}
   if E.get('d')!=d:E=dict(d=d,g=[])
-  S['good']=E;D=B['sports']['nfl'];G={g['k']:ts(g['t']) for g in D['games'] if 900<=ts(g['t'])-now<=5400 and g['k'] not in E['g']}
+  S['good']=E;D=B['sports']['nfl'];G={g['k']:ts(g['t']) for g in D['games'] if 900<=ts(g['t'])-now<=5400 and g['k'] not in E['g'] and now-priced(B,g)<=1500}
   if not G or not made(B):return 0
-  t0=min(G.values());w=t0-now;age=now-made(B)
-  if w>2040 or age>1500:return 0  # about 30 minutes out, on the board checks() asked for. Prices over 25 minutes old are never sent, no alert is better than a stale one (Dec 30, 2026, outside audit 20)
+  t0=min(G.values());w=t0-now
+  if w>2040:return 0  # about 30 minutes out, on the board checks() asked for. Prices over 25 minutes old are never sent, no alert is better than a stale one (Dec 30, 2026, outside audit 20)
   G={k:t for k,t in G.items() if t-t0<=3000}  # games kicking off soon after go in the same buzz
   R=sorted((r for r in D['rows'] if r.get('gdp') and r['g'] in G and S['st'].get('nfl',{}).get(key(r['p']))!='out'),key=lambda r:(not r.get('gdm'),not r.get('gds'),-((1-r['f'])*r['um'] if r['gdp']=='u' else r['f']*r['om'])));P={};[P.setdefault(key(r['p']),r) for r in R];R=list(P.values())
   if not R:return 0
