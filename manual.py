@@ -1,6 +1,7 @@
 """MANUAL IMPORT, research only. His Underdog screens + the sportsbooks' own numbers. Never touches the app.
-screens.csv: sport,player,stat,side,line,x,main,open,shot   (x = what the screen shows for that pick, 1.87x is a normal pick; stat = points, rebounds, assists, threes, points_rebounds_assists, pass_yds, rush_yds, reception_yds, receptions)
-Rules, set Dec 29, 2026 before any of the new screens: chance = middle of 3+ different sportsbooks that post BOTH sides of that exact number, no moving, no one sided prices. Our guess of Underdog's price = .93 / chance, FROZEN. Judge the guess at 60+ alternates per sport: middle miss .05 or less and 80%+ within .10. Worth = chance x its price. EXPERIMENTAL, nothing here is a proven chance."""
+screens.csv: sport,player,stat,side,line,x,main,open,shot,default   (x = what the screen shows for that pick, 1.87x is a normal pick; stat = points, rebounds, assists, threes, points_rebounds_assists, pass_yds, rush_yds, reception_yds, receptions)
+THREE DIFFERENT LINES, never mix them: main = Underdog's own 1x line as the feeds list it (Henry 47.5 on Dec 29, four feeds agree). default = the number the app opens on (49.5 in his recording). book line = where the sportsbooks' own main number sits. An alternate is any number that is not main.
+Rules, set Dec 29, 2026 before any of the new screens: chance = middle of 3+ different sportsbooks that post BOTH sides of that exact number, no moving, no one sided prices. Our guess of Underdog's price = .93 / chance, FROZEN. First outside check (ChatGPT, his 9:12 PM recordings, not yet redone here): too high on 53 of 60 sides, 17 within .02. Do not refit it on those same numbers and call it tested. Judge the guess at 60+ alternates per sport: middle miss .05 or less and 80%+ within .10. Worth = chance x its price. EXPERIMENTAL, nothing here is a proven chance."""
 import json,csv,collections,itertools,math,statistics as st,sys
 from datetime import datetime
 from compare import key
@@ -32,7 +33,7 @@ def load(f):
   R=[];bad=[]
   for i,r in enumerate(csv.DictReader(open(f)),2):
     try:
-      r=dict(r,side=SIDE[r['side'].strip().lower()],line=float(r['line']),x=float(r['x'].lower().strip('x ')),main=r['main'].strip().lower() in('1','y','yes'),open=r['open'].strip().lower() in('1','y','yes'));assert 1.01<=r['x']<=60;R.append(r)
+      r=dict(r,side=SIDE[r['side'].strip().lower()],line=float(r['line']),x=float(r['x'].lower().strip('x ')),main=r['main'].strip().lower() in('1','y','yes'),open=r['open'].strip().lower() in('1','y','yes'),default=(r.get('default') or '').strip().lower() in('1','y','yes'));assert 1.01<=r['x']<=60;R.append(r)
     except Exception:bad.append(i)
   # a slip of the eye shows up here: the easier an over gets, the less it may pay
   odd=[]

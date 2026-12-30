@@ -19,7 +19,7 @@ def look(lg,d):
   k=lambda r:(str(r.get('participant')),str(r.get('market')),str(r.get('gameId') or r.get('start') or ''))
   for r in P:S[k(r)].add(r.get('line'))
   for r in A:L[k(r)].add(r.get('line'))
-  real=sum(len(v-S[q]) for q,v in L.items() if S.get(q));print(lg,'standard picks',len(P),'alt picks',len(A),'| alt bets',len(L),'with 2+ numbers',sum(len(v)>1 for v in L.values()),'with 3+',sum(len(v)>2 for v in L.values()),'| numbers that differ from a known standard one',real,'| with a multiplier',sum(r.get('multiplier') is not None for r in A))
+  real=sum(len(v-S[q]) for q,v in L.items() if S.get(q));print(lg,'standard picks',len(P),'alt picks',len(A),'| alt bets',len(L),'with 2+ numbers',sum(len(v)>1 for v in L.values()),'with 3+',sum(len(v)>2 for v in L.values()),'| numbers that differ from a known standard one',real,'| with a multiplier',sum((r.get('multiplier') or r.get('additionalData',{}).get('multiplier')) is not None for r in A))
   if A:print(lg,'fields',sorted(A[0]))
 def main():
   os.makedirs(OUT,exist_ok=True)

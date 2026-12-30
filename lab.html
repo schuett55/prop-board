@@ -13,8 +13,8 @@ button,input{font:inherit;color:inherit}button{min-height:44px;border:1px solid 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Libre+Caslon+Text&display=swap"></head><body>
 <header><h1>Alternate line lab</h1><p class="warn">Research only. Every chance here is experimental.</p>
-<p>Tap a side to add it. The box beside it is the price: a dashed box is our guess, a solid box is one you typed from your screen.</p>
-<p class="mut">Chances come from 3 or more sportsbooks on that exact number, __WHEN__. They don't update. Underdog may not offer every number here.</p></header>
+<p>Tap a side to add it. The box beside it is the price: a dashed box is our guess, a solid box is one you typed from your screen.</p><p class="warn">Our guesses ran too high on 53 of 60 in the first check, so real payouts are usually lower.</p>
+<p class="mut">Chances come from 3 or more sportsbooks on that exact number, __WHEN__. They don't update. The app may open on a different number than its 1x line. Underdog may not offer every number here.</p></header>
 <main id="list"></main>
 <section id="slip" aria-live="polite"><div><p id="big">Pick 3 to 5</p><p id="sub"></p><button id="copy">Copy my prices</button><button id="clear">Clear picks</button><span id="msg"></span></div></section>
 <script>{
@@ -24,11 +24,11 @@ const R={};D.forEach((g,i)=>g.b.forEach((b,j)=>b.q.forEach(([l,p,n])=>['Over','U
 const $=i=>document.getElementById(i),pr=k=>S.x[k]||R[k].gx,save=()=>{try{localStorage.setItem('altlab',JSON.stringify(S))}catch(e){}};
 const start=d=>{if(d&&d.x)S=d;S.on=S.on.filter(k=>R[k]);
 const pick=k=>{const r=R[k];return `<div class="pk"><button id="b${k}" data-k="${k}" aria-pressed="${S.on.includes(k)}">${r.s}<small> ${Math.round(100*r.c)}%</small></button><input id="i${k}" data-k="${k}" class="${S.x[k]?'real':''}" inputmode="decimal" value="${pr(k).toFixed(2)}" aria-label="${r.b.p} ${r.s} ${r.l} ${r.b.s} price"></div>`};
-$('list').innerHTML=D.map((g,i)=>`<section><h2>${g.g}</h2>${g.b.length?'':'<p class="mut">Not enough sportsbook alternates yet.</p>'}${g.b.map((b,j)=>`<h3>${b.p}, ${b.s}</h3>${b.q.map(([l,p,n])=>`<div class="row"><div><b>${l}</b><small>${l===b.m?'standard':n+' books'}</small></div>${pick([i,j,l,'O'].join('_'))}${pick([i,j,l,'U'].join('_'))}</div>`).join('')}`).join('')}</section>`).join('');draw()};
+$('list').innerHTML=D.map((g,i)=>`<section><h2>${g.g}</h2>${g.b.length?'':'<p class="mut">Not enough sportsbook alternates yet.</p>'}${g.b.map((b,j)=>`<h3>${b.p}, ${b.s}</h3>${b.q.map(([l,p,n])=>`<div class="row"><div><b>${l}</b><small>${l===b.m?"Underdog's 1x line":n+' books'}</small></div>${pick([i,j,l,'O'].join('_'))}${pick([i,j,l,'U'].join('_'))}</div>`).join('')}`).join('')}</section>`).join('');draw()};
 function draw(){const P=S.on.map(k=>[k,R[k]]),n=P.length;document.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',S.on.includes(b.dataset.k)));
  if(!n){$('big').textContent='Pick 3 to 5';$('sub').textContent='';return}
  const x=P.reduce((a,[k])=>a*pr(k),1),c=P.reduce((a,[,r])=>a*r.c,1),same=new Set(P.map(p=>p[1].g)).size<n,gs=P.filter(([k])=>!S.x[k]).length,need=100/x;
- $('big').textContent=(same?'Up to ':(gs?'About ':''))+x.toFixed(2)+'x, '+n+(n>1?' picks':' pick');
+ $('big').textContent=(same?'Up to ':(gs?'Likely under ':''))+x.toFixed(2)+'x, '+n+(n>1?' picks':' pick');
  $('sub').textContent=P.map(([,r])=>`${r.b.p.split(' ').slice(-1)} ${r.s.toLowerCase()} ${r.l} ${r.b.s}`).join(' · ')+'. '+(same?'Two picks share a game, so the chance isn\'t shown and Underdog may pay less.':`Estimated chance ${(100*c).toFixed(0)}%, needs ${need.toFixed(0)}% to break even.`)+(gs?` ${gs} price${gs>1?'s are guesses':' is a guess'}.`:'')}
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;$('msg').textContent='';if(S.on.includes(k))S.on=S.on.filter(a=>a!==k);else{const q=S.on.filter(a=>!(R[a].g===R[k].g&&R[a].b.p===R[k].b.p));if(q.length>=5){$('msg').textContent='5 is the most.';return}S.on=[...q,k]}save();draw()});
 $('list').addEventListener('change',e=>{const i=e.target,k=i.dataset.k,v=parseFloat(i.value.replace(/[x,]/gi,m=>m===','?'.':''));if(v>=1.01&&v<=60)S.x[k]=v;else delete S.x[k];i.value=pr(k).toFixed(2);i.className=S.x[k]?'real':'';save();draw()});
