@@ -1,0 +1,6 @@
+pandas>=2.2
+pyarrow>=17
+numpy>=1.26
+cryptography>=42
+playwright>=1.45
+pywebpush>=2.0

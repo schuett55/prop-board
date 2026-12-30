@@ -1,0 +1,21 @@
+name: Tests
+# The only workflow on a development branch. No secrets, read only, no timer, cannot publish, send alerts or ask PropLine for anything.
+on:
+  push:
+    branches: [dev-claude, dev-chatgpt]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r kit/requirements.txt && playwright install --with-deps webkit > /tmp/wk.txt 2>&1
+      - run: echo "COMMIT UNDER TEST $GITHUB_SHA" && python kit/run_all.py
