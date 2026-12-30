@@ -328,6 +328,17 @@ Live since 6:21 PM, his yes: the small Auto resets in place (f019311).
 - Unders research and one game replay: RESEARCH9.md on `step4-replay`, sent as Audit 9. More unders NOT in the beta. Forward test frozen for games from Dec 31.
 - TO UNDO: nfl:0 or revert, then page.yml.
 
+## LIVE Dec 29, 2026, 8:45 PM (his yes, 7:52 PM): Customize fixes aea1161, football beta 0bf72ef
+Found by ChatGPT, him and the new tests, all fixed:
+- Two locked players of one game could get into a slip with a chance. Now locks, held slips, Swap and the search go by one rule (czjoin, czfit): one player a game whenever a chance shows.
+- Swap could take a second player from a game, go under the lowest chance or take out a locked player.
+- An open page did not notice a game starting until a tap, and showed old numbers on coming back. Now it looks every 10 seconds and at once on coming back; away 2+ minutes it looks for a newer board (no odds request).
+- Opening a newer board dropped every lock without a word. Now they stay and are checked again. The reload after 15 minutes keeps Customize too.
+- A dropped lock is always explained, box open or closed. Out, questionable and started beat a lock. A used player who is locked stays, and it says so.
+KEPT FOR EVERY UPDATE, in dev/ and in rulecheck on `nfl-beta-dev`: trans.py (random walk over every button, both sports, 3 to 5 legs), clock.py (real clock past start times, background, ruled out while away), iphone.py, iphone_nfl.py, beta.py. fulltest.py on `step4-replay` runs them on 9 past football days (6 of 10 to 14 games).
+TO UNDO: football only, revert 0bf72ef; both, revert aea1161 too; then page.yml.
+Review at 300 new unders is a MILESTONE, not an approval (his words, Dec 29).
+
 ## The three way correction test (branch `corrtest`, frozen Dec 29, 2026, fingerprint a04a0a866320)
 None, half and full version 1 on new football games from Dec 31. It reads the app's own saved lines and results, no requests, read only. First look at 2,000 overs or after the Super Bowl. It may stay too close to call this season. `shown` stays off until he has seen it.
 
