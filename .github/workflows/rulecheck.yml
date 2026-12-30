@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: "check, nfl, nba or both"
+        description: "check, nfl, nba, both, udcheck or udsample"
         default: "check"
       times:
         description: "how many pulls, 2.5 minutes apart"
@@ -25,9 +25,10 @@ jobs:
       - name: Pull
         env:
           ODDSAPI_KEY: ${{ secrets.ODDSAPI_KEY }}
+          UDAPI_KEY: ${{ secrets.UDAPI_KEY }}
           MODE: ${{ inputs.run }}
           TIMES: ${{ inputs.times }}
-        run: python -u pull.py
+        run: python -u ${{ startsWith(inputs.run, 'ud') && 'udpull.py' || 'pull.py' }}
       - name: Hand over, encrypted
         if: inputs.run != 'check'
         env:

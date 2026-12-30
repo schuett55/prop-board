@@ -13,3 +13,7 @@ Two games can check the FEED. They cannot check whether the chances are right: t
 
 ## Result, The Odds API, Dec 29, 2026, 8:45 PM: OUT for alternates
 One NFL and one NBA game, 18 credits. 97 player bets, every one with ONE number, 0 real alternates. Its alternate list held 50 standard numbers that do not pay 1x and nothing else. Fails mark 6 before any screen is needed. Stopped there: the three timed pulls were not run. All lists carried one shared stamp 38 to 43 seconds old, which looks like last look, not last change (not proven).
+
+## UnderdogAPI.com, set up Dec 29, 2026, 8:55 PM, no data yet
+Same pass marks. Added before any sample: open or closed is checked against their `available` flag, `source_updated_at` is tested as the change time and `observed_at` as the look time, and two 3 pick slips built only from alternates must show the total we work out (6.5 x the multipliers) within 2% at his checkout, not placed, no boost, different games.
+Their terms allow apps, models and analysis, no resale of raw feeds. They say they are not approved by Underdog. Underdog's terms bar automated copying and allow manual use or approved APIs. So Underdog's permission is NOT confirmed. Their privacy page says every request with a key must carry a short task summary, kept 35 days: we send none until he decides.
