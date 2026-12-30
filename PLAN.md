@@ -320,6 +320,14 @@ Checked on the page that is up: it is main's page, 0 picks differ from the page 
 - ChatGPT: Audit 7 for accuracy, Audit 2 and 3 for links, Audit 8 (new) for small slates, spreads and totals, and what the rules refuse. replay8.py on `step4-replay`.
 - FOUND: Customize refuses 93% of football unders. Those said 50.2 and hit 51.3 to 53.1 by season (Underdog month 50.3, 50.1); overs held back 47, 42 to 44. So the limits on overs look right and the limit on unders is the one to test, on 2024 + 2025 first. Nothing changes before that.
 
+## Football beta ready, NOT LIVE (Dec 29, 2026, 6:45 PM). Branch `nfl-beta-rc`, tests on `nfl-beta-dev`
+Live since 6:21 PM, his yes: the small Auto resets in place (f019311).
+- Off on every phone until turned on under Record. 3+ games: sliders, labeled Beta, chance runs high, paper only. One game, or too few: a Paper slip from Auto's one game rules with lock, swap, Shuffle and lowest chance. NO combined chance, payout, share or "I played this" there. Auto unchanged.
+- PASSED: 9 past nights (six of 10 to 14 games, one of two, two of one) with the beta's own checks and by touch in Safari's engine; the live board, 0 other Auto picks. That board had no football games up, so real lines wait for Thursday 4:50 PM, Saturday 5:20 PM and Sunday.
+- Also in it: the big numbers wrap on the smallest phones, a small slip up from today's longer label.
+- Unders research and one game replay: RESEARCH9.md on `step4-replay`, sent as Audit 9. More unders NOT in the beta. Forward test frozen for games from Dec 31.
+- TO UNDO: nfl:0 or revert, then page.yml.
+
 ## The three way correction test (branch `corrtest`, frozen Dec 29, 2026, fingerprint a04a0a866320)
 None, half and full version 1 on new football games from Dec 31. It reads the app's own saved lines and results, no requests, read only. First look at 2,000 overs or after the Super Bowl. It may stay too close to call this season. `shown` stays off until he has seen it.
 
