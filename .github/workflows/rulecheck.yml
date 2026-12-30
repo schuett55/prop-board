@@ -1,0 +1,23 @@
+name: Is anything secret public
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        default: "sec"
+permissions:
+  contents: read
+jobs:
+  sec:
+    if: github.ref_name == 'sec-check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q cryptography && git clone -q --mirror https://github.com/${{ github.repository }} /tmp/all
+      - env:
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+        run: python sec.py
