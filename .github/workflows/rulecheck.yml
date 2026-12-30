@@ -1,0 +1,38 @@
+name: Rule check
+# ALTERNATE NUMBER TRIAL, branch altlines-trial only. By hand, no schedule, no app passcode, no PropLine key.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "check, nfl, nba or both"
+        default: "check"
+permissions:
+  contents: write
+concurrency: altlines
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q cryptography
+      - name: Pull
+        env:
+          ODDSAPI_KEY: ${{ secrets.ODDSAPI_KEY }}
+          MODE: ${{ inputs.run }}
+        run: python -u pull.py
+      - name: Hand over, encrypted
+        if: inputs.run != 'check'
+        env:
+          TOK: ${{ github.token }}
+        run: |
+          python seal.py
+          B="audit-export-out-altlines-${{ github.run_id }}"
+          rm -rf /tmp/h && mkdir /tmp/h && cp /tmp/sealed/* /tmp/h/ && cd /tmp/h
+          git init -q -b "$B"
+          git config user.name "board" && git config user.email "board@users.noreply.github.com"
+          git add . && git commit -qm "Trial sample, encrypted"
+          git push -q "https://x-access-token:$TOK@github.com/${{ github.repository }}.git" "$B"
