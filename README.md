@@ -20,3 +20,12 @@ Their terms allow apps, models and analysis, no resale of raw feeds. They say th
 
 ## Result, UnderdogAPI.com, Dec 29, 2026, 8:59 PM: NOT PASSED
 NFL 67 of 100 lines marked as having alternates, NBA 76 of 100, but 4 marked bets (2 each) came back empty, 0 numbers. Their changes list gave 503 twice. 12 credits left. No screens needed. Open: not collected, or paid only. Ask them before anything else.
+
+## Second round of providers, Dec 29, 2026, 9:05 PM (their pages only, no sign up)
+- Prop Professor: says Underdog (Alt) picks come one by one with their own multiplier, NFL and NBA. 5,000 free credits once, a pre-game board costs 25 per league and book. Paid from $99. Own use only. No Underdog sample shown, history from Dec 15, 2026 with Underdog not named. "Alt" may only mean standard lines that do not pay 1x, the same trap: check the NUMBER first. NEXT to test, needs his yes.
+- Betstamp: says it has Underdog alt ladders, NFL and NBA. Price by demo only, main screen about $249 a month by others' reports. Multipliers not mentioned.
+- OpticOdds: lists Underdog (Multipliers). No public price, others report about $5,000 a month. Out.
+- SharpAPI: Underdog off for now. ParlayAPI: alternates still not stated. SportsGameOdds: placeholder prices. Scrapers on Apify: one shows real ladders, but it copies Underdog's site by machine, which Underdog's terms bar. Not used.
+- None shows Underdog's permission.
+## Manual track
+manual.py reads screens.csv (tests in manualtest.py), rules at its top. lab.html is the private builder's page without its data (never commit the filled one: odds). Judged at 60+ alternates a sport.
