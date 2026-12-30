@@ -1,6 +1,10 @@
 import entry,ledger,random,os,json,collections
 from datetime import datetime,timezone,timedelta
-def r(e,p,k,x,m='',c='',a='',g=None,sx='',sm='',s='NBA',d='1'):return dict(sport=s,date=d,entry=e,player=p,game=g or p,stat='points',side='over',line='1',kind=k,page_x=str(x),feed_mult=str(m),std_page_x=str(sx),std_mult=str(sm),chance=str(c),actual_x=str(a))
+TM=entry.NICK['NBA'].split();PAIR=[f'{a} at {b} 2026-12-30' for a in TM for b in TM if a!=b];GM={}
+def gof(p):
+  if p not in GM:GM[p]=PAIR[len(GM)%len(PAIR)]
+  return GM[p]
+def r(e,p,k,x,m='',c='',a='',g=None,sx='',sm='',s='NBA',d='1'):p=''.join('qwrtypsdfg'[int(a)] if a.isdigit() else a for a in p);return dict(sport=s,date=d,entry=e,player=p,game=g or gof(p),stat='points',side='over',line='1',kind=k,page_x=str(x),feed_mult=str(m),std_page_x=str(sx),std_mult=str(sm),chance=str(c),actual_x=str(a))
 D=entry.work([r('Dec 27','G','standard',1.74,1,a=5.39),r('Dec 27','J','standard',1.80,1,a=5.39),r('Dec 27','C','standard',1.55,.83,a=5.39)])[0];assert set(D['right'])=={'FEED','SPLIT','LIFT','SUBSET'}
 assert entry.work([r('A',p,'standard',1.8,1,.5,6.5,'same') for p in'abc'])[0]['chance'] is None and abs(entry.work([r('A',p,'standard',1.8,1,.5,6.5) for p in'abc'])[0]['back']-.8125)<1e-9
 PLAN=[(5,2),(5,5),(4,2),(3,1),(3,3),(3,2),(4,4),(5,3)]
@@ -19,10 +23,14 @@ fix=lambda n,al,x=1.40:[dict(k='alternate',x=x,sx=1.80,sm=1) for _ in range(al)]
 class Clock:
   def __init__(s):s.t=datetime(2026,12,30,20,tzinfo=timezone.utc)
   def __call__(s):s.t+=timedelta(minutes=2);return s.t
+class Pub:  # stands in for GitHub
+  def __init__(s):s.L=[]
+  def read(s):return list(s.L)
+  def add(s,x):s.L.append(x)
 def new():
   f='/tmp/ledgertest.jsonl'
   if os.path.exists(f):os.remove(f)
-  c=Clock();return ledger.Log(f,c),c
+  c=Clock();return ledger.Log(f,c,Pub()),c
 def no(f,why):
   try:f()
   except ledger.Stop as e:assert why in str(e),(why,str(e));return
@@ -47,6 +55,7 @@ ev=[json.loads(x)['event'] for x in L.lines()];assert ev[-1]['kind']=='chosen' a
 # alternates with a checkout are refused after the choice, so are checkouts without a prediction, old screens, sizes twice, other formulas' numbers
 no(lambda:L.sitting('NBA',std('2',(3,),'b')+one('E5',fix(3,2),'FEED','2')),'only come in as predictions');no(lambda:L.predict('NBA',one('E5',fix(3,2),'FEED','2')),'before its checkout');no(lambda:L.checkout('NBA','E5',4.6,c.t.isoformat()),'no prediction above')
 no(lambda:L.predict('NBA',one('E5',fix(3,2),'FEED','3',False)),'standard check of that day');p=L.predict('NBA',one('E5',fix(3,2),'FEED','2',False));no(lambda:L.predict('NBA',one('E6',fix(3,1),'FEED','2',False)),'size is taken')
+assert len(L.pub.L)==4 and all('E5' not in x for x in L.pub.L)
 no(lambda:L.checkout('NBA','E5',p,(c.t-timedelta(minutes=10)).isoformat()),'older than the prediction');no(lambda:L.add(kind='prediction',sport='NBA',rows=one('E6',fix(4,4),'FEED','2',False),pred_x=9.99),'not the chosen')
 good=L.lines()
 # tampering
@@ -60,4 +69,33 @@ L,c=new();L.sitting('NBA',std('1')+one('a',fix(3,1),'FEED','1')+one('b',fix(3,1)
 L,c=new();L.sitting('NBA',std('1')+one('a',fix(4,2),'LIFT','1')+one('b',fix(3,1),'LIFT','1')+one('z',fix(2,1),'LIFT','1'));v=L.sitting('NBA',std('2')+one('c',fix(4,4),'LIFT','2')+one('d',fix(3,2),'LIFT','2')+one('e',fix(4,1),'LIFT','2'));assert 'sizes 3, 4 and 5' in v,v
 # sports apart
 L,c=new();L.sitting('NBA',S1());no(lambda:L.predict('NFL',one('x',fix(3,1),'FEED','1',False)),'no formula chosen');no(lambda:L.sitting('NFL',S1()),'one sport')
+# THE SAME SLIP TWICE, new ID, other order, other spelling, other day, in a sitting, across stages, after a void
+L,c=new();L.sitting('NBA',S1());ren=lambda R,e,d='2',show=True:[dict(x,entry=e,date=d,player=' '+x['player'].upper()+' Jr.',side='Higher',line='1.0',actual_x=x['actual_x'] if show else '') for x in R][::-1]
+no(lambda:L.sitting('NBA',std('2')+ren(one('E3',fix(3,1),'FEED','1'),'new')),'same slip');no(lambda:L.sitting('NBA',std('2')+one('n1',fix(3,2),'FEED','2')+ren(one('n1',fix(3,2),'FEED','2'),'n2')),'same slip')
+v=L.sitting('NBA',std('2',(3,))+one('E4',fix(3,3),'FEED','2'));assert v.startswith('CHOSEN FEED');no(lambda:L.predict('NBA',ren(one('E1',fix(5,5),'FEED','1'),'b1',show=False)),'same slip')
+L.predict('NBA',one('b2',fix(3,2),'FEED','2',False));L.void('NBA','b2','line moved');no(lambda:L.predict('NBA',ren(one('b2',fix(3,2),'FEED','2',False),'b3',show=False)),'same slip')
+# LEGITIMATE slips that only look alike go in: other line, other direction, other stat, the same two teams on another date
+def swap(e,f):
+  R=[dict(x,entry=e,date='2') for x in one('E3',fix(3,1),'FEED','1')];f(R[0]);return R
+for i,f in enumerate((lambda x:x.update(line='2'),lambda x:x.update(side='under'),lambda x:x.update(stat='rebounds'),lambda x:x.update(game=x['game'].replace('12-30','12-31')))):
+  L,c=new();L.sitting('NBA',S1());L.sitting('NBA',std('2')+swap('ok',f));assert len(L.walk()[0]['NBA']['use'])==5,i
+# and the same game typed another way is still the same slip
+L,c=new();L.sitting('NBA',S1());no(lambda:L.sitting('NBA',std('2')+swap('no',lambda x:x.update(game='The City '+x['game'].upper().replace(' AT ','  at ')))),'same slip');no(lambda:L.sitting('NBA',std('2')+swap('no',lambda x:x.update(game='NOP@DET'))),'write the game')
+assert entry.work([r('g',p,'standard',1.8,1,a=6.5,g=q) for p,q in(('a','Heat at Magic 2026-12-30'),('b','Miami HEAT  at orlando magic 2026-12-30'),('c','Suns at Jazz 2026-12-30'))])[0]['apart'] is False
+# THE PUBLISHED FINGERPRINT
+L,c=new();L.sitting('NBA',S1());keep=L.lines();P=L.pub.L[:]
+M=ledger.Log('/tmp/ledgertest2.jsonl',Clock(),Pub())
+if os.path.exists(M.f):os.remove(M.f)
+b=S1();b[0]['page_x']='1.79';M.sitting('NBA',b)  # a second, tidy log that was never published here
+M.pub=L.pub;no(lambda:M.say('NBA'),'not the published one');no(lambda:M.sitting('NBA',std('2')),'not the published one')
+os.remove(M.f);no(lambda:M.sitting('NBA',S1()),'not the published one');no(lambda:M.say('NBA'),'not the published one')  # starting over
+open(L.f,'w').write('\n'.join(keep[:-1])+('\n' if keep[:-1] else ''));no(lambda:L.say('NBA'),'not the published one');open(L.f,'w').write('\n'.join(keep)+'\n')
+class Down(Pub):
+  def read(s):raise ledger.Stop('GitHub could not be read')
+  def add(s,x):pass
+q=L.pub;L.pub=Down();no(lambda:L.sitting('NBA',std('2')),'could not be read');L.pub=q;assert L.lines()==keep
+class Lost(Pub):
+  def add(s,x):pass
+L.pub=Lost();L.pub.L=P[:];no(lambda:L.sitting('NBA',std('2')),'not published yet');no(lambda:L.sitting('NBA',std('2',(3,),'b')),'not published yet');no(lambda:L.say('NBA'),'not published yet')
+L.pub=q;L.publish();assert L.say('NBA').startswith('CHOOSING') and len(q.L)==2
 print('ALL ENTRY TESTS PASS')

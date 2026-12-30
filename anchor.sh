@@ -1,3 +1,0 @@
-#!/bin/bash
-# bash anchor.sh LOG "what happened". Puts the log's fingerprint, never its contents, on the public branch, so its time can be checked by anyone
-set -e; cd "$(dirname "$0")"; sha256sum -c --quiet FREEZE.txt; h=$(python3 -c "import ledger,sys;print(ledger.Log(sys.argv[1]).head())" "$1"); n=$(wc -l < "$1"); echo "$(date -u +%FT%TZ) lines $n $h $2" >> anchors.txt; git add anchors.txt; git commit -qm "Log fingerprint, $n lines"; git push -q origin altlines-trial 2>/dev/null; test "$(git ls-remote origin refs/heads/altlines-trial | cut -f1)" = "$(git rev-parse HEAD)"; tail -1 anchors.txt
