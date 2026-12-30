@@ -66,6 +66,7 @@ for gid,g in C.items():
   add((gid,d,g['r']),ok,val,0)
 done('nba')
 '''
+HOOK="exec(open(os.environ['CVBODY']).read(),{**globals(),**locals()})\n"  # one name space, so the helpers see everything
 class Bad(Exception):pass
 def load(f,token,season,code,least=1000):
   if code!=0:raise Bad(f'{season}: extraction ended with an error')
@@ -78,7 +79,7 @@ def load(f,token,season,code,least=1000):
 def pull(season):
   D=tempfile.mkdtemp(prefix='cv');t=secrets.token_hex(8);f=D+'/out.pkl';open(D+'/head.py','w').write(HEAD);env=dict(os.environ,CVSEASON=str(season),CVHEAD=D+'/head.py',CVOUT=f,CVTOKEN=t)
   if season=='nba':open('cv2nba_.py','w').write(NBA);r=subprocess.run([sys.executable,'cv2nba_.py'],env=env,capture_output=True,text=True)
-  else:open('/tmp/exphook.py','w').write(NFL);r=subprocess.run([sys.executable,'rulecheck.py',str(season)],env=dict(env,EXP='1'),capture_output=True,text=True)
+  else:open(D+'/body.py','w').write(NFL);open('/tmp/exphook.py','w').write(HOOK);env['CVBODY']=D+'/body.py';r=subprocess.run([sys.executable,'rulecheck.py',str(season)],env=dict(env,EXP='1'),capture_output=True,text=True)
   try:return load(f,t,season,r.returncode)
   except Bad as e:raise Bad(str(e)+' | '+r.stderr.strip().splitlines()[-1][:160] if r.stderr.strip() else str(e))
 def under(T,h,D):
