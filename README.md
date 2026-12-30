@@ -37,3 +37,7 @@ His recordings (9:12 to 9:15 PM) went to ChatGPT, not here. ChatGPT: 61 numbers,
 ## Whole entries (entry.py, written Dec 29, 2026, 9:45 PM, before any alternate checkout)
 Dec 27 math redone from the notes: 6.5 x 1 x 1 x .83 = 5.395, shown 5.39. Page way 1.74 x 1.80 x about 1.55 = 4.85, 10% under. The first two prices were read off his pages; the third is worked out from .83. The checkout picture itself is not in the files here.
 Three formulas (PAGE, FEED, LIFT) are fixed before the test. PAGE and FEED sit within 1% of each other on 3 picks, 2% on 4, 14% on 5, so a 5 pick tells those two apart.
+
+## FROZEN Dec 29, 2026, 9:55 PM (his ask, 9:39 PM): mixed standard and alternate entries, 3, 4 and 5 picks
+entry.py is the rule, FREEZE.txt its fingerprint. It replaces the three formula draft of 9:45 PM: SPLIT added, rounding allowed for, sports judged apart, 5 to choose and 3 blind to accept. No alternate checkout had been seen. Made-up test, 400 tries each: entrytest.py.
+Per sport: 1) 3 picks all alternates 2) 3 picks, 1 alternate 3) 4 picks, 2 alternates 4) 5 picks, 2 alternates 5) 5 picks all alternates, over 2+ days, plus one all standard 3 pick each day. Then blind: 3 with 2, 4 all, 5 with 3. One or two harder numbers among them.
