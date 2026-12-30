@@ -1,0 +1,25 @@
+name: Keep published boards
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        default: "keep"
+permissions:
+  contents: write
+  actions: read
+jobs:
+  keep:
+    if: github.ref_name == 'keep-boards-tool'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python keep.py
+          mkdir out && mv files MANIFEST.json out/ && cd out && git init -q -b k && git config user.name keeper && git config user.email keeper@users.noreply.github.com && git add -A && git commit -qm "Published boards kept, locked, as they were" 
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" k:refs/heads/keep-boards-2026-12-30 && echo KEEP pushed $(git rev-parse HEAD)
