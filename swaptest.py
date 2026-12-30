@@ -205,6 +205,28 @@ for d in N:
   z=N[d][max(j for j,x in enumerate(N[d]) if x['m']>0)]['R'].values()
   for r in z:C6['lines on last boards']+=1;C6['did not play']+=r['_a'] is None;C6['did not play and listed hurt']+=r['_a'] is None and r['q'];C6['played but listed hurt']+=r['_a'] is not None and r['q']
 print(f'\nSW {SP} ===== 6. ADDED AFTER LOOKING:',dict(C6),'| status names seen',len(STS),'players')
+# 7 leak check, added after the football picks looked too good
+LK=collections.defaultdict(dict);nt=collections.Counter();NOTE={}
+for d in DAY:
+  for b in DAY[d]:
+    h_=SP=='nba' or (d,b['p'],b['mk']) in FL;NOTE[d,b['p']+'|'+b['mk']]=h_
+    if SP=='nfl':nt[b['mk'],'notes' if h_ else 'NONE']+=1
+for d in N:
+  gm=len(GMS[d])
+  for k,(ss,L) in N[d][0]['legs'].items():
+    for l in L:
+      r=next((x['R'][l[0]] for x in N[d] if l[0] in x['R'] and x['R'][l[0]]['l']==l[2]),None)
+      if r and r['_a'] is not None:LK[d,l[0],l[1]]=dict(y=won(r,l[1],l[2]),f=r['f'] if l[1]=='o' else 1-r['f'],n=NOTE[d,l[0]],gm=gm,s=l[1],d=d)
+def lk(t,q):
+  if len(q)<10:return print('SW   ',t,len(q),'too few')
+  G=collections.defaultdict(list);[G[x['d']].append(100*(x['y']-x['f'])) for x in q];lo,hi=ci(G);print(f"SW   {t}: {len(q)} different legs, {len(G)} days, said {100*avg([x['f'] for x in q]):.1f} hit {100*avg([x['y'] for x in q]):.1f}, off by [{lo:+.1f} {hi:+.1f}]")
+Q=list(LK.values());print(f'\nSW {SP} ===== 7. EVERY DIFFERENT LEG AUTO EVER PICKED, counted once')
+lk('all',Q);lk('overs',[x for x in Q if x['s']=='o']);lk('unders',[x for x in Q if x['s']=='u']);lk('with rule notes',[x for x in Q if x['n']]);lk('without',[x for x in Q if not x['n']]);lk('days with one game',[x for x in Q if x['gm']==1]);lk('2 to 4 games',[x for x in Q if 1<x['gm']<5]);lk('5+ games',[x for x in Q if x['gm']>4])
+if SP=='nfl':
+  print('SW   notes by kind',{k:(nt[k,'notes'],nt[k,'NONE']) for k in sorted({x[0] for x in nt})})
+  for h_ in(True,False):
+    q=[r for d in N for r in [x for x in N[d] if x['m']>0][-1]['R'].values() if r['_a'] is not None and r['n']>=3 and NOTE[d,r['_k']]==h_]
+    if q:print(f"SW   pool, notes {h_}: {len(q)} overs said {100*avg([r['f'] for r in q]):.1f} hit {100*avg([won(r,'o',r['l']) for r in q]):.1f}, result exactly zero {100*avg([r['_a']==0 for r in q]):.0f}%")
 import csv
 ids={c['id']:j+1 for j,c in enumerate(U)}
 with open(f'{OUT}/{SP}_changes.csv','w',newline='') as f:
