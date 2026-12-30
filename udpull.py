@@ -3,13 +3,13 @@ check: what the free key may open, 2 credits at most. sample: 4 players a sport 
 import os,sys,json,time,urllib.request,urllib.parse,urllib.error
 from datetime import datetime,timezone,timedelta
 KEY=(os.environ.get('UDAPI_KEY') or '').strip();MODE=os.environ.get('MODE') or 'udcheck';BASE=os.environ.get('UDBASE') or 'https://underdogapi.com/api/v1';OUT=os.environ.get('ALTOUT') or '/tmp/out';GAP=int(os.environ.get('GAP') or 150)
-CAP={'udcheck':2,'udfull':9,'udsample':18}[MODE];SPENT=0;NOTE='Look up current player lines';SAY=[False];SAVE=[];now=lambda:datetime.now(timezone.utc);iso=lambda t:t.strftime('%Y-%m-%dT%H:%M:%SZ')
+CAP={'udcheck':2,'udfull':9,'udids':5,'udsample':18}[MODE];SPENT=0;NOTE='Look up current player lines';SAY=[False];SAVE=[];now=lambda:datetime.now(timezone.utc);iso=lambda t:t.strftime('%Y-%m-%dT%H:%M:%SZ')
 def get(path,cost,**q):
   global SPENT
   if SPENT+cost>CAP:print('stopping, credit cap',CAP);return None
   try:
     with urllib.request.urlopen(urllib.request.Request(BASE+path+('?'+urllib.parse.urlencode(q) if q else ''),headers={'Authorization':'Bearer '+KEY,'User-Agent':'python','Accept':'application/json',**({'X-User-Request':NOTE} if SAY[0] else {})}),timeout=40) as r:
-      SPENT+=cost;h={k.lower():v for k,v in r.headers.items()};d=json.loads(r.read());print('ok',path.split('/')[1],'rows',len(d.get('data') or []),{k:v for k,v in h.items() if 'credit' in k or 'ratelimit' in k});SAVE.append(dict(path=path,asked=iso(now()),body=d));return d
+      SPENT+=cost;h={k.lower():v for k,v in r.headers.items()};d=json.loads(r.read());print('ok',path.split('/')[1],'rows',len(d.get('data') or [] if isinstance(d,dict) else d),{k:v for k,v in h.items() if 'credit' in k or 'ratelimit' in k});SAVE.append(dict(path=path,asked=iso(now()),body=d));return d
   except urllib.error.HTTPError as e:
     c='';raw=e.read().decode('utf8','ignore')
     if e.code in(400,403,422) and not SAY[0] and any(w in raw.lower() for w in('user_request','x-user-request','task summary')):SAY[0]=True;print('they need a summary, sending the approved sentence');return get(path,cost,**q)
@@ -38,6 +38,11 @@ def main():
       A=alts(c[0].get('market_id') or c[0].get('id'))
       if A:print('ALTERNATES OPEN on this key. fields:',fields(A[0]));print('numbers on that one bet',len({x.get('line') for x in A}))
       elif A is not None:print('alternates answered but empty')
+  elif MODE=='udids':  # chosen from the last sample, codes only
+    for u in ('/status','/coverage'):get(u,0)
+    for i in json.load(open('ids.json')):
+      A=alts(i);print(i[:3],'answered, rows','none' if A is None else len(A))
+    d=get('/changes',1,event_type='alternates.changed',limit=100);print('changes to alternates listed:','refused' if d is None else len(d.get('data') or []))
   elif MODE=='udfull':  # the short list has no has_alternates mark, the full one does
     for s in('NFL','NBA'):
       a=now()+timedelta(minutes=5);d=get('/projections',3,sport=s,view='full',limit=100,start_after=iso(a),start_before=iso(a+timedelta(days=3)));R=(d or {}).get('data') or []
