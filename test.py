@@ -33,7 +33,7 @@ assert scr(lambda i,r:dict(r,line=77.5) if i<4 else r)=='FAIL'
 assert scr(lambda i,r:dict(r,open='no') if i==2 else r)=='FAIL'
 assert scr(n=2)=='TOO FEW'
 assert scr(lambda i,r:dict(r,shot=Z(N-timedelta(minutes=9))))[:3]=='NOT'
-assert scr(lambda i,r:dict(r,main='yes') if i<4 else r)=='FAIL'
+assert scr(lambda i,r:dict(r,main='no') if i<20 else r)=='FAIL'
 kd=compare.kinds([('a','pts',22.5,'over',.9,True),('a','pts',22.5,'under',1.1,True),('b','pts',10.5,'over',1.3,True),('b','pts',8.5,'over',.8,True),('c','pts',5.5,'over',1,False),('c','pts',5.5,'under',.95,True),('c','pts',7.5,'over',1.6,True)])
 assert kd=={('a','pts',22.5):'standard, not 1x',('b','pts',10.5):'unclear',('b','pts',8.5):'unclear',('c','pts',5.5):'standard',('c','pts',7.5):'alternate'},kd
 def st_(rows):
