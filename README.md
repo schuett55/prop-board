@@ -41,3 +41,9 @@ Three formulas (PAGE, FEED, LIFT) are fixed before the test. PAGE and FEED sit w
 ## FROZEN Dec 29, 2026, 9:55 PM (his ask, 9:39 PM): mixed standard and alternate entries, 3, 4 and 5 picks
 entry.py is the rule, FREEZE.txt its fingerprint. It replaces the three formula draft of 9:45 PM: SPLIT added, rounding allowed for, sports judged apart, 5 to choose and 3 blind to accept. No alternate checkout had been seen. Made-up test, 400 tries each: entrytest.py.
 Per sport: 1) 3 picks all alternates 2) 3 picks, 1 alternate 3) 4 picks, 2 alternates 4) 5 picks, 2 alternates 5) 5 picks all alternates, over 2+ days, plus one all standard 3 pick each day. Then blind: 3 with 2, 4 all, 5 with 3. One or two harder numbers among them.
+
+## Which checkouts to take (design.py, 9:45 PM, made-up entries at his page prices, frozen rule unchanged)
+Two 5 pick entries of the right kind told all four formulas apart in every try: 2 alternates + 3 standard, and all 5 alternates. A 3 pick can never tell FEED from SPLIT (they differ under 1%, so there it hardly matters). All alternates alone can never tell PAGE from SPLIT. Standard picks with a LOW page price (1.74, not 1.80) tell more.
+ONE DAY, one sport, five players in five games, standard and easier price for each:
+ 0 control: 3 picks, players 1 2 3 standard. 1: 5 picks, 1 2 easier, 3 4 5 standard. 2: 5 picks, all easier. 3: 4 picks, 3 4 easier, 1 2 standard. 4: 3 picks, 5 easier, 1 2 standard.
+Every alternate is used exactly twice, the most the rule allows. The fifth entry comes on a second day with its own control, then the 3 blind ones.
