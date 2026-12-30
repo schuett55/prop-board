@@ -23,6 +23,9 @@ jobs:
           git fetch -q --depth 1 origin keep-sports-2026-12-30 && git show FETCH_HEAD:sports.json > saved/sports.json
           git fetch -q --depth 1 origin keep-research-2026-12-30 && git show FETCH_HEAD:research.json > saved/research.json
           git fetch -q --depth 1 origin keep-esports-2026-12-30 && git show FETCH_HEAD:esp.json > saved/esp.json && git show FETCH_HEAD:cs.json > saved/cs.json
+      - if: inputs.run == 'inventory.py'
+        run: |
+          for b in past nbapast lastyear clockpast halfpast apps history nbashadowlog shadowlog movelog; do git fetch -q --depth 1 origin $b && mkdir -p d/$b && git archive FETCH_HEAD | tar x -C d/$b; done
       - env:
           PROPLINE_KEY: none
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
