@@ -356,7 +356,8 @@ def actual(sp,pid,m,team,date):  # his final number, 'void' when he did not take
   if v is not None:return str(v)  # he has the stat, so he played, whatever the snap file calls him
   if m in KICK:return '' if date in DID.get(('nfl',pid,2),()) or date in MAYBE.get(('nfl',pid),()) else 'void'  # he was out there and no kick of any kind is listed: nobody can say
   if date in DID.get(('nfl',pid,1 if m in DEFM else 0),()):  # on the field, and nothing listed. A 0 only when the plays add up to the official file for his team and that file gives him nothing either
-    ks=ZK.get(m.partition('@')[0]);return '0.0' if ks and all((team,date,k) in ZERO and (pid,date,k) not in MORE for k in ks) else ''
+    b_=m.partition('@')[0];ks=ZK.get(b_);full='player_anytime_td' if b_=='player_1st_td' else b_ if '@' in m else None  # a quarter, a half or the first touchdown can be 0 while his whole game is not. Then we need his whole game too, so his plays are all there
+    has=bool(full) and STAT.get((sp,full,pid),{}).get(date) is not None;return '0.0' if ks and all((team,date,k) in ZERO and (has or (pid,date,k) not in MORE) for k in ks) else ''
   ln=key((FULL.get(('nfl',pid),'') or '').split(' ',1)[-1])
   return '' if date in MAYBE.get(('nfl',pid),()) or date in MAYBE.get(('nfl?',team,ln),()) else 'void'
 # --- grade
