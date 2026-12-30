@@ -10,3 +10,6 @@ PASS MARKS, set Dec 29, 2026 before any sample was seen, for each sport on its o
 6. At least 40 REAL alternates, 2+ besides the standard number on at least 4 players, or the result is "too few", not a pass.
 (4 and the changes in 5 and 6 were added Dec 29, 2026, 8:38 PM, his ask, before any sample.)
 Two games can check the FEED. They cannot check whether the chances are right: that needs 500+ graded numbers over many days.
+
+## Result, The Odds API, Dec 29, 2026, 8:45 PM: OUT for alternates
+One NFL and one NBA game, 18 credits. 97 player bets, every one with ONE number, 0 real alternates. Its alternate list held 50 standard numbers that do not pay 1x and nothing else. Fails mark 6 before any screen is needed. Stopped there: the three timed pulls were not run. All lists carried one shared stamp 38 to 43 seconds old, which looks like last look, not last change (not proven).
