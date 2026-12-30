@@ -31,4 +31,4 @@ jobs:
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
           GH_TOKEN: ${{ github.token }}
           PART: ${{ inputs.run }}
-        run: python -u curves.py
+        run: python curves2test.py && python -u curves2.py
