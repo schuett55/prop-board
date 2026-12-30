@@ -195,6 +195,16 @@ for sd,t in(('b','Overs + unders'),('o','Overs only')):
 v=[c['real'] for c in U if c['real'] is not None and c['gain']>=3]
 if len(v)>20:
   G=collections.defaultdict(list);[G[c['day']].append(c['real']) for c in U if c['real'] is not None and c['gain']>=3];lo,hi=ci(G);w=(hi-lo)/2;pr=avg([c['pred'] for c in U if c['real'] is not None and c['gain']>=3]);print(f"SW   to settle an expected difference of {pr:+.1f} at this spread takes about {len(G)*((w*1.43)/pr)**2:.0f} days (80 of 100 tries)" if pr>0 else 'SW   no expected difference')
+# ADDED AFTER the first NBA run, counts only, changes nothing above
+C6=collections.Counter()
+for d in N:
+  for i in range(len(N[d])-1):
+    for k,r in N[d][i]['R'].items():
+      z=N[d][i+1]['R'].get(k)
+      if z and z['l']!=r['l']:C6['number moves']+=1;C6['back to the old number within 3 boards']+=any((y['R'].get(k) or {}).get('l')==r['l'] for y in N[d][i+2:i+5])
+  z=N[d][max(j for j,x in enumerate(N[d]) if x['m']>0)]['R'].values()
+  for r in z:C6['lines on last boards']+=1;C6['did not play']+=r['_a'] is None;C6['did not play and listed hurt']+=r['_a'] is None and r['q'];C6['played but listed hurt']+=r['_a'] is not None and r['q']
+print(f'\nSW {SP} ===== 6. ADDED AFTER LOOKING:',dict(C6),'| status names seen',len(STS),'players')
 import csv
 ids={c['id']:j+1 for j,c in enumerate(U)}
 with open(f'{OUT}/{SP}_changes.csv','w',newline='') as f:
