@@ -5,6 +5,8 @@ PASS MARKS, set Dec 29, 2026 before any sample was seen, for each sport on its o
 1. 95%+ of the player, stat, side and number choices on screen are in the sample.
 2. 95%+ of the multipliers that are there match within .02.
 3. Nothing in the sample as open that the app shows closed (the provider has no documented open flag, so a missing number counts as closed).
-4. Underdog's own time stamp is 5 minutes old or less at the pull.
-5. At least 40 choices on at least 4 players, 3+ numbers each, or the result is "too few", not a pass.
+4. Standard and alternate are told apart, 95%+ agreeing with his screen. Their alternate list also holds STANDARD numbers that do not pay 1x, so being in that list proves nothing. A number is an alternate only if it differs from the standard number. One it cannot tell counts against them.
+5. Fresh: their stamp is 5 minutes old or less at the pull, AND three pulls 2.5 minutes apart say what the stamp means. If it only says when they last looked, it is never shown as when a price changed; we note changes ourselves between pulls.
+6. At least 40 REAL alternates, 2+ besides the standard number on at least 4 players, or the result is "too few", not a pass.
+(4 and the changes in 5 and 6 were added Dec 29, 2026, 8:38 PM, his ask, before any sample.)
 Two games can check the FEED. They cannot check whether the chances are right: that needs 500+ graded numbers over many days.

@@ -6,13 +6,16 @@ on:
       run:
         description: "check, nfl, nba or both"
         default: "check"
+      times:
+        description: "how many pulls, 2.5 minutes apart"
+        default: "1"
 permissions:
   contents: write
 concurrency: altlines
 jobs:
   trial:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,6 +26,7 @@ jobs:
         env:
           ODDSAPI_KEY: ${{ secrets.ODDSAPI_KEY }}
           MODE: ${{ inputs.run }}
+          TIMES: ${{ inputs.times }}
         run: python -u pull.py
       - name: Hand over, encrypted
         if: inputs.run != 'check'
