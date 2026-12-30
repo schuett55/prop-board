@@ -82,11 +82,22 @@ def inactives(S,now):  # today's official NFL inactives, each game counted once
         st[k]='out'
   if X:S['ina']=sorted(X)
   return A
-def redo(S,now):  # ask GitHub for a fresh board, at most every 25 minutes
+def start(now):  # ask GitHub for a fresh board. True only when it took the request
   tok=os.environ.get('GH_TOKEN')
-  if not tok or now-S['redo']<1500 or (LEFT[0] is not None and LEFT[0]<120):return False
-  try:urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{REPO}/actions/workflows/refresh.yml/dispatches',data=b'{"ref":"main"}',method='POST',headers={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','User-Agent':'prop-board'}),timeout=30);S['redo']=now;return True
+  if not tok:return False
+  try:urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{REPO}/actions/workflows/refresh.yml/dispatches',data=b'{"ref":"main"}',method='POST',headers={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','User-Agent':'prop-board'}),timeout=30);return True
   except Exception as e:print('no fresh board this time:',type(e).__name__);return False
+def redo(S,now):  # a fresh board because of news, at most every 25 minutes. When it is too soon it is remembered (want) and asked for as soon as it can be, it used to be dropped
+  if LEFT[0] is not None and LEFT[0]<120:return False
+  if now-S['redo']<1500 or not start(now):S['want']=now;return False
+  S['redo']=now;S['want']=0;return True
+def later(S,B,now):  # the board that had to wait. Not needed any more when a board made after the news is up
+  w=S.get('want') or 0
+  if not w:return False
+  if B and B.get('at') and ts(B['at'])>w:S['want']=0;return False
+  return redo(S,now)
+def made(B):  # when the board that is up was built. asof is only when Underdog last changed a price
+  return ts(B['at']) if B and B.get('at') else 0
 def tell(S,A,now,B=None):
   inn=lambda Z:{key(l[0]) for D in Z.values() for s in D['rec']['slips'] if not s['res'] for l in s['legs']}
   live=inn((B or {'sports':{}})['sports']);plive=inn(((B or {}).get('pp') or {}).get('sports') or {});PH=alerts.ppphones()
@@ -94,9 +105,9 @@ def tell(S,A,now,B=None):
   ln=lambda a:f"{a['g']}, {when(a['t0'])}."+(f" {a['y']}." if a['y'] else '')
   for a in picks:
     w=' and '.join(a['k'][:2]);out=a['c']=='out'
-    alerts.send(KEYFILE,f"{a['n']} is {'out' if out else 'questionable'}",ln(a)+f" He {'was' if out else 'is'} in our {w.replace('the ','')}."+(' The app already swapped him out.' if a['key'] not in live else ' A new one is on the way.' if out and again else ' Check the app before you play it.'),a['key'],'./?go=picks&b=ud&s='+a['sp']);n+=1
+    alerts.send(KEYFILE,f"{a['n']} is {'out' if out else 'questionable'}",ln(a)+f" He {'was' if out else 'is'} in our {w.replace('the ','')}."+(' The app already swapped him out.' if a['key'] not in live else ' A new one is on the way.' if out and (again or S.get('want')) else ' Check the app before you play it.'),a['key'],'./?go=picks&b=ud&s='+a['sp']);n+=1
   for a in pp if PH else ():
-    out=a['c']=='out';alerts.send(KEYFILE,f"{a['n']} is {'out' if out else 'questionable'}",ln(a)+f" He {'was' if out else 'is'} in our PrizePicks {' and '.join(a['pk'][:2]).replace('the ','')}."+(' The app already swapped him out.' if a['key'] not in plive else ' A new one is on the way.' if out and again else ' Check the app before you play it.'),'pp'+a['key'],'./?go=picks&b=pp&s='+a['sp'],only=PH);n+=1
+    out=a['c']=='out';alerts.send(KEYFILE,f"{a['n']} is {'out' if out else 'questionable'}",ln(a)+f" He {'was' if out else 'is'} in our PrizePicks {' and '.join(a['pk'][:2]).replace('the ','')}."+(' The app already swapped him out.' if a['key'] not in plive else ' A new one is on the way.' if out and (again or S.get('want')) else ' Check the app before you play it.'),'pp'+a['key'],'./?go=picks&b=pp&s='+a['sp'],only=PH);n+=1
   not_={1,2,3,4}-PH if PH and rest and all(a in pp for a in rest) else None  # that phone just got the PrizePicks one
   if len(rest)==1:alerts.send(KEYFILE,f"{rest[0]['n']} is out",ln(rest[0]),rest[0]['key'],'./?go=injuries&s='+rest[0]['sp'],only=not_);n+=1
   elif rest:alerts.send(KEYFILE,f'{len(rest)} players ruled out',', '.join(f"{a['n']} ({a['t']})" for a in rest[:8])+(f' and {len(rest)-8} more' if len(rest)>8 else ''),'outs'+str(int(now)),'./?go=injuries&s='+rest[0]['sp'],only=not_);n+=1
@@ -107,7 +118,7 @@ def early(S,B,now):  # only the two kinds that beat Underdog's price in testing 
   if not isinstance(E,dict):E=dict(d=E,n=1,sent={})  # notes from before Dec 25, 2026 only held the day
   if E['d']!=str(d):E=dict(d=str(d),n=0,sent={})
   S['early']=E
-  if E['n']>=3:return 0
+  if E['n']>=3 or now-made(B)>1800:return 0  # these move in minutes, so never from a board over 30 minutes old
   D=B['sports']['nfl'];G={g['k'] for g in D['games'] if ts(g['t'])>now and datetime.fromtimestamp(ts(g['t']),CT).date()==d};k=lambda r:key(r['p'])+'|'+r['m']
   R=sorted((r for r in D['rows'] if (r.get('lo') or r.get('sm') and r.get('uc')) and r['om'] and r['g'] in G and r['l']<E['sent'].get(k(r),1e9)),key=lambda r:-r['f']*r['om'])
   if not R:return 0
@@ -117,9 +128,9 @@ def good(S,B,now):  # good prices on either side, once per group of games, about
   d=str(datetime.fromtimestamp(now,CT).date());E=S.get('good') or {}
   if E.get('d')!=d:E=dict(d=d,g=[])
   S['good']=E;D=B['sports']['nfl'];G={g['k']:ts(g['t']) for g in D['games'] if 900<=ts(g['t'])-now<=5400 and g['k'] not in E['g']}
-  if not G or not B.get('asof'):return 0
-  t0=min(G.values());w=t0-now;age=t0-ts(B['asof'])
-  if w>2040 or age>5700 or age>2700 and w>1440:return 0  # about 30 minutes out, on the board checks() asked for. If that one never came, 24 minutes out on the last one
+  if not G or not made(B):return 0
+  t0=min(G.values());w=t0-now;age=now-made(B)
+  if w>2040 or age>1500:return 0  # about 30 minutes out, on the board checks() asked for. Prices over 25 minutes old are never sent, no alert is better than a stale one (Dec 30, 2026, outside audit 20)
   G={k:t for k,t in G.items() if t-t0<=3000}  # games kicking off soon after go in the same buzz
   R=sorted((r for r in D['rows'] if r.get('gdp') and r['g'] in G and S['st'].get('nfl',{}).get(key(r['p']))!='out'),key=lambda r:(not r.get('gdm'),not r.get('gds'),-((1-r['f'])*r['um'] if r['gdp']=='u' else r['f']*r['om'])));P={};[P.setdefault(key(r['p']),r) for r in R];R=list(P.values())
   if not R:return 0
@@ -151,21 +162,24 @@ def gaps(S,L,O,now):  # O: every NFL game's odds. Returns lines where Underdog j
       else:continue
       F.append(dict(i=i,p=p,mk=k[1],l=pt,z=z,n=len(N),y=y,g=(z-pt)/max(1,z)))
   return F
-def checks(S,B,now):  # asks for a fresh football board about 80 and 40 minutes before each kickoff, so the good prices are current and engine.py can tell which held. True while one is on its way
+def checks(S,B,now):  # asks for a fresh football board about 80 and 40 minutes before each kickoff, so the good prices are current and engine.py can tell which held. True while one is on its way. Its own clock (kick) since Dec 30, 2026 (outside audit 20): it shared redo()'s 25 minutes, so a scratch 46 to 51 minutes out could cost the 40 minute board
   T=[ts(g['t']) for g in B['sports']['nfl']['games'] if ts(g['t'])>now+900 and g['k'] not in (S.get('good') or {}).get('g',[])]
-  if not T or not B.get('asof'):return False
-  w=(min(T)-now)/60;bm=(min(T)-ts(B['asof']))/60  # minutes to kickoff now, and when the board was made
-  if not(66<=w<=84 and bm>100 or 26<=w<=42 and bm>45):return False
-  redo(S,now);return True
+  if not T or not made(B):return False
+  t0=min(T);w=(t0-now)/60;bm=(t0-made(B))/60  # minutes to kickoff now, and when the board was made
+  slot='a' if 66<=w<=84 and bm>100 else 'b' if 22<=w<=42 and bm>45 else ''
+  if not slot:return False
+  K=S.get('kick') or {};k=f'{int(t0)}{slot}';n,at=K.get(k,[0,0])
+  if n<3 and now-at>=300 and (LEFT[0] is None or LEFT[0]>=60) and start(now):S['kick']={**{a:v for a,v in K.items() if int(a[:-1])>now-86400},k:[n+1,now]}  # a build takes about a minute. If none is up after 5, ask again, 3 times at most
+  return True
 def hourly(S,B,now):  # GitHub starts the hourly board 30 to 45 minutes late and some hours never (his yes, Dec 29, 2026), so this asks for one when the board is 55 minutes old, or 30 in the last 3 hours before a game. Its own clock (hr), so it never uses up the 25 minutes in redo(). Leaves the 80 and 40 minute boards before a football kickoff to checks()
-  tok=os.environ.get('GH_TOKEN');left=LEFT[0]
-  if not tok or not B or not B.get('at') or now-S.get('hr',0)<1200:return False
+  left=LEFT[0]
+  if not B or not B.get('at') or now-S.get('hr',0)<1200:return False
   T={sp:[ts(g['t'])-now for g in D['games'] if ts(g['t'])>now] for sp,D in B['sports'].items()};al=sum(T.values(),[]);near=bool(al) and min(al)<=3*3600
   if not al and datetime.fromtimestamp(now,CT).hour>=12 or any(1500<t<6000 for t in T.get('nfl',[])):return False  # every game has started, or a kickoff is 25 to 100 minutes away
   if left is not None and left<(1500 if near else 800):near=False
   if left is not None and left<800 or now-ts(B['at'])<(1800 if near else 3300):return False
-  try:urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{REPO}/actions/workflows/refresh.yml/dispatches',data=b'{"ref":"main"}',method='POST',headers={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','User-Agent':'prop-board'}),timeout=30);S['hr']=now;return True
-  except Exception as e:print('no hourly board this time:',type(e).__name__);return False
+  if start(now):S['hr']=now;return True
+  return False
 def newface(S,B,O,now):  # a player Underdog just put up for a game in the next 12 hours who is not on the board yet, like a backup after the starter is ruled out: ask for a fresh board
   D=B['sports']['nfl'];have={key(r['p']) for r in D['rows']};day=str(datetime.fromtimestamp(now,CT).date());A=S.get('faces') or {}
   if A.get('d')!=day:A=dict(d=day,n=[])
@@ -197,6 +211,7 @@ def main():
       b=board(B);bt=now
       if b:B=b;learn(S,B,now);sent+=early(S,B,now)+good(S,B,now)
       if hourly(S,B,now):hrs+=1;print('asked for a fresh board',datetime.fromtimestamp(now,CT).strftime('%-I:%M %p'),flush=True)
+    if B:later(S,B,now)
     A=[];low=LEFT[0] is not None and LEFT[0]<45
     for sp in SPORT:
       T=[v['t0'] for k,v in S['rel'].items() if k.startswith(sp+'|') and v['t0']>now]
