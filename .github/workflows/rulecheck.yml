@@ -26,11 +26,13 @@ jobs:
         env:
           ODDSAPI_KEY: ${{ secrets.ODDSAPI_KEY }}
           UDAPI_KEY: ${{ secrets.UDAPI_KEY }}
+          PPROF_KEY: ${{ secrets.PPROF_KEY }}
           MODE: ${{ inputs.run }}
           TIMES: ${{ inputs.times }}
-        run: python -u ${{ startsWith(inputs.run, 'ud') && 'udpull.py' || 'pull.py' }}
+        run: |
+          case "$MODE" in ud*) python -u udpull.py;; pp*) python -u ppull.py;; *) python -u pull.py;; esac
       - name: Hand over, encrypted
-        if: inputs.run != 'check'
+        if: always() && inputs.run != 'check'
         env:
           TOK: ${{ github.token }}
         run: |
