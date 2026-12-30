@@ -44,7 +44,7 @@ try:
       ck(dev+' no control stuck behind a bar',hid()==0)
       T('#czpl');ck(dev+' form is clear of the bars',hid()==0);ck(dev+' checkout form opens',E("!$('czf').hidden"));ck(dev+' no zoom in the form',g.evaluate("[...document.querySelectorAll('#czf input')].every(e=>parseFloat(getComputedStyle(e).fontSize)>=16)"));g.fill('#cze','5');g.fill('#czz','21.50');T('#czf [type=submit]');ck(dev+' slip saved',E("MYS.length==1&&MYS[0].pays==21.5&&JSON.parse(localStorage.getItem('pbslips')).length==1"));wd=E("document.documentElement.scrollWidth");ck(dev+' no sideways scroll',wd<=w)
       load();ck(dev+' opening it again starts on Auto',E("cz().m=='a'"));E("S.sp='nba';S.both=false;S.v='picks';S.pg='slip';S.sz=3;sides();draw(1)");ck(dev+' Auto is the same slip as before',E("cur().map(x=>x.d.id+x.s).join()")==auto);E("S.v='record';draw(1)");ck(dev+' My slips on Record after closing',E("!$('myz').hidden&&$('myl').children.length==1"));T('[data-myx]');ck(dev+' deleted',E('MYS.length')==0)
-      E("S.v='picks';S.sp='nfl';draw(1)");ck(dev+' no row in football',E("$('cz').hidden"));E("S.sp='nba';draw(1);cz().m='h';cz().open=true;draw()")
+      E("S.v='picks';S.sp='nfl';draw(1)");ck(dev+' no row in football',E("$('cz').hidden"));ck(dev+' football numbers fit',E("document.documentElement.scrollWidth<=screen.width||document.documentElement.scrollWidth<=visualViewport.width+1"));E("S.sp='nba';draw(1);cz().m='h';cz().open=true;draw()")
       if E('!!B0.pp'):  # the way a person does it, with the dropdown, back and forth with Customize on and a player locked
         for _ in range(3):
           if g.locator('#legs .lkb[aria-pressed=false]').count():T('#legs .lkb')
