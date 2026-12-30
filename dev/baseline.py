@@ -2,7 +2,7 @@
 python dev/baseline.py INDEX.html BOARD.json OUT.json    and    python dev/baseline.py diff A.json B.json"""
 import sys,json,os,shutil,subprocess,time,hashlib,collections
 JS=r'''()=>{
-const O={},id=x=>x.d?x.d.id+'~'+x.s:[x.p,x.m,x.l,x.d].join('|'),R=(k,v)=>{O[k]=v},T=i=>$(i)?$(i).textContent.replace(/\s+/g,' ').trim():'';
+const STRIP=s=>s.replace(/ ?A pick on a whole number can tie\. Then it drops out and the slip pays less, so the chance here is for when nothing ties\./g,'').replace(/ ?Both are for when nothing ties\./g,'').replace(/ ?(That chance is for when it doesn't tie\. A tie drops the pick|Chance if it doesn't tie)/gi,'').replace(/estimated, if nothing ties/g,'estimated chance to hit').replace(/, if nothing ties/g,'').replace(/\s+/g,' ').trim(),O={},id=x=>x.d?x.d.id+'~'+x.s:[x.p,x.m,x.l,x.d].join('|'),R=(k,v)=>{O[k]=v},T=i=>$(i)?STRIP($(i).textContent):'';
 const sharesG=L=>L.length>1&&new Set(L.map(x=>x.d&&x.d.g?x.d.g:x.g)).size<L.length;
 const say=(k,L)=>{for(const bo of ['','25'])for(const fx of ['','1']){S.bo=bo;S.fx=fx;S.bt='5';S.own={};S.own[ok()]=L.map(x=>[x.d.id,x.s]);slip();R(k+'|says|boost '+(bo||0)+'|'+(fx?'flex':'std'),[T('od'),T('pa'),T('bp'),T('vd'),T('b4')])}S.bo='';S.fx='';S.own={}};
 for(const app of ['ud','pp']){if(app=='pp'&&!B0.pp)continue;book(app);S.ap=app;
@@ -20,7 +20,7 @@ for(const app of ['ud','pp']){if(app=='pp'&&!B0.pp)continue;book(app);S.ap=app;
    for(const z of [3,4,5]){S.hz=z;try{const q=swpick();if(q.z==z&&q.W)R([app,sp,g||'all','long shot',z].join('|'),[q.W.legs.map(id),q.W.prob.toFixed(6),q.W.pay,sharesG(q.W.legs)?1:0])}catch(e){R([app,sp,g||'all','long shot',z,'error'].join('|'),String(e))}}
   }
   S.g={};if(app=='ud'&&sp=='nfl')for(const z of [3,4,5]){S.yz=z;try{const q=storypick();if(q.L.length)R(['ud|nfl|game story',z].join('|'),q.L.map(id))}catch(e){}}
-  for(const v of ['record','lines','games','trends','injuries']){S.v=v;S.both=false;OM={};try{draw(1)}catch(e){R([app,sp,'tab',v,'error'].join('|'),String(e))}const m=document.querySelector('main').innerText.replace(/\s+/g,' ');R([app,sp,'tab',v].join('|'),HASH(m)+' '+m.length)}S.v='picks'}}
+  for(const v of ['record','lines','games','trends','injuries']){S.v=v;S.both=false;OM={};try{draw(1)}catch(e){R([app,sp,'tab',v,'error'].join('|'),String(e))}const m=document.querySelector('main').innerText;const m2=STRIP(m);R([app,sp,'tab',v].join('|'),HASH(m2)+' '+m2.length)}S.v='picks'}}
 return O}'''
 OUT=None
 HOOK='function start(BOARD){\n'  # a peephole for the test, only in the throwaway copy it serves

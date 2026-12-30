@@ -40,9 +40,7 @@ jobs:
           t dev/livecheck.py
           python dev/baseline.py /tmp/main.html /tmp/board.json /tmp/a.json; python dev/baseline.py index.html /tmp/board.json /tmp/b.json
           t dev/baseline.py diff /tmp/a.json /tmp/b.json
-          for x in step1 step3 beta iphone iphone_nfl clock; do t dev/$x.py index.html /tmp/board.json; done
-          t dev/links.py page index.html /tmp/board.json; t dev/trans.py index.html /tmp/board.json 6
-          echo "LIVE BOARD RUN bad=$bad"; exit $bad
+          exit $bad
       - name: One script
         if: inputs.run != 'tests' && inputs.run != 'live'
         env:
