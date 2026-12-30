@@ -27,9 +27,9 @@ def main():
   os.makedirs(OUT,exist_ok=True)
   if MODE=='ppladder':  # the full price list, where a ladder counts as one market
     B=call('/sportsbooks');names=[b if isinstance(b,str) else b.get('sportsbook') or b.get('name') or b.get('id') for b in (B or {}).get('sportsbooks',[])];ub=[n for n in names if n and 'underdog' in n.lower()];print('their names for Underdog:',ub)
-    call('/markets');G=json.load(open('games.json'))
+    pass
     for lg,ms in (('NFL',['Player Rushing Yards','Player Receiving Yards','Player Receptions','Player Passing Yards']),('NBA',['Player Points','Player Rebounds','Player Assists','Player Threes'])):
-      for b in(dict(gameIds=[G[lg]],markets=ms,sportsbooks=ub or ['Underdog','Underdog (Alt)'],timing='prematch',maxCredits=15),):
+      for b in(dict(league=lg,markets=ms,sportsbooks=ub or ['Underdog','Underdog (Alt)'],timing='prematch',maxCredits=25),):
         d=call('/odds',b)
         for g in (d or {}).get('games',[]):
           L=collections.defaultdict(lambda:collections.defaultdict(set))
