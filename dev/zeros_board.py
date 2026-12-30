@@ -34,13 +34,16 @@ for tag,e in(('old',OLD),('new',NEW)):
   print('ZB',tag,'warnings',[x[:110] for x in r.stdout.split('\n') if x.startswith('WARNING')]);B[tag]=json.loads(open(W+'/data.js').read()[len('window.BOARD='):-1].replace('<\\/','</'));G[tag]=dict(s=json.load(open(W+'/log/slips.json')),l=[r for x in sorted(os.listdir(W+'/log')) if x.startswith('lines-') for r in csv.DictReader(open(W+'/log/'+x))])
 K=lambda r:(r['g'],r['p'],r['m'],r['l']);bad=0
 print('ZB board made',AT,'left out of the rebuild',dict(lost))
-F_=['lg','av','se','ha','vs','rk','v','gp','sn','us','cu','tp','bu','tx','sm','uc','lc','sy','ru']
+F_=['gi','lg','av','se','ha','vs','rk','v','gp','sn','us','cu','tp','bu','tx','sm','uc','lc','sy','ru']
 for sp in('nfl','nba'):
+  for x in(J,B['old'],B['new']):
+    for r in x['sports'][sp]['rows']:
+      if r.get('gi') is not None:r['gi']=x['sports'][sp]['gl'][r['gi']]  # the chart's own game labels, not their place in the list
   L,o,w=[{K(r):r for r in x['sports'][sp]['rows'] if not r.get('tm')} for x in(J,B['old'],B['new'])];c=L.keys()&o.keys();same=collections.Counter(x for k in c for x in F_ if L[k].get(x)==o[k].get(x))
   print(f"ZB {sp} IS THE REBUILD RIGHT? lines on the real board {len(L)}, rebuilt with the live engine {len(o)}, in both {len(c)}. Fields equal to the real board:",{x:f'{100*same[x]/max(1,len(c)):.1f}%' for x in F_})
   print(f"ZB {sp}   chance within .002: {sum(abs(L[k]['f']-o[k]['f'])<=.002 for k in c)}, books equal {sum(L[k]['n']==o[k]['n'] for k in c)}, multipliers equal {sum(L[k]['om']==o[k]['om'] and L[k]['um']==o[k]['um'] for k in c)}")
   c=o.keys()&w.keys();ch=collections.Counter(x for k in c for x in sorted(set(o[k])|set(w[k])) if o[k].get(x)!=w[k].get(x));kinds=collections.Counter(k[2] for k in c if o[k]!=w[k])
-  print(f"ZB {sp} BEFORE AND AFTER: lines {len(o)} and {len(w)}, lines that differ at all {sum(o[k]!=w[k] for k in c)}, fields {dict(ch)}");print(f"ZB {sp}   by kind",dict(kinds.most_common(14)))
+  print(f"ZB {sp} BEFORE AND AFTER: lines {len(o)} and {len(w)}, lines that differ at all {sum(o[k]!=w[k] for k in c)}, fields {dict(ch)}");assert all(len(r['gi'])==len(r['v']) for r in w.values() if r.get('gi') is not None),'a chart has more labels than bars';print(f"ZB {sp}   by kind",dict(kinds.most_common(14)))
   h=lambda r:sum(v>r['l'] for v in r['lg']);print(f"ZB {sp}   last 10 hit count changes on {sum(h(o[k])!=h(w[k]) or len(o[k]['lg'])!=len(w[k]['lg']) for k in c)}, chances, books or multipliers change on {sum((o[k]['f'],o[k]['n'],o[k]['om'],o[k]['um'])!=(w[k]['f'],w[k]['n'],w[k]['om'],w[k]['um']) for k in c)}")
   key=lambda s:(s['sport'],s['date'],s['size'],s.get('k'),s.get('ov'),s.get('g'));lg=lambda s:[(l['pid'],l['mk'],l['l'],l['s']) for l in s['legs']]
   a,b=[{key(s):lg(s) for s in G[t]['s'] if s['sport']==sp and not s.get('res')} for t in('old','new')];print(f"ZB {sp} SLIPS not graded yet: {len(a)} and {len(b)}, the same {sum(a.get(k)==v for k,v in b.items())}")
