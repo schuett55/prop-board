@@ -39,10 +39,8 @@ jobs:
           curl -sf https://raw.githubusercontent.com/schuett55/prop-board/history/history.json -o /tmp/hn.json; curl -sf https://raw.githubusercontent.com/schuett55/prop-board/keep-history-before-b818973/history.json -o /tmp/hb.json
           curl -sf "https://schuett55.github.io/prop-board/index.html?$RANDOM" -o /tmp/live.html
           bad=0; t(){ echo "== $*"; python "$@" 2>&1 | tail -25; r=${PIPESTATUS[0]}; [ $r = 0 ] || { bad=1; echo "EXIT $r"; }; }
-          t dev/livecheck.py; t postcheck.py
-          python dev/baseline.py /tmp/old.html /tmp/board.json /tmp/a.json; python dev/baseline.py index.html /tmp/board.json /tmp/b.json
-          t dev/baseline.py diff /tmp/a.json /tmp/b.json
-          for x in iphone step3 clock; do t dev/$x.py /tmp/main.html /tmp/board.json; done
+          git clone -q --depth 1 -b keep-boards-2026-12-30 https://github.com/schuett55/prop-board /tmp/kb
+          t churn.py
           echo "LIVE BOARD RUN bad=$bad"; exit $bad
       - name: One script
         if: inputs.run != 'tests' && inputs.run != 'live'
