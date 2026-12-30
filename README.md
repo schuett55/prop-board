@@ -51,3 +51,7 @@ Every alternate is used exactly twice, the most the rule allows. The fifth entry
 ## VERSION 2, FROZEN Dec 29, 2026, before 10 PM, no real alternate checkout seen
 The outside audit found two bugs in version 1 (a tie after five could be accepted after eight; 2, 3, 4 picks passed for 3, 4, 5) and a fifth formula, SUBSET. All three are in entry.py now, FREEZE.txt is new, entrytest.py keeps both bugs as tests. Added: blind entries need pred_x written first, and standard only checkouts of 3, 4 and 5 picks must be right before a formula can be chosen.
 ONE DAY is now seven checkouts with the same five players: standard 3, 4 and 5 picks, then the four with alternates. 5 picks with 2 easier + 5 all easier told all five formulas apart in all 750 made-up tries.
+
+## VERSION 3, FROZEN Dec 29, 2026, about 9:55 PM, no real alternate checkout seen
+Third bug found outside: version 2 looked at everything at once, so standard checks added after the blind results still counted. Now ledger.py keeps an append only log, each step sees only what is above it. The choice is saved at once with its entry IDs, time and rule fingerprints. A prediction must stand in the log before its checkout. The log itself holds players and prices, so it stays private; anchor.sh puts only its fingerprint here after each step, before the next checkout is asked for.
+STILL ON TRUST: whether a checkout was opened before the page prices were sent. For blind entries page prices come first, then the prediction, then the checkout.
