@@ -2,15 +2,17 @@
 import os,sys,json,io,zipfile,tarfile,gzip,hashlib,subprocess,shutil,time,random,collections,statistics as st,urllib.request,platform
 from datetime import datetime,timezone,timedelta
 from zoneinfo import ZoneInfo
-H=os.path.dirname(os.path.abspath(__file__));MODE=sys.argv[1];START,NEED='2026-12-31',60;sha=lambda b:hashlib.sha256(b).hexdigest()
+H=os.path.dirname(os.path.abspath(__file__));MODE=sys.argv[1];START,NEED='2026-12-31',60;TRIAL=bool(os.environ.get('ND_TRIAL'));START='2026-12-29' if TRIAL else START  # a trial can only write to a folder in /tmp
+assert not TRIAL or os.environ.get('ND_STORE','').startswith('/tmp/')
+sha=lambda b:hashlib.sha256(b).hexdigest()
 import importlib.metadata as im
 FILES=['PLAN.md','newdays.py','grade.py','truth.py','live_engine.py','page.html','common.py','store.py','requirements.txt','../.github/workflows/newdays.yml'];PK=['playwright','pandas','pyarrow','cryptography','numpy']
 def prints():return dict(files={f:sha(open(H+'/'+f,'rb').read()) for f in FILES},python='.'.join(platform.python_version_tuple()[:2]),packages={p:im.version(p) for p in PK})
 P=prints();FP=sha(json.dumps(P,sort_keys=True).encode())[:12]
 if MODE=='print':print(json.dumps(P,indent=1));sys.exit()
 FZ=json.load(open(H+'/FROZEN.json')) if os.path.exists(H+'/FROZEN.json') else None;print('ND fingerprint',FP,'frozen',FZ and FZ['fingerprint'])
-if FZ and FZ['fingerprint']!=FP:sys.exit('ND STOPPED: not the frozen code. Different: '+str([k for k in P['files'] if P['files'][k]!=FZ['parts']['files'].get(k)]+[k for k in PK if P['packages'][k]!=FZ['parts']['packages'].get(k)]+([] if P['python']==FZ['parts']['python'] else ['python'])))
-if not FZ and MODE!='rehearse':sys.exit('ND STOPPED: not frozen yet')
+if FZ and FZ['fingerprint']!=FP and not TRIAL:sys.exit('ND STOPPED: not the frozen code. Different: '+str([k for k in P['files'] if P['files'][k]!=FZ['parts']['files'].get(k)]+[k for k in PK if P['packages'][k]!=FZ['parts']['packages'].get(k)]+([] if P['python']==FZ['parts']['python'] else ['python'])))
+if not FZ and MODE!='rehearse' and not TRIAL:sys.exit('ND STOPPED: not frozen yet')
 sys.path.insert(0,H);from common import lock,unlock;from grade import slip,state,verdict;import store
 R='schuett55/prop-board';TK=os.environ['GH_TOKEN'];HD={'Authorization':'Bearer '+TK,'Accept':'application/vnd.github+json'}
 class NoAuth(urllib.request.HTTPRedirectHandler):
@@ -27,6 +29,8 @@ def again(f,n=3):  # network hiccups: three tries, 10 then 30 seconds apart
     except Exception as e:
       if i==n-1:raise
       print('ND try',i+1,'failed:',type(e).__name__);time.sleep(10+20*i)
+if TRIAL and os.environ.get('ND_BREAK'):
+  def g_(u):raise ConnectionError('pretend')
 def boards():  # every board the app published that GitHub still has: (made, sha, bytes)
   B={};p=1;bad=0
   while 1:
@@ -93,7 +97,7 @@ if MODE=='rehearse':
   BB,bad=boards();print('ND rehearsal, old days only, nothing saved. Boards still held',len(BB),'unreadable',bad);L=dict(days={})
   for d in sorted({t.astimezone(ET).strftime('%Y-%m-%d') for t,*_ in BB}):
     if d>=START:continue
-    r,w=look(d,BB);print('ND',d,w or f"ok: board {r['mins']} minutes before the first game, {r['games']} games, slips {len(r['slips'])}")
+    r,w=look(d,BB);print('ND',d,w if not r else f"ok: board {r['mins']} minutes before the first game, {r['games']} games, slips {len(r['slips'])}")
     if r:L['days'][d]=r
   if L['days']:G,w,u=grade(L,list(L['days']));print('ND grading works, counts only: days graded',len(G),'days that wait',len(w),'slips graded',sum(map(len,G.values())),'slips not known',u)
 elif MODE=='collect':

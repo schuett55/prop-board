@@ -1,5 +1,8 @@
 name: New days test
 on:
+  schedule:  # 8:17 PM, 11:17 PM, 4:17, 7:17 and 9:47 AM Central in winter. Five chances; a saved day is skipped in seconds
+    - cron: '17 2,5,10,13 * * *'
+    - cron: '47 15 * * *'
   workflow_dispatch:
     inputs:
       run:

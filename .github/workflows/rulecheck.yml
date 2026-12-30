@@ -26,4 +26,10 @@ jobs:
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.run }}
-        run: python -u newdays/newdays.py "$RUN"
+        run: |
+          if [ "$RUN" != trial ]; then python -u newdays/newdays.py "$RUN"; exit; fi
+          export ND_TRIAL=1 ND_STORE=/tmp/trial; f(){ (cd /tmp/trial && find records boards skipped -type f 2>/dev/null | sort | xargs sha256sum | sha256sum | cut -c1-16; find records boards skipped -type f 2>/dev/null | wc -l; wc -l < logs/2026-12.jsonl); }
+          python -u newdays/newdays.py collect | grep ^ND; echo "ND after 1st:" $(f)
+          python -u newdays/newdays.py collect | grep ^ND; echo "ND after 2nd:" $(f)
+          ND_BREAK=1 python -u newdays/newdays.py collect 2>&1 | grep ^ND; echo "ND after broken connection:" $(f)
+          python -u newdays/newdays.py count | grep ^ND; cut -c1-220 /tmp/trial/logs/2026-12.jsonl | sed 's/^/ND log /'
