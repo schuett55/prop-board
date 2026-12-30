@@ -145,6 +145,7 @@ def gaps(S,L,O,now):  # O: every NFL game's odds. Returns lines where Underdog j
     if not 60<t0-now<48*3600:continue
     U={};K={}
     for b in d.get('bookmakers') or []:
+      if b.get('last_update') and now-ts(b['last_update'])>1800:continue  # prices nobody has seen for 30 minutes cannot show that Underdog is behind
       for m in b['markets']:
         mk=m['key']+(f"@{m['period']}" if m.get('period') else '')
         if m.get('suspended_at') or mk not in LOWS or (m.get('line_type') or 'main')!='main':continue

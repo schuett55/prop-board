@@ -26,6 +26,13 @@ late=dict(k='C@D',n='C at D',t=iso(KO+600),pa=iso(t-75*60));B=board(t-300,late=[
 r=dict(p='Rec',m='1Q receptions',l=.5,g='A@B',f=.5,om=1.0,sm=2,uc=1,t='A')
 for name,pr,want in(('fresh prices',t-300,1),('75 minute old prices',t-75*60,0)):
   B=board(t-300,pr);B['sports']['nfl']['rows']=[r];sent.clear();CL[0]=t;N.early(N.fresh(),B,t);ck(f'early lines, {name}: {"sent" if want else "not sent"}',len(sent)==want)
+def odds(now,ages):  # Underdog at 40.5 catches style low number against three books at 60.5; ages in minutes for Underdog, then the books
+  bk=lambda b,pt,age:dict(key=b,last_update=iso(now-age*60),markets=[dict(key='player_reception_yds',outcomes=[dict(name=s,description='Rec',point=pt,price=-110,payout_multiplier=1.0) for s in('Over','Under')])])
+  return [dict(id='x',commence_time=iso(KO),home_team='A',away_team='B',bookmakers=[bk('underdog',40.5,ages[0])]+[bk(b,60.5,a) for b,a in zip(('fanduel','draftkings','betmgm'),ages[1:])])]
+g=lambda ages:len(N.gaps(N.fresh(),{},odds(KO-3600,ages),KO-3600))
+ck('Underdog looks low, everyone fresh: found',g((1,1,1,1))==1,g((1,1,1,1)))
+ck('Underdog price not seen for 45 minutes: not sent',g((45,1,1,1))==0)
+ck('one of the three books not seen for 45 minutes: it does not count',g((1,1,1,45))==0)
 # the waiting request
 def wait(board_at=None,mins=40,fail=0):
   asked.clear();S=N.fresh();t0=KO-5*3600;CL[0]=t0;N.redo(S,t0);news=t0+600;CL[0]=news;N.redo(S,news);w=S['want'];moved=False

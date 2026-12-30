@@ -6,7 +6,7 @@ def eng(src,tag):
   if not os.path.exists(d+'/h2h.json.gz'):shutil.copy('/home/claude/prop-board/h2h.json.gz',d)
   return d+'/engine.py'
 C=O+'cache';os.makedirs(C,exist_ok=True)
-for a,b in(('player_box_2027','nba2027'),('play_by_play_2027','nbapbp2027'),('play_by_play_2026','pbp2026'),('snap_counts_2026','snap2026'),('roster_2026','ros2026')):
+for a,b in(('player_box_2027','nba2027'),('play_by_play_2027','nbapbp2027'),('play_by_play_2026','pbp2026'),('snap_counts_2026','snap2026'),('roster_2026','ros2026'),('stats_player_week_2026','off2026')):
   shutil.copy(f'/tmp/bx/{a}.parquet',f'{C}/{b}.parquet')
 def go(e,w,now,files,app=''):
   r=subprocess.run([sys.executable,e,w]+files,capture_output=True,text=True,env={**os.environ,'TNOW':now,'CACHE':C,'APP':app})
@@ -24,7 +24,7 @@ if __name__=='__main__':
       for k in E:json.dump({'games':{}},open(W[k]+'/notes.json','w'));B[k]=go(E[k],W[k],now,sorted(glob.glob(O+d+'/odds-*.json')) if d else [],app)
       a,b=B['old'],B['new'];S={k:json.load(open(W[k]+'/log/slips.json')) for k in E}
       for sp in('nfl','nba'):
-        x,y=a['sports'][sp],b['sports'][sp];rd=sum({k:v for k,v in q.items() if k not in NEWK}!=p for p,q in zip(x['rows'],y['rows']))+abs(len(x['rows'])-len(y['rows']));od=[k for k in x if k not in('rows','rec') and x[k]!=y[k]];s0,s1=[[strip(s) for s in S[k] if s['sport']==sp] for k in E];sd=sum(p!=q for p,q in zip(s0,s1))+abs(len(s0)-len(s1))
+        x,y=a['sports'][sp],b['sports'][sp];rd=sum({k:v for k,v in q.items() if k not in NEWK}!=p for p,q in zip(x['rows'],y['rows']))+abs(len(x['rows'])-len(y['rows']));PA=lambda G:[{a:b for a,b in g.items() if a!='pa'} for g in G];od=[k for k in x if k not in('rows','rec') and (PA(x[k])!=PA(y[k]) if k=='games' else x[k]!=y[k])];s0,s1=[[strip(s) for s in S[k] if s['sport']==sp] for k in E];sd=sum(p!=q for p,q in zip(s0,s1))+abs(len(s0)-len(s1))
         g=[s for s in s1 if s['res']];tot['rows']+=len(x['rows']);tot['rowdiff']+=rd;tot['slips']+=len(s0);tot['slipdiff']+=sd
         print(app or 'ud',now[:16],sp,'rows',len(x['rows']),'different',rd,'| slips',len(s0),'different',sd,'| graded',len(g),'won',sum(s['res']=='won' for s in g),'| other parts different',od,'| whole-number rows',sum(bool(r.get('wh')) for r in y['rows']))
   print('TOTAL',tot)
