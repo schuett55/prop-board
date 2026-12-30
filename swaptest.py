@@ -1,0 +1,205 @@
+"""SWAPTEST.md, run. Saved data only. python swaptest.py nba|nfl. Totals in the log, a table with no names, lines or prices in /tmp/out."""
+import sys,io,os,json,contextlib,collections,math,random,statistics as st,subprocess,time,pickle
+SP=sys.argv[1];sys.argv=['x','nbawork'];HERE=os.getcwd();OUT='/tmp/out/swaptest';os.makedirs(OUT,exist_ok=True);FL={}
+assert os.environ.get('PROPLINE_KEY')=='none'
+if SP=='nfl':  # the football rules that need a player's past, from the earlier month study
+  s=open('sg_nfl.py').read()
+  for a,b in(("hist.main();offs.pull()\n",""),("for y in(2024,2025,2026):","for y in():")):assert s.count(a)==1;s=s.replace(a,b)
+  s=s[:s.index("Q=[r for r in pickle.load")]
+  ck=open('check.py').read()
+  with contextlib.redirect_stdout(io.StringIO()):exec(compile(s,'head','exec'),{'__name__':'x','__file__':HERE+'/sg_nfl.py'})
+  open('check.py','w').write(ck)
+  for r in pickle.load(open('/tmp/qm.pkl','rb'))[0]:
+    if '@' in r['mk']:continue
+    x=FL.setdefault((r['d'],str(r['p']),r['mk']),{});x['rk']=r['rk'];x['tp']=1 if r['tp'] else 2 if r.get('few') else x.get('tp',0)
+    if r['ru']:x['ru']=1
+    if r['s']=='u' and r['cu']:x['cu']=1
+    if r['s']=='o' and r['cold']:x['cu']=x.get('cu') or 2
+import pandas as pd
+with contextlib.redirect_stdout(io.StringIO()):
+  if SP=='nba':s=open('nbastudy.py').read();exec(compile(s[:s.index('R,E=[],[]')],'nbastudy','exec'))
+  else:exec(open('study.py').read().split('print(f"Games used')[0])
+import clockpull as CP
+m=open('movestudy.py').read();exec(compile(m[m.index('ip_=lambda'):m.index('def books_at')].replace("HERE+'/udmap.json'","'udmap.json'"),'move','exec'))
+r_=open('replay9.py').read();exec(compile(r_[r_.index("ENG=open('engine.py')"):r_.index("ip=lambda a:100")],'labels','exec'))
+J=CP.load(SP);NW=CP.load('news');STS=collections.defaultdict(list);BADS={'Out','Doubtful','Questionable','Day-To-Day','Day To Day','GTD','Game Time Decision'}
+for c in NW.get(SP+'injuries') or []:STS[key(c['player_name'])].append((pd.Timestamp(c['changed_at']).timestamp(),c.get('old_status'),c.get('new_status')))
+for v in STS.values():v.sort(key=lambda x:x[0])
+def hurt(k,t):
+  v=STS.get(k) or [];b=[x for x in v if x[0]<=t];return (b[-1][2] if b else v[0][1] if v else None) in BADS
+done={(x[3],d) for (s,_),P in PLAY.items() if s==SP for d,x in P.items()};DAY=collections.defaultdict(list);seen=set();GMS=collections.defaultdict(dict);skip=collections.Counter()
+for gid,g in sorted(J.items(),key=lambda x:-len(x[1]['r'])):
+  t0=pd.Timestamp(g['t']);d=t0.tz_convert(ET).strftime('%Y-%m-%d');A,H=[TM.get(g[x].split()[-1]) for x in('a','h')]
+  if (d,A,H) in seen:continue
+  seen.add((d,A,H))
+  if (A,d) not in done or (H,d) not in done:skip['games with no box score']+=1;continue
+  M=collections.defaultdict(dict);t0=t0.timestamp();GMS[d][gid]=t0
+  for b,mk,p,seg in g['r']:M[key(p),mk][b]=seg
+  for (k,mk),bs in M.items():
+    if 'underdog' not in bs or 'td' in mk or 'sack' in mk:continue
+    if SP=='nba':pid=k
+    else:
+      w=WHO.get(('nfl',k,A)) or WHO.get(('nfl',k,H))
+      if not w:skip['players not matched']+=1;continue
+      pid=w[0]
+    P=PLAY.get((SP,pid),{});D=sorted(z for z in P if z<d);void=d not in P;tm=P[d][3] if not void else P[D[-1]][3] if D else None
+    if tm not in(A,H):skip['no team known']+=1;continue
+    op=H if tm==A else A;V=STAT.get((SP,mk,pid),{});L=[V.get(z,0) for z in D][-10:]
+    try:lab=LAB_(SP,mk)
+    except KeyError:skip['kinds the app does not show']+=1;continue
+    pos=POS.get(pid) or ''
+    fl={} if SP=='nba' else {**FL.get((d,str(pid),mk),{}),'ns':1};rk=rank(mk,pos,op,d) if SP=='nba' else fl.pop('rk',None)
+    if SP=='nfl' and not void and (d,str(pid),mk) not in FL:skip['football lines with no rule notes']+=1
+    DAY[d].append(dict(g=gid,p=str(pid),nk=k,t=tm,pos=pos,mk=mk,m=lab,lg=L,rk=int(rk) if rk else None,fl=fl,t0=t0,a=None if void else V.get(d,0),ud=bs['underdog'],bk={b:[(z[0],z[1],q) for z in s for q in [nv(z[2],z[3])] if q] for b,s in bs.items() if b!='underdog'}))
+print('SW',SP,'days',len(DAY),'games',sum(map(len,GMS.values())),'lines',sum(map(len,DAY.values())),'of them did not play',sum(b['a'] is None for v in DAY.values() for b in v),'left out',dict(skip),flush=True)
+def board(d,t):
+  O=[]
+  for b in DAY[d]:
+    r=t-b['t0'];u=last(b['ud'],r)
+    if r>=0 or not u or not u[1]%1:continue
+    l=u[1];v=[q for s in b['bk'].values() for q in [value(s,r,l,b['mk'])] if q is not None]
+    if not v:continue
+    po,pu=ip_(u[2]),ip_(u[3]);x=dict(g=b['g'],p=b['p'],t=b['t'],o='',pos=b['pos'],m=b['m'],l=l,f=round(st.median(v),4),n=len(v),om=round(slip(u[2],u[3],'o')/1.87,4),um=round(slip(u[2],u[3],'u')/1.87,4),lg=b['lg'],rk=b['rk'],d=d,q=1 if hurt(b['nk'],t) else 0,**b['fl'])
+    if SP=='nfl':
+      x['tx']=tax(b['mk'])
+      if 'yds' in b['mk'] and l<20:x['sy']=1
+      if po/(po+pu)<.425:x['lc']=1
+    x['_a']=b['a'];x['_k']=b['p']+'|'+b['mk'];x['_t']=round((b['t0']-t)*1000);O.append(x)
+  return O
+PAGE=open('live_index.html').read();HOOK='function start(BOARD){\n';assert PAGE.count(HOOK)==1
+JS=r'''(()=>{const EMPTY={games:[],rows:[],gl:[],swing:{},swc:[],fits:[],hot:{},mix:{},story:[],rec:null};
+window.__run=(sp,rows,ask)=>{COR.shown=false;const tt={};rows.forEach(r=>tt[r.g]=r._t);const K=Object.keys(tt);B0.sports={nfl:{...EMPTY},nba:{...EMPTY}};
+B0.sports[sp]={...EMPTY,rows:rows.map((r,i)=>({...r,fa:null,ix:i,sn:[],vs:[],v:[],gi:0,av:0,se:[0,0],ha:[0,0],hm:1})),games:K.map(k=>({k,n:k+' at '+k,t:new Date(Date.now()+tt[k]).toISOString()}))};delete B0.pp;
+AP='';S.ap='ud';S.bk='ud';book('ud');S.sp=sp;S.g={};S.both=false;S.v='picks';S.fx='';S.bo='';S.own={};S.card=[];const O={s:{},ok:{},ev:[]};
+for(const sd of ['b','o']){S.side={...S.side,[sp]:sd};sides();SHX.c='';OM={};O.ok[sd]=pool().map(x=>x.d.ix+x.s);
+ for(const z of [3,4,5]){S.sz=z;const A=shuf(z)[0]||[];if(A.length==z)O.s[sd+z]=[A.map(x=>[x.d.ix,x.s]),worth(A,0,0).W,odds(A).p]}
+ ask.forEach((a,i)=>{if(a[0]==sd)O.ev[i]=worth(a[1].map(l=>({d:DATA[sp].rows[l[0]],s:l[1]})),0,0).W})}
+S.g={};return O}})()'''
+from playwright.sync_api import sync_playwright
+os.makedirs('/tmp/site4',exist_ok=True);open('/tmp/site4/index.html','w').write(PAGE.replace(HOOK,HOOK+'window.__ev=c=>eval(c);'))
+os.environ['BOARD_PASS']='practice-only-pass';import importlib,common;importlib.reload(common)
+D0=dict(games=[],rows=[],gl=[],swing={},swc=[],fits=[],hot={},mix={},story=[],rec=None);json.dump(dict(common.lock(json.dumps(dict(sports=dict(nfl=D0,nba=D0),cor=dict(rank=1,store=1,shown=False))).encode()),ver='x',at='2026-12-28T14:00:00Z'),open('/tmp/site4/board.json','w'))
+srv=subprocess.Popen([sys.executable,'-m','http.server','8944','-d','/tmp/site4'],stderr=-3,stdout=-3);time.sleep(1);BASE={0:None,1:1.87,2:3.5,3:6.5,4:12,5:20};N={};bad=0;nev=0;pe=[];tz=time.time()
+# N[d] = list of boards: t, rows by key, slips {ss:(legs,W)}, reasons and values for every older slip of the day
+val=lambda x,s:(x['f']*x['om'] if s=='o' else (1-x['f'])*x['um'])/.5373
+try:
+  with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome');g=b.new_page();g.on('pageerror',lambda e:pe.append(str(e)[:200]));g.route('**/*',lambda r:r.continue_() if 'localhost' in r.request.url else r.abort());g.clock.install(time='2026-12-28T14:00:00Z');g.add_init_script("localStorage.setItem('propboard-pass','practice-only-pass')");g.goto('http://localhost:8944/');g.wait_for_selector('#nav button',timeout=60000);g.clock.set_fixed_time('2026-12-28T14:00:01Z');g.evaluate('c=>window.__ev(c)',JS)
+    for d in sorted(DAY):
+      T=sorted(GMS[d].values());first,lastg=T[0],T[-1];tt=[first-60*m for m in [*range(300,0,-30),10]];x=first+1800
+      while x<lastg:tt.append(x);x+=1800
+      N[d]=[];old={}
+      for t in tt:
+        R=board(d,t);ix={r['_k']:i for i,r in enumerate(R)};ask=[];ak=[]
+        for k,(ss,L) in old.items():
+          if all(l[0] in ix and R[ix[l[0]]]['l']==l[2] for l in L):ask.append([ss[0],[[ix[l[0]],l[1]] for l in L]]);ak.append(k)
+        E=g.evaluate('a=>window.__run(a[0],a[1],a[2])',[SP,[{k:v for k,v in r.items() if k not in('_a','_k')} for r in R],ask]) if R else dict(s={},ok={'b':[],'o':[]},ev=[])
+        OK={sd:set(E['ok'][sd]) for sd in 'bo'};ev=dict(zip(ak,E['ev']));why={}
+        for k,(ss,L) in old.items():
+          w=[]
+          for l in L:
+            i=ix.get(l[0]);r=None if i is None else R[i];w.append(('game started' if l[3]<=t else 'line gone') if r is None else 'number moved' if r['l']!=l[2] else 'injury listed' if r['q'] else 'under 3 books' if r['n']<3 else 'still allowed' if f'{i}{l[1]}' in OK[ss[0]] else 'another rule')
+          why[k]=w
+        sl={}
+        for ss,(L,W,pr) in E['s'].items():
+          legs=tuple((R[i]['_k'],s,R[i]['l'],t+R[i]['_t']/1000) for i,s in L);pp=math.prod((R[i]['f'] if s=='o' else 1-R[i]['f']) for i,s in L);mm=math.prod((R[i]['om'] if s=='o' else R[i]['um']) for i,s in L);nev+=1
+          if len({R[i]['g'] for i,_ in L})==len(L):bad+=abs(pp*mm*BASE[len(L)]-W)>1e-6
+          k=ss+'|'.join(sorted(f'{l[0]}~{l[1]}~{l[2]}' for l in legs));sl[ss]=(k,W);old.setdefault(k,(ss,legs));ev[k]=W;why.setdefault(k,['still allowed']*len(legs))
+        N[d].append(dict(t=t,m=round((first-t)/60),R={r['_k']:r for r in R},s=sl,ev=ev,why=why,ok={sd:[(R[int(z[:-1])]['_k'],z[-1]) for z in OK[sd]] for sd in 'bo'}))
+      N[d][0]['legs']={k:v for k,v in old.items()};print('SW',SP,'day done, boards',len(tt),'minutes',round((time.time()-tz)/60,1),flush=True)
+    b.close()
+finally:srv.kill()
+print('SW',SP,'slips made',nev,'slip values that did not match',bad,'page errors',len(pe),pe[:1])
+pickle.dump(N,open('/tmp/swap.pkl','wb'))
+rnd=random.Random(5);won=lambda r,s,l:None if r['_a'] is None else int((r['_a']>l)==(s=='o'))
+def ci(G,n=2000):  # G: day -> list of numbers, average with whole days redrawn
+  z=[(sum(v),len(v)) for v in G.values() if v]
+  if len(z)<3:return float('nan'),float('nan')
+  x=sorted((lambda k:sum(a for a,_ in k)/sum(c for _,c in k))(rnd.choices(z,k=len(z))) for _ in range(n));return x[int(.025*n)],x[int(.975*n)-1]
+pct=lambda a,b:100*(a/b-1);avg=lambda v:st.mean(v) if v else float('nan')
+CH=[];n=same=0;why=collections.Counter()
+for di,d in enumerate(sorted(N)):
+  LG_=N[d][0]['legs'];lockb=max((i for i,x in enumerate(N[d]) if x['m']>0),default=0)
+  for i in range(len(N[d])-1):
+    A,B=N[d][i],N[d][i+1]
+    for ss in A['s']:
+      if ss not in B['s']:continue
+      n+=1;a,b=A['s'][ss][0],B['s'][ss][0]
+      if a==b:same+=1;continue
+      la,lb=LG_[a][1],LG_[b][1];kb={x[:3] for x in lb};ka={x[:3] for x in la};w=B['why'][a];out=[(l,y) for l,y in zip(la,w) if l[:3] not in kb];inn=[l for l in lb if l[:3] not in ka];why.update(y for _,y in out)
+      c=dict(day=di,board=i,m=B['m'],ss=ss,forced=int(any(y!='still allowed' for y in w)),why=';'.join(sorted({y for _,y in out if y!='still allowed'})) or 'choice',nout=len(out),gain=None);CH.append(c)
+      if c['forced']:continue
+      c['gain']=pct(B['ev'][b],B['ev'][a]);X=[(B['R'][l[0]],l) for l,_ in out];Y=[(B['R'][l[0]],l) for l in inn];c['id']=hash((d,i,tuple(sorted(l[:3] for l,_ in out)),tuple(sorted(l[:3] for l in inn))))
+      c['pred']=100*(avg([val(r,l[1]) for r,l in Y])-avg([val(r,l[1]) for r,l in X]))
+      f=lambda q:[(won(r,l[1],l[2]),r['om'] if l[1]=='o' else r['um'],r['f'] if l[1]=='o' else 1-r['f']) for r,l in q if r['_a'] is not None];p,q=f(X),f(Y);c['vo'],c['vi']=len(X)-len(p),len(Y)-len(q)
+      c['real']=100*(avg([y*m/.5373 for y,m,_ in q])-avg([y*m/.5373 for y,m,_ in p])) if p and q else None
+      c['ho'],c['hi'],c['so'],c['si']=[round(100*v,2) for v in(avg([z[0] for z in p]),avg([z[0] for z in q]),avg([z[2] for z in p]),avg([z[2] for z in q]))]
+      mv=set()
+      for r,l in X:
+        o=A['R'].get(l[0])
+        if o and val(r,l[1])-val(o,l[1])<=-.01:
+          if (o['f']-r['f'])*(1 if l[1]=='o' else -1)>=.004:mv.add('books')
+          if (o['om']-r['om'] if l[1]=='o' else o['um']-r['um'])>=.01:mv.add('Underdog')
+      c['moved']='both' if len(mv)>1 else mv.pop() if mv else 'old legs held their value'
+      nx=N[d][i+2] if i+2<len(N[d]) else None;c['next']=pct(nx['ev'][b],nx['ev'][a]) if nx and nx['ev'].get(a) and nx['ev'].get(b) else None
+      z=N[d][lockb];c['lock']=pct(z['ev'][b],z['ev'][a]) if i+1<lockb and z['ev'].get(a) and z['ev'].get(b) else None
+print(f'\nSW {SP} ===== 1. BOARD TO BOARD: {n} comparisons, same slip {same} ({100*same/max(1,n):.0f}%), a leg no longer allowed {sum(c["forced"] for c in CH)}, pure choices {sum(1-c["forced"] for c in CH)}');print('SW legs swapped out, why',dict(why.most_common()))
+U={}
+for c in CH:
+  if not c['forced']:U.setdefault(c['id'],c)
+U=list(U.values());BINS=[('worse, under -1%',-999,-1),('near-tie, -1 to 1%',-1,1),('small, 1 to 3%',1,3),('meaningful, 3%+',3,9999),('ALL',-9999,9999)]
+def line(tag,q):
+  r=[c for c in q if c['real'] is not None]
+  if len(r)<8:return print(f'SW   {tag}: {len(r)}, too few')
+  G=collections.defaultdict(list);[G[c['day']].append(c['real']) for c in r];lo,hi=ci(G);k=[c for c in q if c['next'] is not None];z=[c for c in q if c['lock'] is not None]
+  print(f"SW   {tag}: {len(r)} swaps, {len(G)} days | slip gain {avg([c['gain'] for c in r]):+.1f}% | leg value difference expected {avg([c['pred'] for c in r]):+.1f}, RESULT {avg([c['real'] for c in r]):+.1f} [{lo:+.1f} {hi:+.1f}] | in: said {avg([c['si'] for c in r]):.1f} hit {avg([c['hi'] for c in r]):.1f} | out: said {avg([c['so'] for c in r]):.1f} hit {avg([c['ho'] for c in r]):.1f}"+(f" | next board {len(k)}: said {avg([c['gain'] for c in k]):+.1f}% kept {avg([c['next'] for c in k]):+.1f}%" if k else '')+(f" | last board before the first game {len(z)}: said {avg([c['gain'] for c in z]):+.1f}% kept {avg([c['lock'] for c in z]):+.1f}%" if z else ''))
+print(f'\nSW {SP} ===== 2. PURE CHOICES, each swap once, by RESULT')
+for t,a,b in BINS:line(t,[c for c in U if a<=c['gain']<b])
+for t,k in(('Overs + unders','b'),('Overs only','o')):line(t+', 3%+',[c for c in U if c['ss'][0]==k and c['gain']>=3])
+for t,f in(('before the first game',lambda c:c['m']>0),('after it',lambda c:c['m']<=0)):line(t+', 3%+',[c for c in U if f(c) and c['gain']>=3])
+h=sorted({c['day'] for c in U});H1=set(h[:len(h)//2])
+line('first half of the days, 3%+',[c for c in U if c['day'] in H1 and c['gain']>=3]);line('second half, 3%+',[c for c in U if c['day'] not in H1 and c['gain']>=3])
+print(f'\nSW {SP} ===== 3. WHAT MOVED on the legs that left')
+for k in('books','Underdog','both','old legs held their value'):line(k,[c for c in U if c['moved']==k])
+print('SW   void legs in swaps: out',sum(c['vo'] for c in U),'in',sum(c['vi'] for c in U))
+def settle(R,L):
+  y=[(won(R[l[0]],l[1],l[2]),R[l[0]]['om'] if l[1]=='o' else R[l[0]]['um']) for l in L];y=[z for z in y if z[0] is not None]
+  return 1 if not y else 0 if any(z[0]==0 for z in y) else BASE[len(y)]*math.prod(z[1] for z in y)
+POL=collections.defaultdict(list)
+for di,d in enumerate(sorted(N)):
+  I=[i for i,x in enumerate(N[d]) if x['m']>0]
+  for ss in [a+str(z) for a in 'bo' for z in(3,4,5)]:
+    J_=[i for i in I if ss in N[d][i]['s']]
+    if len(J_)<3 or J_[-1]!=I[-1]:continue
+    e=N[d][J_[-1]];LG_=N[d][0]['legs'];a0=N[d][J_[0]]['s'][ss];ref=e['s'][ss][1]
+    POL['lock it 5 hours early'].append((di,ss,0,a0[1],None,settle(N[d][J_[0]]['R'],LG_[a0[0]][1])))
+    for th in(None,0,1,2,3,5):
+      cur=a0[0];ch=0
+      for i in J_[1:]:
+        x=N[d][i];nw=x['s'][ss][0]
+        if nw!=cur and (th is None or any(y!='still allowed' for y in x['why'][cur]) or not x['ev'].get(cur) or pct(x['s'][ss][1],x['ev'][cur])>=th):cur=nw;ch+=1
+      POL['Auto as now' if th is None else f'hold, switch for {th}%+'].append((di,ss,ch,e['ev'][cur],pct(e['ev'][cur],ref),settle(e['R'],LG_[cur][1])))
+print(f'\nSW {SP} ===== 4. HOLDING RULES, all locked 10 minutes before the first game')
+A0={(x[0],x[1]):x for x in POL['Auto as now']}
+for k,v in POL.items():
+  G=collections.defaultdict(list);D_=collections.defaultdict(list)
+  for x in v:G[x[0]].append(x[5]);D_[x[0]].append(x[5]-A0[x[0],x[1]][5])
+  lo,hi=ci(G);l2,h2=ci(D_);e=[x[4] for x in v if x[4] is not None];print(f"SW   {k}: {len(v)} slips, {len(G)} days, changes {avg([x[2] for x in v]):.1f}, estimated back {avg([x[3] for x in v]):.3f}"+(f" ({avg(e):+.2f}% against Auto)" if e else '')+f", won {sum(x[5]>0 for x in v)}, REAL back {avg([x[5] for x in v]):.2f} [{lo:.2f} {hi:.2f}], against Auto {avg([y for z in D_.values() for y in z]):+.2f} [{l2:+.2f} {h2:+.2f}], different result on {sum(abs(y)>1e-9 for z in D_.values() for y in z)}")
+print(f'\nSW {SP} ===== 5. CHECK: every allowed leg on the last board before the first game')
+for sd,t in(('b','Overs + unders'),('o','Overs only')):
+  q=[(N[d][i]['R'][k],s,di) for di,d in enumerate(sorted(N)) for i in [max(j for j,x in enumerate(N[d]) if x['m']>0)] for k,s in N[d][i]['ok'][sd]];q=[(r,s,x) for r,s,x in q if r['_a'] is not None]
+  for w in(('all','ou'),('overs','o'),('unders','u')):
+    z=[x for x in q if x[1] in w[1]]
+    if len(z)>30:
+      G=collections.defaultdict(list);[G[x].append(100*(won(r,s,r['l'])-(r['f'] if s=='o' else 1-r['f']))) for r,s,x in z];lo,hi=ci(G);print(f"SW   {t}, {w[0]}: {len(z)}, said {100*avg([r['f'] if s=='o' else 1-r['f'] for r,s,_ in z]):.1f} hit {100*avg([won(r,s,r['l']) for r,s,_ in z]):.1f}, off {avg([y for v in G.values() for y in v]):+.1f} [{lo:+.1f} {hi:+.1f}], back {avg([won(r,s,r['l'])*(r['om'] if s=='o' else r['um'])/.5373 for r,s,_ in z]):.3f}")
+v=[c['real'] for c in U if c['real'] is not None and c['gain']>=3]
+if len(v)>20:
+  G=collections.defaultdict(list);[G[c['day']].append(c['real']) for c in U if c['real'] is not None and c['gain']>=3];lo,hi=ci(G);w=(hi-lo)/2;pr=avg([c['pred'] for c in U if c['real'] is not None and c['gain']>=3]);print(f"SW   to settle an expected difference of {pr:+.1f} at this spread takes about {len(G)*((w*1.43)/pr)**2:.0f} days (80 of 100 tries)" if pr>0 else 'SW   no expected difference')
+import csv
+ids={c['id']:j+1 for j,c in enumerate(U)}
+with open(f'{OUT}/{SP}_changes.csv','w',newline='') as f:
+  w=csv.writer(f);w.writerow('sport day_number board_number minutes_before_first_game slip leg_not_allowed reason legs_swapped swap_number slip_gain_pct leg_value_expected_diff leg_value_result_diff out_said out_hit in_said in_hit void_out void_in what_moved gain_kept_next_board_pct gain_kept_last_board_pct'.split())
+  F=lambda v:'' if v is None or v!=v else round(v,2) if isinstance(v,float) else v
+  for c in CH:w.writerow([SP,c['day']+1,c['board']+1,c['m'],c['ss'],c['forced'],c['why'],c['nout'],ids.get(c.get('id'),'')]+[F(c.get(k)) for k in('gain','pred','real','so','ho','si','hi','vo','vi','moved','next','lock')])
+with open(f'{OUT}/{SP}_holding.csv','w',newline='') as f:
+  w=csv.writer(f);w.writerow('sport rule day_number slip changes estimated_back estimated_vs_auto_pct real_back'.split());[w.writerow([SP,k,x[0]+1,x[1],x[2],F(x[3]),F(x[4]),F(x[5])]) for k,v in POL.items() for x in v]
