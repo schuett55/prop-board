@@ -26,5 +26,5 @@ def run(sample,screens,out):
   print(f"{J['sport']}: open choices on screen {len(O)}, players with 3+ numbers {len(PL)}, found {len(F)}, multipliers within .02 {len(ok)} of {len(M)}, closed on screen but in feed {len(bad)}, oldest stamp {max(A) if A else 'none'} s, screens over 3 minutes off {len(late)}")
   for k,v in res.items():print('  ',k,'PASS' if v else 'no')
   v='PASS' if all(res.values()) else 'TOO FEW' if not res['enough'] else 'NOT A FAIR TEST, screens too far from the pull' if late else 'FAIL';print('RESULT',v)
-  w=csv.DictWriter(open(out,'w'),R[0].keys());w.writeheader();w.writerows(R);return v
+  g=open(out,'w',newline='');w=csv.DictWriter(g,R[0].keys());w.writeheader();w.writerows(R);g.close();return v
 if __name__=='__main__':run(*sys.argv[1:4])

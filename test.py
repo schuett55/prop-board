@@ -25,7 +25,7 @@ c,o=go('both');assert c==0 and sum('/events/g1/odds' in x for x in SEEN)==2 and 
 LEFT='50';go('both');assert not any('/odds' in x for x in SEEN);LEFT='450';go('both')
 f=glob.glob('/tmp/alttest/nba*')[0]
 def scr(ch=lambda i,r:r,n=5):
-  R=[dict(player=f'Test Man{chr(65+p)} Jr.',stat='points',side=s,line=9.5+5*i,mult=round(.7+.1*i,2),open='yes',shot=Z(datetime.now(timezone.utc))) for p in range(n) for i in range(5) for s in('higher','lower')];R=[ch(i,dict(r)) for i,r in enumerate(R)];w=csv.DictWriter(open('/tmp/scr.csv','w',newline=''),R[0]);w.writeheader();w.writerows(R);return compare.run(f,'/tmp/scr.csv','/tmp/cmp.csv')
+  R=[dict(player=f'Test Man{chr(65+p)} Jr.',stat='points',side=s,line=9.5+5*i,mult=round(.7+.1*i,2),open='yes',shot=Z(datetime.now(timezone.utc))) for p in range(n) for i in range(5) for s in('higher','lower')];R=[ch(i,dict(r)) for i,r in enumerate(R)];g=open('/tmp/scr.csv','w',newline='');w=csv.DictWriter(g,R[0]);w.writeheader();w.writerows(R);g.close();return compare.run(f,'/tmp/scr.csv','/tmp/cmp.csv')
 assert scr()=='PASS'
 assert scr(lambda i,r:dict(r,mult=r['mult']+.05) if i<4 else r)=='FAIL'
 assert scr(lambda i,r:dict(r,line=77.5) if i<4 else r)=='FAIL'
