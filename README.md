@@ -55,3 +55,9 @@ ONE DAY is now seven checkouts with the same five players: standard 3, 4 and 5 p
 ## VERSION 3, FROZEN Dec 29, 2026, about 9:55 PM, no real alternate checkout seen
 Third bug found outside: version 2 looked at everything at once, so standard checks added after the blind results still counted. Now ledger.py keeps an append only log, each step sees only what is above it. The choice is saved at once with its entry IDs, time and rule fingerprints. A prediction must stand in the log before its checkout. The log itself holds players and prices, so it stays private; anchor.sh puts only its fingerprint here after each step, before the next checkout is asked for.
 STILL ON TRUST: whether a checkout was opened before the page prices were sent. For blind entries page prices come first, then the prediction, then the checkout.
+
+## VERSION 4, FROZEN Dec 29, 2026, about 10 PM, no real alternate checkout seen
+1. The same slip twice is refused in a sport, whatever its ID, order, spelling or day, across both stages. A pick is player + stat + direction + exact line + game with its date, so another line, side, stat or a later game of the same teams is a new pick. Games are written "Pelicans at Pistons 2026-12-30" and checked against the team list.
+2. Before anything is added or any verdict is given, every fingerprint in anchors.txt on this branch must match the log, and the last must be the whole log. If GitHub cannot be read, nothing goes on.
+Tried on the real GitHub on throwaway branches alt-smoke and alt-smoke2 with made-up players (safe to delete): price edited, line cut from either end, half a line, emptied, deleted, swapped, extra line. All refused.
+STILL ON TRUST: the branch itself. Whoever can force push could rewrite anchors.txt together with a log. A copy of each fingerprint given to the owner and the auditor closes that.
