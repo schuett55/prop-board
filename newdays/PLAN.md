@@ -1,0 +1,11 @@
+# New days test, final rules (Dec 30, 2026, before the first day)
+**Question:** NBA, does building the best whole slip WITHOUT matchup and recent form points (D) beat Auto as it is (A)? B (Auto without the points) and C (best whole slip with them) are shown next to it.
+**Board:** one real published board a day, the last one made before that day's first game, every game at the same minute, at most 90 minutes before it. Opened by the frozen page (93003bd) at that minute. 3+ games. From Dec 31, 2026. No odds requests. A day that can't be used is logged with the reason, before any result is known, and never filled in later.
+**Slips:** 3, 4 and 5 legs, Overs + unders and Overs only, so up to 6 pairs a day. All four builds use the same board, the same allowed legs and the same rules.
+**Measured in pairs, D minus A on the same slip, days averaged first, whole days redrawn 4,000 times:**
+1. leg value by result (won x payout / .5373, x100), 2. whole slip money back per $1, Standard payout, no boost. Both are always shown together. They answer different things: legs settle sooner, the slip is what gets paid.
+**Different games only** for the verdict. Slips with a shared game are shown apart at full price, which is too high, without a verdict.
+**Grading:** the live app's rule. Did not play = the slip pays one leg shorter. Not known = the whole pair of builds is left out, even if a leg already lost, and counted. A day waits until every game in it is final. If results can't be read, everything stops and nothing is graded. Nothing missing ever becomes a 0 or a loss.
+**Checkpoint:** read once at 60 days that have different-game slips. AHEAD = whole 95% range above 0, BEHIND = below, otherwise NOT SETTLED. Over 5% of slips not known = NO VERDICT. **A checkpoint is not an approval.** Nothing changes in the app without the owner's yes, and AHEAD on legs but not on slips is told exactly like that. NOT SETTLED is the most likely outcome: a +5 leg difference takes about 170 days.
+**Before it:** only counts are printed.
+**Frozen:** every file it uses, the workflow, Python and package versions. A difference stops it. Chrome comes with the pinned playwright and its version is logged each day, as is the app version that made the board.
