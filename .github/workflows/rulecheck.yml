@@ -48,6 +48,7 @@ jobs:
           python dev/release.py index.html /tmp/board.json
           python dev/iphone.py index.html /tmp/board.json
           python dev/trans.py index.html /tmp/board.json 6
+          python dev/clock.py index.html /tmp/board.json
           python dev/graded.py /tmp/history.json
           python dev/impact.py /tmp/main.html /tmp/board.json
       - uses: actions/upload-artifact@v4
