@@ -47,3 +47,7 @@ Two 5 pick entries of the right kind told all four formulas apart in every try: 
 ONE DAY, one sport, five players in five games, standard and easier price for each:
  0 control: 3 picks, players 1 2 3 standard. 1: 5 picks, 1 2 easier, 3 4 5 standard. 2: 5 picks, all easier. 3: 4 picks, 3 4 easier, 1 2 standard. 4: 3 picks, 5 easier, 1 2 standard.
 Every alternate is used exactly twice, the most the rule allows. The fifth entry comes on a second day with its own control, then the 3 blind ones.
+
+## VERSION 2, FROZEN Dec 29, 2026, before 10 PM, no real alternate checkout seen
+The outside audit found two bugs in version 1 (a tie after five could be accepted after eight; 2, 3, 4 picks passed for 3, 4, 5) and a fifth formula, SUBSET. All three are in entry.py now, FREEZE.txt is new, entrytest.py keeps both bugs as tests. Added: blind entries need pred_x written first, and standard only checkouts of 3, 4 and 5 picks must be right before a formula can be chosen.
+ONE DAY is now seven checkouts with the same five players: standard 3, 4 and 5 picks, then the four with alternates. 5 picks with 2 easier + 5 all easier told all five formulas apart in all 750 made-up tries.
