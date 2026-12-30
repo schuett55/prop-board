@@ -96,7 +96,8 @@ def sports(B):
     if sp in B:
       D,M=B[sp];k=ini if sp=='hockey_nhl' else nosuf;day=collections.defaultdict(list)
       for z in D.assign(k=D.nm.map(k)).itertuples():day[z.d,z.k].append(z)
-      E={'o':[],'u':[]};C=collections.Counter()
+      E={'o':[],'u':[]};C=collections.Counter();AG=collections.Counter();AM=collections.defaultdict(collections.Counter);LV=collections.defaultdict(list);byid=collections.defaultdict(list)
+      for z in D.itertuples():byid[z.id].append(z)
       for i,x in L:
         d=str(datetime.fromisoformat(x['t'].replace('Z','+00:00')).astimezone(ET).date())
         for r in x['r']:
@@ -105,9 +106,15 @@ def sports(B):
           if len(z)!=1:C['cannot match']+=1;continue
           if z[0].mi==0:C['did not play']+=1;continue
           y=sum(float(getattr(z[0],c) or 0) for c in M[r[1]]);C['graded']+=1
+          if y!=r[2] and r[5] is not None:AG['same' if (y>r[2])==r[5] else 'DIFFERENT']+=1;AM[r[1]]['same' if (y>r[2])==r[5] else 'DIFFERENT']+=1
+          hist=[sum(float(getattr(q,c) or 0) for c in M[r[1]]) for q in byid[z[0].id] if q.d!=d and q.mi>0]
+          if len(hist)>=8 and r[1] in('player_points','player_rebounds','player_points_rebounds_assists','player_shots_on_goal'):LV[r[1]].append((r[2]-st.mean(hist),y-st.mean(hist),i))
           if y==r[2]:continue
           for s,j in(('o',3),('u',4)):
             if r[j] and 1.6<=dec(r[j])<=2.3:E[s].append((i,x['t'][:10],int((y>r[2])==(s=='o')),dec(r[j]),None))
+      note('FEED SAID WON OR LOST, the box score agrees',dict(AG));note('   by stat',{m[7:]:dict(c) for m,c in AM.items()})
+      for m,v in LV.items():
+        if len(v)>=60:note(f'IN-GAME LINES? {m[7:]}: lines, correlation of (line minus his other games) with (that night minus his other games)',[len(v),round(st.correlation([a for a,_,_ in v],[b for _,b,_ in v]),2)])
       note('GRADED FROM THE BOX SCORE',dict(C));row('BOX SCORE GRADED, one number, near even, overs',E['o']);row('BOX SCORE GRADED, one number, near even, unders',E['u'])
 # ---------------------------------------------------------------- 2. the daily watcher
 def watch(B):
