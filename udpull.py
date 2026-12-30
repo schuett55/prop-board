@@ -3,7 +3,7 @@ check: what the free key may open, 2 credits at most. sample: 4 players a sport 
 import os,sys,json,time,urllib.request,urllib.parse,urllib.error
 from datetime import datetime,timezone,timedelta
 KEY=(os.environ.get('UDAPI_KEY') or '').strip();MODE=os.environ.get('MODE') or 'udcheck';BASE=os.environ.get('UDBASE') or 'https://underdogapi.com/api/v1';OUT=os.environ.get('ALTOUT') or '/tmp/out';GAP=int(os.environ.get('GAP') or 150)
-CAP={'udcheck':2,'udsample':18}[MODE];SPENT=0;NOTE='Look up current player lines';SAY=[False];SAVE=[];now=lambda:datetime.now(timezone.utc);iso=lambda t:t.strftime('%Y-%m-%dT%H:%M:%SZ')
+CAP={'udcheck':2,'udfull':9,'udsample':18}[MODE];SPENT=0;NOTE='Look up current player lines';SAY=[False];SAVE=[];now=lambda:datetime.now(timezone.utc);iso=lambda t:t.strftime('%Y-%m-%dT%H:%M:%SZ')
 def get(path,cost,**q):
   global SPENT
   if SPENT+cost>CAP:print('stopping, credit cap',CAP);return None
@@ -38,6 +38,17 @@ def main():
       A=alts(c[0].get('market_id') or c[0].get('id'))
       if A:print('ALTERNATES OPEN on this key. fields:',fields(A[0]));print('numbers on that one bet',len({x.get('line') for x in A}))
       elif A is not None:print('alternates answered but empty')
+  elif MODE=='udfull':  # the short list has no has_alternates mark, the full one does
+    for s in('NFL','NBA'):
+      a=now()+timedelta(minutes=5);d=get('/projections',3,sport=s,view='full',limit=100,start_after=iso(a),start_before=iso(a+timedelta(days=3)));R=(d or {}).get('data') or []
+      if not R:continue
+      c=[r for r in R if r.get('has_alternates')];print(s,'lines',len(R),'mark present on',sum('has_alternates' in r for r in R),'marked as having alternates',len(c),'line types',sorted({str(r.get('line_type')) for r in R}))
+      if not c:print(s,'nothing marked, trying one anyway')
+      A=alts((c or R)[0]['id'])
+      if A:print(s,'ALTERNATES OPEN on this key. numbers on that one bet',len({x.get('line') for x in A}))
+      elif A is not None:print(s,'alternates answered but empty')
+    d=get('/changes',1,event_type='alternates.changed',limit=100)
+    if d:print('NBA NFL changes to alternates seen in the last day, first 100:',len(d.get('data') or []),sorted({str(x.get('sport')) for x in d.get('data') or []}))
   else:
     P=[]
     for s in('NFL','NBA'):
