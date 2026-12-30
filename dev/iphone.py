@@ -21,7 +21,15 @@ try:
         E("cz().m='h';cz().h=czstops('h',czall('h'))[1];draw()");T('#legs .lkb');T('#shf');T('#legs [data-w]') if g.locator('#legs [data-w]').count() else 0;moved=E("cur().map(x=>x.d.id+x.s).join()")!=auto
         if way=='#cza' and E("$('cza').hidden"):E("delete S.own[ok()];cz().lk=[];cz().h=20;draw()")
         if way=='#cza' and E("$('cza').hidden"):continue
-        T(way);ck(dev+' Auto resets everything, '+way,moved and E("cz().m=='a'&&!cz().lk.length&&!cz().k&&!S.own[ok()]&&$('rs').hidden&&!$('legs').querySelector('.lkb')&&/^Best/.test($('st').textContent)") and E("cur().map(x=>x.d.id+x.s).join()")==auto);T('[data-czm=h]')
+        T(way);same=E("cur().map(x=>x.d.id+x.s).sort().join()")==",".join(sorted(auto.split(",")));clean="!cz().lk.length&&!cz().k&&!S.own[ok()]&&$('rs').hidden&&!$('legs').querySelector('.lkb[aria-pressed=true]')"
+        if way=='#cza':
+          far=E("Math.abs($('czg').getBoundingClientRect().left+11+($('czg').clientWidth-22)*($('czg').value/$('czg').max)-($('cza').getBoundingClientRect().left+$('cza').clientWidth/2))");ck(dev+' small Auto stays on the slider and resets',moved and same and far<30 and E(clean+"&&czon()&&!$('czd').hidden&&!$('czp').hidden&&/^Reset/.test($('czn').textContent)"))
+          for by in('p','h'):
+            T(f'[data-czm={by}]');E(f"cz().{by}=czstops('{by}',czall('{by}'))[0];draw()")
+            if not E("$('cza').hidden"):T('#cza');ck(dev+' small Auto twice, '+by,E(clean+f"&&czon()&&cz().m=='{by}'") and E("cur().map(x=>x.d.id+x.s).sort().join()")==",".join(sorted(auto.split(","))));T('#cza');ck(dev+' tapping again keeps it open',E("czon()&&!$('czd').hidden"))
+          v=E("$('czv').textContent");g.locator('#czg').evaluate("e=>{e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}");ck(dev+' slider still works after a reset',E("$('czv').textContent")!=v and E("!/Reset/.test($('czn').textContent)"))
+        else:ck(dev+' top Auto resets everything',moved and same and E(clean+"&&cz().m=='a'&&/^Best/.test($('st').textContent)"))
+        T('[data-czm=h]')
       T('#legs .lkb');l=E("cz().lk[0].id");T('#shf');ck(dev+' lock stays through Shuffle',E("cur().some(x=>x.d.id=="+json.dumps(l)+")"));T('#legs .lkb[aria-pressed=true]');ck(dev+' unlocks',E('cz().lk.length')==0)
       T('[data-czm=p]');ck(dev+' payout on',E("cz().m=='p'&&/x$/.test($('czv').textContent)"));ck(dev+' payout and slip agree',E("Math.abs(worth(cur(),0,0).full/parseFloat($('czv').textContent)-1)<=.031"));T('#czc summary');ck(dev+' compare opens',E("$('czc').open&&$('czq').rows.length>=6"));T('#czo summary');T('[data-czk="0.5"]');ck(dev+' lowest chance works',E("cz().mn==.5&&cur().every(x=>fs(x.d,x.s)>=.5)"));T('[data-czk="0"]')
       sm=g.evaluate("[...document.querySelectorAll('#cz button,#cz summary,#legs button')].filter(e=>e.offsetParent&&!e.classList.contains('tg')&&e.id!='cza'&&(e.getBoundingClientRect().height<43.5||e.getBoundingClientRect().width<43.5)).length");ck(dev+' buttons big enough to tap',sm==0);fz=g.evaluate("[...document.querySelectorAll('#cz input[type=text]')].filter(e=>parseFloat(getComputedStyle(e).fontSize)<16).length");ck(dev+' typing will not zoom the page',fz==0)
