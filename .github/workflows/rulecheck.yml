@@ -20,15 +20,14 @@ jobs:
       - run: pip install -q pandas pyarrow cryptography
       - run: |
           mkdir -p saved research
-          git fetch -q --depth 1 origin sports && git show FETCH_HEAD:sports.json > saved/sports.json
-          git fetch -q --depth 1 origin research && git show FETCH_HEAD:research.json > saved/research.json
-          git fetch -q --depth 1 origin esports && git show FETCH_HEAD:esp.json > saved/esp.json && git show FETCH_HEAD:cs.json > saved/cs.json
+          git fetch -q --depth 1 origin keep-sports-2026-12-30 && git show FETCH_HEAD:sports.json > saved/sports.json
+          git fetch -q --depth 1 origin keep-research-2026-12-30 && git show FETCH_HEAD:research.json > saved/research.json
+          git fetch -q --depth 1 origin keep-esports-2026-12-30 && git show FETCH_HEAD:esp.json > saved/esp.json && git show FETCH_HEAD:cs.json > saved/cs.json
       - env:
           PROPLINE_KEY: none
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
           ESP_STATE: saved/esp.json
           CS_STATE: saved/cs.json
+          RUN: ${{ inputs.run }}
         run: |
-          python othersports.py
-          echo "ESPORTS KILL TEST"
-          python esp.py
+          python $RUN
