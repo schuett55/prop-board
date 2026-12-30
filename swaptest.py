@@ -1,6 +1,6 @@
 """SWAPTEST.md, run. Saved data only. python swaptest.py nba|nfl. Totals in the log, a table with no names, lines or prices in /tmp/out."""
 import sys,io,os,json,contextlib,collections,math,random,statistics as st,subprocess,time,pickle
-SP=sys.argv[1];sys.argv=['x','nbawork'];HERE=os.getcwd();OUT='/tmp/out/swaptest';os.makedirs(OUT,exist_ok=True);FL={}
+SP=sys.argv[1][:3];BARE='bare' in sys.argv[1];sys.argv=['x','nbawork'];HERE=os.getcwd();OUT='/tmp/out/swaptest'+('_bare' if BARE else '');os.makedirs(OUT,exist_ok=True);FL={}
 assert os.environ.get('PROPLINE_KEY')=='none'
 if SP=='nfl':  # the football rules that need a player's past, from the earlier month study
   s=open('sg_nfl.py').read()
@@ -15,6 +15,7 @@ if SP=='nfl':  # the football rules that need a player's past, from the earlier 
     if r['ru']:x['ru']=1
     if r['s']=='u' and r['cu']:x['cu']=1
     if r['s']=='o' and r['cold']:x['cu']=x.get('cu') or 2
+if BARE:FL={k:{} for k in FL}  # leak test: prices only
 import pandas as pd
 with contextlib.redirect_stdout(io.StringIO()):
   if SP=='nba':s=open('nbastudy.py').read();exec(compile(s[:s.index('R,E=[],[]')],'nbastudy','exec'))
