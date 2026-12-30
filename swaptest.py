@@ -4,8 +4,8 @@ SP=sys.argv[1];sys.argv=['x','nbawork'];HERE=os.getcwd();OUT='/tmp/out/swaptest'
 assert os.environ.get('PROPLINE_KEY')=='none'
 if SP=='nfl':  # the football rules that need a player's past, from the earlier month study
   s=open('sg_nfl.py').read()
-  for a,b in(("hist.main();offs.pull()\n",""),("for y in(2024,2025,2026):","for y in():")):assert s.count(a)==1;s=s.replace(a,b)
   s=s[:s.index("Q=[r for r in pickle.load")]
+  for a,b in(("hist.main();offs.pull()\n",""),("for y in(2024,2025,2026):","for y in():")):assert s.count(a)==1;s=s.replace(a,b)
   ck=open('check.py').read()
   with contextlib.redirect_stdout(io.StringIO()):exec(compile(s,'head','exec'),{'__name__':'x','__file__':HERE+'/sg_nfl.py'})
   open('check.py','w').write(ck)
