@@ -18,7 +18,7 @@ try:
       if v1==v0:g.locator('#czg').evaluate("e=>{e.value=Math.floor(e.max*.35);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}");v1=E("$('czv').textContent")
       ck(dev+' slider moves it',v1!=v0);same="Math.abs(worth(cur(),0,0).p-cur().reduce((a,x)=>a*fs(x.d,x.s),1))<1e-9&&new Set(cur().map(x=>x.d.g)).size==S.sz";ck(dev+' chance is its legs multiplied',E(same));ck(dev+' slider number and slip agree',E("Math.abs(100*worth(cur(),0,0).p-parseFloat($('czv').textContent))<=1.01"))
       for way in('#czm [data-czm=a]','#cza'):
-        E("cz().m='h';cz().h=czstops('h',czall('h'))[1];draw()");T('#legs .lkb');T('#shf');T('#legs [data-w]') if g.locator('#legs [data-w]').count() else 0;moved=E("cur().map(x=>x.d.id+x.s).join()")!=auto
+        E("cz().m='h';cz().h=czstops('h',czall('h'))[1];draw()");T('#legs .lkb');T('#shf');T('#legs [data-w]:not([disabled])') if g.locator('#legs [data-w]:not([disabled])').count() else 0;moved=E("cur().map(x=>x.d.id+x.s).join()")!=auto
         if way=='#cza' and E("$('cza').hidden"):E("delete S.own[ok()];cz().lk=[];cz().h=20;draw()")
         if way=='#cza' and E("$('cza').hidden"):continue
         T(way);same=E("cur().map(x=>x.d.id+x.s).sort().join()")==",".join(sorted(auto.split(",")));clean="!cz().lk.length&&!cz().k&&!S.own[ok()]&&$('rs').hidden&&!$('legs').querySelector('.lkb[aria-pressed=true]')"
