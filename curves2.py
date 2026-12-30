@@ -16,6 +16,7 @@ def add(r,ok,val,kw):
     else:k['one' if mk.endswith('+') else 'lone'][pt].setdefault(b2,(ip(o),b=='betmgm'))
   for (w,mk),k in K.items():
     v,how=val(w,mk);CT[how]+=1
+    CT['numbers with a real milestone price' if v is not None else 'numbers left out']+=len(k['one'])
     if v is not None:OUT.append(dict(d=d,g=g,p=w,mk=mk,v=v,how=how,**{x:{n:dict(h) for n,h in y.items()} for x,y in k.items()}))
 def done(season):
   pickle.dump(dict(token=os.environ['CVTOKEN'],season=season,rows=OUT,counts=dict(CT)),open(os.environ['CVOUT'],'wb'))
@@ -23,6 +24,7 @@ def done(season):
 NFL='''
 exec(open(os.environ['CVHEAD']).read())
 import lastyear as LY_
+Y=int(os.environ['CVSEASON'])
 OF=pd.read_parquet(f'https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_{Y}.parquet');GD=LY_.games().set_index('game_id').gameday.astype(str).str[:10].to_dict()
 CO=dict(player_receptions=['receptions'],player_reception_yds=['receiving_yards'],player_reception_targets=['targets'],player_rush_yds=['rushing_yards'],player_rush_attempts=['carries'],player_rush_reception_yds=['rushing_yards','receiving_yards'],player_pass_yds=['passing_yards'],player_pass_attempts=['attempts'],player_pass_completions=['completions'],player_pass_interceptions=['passing_interceptions'],player_pass_rush_yds=['passing_yards','rushing_yards'],player_field_goals_made=['fg_made'],player_extra_points_made=['pat_made'],player_kicking_points=['fg_made','fg_made','fg_made','pat_made'])
 ROW={(r['player_id'],GD.get(r['game_id'])):r for r in OF[sorted({'player_id','game_id'}|{x for v in CO.values() for x in v})].to_dict('records')}
@@ -38,7 +40,7 @@ for gid,g in RAW['g'].items():
     if r is not None:
       x=[r[z] for z in CO[mk]]
       if any(z!=z or z is None for z in x):return None,'left out: blank in the official file'
-      v=float(sum(x));old=STAT.get(('nfl',mk,w),{}).get(d);CT['official and our own agree' if (old or 0)==v else 'official and our own differ']+=1;return v,'official'
+      v=float(sum(x));old=STAT.get(('nfl',mk,w),{}).get(d);CT['official and our own agree' if (old or 0)==v else 'official and our own differ']+=1;CT['of those, we had scored a missing stat as 0']+=old is None and v!=0;return v,'official'
     if (PLAY['nfl',w][d][2] or (0,0))[0]>0 and not any(z in('fg_made','pat_made') for z in CO[mk]):return 0.,'zero, had a snap'
     return None,'left out: no row and no snap'
   add((gid,d,g['r']),ok,val,0)
@@ -74,7 +76,7 @@ def load(f,token,season,code,least=1000):
   if len(z['rows'])<least:raise Bad(f'{season}: only {len(z["rows"])} rows')
   return z
 def pull(season):
-  D=tempfile.mkdtemp(prefix='cv');t=secrets.token_hex(8);f=D+'/out.pkl';open(D+'/head.py','w').write(HEAD);env=dict(os.environ,CVHEAD=D+'/head.py',CVOUT=f,CVTOKEN=t)
+  D=tempfile.mkdtemp(prefix='cv');t=secrets.token_hex(8);f=D+'/out.pkl';open(D+'/head.py','w').write(HEAD);env=dict(os.environ,CVSEASON=str(season),CVHEAD=D+'/head.py',CVOUT=f,CVTOKEN=t)
   if season=='nba':open('cv2nba_.py','w').write(NBA);r=subprocess.run([sys.executable,'cv2nba_.py'],env=env,capture_output=True,text=True)
   else:open('/tmp/exphook.py','w').write(NFL);r=subprocess.run([sys.executable,'rulecheck.py',str(season)],env=dict(env,EXP='1'),capture_output=True,text=True)
   try:return load(f,t,season,r.returncode)
@@ -106,6 +108,8 @@ def main():
   F=S[2026];N=[r for r in F if r['how']!='zero, had a snap'];B=S['nba'];d=sorted({r['d'] for r in B});m=d[len(d)//2];H=[('first half',[r for r in B if r['d']<m]),('second half',[r for r in B if r['d']>=m])]
   E=[('2025',[]),('2026',F)]
   for T,X in(('NFL',E),('NBA',H)):c.test1(T,X)
+  both=lambda R:[dict(r,one={n:{**r['lone'].get(n,{}),**r['one'].get(n,{})} for n in set(r['one'])|set(r['lone'])}) for r in R]
+  print('CV3 for comparison, plain Overs put back in, results corrected');under('NFL','2026',both(F));[under('NBA',h,both(D)) for h,D in H];print('CV3 the rule, real milestones only')
   V=[under('NFL','2026',F),under('NFL','2026, filled in zeros left out',N)]+[under('NBA',h,D) for h,D in H];print('CV3 LIKELY UNDER FINDING','SURVIVES' if all(V) else 'DOES NOT SURVIVE',V)
   cover('NFL','2026',F);[cover('NBA',h,D) for h,D in H];gaps('NFL',F);gaps('NBA',B)
   for T,X in(('NFL',E),('NBA',H)):c.test2(T,X)
