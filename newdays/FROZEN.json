@@ -1,0 +1,25 @@
+{
+ "fingerprint": "450d2f1cb64a",
+ "frozen": "2026-12-30",
+ "parts": {
+  "files": {
+   "PLAN.md": "c9871fa490c978f4e7d92930aa2a7d3c4a9482cc8255b1324ecfd362ff662f11",
+   "newdays.py": "9f111d1145ef50be7f194533c14e399c3f070b4d9bbbc2ef52b003c9a35f610f",
+   "grade.py": "b48481c792d28bcd219d3d240a1874753c817605cbe1c75c3a28e40abf6ed860",
+   "truth.py": "98883bb2de651faf9813a5a4f3bf1cf77868cba18f6eea356a828c41bce5be76",
+   "live_engine.py": "3f4fe999e7eabd9b248ab7698fef6447ee0652a02302c1987de7387bafa60b3c",
+   "page.html": "b88e7095252bb757af8302b61afe9453d7500b9883b7d6ca9a2488e0dd34b926",
+   "common.py": "a22b0d9d59e323a81bb1a55b09ec716ed406a214cbd799cc9d64cd05c44f96b8",
+   "requirements.txt": "532f20578935d2f12a7caa0ea5bedbcb6250633d3236ed727f0d8d45e2bd8ade",
+   "../.github/workflows/rulecheck.yml": "26d5b2e5ed6487f936d0f9e9f137f3f1e527f3df81b9f28b79a13193b4a1d584"
+  },
+  "python": "3.13",
+  "packages": {
+   "playwright": "1.66.0",
+   "pandas": "3.1.2",
+   "pyarrow": "27.0.0",
+   "cryptography": "51.0.1",
+   "numpy": "2.6.0"
+  }
+ }
+}
