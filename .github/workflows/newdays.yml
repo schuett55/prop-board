@@ -1,0 +1,52 @@
+name: New days test
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "collect, count, read or rehearse"
+        default: "collect"
+permissions:
+  contents: write
+concurrency: newdays
+jobs:
+  newdays:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - id: due
+        env:
+          RUN: ${{ inputs.run || 'collect' }}
+        run: |
+          python3 newdays/store.py due | tee -a "$GITHUB_OUTPUT"
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+      - if: steps.due.outputs.due != '' || steps.due.outputs.run != 'collect'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - if: steps.due.outputs.due != '' || steps.due.outputs.run != 'collect'
+        id: work
+        env:
+          PROPLINE_KEY: none
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ steps.due.outputs.run }}
+        run: |
+          for i in 1 2 3; do pip install -q -r newdays/requirements.txt && python -m playwright install --with-deps chromium > /dev/null && break; sleep 30; done
+          python newdays/store.py && python newdays/grade.py
+          if [ -z "$BOARD_PASS" ]; then python -c "import sys;sys.path.insert(0,'newdays');import store;store.note('ALL','failed','the passcode is not saved in this project')"; echo "ND FAILED: no passcode"; exit 1; fi
+          python -u newdays/newdays.py "$RUN"
+      - name: Save what is new, never change what is there
+        if: always() && steps.due.outputs.run == 'collect'
+        env:
+          OK: ${{ steps.work.outcome }}
+          DUE: ${{ steps.due.outputs.due }}
+        run: |
+          rm -rf newdays/__pycache__
+          if [ "$OK" = failure ] && [ -z "$(git status --porcelain logs)" ]; then python3 -c "import sys;sys.path.insert(0,'newdays');import store;store.note('$DUE','failed','the job stopped before it could save')"; rm -rf newdays/__pycache__; fi
+          mkdir -p records boards skipped logs; git add records boards skipped logs
+          if git diff --cached --name-status -- records boards skipped | grep -v '^A'; then echo "ND STOPPED: an old record would change"; exit 1; fi
+          if git diff --cached -- logs | grep -E '^-[^-]'; then echo "ND STOPPED: an old log line would change"; exit 1; fi
+          if git diff --cached --quiet; then echo "ND nothing new"; exit 0; fi
+          git config user.name board; git config user.email board@users.noreply.github.com; git commit -qm "New days: $(date -u +%F)"
+          for i in 1 2 3; do git push -q origin HEAD:main && echo "ND saved" && exit 0; sleep 10; git pull -q --rebase origin main; done; echo "ND FAILED: could not save"; exit 1

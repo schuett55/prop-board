@@ -1,39 +1,40 @@
-"""New days test. The rules are in PLAN.md. python newdays.py collect | count | read | rehearse. No odds requests, never writes to the app."""
+"""New days test. The rules are in PLAN.md. python newdays.py collect | count | read | rehearse. No odds requests. Lives in the private archive, reads the boards the app already published, never writes to the app. Records are in ../records, see store.py."""
 import os,sys,json,io,zipfile,tarfile,gzip,hashlib,subprocess,shutil,time,random,collections,statistics as st,urllib.request,platform
 from datetime import datetime,timezone,timedelta
 from zoneinfo import ZoneInfo
 H=os.path.dirname(os.path.abspath(__file__));MODE=sys.argv[1];START,NEED='2026-12-31',60;sha=lambda b:hashlib.sha256(b).hexdigest()
 import importlib.metadata as im
-FILES=['PLAN.md','newdays.py','grade.py','truth.py','live_engine.py','page.html','common.py','requirements.txt','../.github/workflows/rulecheck.yml'];PK=['playwright','pandas','pyarrow','cryptography','numpy']
+FILES=['PLAN.md','newdays.py','grade.py','truth.py','live_engine.py','page.html','common.py','store.py','requirements.txt','../.github/workflows/newdays.yml'];PK=['playwright','pandas','pyarrow','cryptography','numpy']
 def prints():return dict(files={f:sha(open(H+'/'+f,'rb').read()) for f in FILES},python='.'.join(platform.python_version_tuple()[:2]),packages={p:im.version(p) for p in PK})
 P=prints();FP=sha(json.dumps(P,sort_keys=True).encode())[:12]
 if MODE=='print':print(json.dumps(P,indent=1));sys.exit()
 FZ=json.load(open(H+'/FROZEN.json')) if os.path.exists(H+'/FROZEN.json') else None;print('ND fingerprint',FP,'frozen',FZ and FZ['fingerprint'])
 if FZ and FZ['fingerprint']!=FP:sys.exit('ND STOPPED: not the frozen code. Different: '+str([k for k in P['files'] if P['files'][k]!=FZ['parts']['files'].get(k)]+[k for k in PK if P['packages'][k]!=FZ['parts']['packages'].get(k)]+([] if P['python']==FZ['parts']['python'] else ['python'])))
 if not FZ and MODE!='rehearse':sys.exit('ND STOPPED: not frozen yet')
-sys.path.insert(0,H);from common import lock,unlock;from grade import slip,state,verdict
-R=os.environ['GITHUB_REPOSITORY'];TK=os.environ['GH_TOKEN'];HD={'Authorization':'Bearer '+TK,'Accept':'application/vnd.github+json'}
+sys.path.insert(0,H);from common import lock,unlock;from grade import slip,state,verdict;import store
+R='schuett55/prop-board';TK=os.environ['GH_TOKEN'];HD={'Authorization':'Bearer '+TK,'Accept':'application/vnd.github+json'}
 class NoAuth(urllib.request.HTTPRedirectHandler):
   def redirect_request(s,q,f,c,m,h,u):return urllib.request.Request(u)
 g_=lambda u:urllib.request.build_opener(NoAuth).open(urllib.request.Request(u,headers=HD),timeout=120).read()
-T_=lambda s:datetime.fromisoformat(s.replace('Z','+00:00'));ET=ZoneInfo('America/New_York');NOW=datetime.now(timezone.utc);URL=f'https://x-access-token:{TK}@github.com/{R}.git'
-def log():
-  o=subprocess.run(['git','ls-remote',URL,'refs/heads/newdays-log'],capture_output=True,text=True,check=True).stdout
-  if not o.strip():return dict(fp=FP,days={},skipped={})
-  subprocess.run(['git','fetch','-q','--depth','1',URL,'newdays-log'],check=True,capture_output=True);L=json.loads(gzip.decompress(unlock(json.loads(subprocess.run(['git','show','FETCH_HEAD:log.json'],check=True,capture_output=True).stdout))))
-  if L['fp']!=FP:sys.exit('ND STOPPED: the log was started with other code')
-  return L
-def save(L):
-  d='/tmp/ndl';shutil.rmtree(d,ignore_errors=True);os.makedirs(d);json.dump(lock(gzip.compress(json.dumps(L,separators=(',',':')).encode())),open(d+'/log.json','w'));r=lambda *a:subprocess.run(a,cwd=d,check=True,capture_output=True)
-  r('git','init','-q','-b','newdays-log');r('git','config','user.name','board');r('git','config','user.email','board@users.noreply.github.com');r('git','add','.');r('git','commit','-qm','New days log');r('git','push','-qf',URL,'newdays-log')
+T_=lambda s:datetime.fromisoformat(s.replace('Z','+00:00'));ET=ZoneInfo('America/New_York');NOW=datetime.now(timezone.utc);
+def log():  # every saved day. A record made by other code stops everything
+  D=store.load(unlock);x=sorted(d for d,v in D.items() if v['fp']!=FP)
+  if x:sys.exit(f'ND STOPPED: {len(x)} records were made by other code')
+  return dict(days=D,skipped=store.skipped())
+def again(f,n=3):  # network hiccups: three tries, 10 then 30 seconds apart
+  for i in range(n):
+    try:return f()
+    except Exception as e:
+      if i==n-1:raise
+      print('ND try',i+1,'failed:',type(e).__name__);time.sleep(10+20*i)
 def boards():  # every board the app published that GitHub still has: (made, sha, bytes)
   B={};p=1;bad=0
   while 1:
-    A=json.loads(g_(f'https://api.github.com/repos/{R}/actions/artifacts?per_page=100&page={p}&name=github-pages'))['artifacts'];p+=1
+    A=json.loads(again(lambda:g_(f'https://api.github.com/repos/{R}/actions/artifacts?per_page=100&page={p}&name=github-pages')))['artifacts'];p+=1
     for a in A:
       if a['expired'] or a['workflow_run']['head_branch']!='main':continue
       try:
-        z=zipfile.ZipFile(io.BytesIO(g_(a['archive_download_url'])));t=tarfile.open(fileobj=io.BytesIO(z.read(z.namelist()[0])));b=next(t.extractfile(m).read() for m in t.getmembers() if m.name.endswith('board.json'));B[json.loads(b)['at']]=(sha(b),b,a['workflow_run']['head_sha'])
+        z=zipfile.ZipFile(io.BytesIO(again(lambda:g_(a['archive_download_url']))));t=tarfile.open(fileobj=io.BytesIO(z.read(z.namelist()[0])));b=next(t.extractfile(m).read() for m in t.getmembers() if m.name.endswith('board.json'));B[json.loads(b)['at']]=(sha(b),b,a['workflow_run']['head_sha'])
       except Exception as e:bad+=1
     if len(A)<100:break
   return sorted((T_(k),*v) for k,v in B.items()),bad
@@ -58,7 +59,9 @@ def look(d,BB):  # one day: the last board made before its first game, all games
   D=[(t,h,b,c,[T_(x['t']) for x in j['sports']['nba']['games'] if T_(x['t']).astimezone(ET).strftime('%Y-%m-%d')==d]) for t,h,b,c in BB if t.astimezone(ET).strftime('%Y-%m-%d')==d for j in [json.loads(unlock(json.loads(b)))]]
   T=[x for v in D for x in v[4]]
   if not T:return None,'no NBA games on a saved board'
-  first=min(T);C=[v for v in D if v[0]<first]
+  first=min(T)
+  if NOW<first+timedelta(minutes=30):return None,'WAIT'
+  C=[v for v in D if v[0]<first]
   if not C:return None,'no board from before the first game was still saved'
   t,h,b,c,G=C[-1];mins=round((first-t).total_seconds()/60)
   if mins>90:return None,f'the last board was {mins} minutes old at the first game'
@@ -66,7 +69,7 @@ def look(d,BB):  # one day: the last board made before its first game, all games
   O,v=build(b,t)
   if O['day']!=d:return None,'the page was on another day'
   if not O['slips']:return None,'no slips could be built'
-  return dict(made=t.isoformat(),first=first.isoformat(),mins=mins,games=len(G),board=h,app=c,chrome=v,slips=O['slips'],at=NOW.isoformat()),''
+  return dict(made=t.isoformat(),first=first.isoformat(),mins=mins,games=len(G),board=h,app=c,chrome=v,slips=O['slips'],at=NOW.isoformat(),fp=FP),b
 def grade(L,days):  # day -> list of (slip name, shared, {arm:(leg value, back)}), days that wait, slips not known
   for f in('nba_ask','nba_ans'):
     if os.path.exists(f'/tmp/{f}.json'):os.remove(f'/tmp/{f}.json')
@@ -94,21 +97,29 @@ if MODE=='rehearse':
     if r:L['days'][d]=r
   if L['days']:G,w,u=grade(L,list(L['days']));print('ND grading works, counts only: days graded',len(G),'days that wait',len(w),'slips graded',sum(map(len,G.values())),'slips not known',u)
 elif MODE=='collect':
-  L=log();old=json.dumps(L['days'],sort_keys=True);BB,bad=boards();today=NOW.astimezone(ET).strftime('%Y-%m-%d');new=[]
+  L=log();today=NOW.astimezone(ET).strftime('%Y-%m-%d');new=[];fail=[]
+  try:BB,bad=boards()
+  except Exception as e:store.note('ALL','failed','boards could not be listed: '+type(e).__name__);sys.exit('ND FAILED: boards could not be listed')
   for d in sorted({t.astimezone(ET).strftime('%Y-%m-%d') for t,*_ in BB}):
-    if d<START or d>=today or d in L['days'] or d in L['skipped']:continue
-    try:r,w=look(d,BB)
-    except Exception as e:print('ND',d,'failed and will be tried again:',type(e).__name__);continue
-    if r:L['days'][d]=r;new.append(d)
-    else:L['skipped'][d]=w
-  D=sorted(L['days'])
-  assert json.dumps({d:v for d,v in L['days'].items() if d not in new},sort_keys=True)==old,'an old day changed'
-  save(L);print('ND collected',new,'| days saved',len(D),'of',NEED,'| skipped',L['skipped'],'| boards unreadable',bad)
+    if d<START or d>today or d in L['days'] or d in L['skipped']:continue
+    try:r,w=again(lambda:look(d,BB),2)
+    except Exception as e:fail.append(d);store.note(d,'failed','will be tried again: '+type(e).__name__);print('ND',d,'failed, will be tried again:',type(e).__name__);continue
+    if r:store.add(d,r,w,lock);L['days'][d]=r;new.append(d);store.note(d,'saved',f"board {r['mins']} minutes before the first game, {r['games']} games")
+    elif w=='WAIT' or d==today and w.startswith('no NBA'):continue
+    elif bad:fail.append(d);store.note(d,'failed',f'{w}, but {bad} boards could not be read, will be tried again')
+    else:store.skip(d,w);L['skipped'][d]=w;store.note(d,'skipped',w)
+  y=(NOW.astimezone(ET)-timedelta(days=1)).strftime('%Y-%m-%d')
+  if y>=START and y not in L['days'] and y not in L['skipped'] and y not in fail:fail.append(y);store.note(y,'failed','no board from yesterday was found')
+  print('ND collected',new,'| days saved',len(L['days']),'of',NEED,'| skipped',L['skipped'],'| boards unreadable',bad,'| failed',fail)
 if MODE in('collect','count','read'):
   if MODE!='collect':L=log()
   D=sorted(L['days'])
   if D:
-    G,w,u=grade(L,D);U=[d for d in sorted(G) if any(not s for _,s,_ in G[d])];print('ND days graded',len(G),'| days that wait',len(w),'| days with different-game slips',len(U),'of',NEED,'| slips not known',u,'| Chrome versions',sorted({L['days'][d]['chrome'] for d in D}),'| app versions',len({L['days'][d]['app'] for d in D}))
+    try:G,w,u=grade(L,D)
+    except SystemExit as e:
+      if MODE=='collect':store.note('ALL','warning','saved, but grading check could not run: '+str(e)[:80]);print('ND grading check could not run, records are safe')
+      raise
+    U=[d for d in sorted(G) if any(not s for _,s,_ in G[d])];print('ND days graded',len(G),'| days that wait',len(w),'| days with different-game slips',len(U),'of',NEED,'| slips not known',u,'| Chrome versions',sorted({L['days'][d]['chrome'] for d in D}),'| app versions',len({L['days'][d]['app'] for d in D}))
     if MODE=='read':
       if len(U)<NEED:sys.exit('ND no results before the checkpoint')
       Z=U[:NEED];w_=[d for d in w if d<Z[-1]]
@@ -122,3 +133,4 @@ if MODE in('collect','count','read'):
         for a in 'BCD':
           for i,n in((0,'leg value'),(1,'whole slip money back per $1')):
             X=collections.defaultdict(list);[X[d].append(v[a][i]-v['A'][i]) for d,_,v in q];m,lo,hi=rng(X);print(f"ND   {a} against A, {n}: {m:+.2f} [{lo:+.2f} {hi:+.2f}]"+(f" -> {verdict(lo,hi,u,len(q),len(Z),NEED)}" if a=='D' and not sh else ''))
+if MODE=='collect' and fail:sys.exit('ND FAILED days: '+', '.join(fail))
