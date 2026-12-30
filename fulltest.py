@@ -79,8 +79,8 @@ for ng,k,R in T:
   gl=[[[f'12/{j+1}','OPP',1] for j in range(10)]]
   nfl={**D0,'rows':rows,'games':G,'gl':gl};b=dict(sports=dict(nfl=nfl,nba=dict(D0)),cor=dict(rank=1,store=1,shown=False),lv={'nfl':{},'nba':{}},lg={},asof='')
   json.dump(dict(common.lock(json.dumps(b).encode()),ver='x',at=at),open('/tmp/full.json','w'))
-  for t in('beta.py','iphone_nfl.py'):
-    p_=subprocess.run([sys.executable,'fulldev/'+t,'beta_index.html','/tmp/full.json'],capture_output=True,text=True);out=[l for l in (p_.stdout+p_.stderr).split('\n') if re.search('RESULT|FAIL|football|paper|checks|full day|Error|page errors [1-9]',l)]
+  for t in('beta.py','iphone_nfl.py','trans.py'):
+    p_=subprocess.run([sys.executable,'fulldev/'+t,'beta_index.html','/tmp/full.json']+(['3'] if t=='trans.py' else []),capture_output=True,text=True);out=[l for l in (p_.stdout+p_.stderr).split('\n') if re.search('RESULT|FAIL|football|paper|states|TRANS|checks|full day|Error|page errors [1-9]',l)]
     print('R4',ng,'games',k[0],t,'exit',p_.returncode);bad+=p_.returncode!=0
     for l in out[:14]:print('R4   ',l[:170])
 print('R4 full slate test failed',bad)
