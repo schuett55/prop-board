@@ -33,3 +33,7 @@ manual.py reads screens.csv (tests in manualtest.py), rules at its top. lab.html
 ## Result, Prop Professor, Dec 29, 2026, 9:23 to 9:31 PM: OUT for alternates
 223 of 5,000 free credits. Its Underdog board twice, then its whole price list for 4 stats a sport: no bet had a second number. "Underdog (Alt)" = standard lines that do not pay 1x. Its updatedMs is hours old and differs by line, which fits a change time.
 His recordings (9:12 to 9:15 PM) went to ChatGPT, not here. ChatGPT: 61 numbers, 7 bets, 6 players. The app opens on a different number (Henry 49.5) than Underdog's 1x line in all four feeds (47.5).
+
+## Whole entries (entry.py, written Dec 29, 2026, 9:45 PM, before any alternate checkout)
+Dec 27 math redone from the notes: 6.5 x 1 x 1 x .83 = 5.395, shown 5.39. Page way 1.74 x 1.80 x about 1.55 = 4.85, 10% under. The first two prices were read off his pages; the third is worked out from .83. The checkout picture itself is not in the files here.
+Three formulas (PAGE, FEED, LIFT) are fixed before the test. PAGE and FEED sit within 1% of each other on 3 picks, 2% on 4, 14% on 5, so a 5 pick tells those two apart.
