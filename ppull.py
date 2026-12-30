@@ -22,6 +22,7 @@ def look(lg,d):
   real=sum(len(v-S[q]) for q,v in L.items() if S.get(q));print(lg,'standard picks',len(P),'alt picks',len(A),'| alt bets',len(L),'with 2+ numbers',sum(len(v)>1 for v in L.values()),'with 3+',sum(len(v)>2 for v in L.values()),'| numbers that differ from a known standard one',real,'| with a multiplier',sum(r.get('multiplier') is not None for r in A))
   if A:print(lg,'fields',sorted(A[0]))
 def main():
+  os.makedirs(OUT,exist_ok=True)
   if not KEY:print('NO KEY SAVED YET. Nothing was asked for.');sys.exit(3)
   os.makedirs(OUT,exist_ok=True)
   if MODE=='ppcheck':
