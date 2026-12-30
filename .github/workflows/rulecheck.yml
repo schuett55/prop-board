@@ -1,29 +1,34 @@
 name: Rules on other seasons
+# On this branch: one read only look at what is already saved on other sports. No PropLine key, cannot write.
 on:
   workflow_dispatch:
     inputs:
       run:
-        description: Script and season
-        default: "rulecheck.py 2025"
+        description: The script and what to give it
+        default: "othersports.py"
 permissions:
   contents: read
 jobs:
-  rules:
+  run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q pandas pyarrow cryptography numpy
-      - name: Load what was saved
-        run: |
-          git fetch -q --depth 1 origin past && mkdir -p past && git show FETCH_HEAD:past.json > past/past.json; for f in ud bk; do git show FETCH_HEAD:$f.json > past/$f.json; done
-          git fetch -q --depth 1 origin lastyear && mkdir -p lastyear && git show FETCH_HEAD:lines.json > lastyear/lines.json
-      - name: Test
-        env:
-          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+      - run: pip install -q pandas pyarrow cryptography
+      - run: |
+          mkdir -p saved research
+          git fetch -q --depth 1 origin sports && git show FETCH_HEAD:sports.json > saved/sports.json
+          git fetch -q --depth 1 origin research && git show FETCH_HEAD:research.json > saved/research.json
+          git fetch -q --depth 1 origin esports && git show FETCH_HEAD:esp.json > saved/esp.json && git show FETCH_HEAD:cs.json > saved/cs.json
+      - env:
+          PROPLINE_KEY: none
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-          RUN: ${{ inputs.run }}
-        run: python $RUN
+          ESP_STATE: saved/esp.json
+          CS_STATE: saved/cs.json
+        run: |
+          python othersports.py
+          echo "ESPORTS KILL TEST"
+          python esp.py
