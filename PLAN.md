@@ -366,3 +366,8 @@ Later differences get a line here with the date and his yes.
 - Slips past about 32%: too few to check.
 - NBA money is judged on stand-in prices except for one month of Underdog's own.
 - These slips were honest, not profitable: the football replay gave back 80 to 93 cents per $1.
+
+## Priorities set Dec 29, 2026, 8:26 PM (Underdog first, PrizePicks parked)
+1 validate football Customize Thu, Sat, Sun. 2 frozen chance, unders and one-game research goes on. 3 alternate numbers. 4 easier 3 to 5 leg slips. 5 real checkout payouts. ChatGPT audits, nothing unvalidated goes live, no new paid plan without his yes.
+ALTERNATES: PropLine still has only Underdog's main number (0 of 53 player bets had a second one, NBA, Dec 29). Two providers document real ones with a multiplier: The Odds API (free 500 credits, $30 plan has history, props since May 2023, start of Underdog alternates not stated) and UnderdogAPI.com (free 25 credits, $49, since Nov 6, 2026). No sample seen. Underdog's terms bar automated access and no provider showed its permission. Pass mark: 95%+ of numbers on his screen present, 95%+ of multipliers within .02, both sports.
+EASIER 3 TO 5 LEG SLIPS (easyslip.py on step4-replay, run 52663097079): DOES NOT PASS. No 2025 data at 3+ books. 2026, football, price guessed: legs said 78.5 hit 82.2 (4,610, players repeat). Slips at 80 to 90% a leg: 3 legs 69% won, 1.27x, .87 (7 days); 4 legs 67%, 1.36x, .90 (6); 5 legs 60%, 1.32x, .79 (6). At 65 to 72%: 42%, 2.54x, 1.07 [.58 to 1.64] (10); 23%, 3.33x, .77 (6); 17%, 4.02x, .68 (5). Audit 10.
