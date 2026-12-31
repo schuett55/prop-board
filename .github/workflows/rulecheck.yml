@@ -29,6 +29,7 @@ jobs:
           ENGINE=webkit python tests/test_podstatus.py
           ENGINE=webkit python tests/test_prices.py
           ENGINE=webkit python tests/test_words.py
+          ENGINE=webkit python tests/test_compare.py
       - name: The board that is up now, main's page against this one, Safari's engine. Reads only, asks PropLine nothing
         if: inputs.run == 'live'
         env:
