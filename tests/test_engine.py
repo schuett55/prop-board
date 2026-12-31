@@ -7,7 +7,7 @@ def ck(name,ok,x=''):
 def cut(a,b):i=SRC.index(a);return SRC[i:SRC.index(b,i)]
 def world():
   W=dict(pd=pd,re=re,collections=collections,st=st,unicodedata=unicodedata,SD='',NF='',NBAY=2027,NFLY=2026,STAT=collections.defaultdict(dict),GS={},PER=set(),FULL={},PLAY=collections.defaultdict(dict),TEAM={'h2h','spreads','totals'},SEEN=set(),DONE=set())
-  exec(cut('def key(x)','\nnm='),W);exec(re.search(r'^DEFM=.*$',SRC,re.M)[0],W);exec(cut('FINAL=set()','TRK={}'),W);exec(cut('NBAC=dict(','def load_nba():'),W);exec(cut('def tres(','def actual('),W);exec(cut('def actual(','# --- grade'),W);return W
+  exec('import math',W);exec(cut('def key(x)','\nnm='),W);exec(re.search(r'^DEFM=.*$',SRC,re.M)[0],W);exec(cut('FINAL=set()','TRK={}'),W);exec(cut('NBAC=dict(','def load_nba():'),W);exec(cut('def tres(','def actual('),W);exec(cut('def actual(','# --- grade'),W);return W
 D='2026-12-28'
 def nba():
   R=[]

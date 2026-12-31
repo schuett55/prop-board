@@ -2,9 +2,9 @@
 python dev/zeros_board.py OLD_ENGINE NEW_ENGINE BOARD.json HISTORY.json"""
 import sys,os,json,io,re,zipfile,shutil,subprocess,collections,csv
 from common import unlock
-OLD,NEW,BF,HF=sys.argv[1:5];J=json.loads(unlock(json.load(open(BF))));SRC=open(OLD).read();AT=J.get('at') or json.load(open(BF)).get('at');R='/tmp/zboard';shutil.rmtree(R,ignore_errors=True);os.makedirs(R+'/odds')
+OLD,NEW,BF,HF=sys.argv[1:5];PP=os.environ.get('APP')=='pp';J=json.loads(unlock(json.load(open(BF))));AT_=J.get('at');J=J['pp'] if PP else J;SRC=open(OLD).read();AT=AT_ or json.load(open(BF)).get('at');R='/tmp/zboard';shutil.rmtree(R,ignore_errors=True);os.makedirs(R+'/odds')
 n={};i=SRC.index('\nLAB={');exec('import re\n'+SRC[i:SRC.index('\n',SRC.index('for sp_ in PMK:'))],n);LAB=n['LAB'];cut=float(re.search(r'TDCUT=([\d.]+)',SRC)[1]);am=lambda q:100*(1-q)/q if q<.5 else -100*q/(1-q);SP=dict(nfl='football_nfl',nba='basketball_nba');files=[];notes={};lost=collections.Counter()
-TB=dict(Moneyline='h2h');own=re.search(r"OWN='?(\w+)",SRC);own='underdog'
+TB=dict(Moneyline='h2h');own=re.search(r"OWN='?(\w+)",SRC);own='prizepicks' if PP else 'underdog'
 for sp in('nfl','nba'):
   S=J['sports'][sp];M={v:k for k,v in LAB[sp].items()};X=collections.defaultdict(lambda:collections.defaultdict(lambda:collections.defaultdict(list)));q=set();T={k:v for k,v in re.findall(r"'([\w@]+)':'([^']+)'",re.search(r"\nTEAM=\{[^\n]*",SRC)[0])} if re.search(r"\nTEAM=\{",SRC) else {}
   for r in S['rows']:
@@ -25,9 +25,9 @@ for sp in('nfl','nba'):
   notes[sp]=dict(out=sorted({i['p'] for g in S['games'] for i in g.get('inj') or [] if i.get('s')=='out'}),q=sorted(q|{i['p'] for g in S['games'] for i in g.get('inj') or [] if i.get('s')=='q'}))
   for g in S['games']:
     a,h=g['n'].split(' at ');d=dict(id=sp+g['k'],sport_key=SP[sp],away_team=a,home_team=h,commence_time=g['t'],bookmakers=[dict(key=bk,last_update=AT,markets=[dict(key=b,period=p or None,line_type='main',last_update=AT,outcomes=o) for (b,p,_),L in v.items() for o in L]) for bk,v in X[g['k']].items()]);f=f"{R}/odds/{sp}-{len(files)}.json";json.dump(d,open(f,'w'));files.append(f);notes.setdefault('games',{})[g['k']]=dict(x=g.get('x',''),wind=g.get('w') or 0)
-H=zipfile.ZipFile(io.BytesIO(unlock(json.load(open(HF)))));B={};G={}
+H=zipfile.ZipFile(io.BytesIO(unlock(json.load(open(HF)))));LG_='pp/log/' if PP else 'log/';print('ZB BOARD','PrizePicks' if PP else 'Underdog');B={};G={}
 for tag,e in(('old',OLD),('new',NEW)):
-  W=f'{R}/{tag}';os.makedirs(W);H.extractall(W);json.dump(notes,open(W+'/notes.json','w'));s=open(e).read();k="NOW=pd.Timestamp.now(tz='UTC')";assert s.count(k)==1;s=s.replace(k,f"NOW=pd.Timestamp('{AT}').tz_convert('UTC') if pd.Timestamp('{AT}').tzinfo else pd.Timestamp('{AT}',tz='UTC')")
+  W=f'{R}/{tag}';os.makedirs(W);H.extractall(W);PP and (shutil.rmtree(W+'/log',ignore_errors=True),shutil.move(W+'/pp/log',W+'/log'));json.dump(notes,open(W+'/notes.json','w'));s=open(e).read();k="NOW=pd.Timestamp.now(tz='UTC')";assert s.count(k)==1;s=s.replace(k,f"NOW=pd.Timestamp('{AT}').tz_convert('UTC') if pd.Timestamp('{AT}').tzinfo else pd.Timestamp('{AT}',tz='UTC')")
   if tag=='new':s=s.replace('import pandas as pd\n','import pandas as pd\n',1)
   f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..',f'_zb_{tag}.py');open(f,'w').write(s);r=subprocess.run([sys.executable,f,W]+files,capture_output=True,text=True,env={**os.environ,'CACHE':R+'/cache'});os.remove(f)
   if r.returncode:sys.exit(f'ZB {tag} engine failed: '+(r.stderr.strip().split('\n') or ['?'])[-1][:200])
@@ -50,7 +50,7 @@ for sp in('nfl','nba'):
   for x in('swing','swc','hot','mix','fits','story','star'):print(f"ZB {sp}   {x}: {'same' if B['old']['sports'][sp].get(x)==B['new']['sports'][sp].get(x) else 'DIFFERENT'}",end='')
   print();a,b=B['old']['lv'][sp],B['new']['lv'][sp];print(f"ZB {sp} LIVE NOW notes {len(a)} and {len(b)}, differ {sum(a.get(k)!=v for k,v in b.items())}, below 0 after halftime on a stat that can't be: old {sum(z<0 for k,x in a.items() for z in x['v'] if 'yds' not in k)} new {sum(z<0 for k,x in b.items() for z in x['v'] if 'yds' not in k)}")
 g=lambda t:{(r['date'],r['sport'],r['pid'],r['market']):r['res'] for r in G[t]['l'] if r['res']!=''};a,b=g('old'),g('new');old_=[{json.dumps(s,sort_keys=True) for s in G[t]['s'] if s.get('res')} for t in('old','new')]
-hist=[r for x in H.namelist() if x.startswith('log/lines-') for r in csv.DictReader(io.StringIO(H.read(x).decode()))];z={(r['date'],r['sport'],r['pid'],r['market']):r['res'] for r in hist if r['res']!=''};hs=[s for s in json.loads(H.read('log/slips.json')) if s.get('res')]
+hist=[r for x in H.namelist() if x.startswith(LG_+'lines-') for r in csv.DictReader(io.StringIO(H.read(x).decode()))];z={(r['date'],r['sport'],r['pid'],r['market']):r['res'] for r in hist if r['res']!=''};hs=[s for s in json.loads(H.read(LG_+'slips.json')) if s.get('res')]
 print(f"ZB HISTORICAL GRADING lines graded before {len(z)}, old engine now {len(a)}, new {len(b)}, differ between engines {sum(a.get(k)!=b.get(k) for k in a.keys()|b.keys())}, changed from what was saved {sum(b.get(k)!=v for k,v in z.items())}")
 ks=lambda s:(s['sport'],s['date'],s['size'],s.get('k'),s.get('ov'),s.get('g'),tuple((l['pid'],l['mk'],l['l'],l['s']) for l in s['legs']));nw={ks(s):s['res'] for s in G['new']['s']};print(f"ZB slips graded before {len(hs)}, result changed {sum(nw.get(ks(s))!=s['res'] for s in hs)}, graded slips differ between engines {len(old_[0]^old_[1])}")
 print('ZB RECORD tables', {sp:'same' if B['old']['sports'][sp]['rec']==B['new']['sports'][sp]['rec'] else 'DIFFERENT' for sp in('nfl','nba')})

@@ -28,7 +28,9 @@ jobs:
           curl -sf https://raw.githubusercontent.com/schuett55/prop-board/history/history.json -o /tmp/history.json
           sha256sum engine.py /tmp/engine_live.py index.html /tmp/board.json
       - name: Both engines on the locked board
-        run: PYTHONPATH=. python dev/zeros_board.py /tmp/engine_live.py engine.py /tmp/board.json /tmp/history.json
+        run: |
+          PYTHONPATH=. python dev/zeros_board.py /tmp/engine_live.py engine.py /tmp/board.json /tmp/history.json
+          APP=pp PYTHONPATH=. python dev/zeros_board.py /tmp/engine_live.py engine.py /tmp/board.json /tmp/history.json
       - name: Permanent tests
         if: always() && inputs.run == 'all'
         run: |

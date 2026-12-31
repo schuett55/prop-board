@@ -10,7 +10,7 @@ def cut(a,b):i=SRC.index(a);return SRC[i:SRC.index(b,i)]
 nan=float('nan')
 def world():
   sys.argv=['engine.py',tempfile.mkdtemp()];W={'__name__':'x','__file__':F}
-  with contextlib.redirect_stdout(io.StringIO()):exec(SRC.split('# --- what is needed')[0]+'\nSEEN=set()\n'+cut('def gaps(','\n# --- grade')+'\n'+cut('BW={','# --- weather.'),W)
+  with contextlib.redirect_stdout(io.StringIO()):exec(SRC.split('# --- what is needed')[0]+'\nSEEN=set()\n'+'H2={}\n'+cut('def h2h(','def glist(')+cut('def gaps(','\n# --- grade')+'\n'+cut('BW={','# --- weather.'),W)
   W.setdefault('known',lambda sp,m,pid,D:sorted(D))  # an older engine uses every game
   return W
 T_=[f'2026-11-{i:02d}' for i in range(1,21)]
@@ -60,6 +60,46 @@ ck('a night nobody can say if he played is not a missed game, a night he sat is'
 W=one();W['PER'].update({('nba','AA',d) for d in T_});W['STAT']['nba','player_points@q1','p']={d:6 for d in T_ if d!=T_[8]};W['NOSTAT'].add(('nba','player_points@','p',T_[2]))
 ck('quarter: a real 0 stays, a night whose plays do not add up is left out',lambda:T_[8] in kn(W,'points@q1') and T_[2] not in kn(W,'points@q1') and T_[2] in kn(W,'points'))
 W=one();W['FINAL'].clear();W['STAT']['nba','player_steals','p']={T_[0]:1};ck('nothing could be checked this run: history is not emptied',lambda:len(kn(W,'steals'))==20)
+# infinity and explicit empty entries (ChatGPT's second review, Dec 30, 2026)
+inf=float('inf')
+def full_row(W,m='points'):  # the same steps a line on the board goes through
+  D=kn(W,m);S=W['STAT']['nba','player_'+m,'p'];return [W['num'](S.get(z,0)) for z in D]
+for nm,x in(('infinity',inf),('minus infinity',-inf),('NaN',nan),('an explicit empty entry',None),('text','x')):
+  for chk in(True,False):
+    def go(x=x,chk=chk):
+      W=one();W['STAT']['nba','player_points','p'][T_[3]]=x;W['STAT']['nba','player_points','p'][T_[4]]=0
+      if not chk:W['FINAL'].clear()
+      V=full_row(W);return V==[20,20,20,0]+[20]*15 and T_[3] not in kn(W,'points') and len(kn(W,'rebounds'))==20
+    ck(f"{nm}, {'results checked' if chk else 'nothing could be checked'}: left out, the real 0 next to it stays, the chart is built",go)
+def infuse(x):W=one();W['USE']['nba','sh','p'].update({d:15. for d in T_});W['USE']['nba','sh','p'][T_[6]]=x;return W['usage']('nba','player_points','p',T_)
+ck('infinite or empty shot count: left out of the shot average',lambda:infuse(inf)==infuse(None)==['sh',15.0,15.0])
+def bz(x):W=club();[W['STAT']['nba','player_points','mate'].__setitem__(d,x) for d in T_[14:]];W['FINAL'].clear();return b(W)
+ck('bump with infinite or empty comparison games: the same as blank ones',lambda:abs(bz(inf)[0]-16)<1e-9 and abs(bz(None)[0]-16)<1e-9 and bz(inf)==bz(None) and bz(inf)[1]>=0)
+def gr(x,sp='nba',k='player_points'):
+  W=world();put(W,sp,'p','AA',T_[:3],30,'RB');W['STAT'][sp,k,'p'][T_[0]]=x
+  if sp=='nba':W['GSTAT'][sp,k,'p',T_[0]]=x
+  return W['actual'](sp,'p',k,'AA',T_[0])
+ck('grading: infinite, NaN or empty is never a result, a real 0 is',lambda:all(gr(x)=='' and gr(x,'nfl','player_rush_yds')=='' for x in(inf,nan,None)) and gr(0.)=='0.0' and gr(0.,'nfl','player_rush_yds')=='0.0')
+def hh(x):W=world();W['H2']={'nba':{'m':['player_points'],'p':{'p':{'OP':[['2025-01-02','AA',30,30,[[0,x]]],['2025-01-03','AA',30,30,[[0,0]]]]}}}};return W['h2h']('nba','p','player_points','OP','AA',[],[])
+ck('head to head: infinite or empty is left out, a real 0 stays',lambda:'def h2h' in SRC and all([z[3] for z in hh(x)]==[0] for x in(inf,None)))
+# the loader itself, on a made up box score file
+def load(cell,col='points'):
+  import pandas as pd
+  W=world();R=[]
+  for d in T_:
+    for t,o,h in(('AA','BB','home'),('BB','AA','away')):
+      for i in range(5):R.append(dict(game_id=int(d[-2:]),season_type=2,did_not_play=False,minutes=48.,game_date=d,athlete_display_name=f'Player {t}{"vwxyz"[i]}',athlete_id=i+10*(t=='BB'),athlete_position_abbreviation='PG',team_abbreviation=t,opponent_team_abbreviation=o,home_away=h,team_score=50 if t=='AA' else 45,opponent_team_score=45 if t=='AA' else 50,team_winner=t=='AA',team_display_name=t,points=10. if t=='AA' else 9.,rebounds=0.,assists=2.,three_point_field_goals_made=1.,steals=0.,blocks=0.,turnovers=1.,field_goals_attempted=8.,three_point_field_goals_attempted=3.,free_throws_attempted=2.,offensive_rebounds=1.))
+  x=pd.DataFrame(R);x.loc[0,col]=cell
+  pb=pd.DataFrame([dict(game_id=int(d[-2:]),type_text='End Game',scoring_play=False,score_value=0,athlete_id_1=None,athlete_id_2=None,period_number=4) for d in T_])
+  W['get']=lambda u,f,c=None:(x if 'box' in u else pb).copy()
+  with contextlib.redirect_stdout(io.StringIO()):W['load_nba']()
+  return W
+def lt(cell):
+  W=load(cell);k=W['key']('Player AAv');D=W['known']('nba','player_points',k,W['PLAY']['nba',k]);S=W['STAT']['nba','player_points',k]
+  return T_[0] not in D and len(D)==19 and all(math.isfinite(v) for v in S.values()) and len(W['known']('nba','player_rebounds',k,W['PLAY']['nba',k]))==20 and W['RK']==load(None)['RK'] and W['TRK']==load(None)['TRK']
+import math
+for nm,x in(('infinity',inf),('minus infinity',-inf),('empty',None)):ck(f'the loader, {nm} in a points cell: that game leaves points only, zeros in rebounds stay, ranks as if blank',lambda x=x:lt(x))
+ck('the loader, infinite minutes: no crash',lambda:load(inf,'minutes') is not None)
 # football
 W=world();put(W,'nfl','r','AA',T_[:10],70,'WR',receptions=[4]*8);k=lambda:W['known']('nfl','player_receptions','r',W['PLAY']['nfl','r'])
 W['ZERO'].add(('AA',T_[8],'rec'));W['MORE'].add(('r',T_[9],'rec'))
