@@ -1,0 +1,16 @@
+name: Rules on other seasons
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  count:
+    if: github.ref_name == 'quote-check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q cryptography && curl -sf https://schuett55.github.io/prop-board/board.json -o /tmp/board.json
+      - env:
+          PROPLINE_KEY: none
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+        run: python3 count.py
