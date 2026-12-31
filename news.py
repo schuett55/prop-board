@@ -69,12 +69,14 @@ def said(p):  # (the status as reported, what to add). Words only: who gets a bu
   if not x:return 'STATUS UNCLEAR',f' Listed as {a}.' if a else ' The list gives no status.'
   if not y:return x,ir
   return ('OUT (league report)',f' {src} says {a.lower()}.') if y=='OUT' else (f'{x} ({src})',f" The league report says {b.lower()}.")
+def reason(p,lg):  # words only, and never an error
+  p={k:v if isinstance(v,str) else '' for k,v in p.items()};return why(p if lg else dict(p,official_reason=''))
 def league(d,S,now):  # the NBA half of reports(). The status, its source and when that source published it
   R={}
   for n,a in nbastatus.read(d['players'],lambda p:(S['rel'].get('nba|'+key(p['player_name'])) or {}).get('t0'),now).items():
     if not a['c']:continue
     w='OUT' if a['c']=='out' else a['word'].upper();src=f" League report, {when(a['pub'])}."+(f" ESPN still says {a['other']}." if a['other'] else '') if a['by']=='league' else (f" From ESPN, after the last league report said {a['other']}." if a['other'] else ' From ESPN. No league report for this game yet.')
-    R[key(n)]=[a['c'],why(a['p']) if a['by']=='league' or not a['p'].get('official_reason') else soft(a['p'].get('injury_type') or ''),'' if a['by']=='league' else a['p'].get('status_since') or '',w if a['by']=='league' else w+' (ESPN)',src]
+    R[key(n)]=[a['c'],reason(a['p'],a['by']=='league'),'' if a['by']=='league' or (nbastatus.ts(a['p'].get('status_since')) or 9e99)>now+60 else a['p']['status_since'],w if a['by']=='league' else w+' (ESPN)',src]
   return R
 def once(S,A,B,now):  # NBA: one buzz per player, game and status. A second OUT only when a board made after the first one had him back in a slip
   T={k:v for k,v in (S.get('told') or {}).items() if v[0]>now};K=[];In={key(l[0]) for D in((B or {}).get('sports'),((B or {}).get('pp') or {}).get('sports')) for z in (D or {}).values() for s in z['rec']['slips'] if not s['res'] for l in s['legs']}
@@ -101,7 +103,7 @@ def changes(S,sp,R,now):  # injury list: what is new since the last look. The ve
   if sp=='nba' and S.get('src')!='league':was=None;S['src']='league'  # the first look under the new rule only takes notes, so nobody gets old news twice
   for k,(c,y,since,*sd) in (R.items() if was is not None else ()):
     m=S['rel'].get(sp+'|'+k);o=was.get(k)
-    if not m or o==c or (o=='out' and c=='q') or (since and now-ts(since)>30*3600):continue
+    if not m or o==c or (o=='out' and c=='q') or (since and now-(nbastatus.ts(since) or now)>30*3600):continue
     if c=='out' or m['k'] or m.get('pk'):A.append(dict(m,c=c,y=y,key=k,sp=sp,sd=sd))
   S['st'][sp]={k:v[0] for k,v in R.items()}
   if sp=='nfl':S['st'][sp].update({x.split('|')[1]:'out' for x in S['ina']})
