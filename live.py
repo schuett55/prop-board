@@ -100,10 +100,10 @@ def picks(g,s,L):  # overs close to hitting at a decent price, closest first: (h
     f=st.median(F[(p,mk,l)]);v=f*(o.get('payout_multiplier') or 0)/.5373
     if not .45<=f<=.75 or v<.9 or v>=1 and f'{p}|{mk}|{l:g}|o' not in L['prev']:continue
     k=int(l)+1-int(n);many,full=SAY[mk];who=re.sub(r' (Jr|Sr|II|III|IV)[.]?$','',o['description'])
-    out.append((k/full,who,f"{who} over {l:g} {many}, needs {k} more ({f:.0%})"))
+    out.append((k/full,who,f"{who} over {l:g} {many}, needs {k} more (estimated chance {f:.0%})"))
   got=set();return [x for x in sorted(out) if not (x[1] in got or got.add(x[1]))]
 def note(L,state,more,lines,first=False):  # title, words and link for the games in L
-  P=sorted(x for g in L for x in picks(g,state[g['id']],lines.get(g['id'])))[:2];tip=' Close: '+'; '.join(x[2] for x in P)+'.' if P else ''
+  P=sorted(x for g in L for x in picks(g,state[g['id']],lines.get(g['id'])))[:2];tip=' Close to hitting: '+'; '.join(x[2] for x in P)+'.' if P else ''
   if len(L)>1:return f"{len(L)} {'' if first else 'more '}games at the half",'; '.join(score(g,state[g['id']]) for g in L)+'.'+(f" {more} more {'is' if more==1 else 'are'} close behind." if more else '')+tip,'./?go=half&s=nfl'
   g=L[0];s=state[g['id']];m=int(s['h'])-int(s['a']);t=g['a'] if m>0 else g['h']
   return 'Halftime: '+score(g,s),('All tied up.' if not m else f"The {t} are down {abs(m)}. Teams in that spot throw more about {'7 times in 10' if abs(m)>=14 else '2 times in 3'}." if abs(m)>=7 else "Still close, so no strong lean.")+(tip or ' Tap for the write-up.'),f"./?go=half&s=nfl&g={g['id']}"

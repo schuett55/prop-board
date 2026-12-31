@@ -42,6 +42,7 @@ This file is what is true now. The story behind each line is in `NOTES.md`: sear
 - Test scripts: past, study, hist, moves, offs, share, catch, mix, safe, mixes, allmix, ours, season, deep, tds, q1td, q1own, q1first, q1rush, check, check1q, safer, legs28, dive, twoprice, betteras, tackle, yesterday. Nothing in them reaches the app.
 - `nbapast.yml` by hand (`pull` uses requests): nbapast.py saves finished NBA games in the `nbapast` branch, nbastudy.py tests them. Underdog's NBA history also drops after about 30 days.
 - `scout.yml` (9:23 AM, 1:23, 5:23 PM, `research` branch): hockey, college basketball, esports. `esports.yml` and `sports.yml` by hand, own branches.
+- Blank, NaN or infinite box score cells are never 0: known(), real(), BLANK (tests/test_zeros.py).
 - `h2h.py` builds h2h.json.gz: run it each summer with the new last seasons, and fix the "last 5 seasons" wording if the span changes.
 - slips.json sizes: 2, 3, 4, 5 Best; 9, 94, 95 long shots; 103 to 105 Price + Hot; 203 to 205 Game + Players; 302 to 305 Shuffle (`k` which one, `ov` Overs only); 403 to 405 Game story; 603 to 605 NBA Overs + unders (`k` 0 main, 1 to 6 shuffles), only in rec.ou, main ones in injury alerts. Other NBA slips are Overs only.
 
@@ -198,17 +199,17 @@ Full write-ups are in NOTES.md under "MOVED FROM CLAUDE.md, Dec 28, 2026": searc
 ## The page
 - Tabs: Picks, Lines, Games, Trends, Injuries, Record, plus Live now (yellow and "Halftime" at a half). Started games show only in Live now.
 - Game menu (gset(), gname(), games_()): any number of games, every tab but Record. Lines opens on the first day with games; picking a bet type sorts by Most likely.
-- Layout since Dec 29, 2026 (his yes): bubbles up top (#jp, jumps()), one slip shows at a time (S.pg, opens on Main slip), app dropdown (#ap) and Games under them. NFL, NBA or Both (S.both, Picks only): bothv() shows both main slips, never mixed; the last choice is kept even with no games (nfln() has typed-in dates, add new ones). Alerts and How it picks sit under Record. stale() old price note, empty_() why empty, graded() the Not graded tag. The reset button (#rs) sits under the Shuffle line and only shows when there is something to undo: "Undo my changes" or "Back to first slip". A leg opens the player card (card(), chart(), facts(), goodbad() follow the side picked). What we like / What to watch (gbox()) is on every card and opened line, shown only; `us` = shots, threes, targets, carries, passes or kicks a game (usage()). "Needed" replaced the price label.
+- Layout since Dec 29, 2026 (his yes): bubbles up top (#jp, jumps()), one slip shows at a time (S.pg, opens on Main slip), app dropdown (#ap) and Games under them. NFL, NBA or Both (S.both, Picks only): bothv() shows both main slips, never mixed; the last choice is kept even with no games (nfln() has typed-in dates, add new ones). Alerts and How it picks sit under Record. stale() old price note, empty_() why empty, graded() the Not graded tag. The reset button (#rs) sits under the Shuffle line and only shows when there is something to undo: "Undo my changes" or "Back to first slip". A leg opens the player card (card(), chart(), facts(), goodbad() follow the side picked). What we like / What to watch (gbox()) is on every card and opened line, shown only; `us` = shots, threes, targets, carries, passes or kicks a game (usage()). "Needed" is the 4 pick number. Words on a price: pj() only (Good = above needed on screen too; the box is "Kickoff picks", alert text unchanged); fewx() warns under 3 exact books, always shown.
 - Your picks bar (mine(), mybar(), mysheet(), S.card): the son's own picks, up to 5, both sports. Share is an icon that opens the phone's menu with the picture, no Send text.
 - Live now holds one game or several (live Dec 28, 2026, the owner's yes): S.lg is a list of games or 'half' (every game at halftime), chosen in a checklist (lgames_(), #lgk). Each live line knows its game (gid) and box score (H), use LG(d), never one global game. livebest() takes one per game first, so Underdog has less to cut. Any live player opens whyl(): after halftime and whole game, last 10.
-- Live now slip (livebest()): 3+ books at 40%+, then fewer books, then 25 to 40%, then just popped up, each marked. Summary bubble (hsum()): a few sentences, numbers folded. Leg cards: whyl(), lwhy(). `lv` and `lg` in the board carry each player's and game's pregame facts.
+- Live now slip (livebest()): 3+ books at 40%+, then fewer books, then 25 to 40%, then just popped up, each marked. Leg cards: whyl(), lwhy(). `lv` and `lg` in the board carry each player's and game's pregame facts.
 - "Updated" is `at` in board.json. Refresh and pull down only check for a newer board, they never start one or use a request.
-- Under every bar of a player graph is the team he faced, on H2H too. Games with an old team are said in a line under the H2H graph (oldtm()).
+- Under every bar of a player graph is the team he faced, on H2H too.
 - History is this season only and counts games he played. "Careful" notes flag missed games and new teams and do not remove a pick.
 - Turned down, do not offer again: a boost helper, typing in Underdog's payout, a live slip tracker, a price on each line, cents, circles for teams, a flame for hot players, a note for one player on two slips, a floating message bubble, "hit all / miss one" chances under Flex, fantasy points unless they can be accurate.
 
 ## Ideas not built
-Good price only button, Betr payouts, own projections (last, only if tested), injuries on the other defense, pass rush against the line. Test before any of it touches picks.
+Betr payouts, own projections (last, only if tested), injuries on the other defense, pass rush against the line. Test before any of it touches picks.
 
 ## Work list. Work ONE number at a time, finish or park it before the next, and say which one you are on
 1. Alert before kickoff: DONE, live. Judge in Record.
@@ -218,5 +219,5 @@ Good price only button, Betr payouts, own projections (last, only if tested), in
 5. Game story: live. The twelve reasons are in the test copy. Needs payouts from Ravens at Bengals (Dec 31) and Sunday Jan 3.
 6. CUSTOMIZE: LIVE Dec 29: NBA, football beta (Record tab), not PrizePicks. PLAN.md. Tests: `nfl-beta-dev`, never merge. EVERY page change passes dev/trans.py, clock.py.
 7. Leads to finish testing: rushing under reasons, big play receivers and part time backs unders, tackles.
-Waiting on games: the quiet test, Record. Parked: NBA clean up, PrizePicks easier numbers, Underdog's head to head picks (not in the feed).
+Waiting on games: the quiet test, Record. Parked: NBA clean up, PrizePicks easier numbers.
 

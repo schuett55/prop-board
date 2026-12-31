@@ -1,7 +1,7 @@
 """Phone alerts for the day: players ruled out, NFL inactives, and small early lines. No AI involved.
 Runs next to the hourly board. Asks PropLine for the injury list every 10 minutes in the 4 hours before a game (every 30 earlier), and for NFL inactives in the last 100 minutes.
 The public log only ever shows counts, never names."""
-import os,json,time,subprocess,shutil,urllib.request,statistics as st
+import os,re,json,time,subprocess,shutil,urllib.request,statistics as st
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from common import BOOKS,LEFT,SP,api,lock,unlock
@@ -9,7 +9,7 @@ from live import key
 import alerts
 CT=ZoneInfo('America/Chicago');REPO=os.environ.get('GITHUB_REPOSITORY','schuett55/prop-board');BOARD=os.environ.get('BOARD_URL','https://schuett55.github.io/prop-board/board.json')
 KEYFILE=os.environ.get('ALERT_KEY','/tmp/a/alerts.json');SAVED=os.environ.get('NEWS_STATE','/tmp/n/news.json');LONG={'nfl':'the Hail Mary','nba':'the Buzzer Beater'};SPORT={v:k for k,v in SP.items()}
-STOP=time.time()+float(os.environ.get('NEWS_HOURS','5.3'))*3600;ts=lambda s:datetime.fromisoformat(s.replace('Z','+00:00')).timestamp();when=lambda t:datetime.fromtimestamp(t,CT).strftime('%-I:%M %p' if datetime.fromtimestamp(t,CT).date()==datetime.now(CT).date() else '%a %-I:%M %p')
+STOP=time.time()+float(os.environ.get('NEWS_HOURS','5.3'))*3600;ts=lambda s:datetime.fromisoformat(s.replace('Z','+00:00')).timestamp();when=lambda t:datetime.fromtimestamp(t,CT).strftime('%-I:%M %p' if datetime.fromtimestamp(t,CT).date()==datetime.now(CT).date() else '%a %-I:%M %p')+' CT'
 NAME=dict(player_pass_yds='pass yards',player_rush_yds='rush yards',player_reception_yds='receiving yards',player_receptions='catches',player_pass_attempts='pass attempts',player_pass_completions='completions',player_longest_completion='longest completion',player_rush_attempts='rush attempts',player_rush_longest='longest rush',player_rush_reception_yds='rush + rec yards',player_reception_longest='longest reception',player_kicking_points='kicking points',player_field_goals_made='field goals',player_solo_tackles='solo tackles',player_tackles_assists='tackles + assists')
 MKS=','.join(NAME);LOWS={a+b for a in list(NAME)[:4] for b in('','@q1','@h1')}|set(NAME)  # same bets as LOWS in engine.py; the numbers behind the rules are above low() there
 def fresh():return dict(st={},rel={},ina=[],early='',redo=0)
@@ -47,26 +47,43 @@ def learn(S,B,now):  # who matters: everyone with a line today, and which of tod
       g=G.get(r['g']);i=sp+'|'+key(r['p'])
       if g and ts(g['t'])>now:S['rel'].setdefault(i,dict(n=r['p'],t=r['t'],g=g['n'],t0=ts(g['t']),k=[],po=1))['pk']=sorted(P.get(key(r['p']),[]))
   S['rel']={k:v for k,v in S['rel'].items() if v['t0']>now}
+KEEP={x.lower():x for x in 'ACL MCL PCL LCL UCL AC SI SC TFCC CMC MCP MRI GI COVID Achilles Jones Lisfranc Bennett Baker'.split()}
+def soft(o):  # sentence case that keeps IT, ACL, MCL, L5 and names like Achilles as they are written
+  loud=o.isupper() and len(o)>5
+  def w(m):
+    x=m[0]
+    if x.lower() in KEEP:return KEEP[x.lower()]
+    if any(c.isdigit() for c in x) or not loud and len(x)>1 and x.isupper():return x
+    return x.lower()
+  o=re.sub(r"[A-Za-z0-9']+",w,o);o=re.sub(r"\bit(?=[ -]?band)",'IT',o,flags=re.I);o=re.sub(r' - |(?<=\w)- ',', ',o);o=re.sub(r'/ ',', ',o);return o[:1].upper()+o[1:]
 def why(p):
   o=p.get('official_reason') or ''
   if o.startswith('G League'):return 'G League'
   o=o.split(' - ',1)[-1].split(' / ')[0].replace(';','').strip() or p.get('injury_type') or ''
-  return o[:1].upper()+o[1:].lower() if o else ''
-def reports(sp):  # {name: [out or q, why, since]}
+  return soft(o) if o else ''
+SAID={'out':'OUT','injured reserve':'OUT','questionable':'QUESTIONABLE','doubtful':'DOUBTFUL','day-to-day':'DAY-TO-DAY','probable':'PROBABLE','available':'AVAILABLE'}
+def said(p):  # (the status as reported, what to add). Words only: who gets a buzz and when still goes by status_code in reports(). ESPN's list and the league's own report can disagree, then both are named (Dec 30, 2026)
+  a=(p.get('status') or '').strip();b=(p.get('official_status') or '').strip();x=SAID.get(a.lower());y=SAID.get(b.lower());src='ESPN' if 'espn' in (p.get('status_source') or p.get('source') or '').lower() else 'One list'
+  ir=' On injured reserve.' if a.lower()=='injured reserve' else ''
+  if y and (not x or x==y or (x,y)==('DAY-TO-DAY','QUESTIONABLE')):return y,ir
+  if not x:return 'STATUS UNCLEAR',f' Listed as {a}.' if a else ' The list gives no status.'
+  if not y:return x,ir
+  return ('OUT (league report)',f' {src} says {a.lower()}.') if y=='OUT' else (f'{x} ({src})',f" The league report says {b.lower()}.")
+def reports(sp):  # {name: [out or q, why, since, the status in words, what to add]}
   d=api(f'/sports/{SPORT[sp]}/injuries')
   if not d or not d.get('players'):return None
   R={}
   for p in d['players']:
     c=(p.get('status_code') or '').lower()
     if c in('probable','available'):continue
-    R[key(p['player_name'])]=['q' if c in('questionable','doubtful','day_to_day') else 'out',why(p),p.get('status_since') or '']
+    R[key(p['player_name'])]=['q' if c in('questionable','doubtful','day_to_day') else 'out',why(p),p.get('status_since') or '',*said(p)]
   return R
 def changes(S,sp,R,now):  # injury list: what is new since the last look. The very first look only takes notes.
   was=S['st'].get(sp);A=[]
-  for k,(c,y,since) in (R.items() if was is not None else ()):
+  for k,(c,y,since,*sd) in (R.items() if was is not None else ()):
     m=S['rel'].get(sp+'|'+k);o=was.get(k)
     if not m or o==c or (o=='out' and c=='q') or (since and now-ts(since)>30*3600):continue
-    if c=='out' or m['k'] or m.get('pk'):A.append(dict(m,c=c,y=y,key=k,sp=sp))
+    if c=='out' or m['k'] or m.get('pk'):A.append(dict(m,c=c,y=y,key=k,sp=sp,sd=sd))
   S['st'][sp]={k:v[0] for k,v in R.items()}
   if sp=='nfl':S['st'][sp].update({x.split('|')[1]:'out' for x in S['ina']})
   return A
@@ -78,7 +95,7 @@ def inactives(S,now):  # today's official NFL inactives, each game counted once
       for p in t['players'] if t['status']=='confirmed' else ():
         if p['role']!='inactive':continue
         k=key(p['player_name']);x=f"{g['event_id']}|{k}";X.add(x);m=S['rel'].get('nfl|'+k)
-        if m and x not in S['ina'] and st.get(k)!='out':A.append(dict(m,c='out',y='Officially inactive',key=k,sp='nfl'))
+        if m and x not in S['ina'] and st.get(k)!='out':A.append(dict(m,c='out',y='Officially inactive',key=k,sp='nfl',sd=['OUT','']))
         st[k]='out'
   if X:S['ina']=sorted(X)
   return A
@@ -105,15 +122,24 @@ def tell(S,A,now,B=None):
   inn=lambda Z:{key(l[0]) for D in Z.values() for s in D['rec']['slips'] if not s['res'] for l in s['legs']}
   live=inn((B or {'sports':{}})['sports']);plive=inn(((B or {}).get('pp') or {}).get('sports') or {});PH=alerts.ppphones()
   picks=[a for a in A if a['k']];pp=[a for a in A if a.get('pk') and not a['k']];rest=[a for a in A if not a['k'] and a['c']=='out' and not a.get('po')];again=bool([a for a in picks+pp if a['c']=='out' and a['key'] in live|plive]) and redo(S,now);n=0
-  ln=lambda a:f"{a['g']}, {when(a['t0'])}."+(f" {a['y']}." if a['y'] else '')
+  st=lambda a:(a.get('sd') or ['OUT' if a['c']=='out' else 'QUESTIONABLE',''])[0];ad=lambda a:(a.get('sd') or ['',''])[1]
+  ln=lambda a:f"{a['g']}, {when(a['t0'])}. "+(f"Reason: {a['y']}." if a['y'] else 'No reason listed.')+ad(a)
+  low1=lambda y:y if y[:3].upper()==y[:3] and y or y.split(' ')[0] in KEEP.values() or y.startswith('G League') else y[:1].lower()+y[1:]
+  up=f", updated {when(made(B))}," if made(B) else ''
+  def slot(a,where,now_in,seen):  # only what is known for sure: which slip, whether the board that is up still has him, and whether GitHub took the request
+    if not seen:return f" He was in our {where}. Check the app before you play it."
+    if a['key'] not in now_in:return f" He was in our {where}. The board that is up{up} doesn't have him in a slip."
+    return f" He's in our {where}."+(' A fresh board was requested.' if a['c']=='out' and again else '')+' Check the app before you play it.'
   for a in picks:
-    w=' and '.join(a['k'][:2]);out=a['c']=='out'
-    alerts.send(KEYFILE,f"{a['n']} is {'out' if out else 'questionable'}",ln(a)+f" He {'was' if out else 'is'} in our {w.replace('the ','')}."+(' The app already swapped him out.' if a['key'] not in live else ' A new one is on the way.' if out and (again or S.get('want')) else ' Check the app before you play it.'),a['key'],'./?go=picks&b=ud&s='+a['sp']);n+=1
+    alerts.send(KEYFILE,f"{a['n']}: {st(a)}",ln(a)+slot(a,' and '.join(a['k'][:2]).replace('the ',''),live,bool(B)),a['key'],'./?go=picks&b=ud&s='+a['sp']);n+=1
   for a in pp if PH else ():
-    out=a['c']=='out';alerts.send(KEYFILE,f"{a['n']} is {'out' if out else 'questionable'}",ln(a)+f" He {'was' if out else 'is'} in our PrizePicks {' and '.join(a['pk'][:2]).replace('the ','')}."+(' The app already swapped him out.' if a['key'] not in plive else ' A new one is on the way.' if out and (again or S.get('want')) else ' Check the app before you play it.'),'pp'+a['key'],'./?go=picks&b=pp&s='+a['sp'],only=PH);n+=1
+    alerts.send(KEYFILE,f"{a['n']}: {st(a)}",ln(a)+slot(a,'PrizePicks '+' and '.join(a['pk'][:2]).replace('the ',''),plive,bool((B or {}).get('pp'))),'pp'+a['key'],'./?go=picks&b=pp&s='+a['sp'],only=PH);n+=1
   not_={1,2,3,4}-PH if PH and rest and all(a in pp for a in rest) else None  # that phone just got the PrizePicks one
-  if len(rest)==1:alerts.send(KEYFILE,f"{rest[0]['n']} is out",ln(rest[0]),rest[0]['key'],'./?go=injuries&s='+rest[0]['sp'],only=not_);n+=1
-  elif rest:alerts.send(KEYFILE,f'{len(rest)} players ruled out',', '.join(f"{a['n']} ({a['t']})" for a in rest[:8])+(f' and {len(rest)-8} more' if len(rest)>8 else ''),'outs'+str(int(now)),'./?go=injuries&s='+rest[0]['sp'],only=not_);n+=1
+  if len(rest)==1:alerts.send(KEYFILE,f"{rest[0]['n']}: {st(rest[0])}",ln(rest[0]),rest[0]['key'],'./?go=injuries&s='+rest[0]['sp'],only=not_);n+=1
+  elif rest:  # one line a game
+    J={}
+    for a in rest[:8]:J.setdefault((a['g'],a['t0']),[]).append(f"{a['n']} ({', '.join(x for x in ('' if st(a)=='OUT' else st(a).replace(' (ESPN)',' per ESPN'),low1(a['y'])) if x)})".replace(' ()',''))
+    alerts.send(KEYFILE,f'{len(rest)} players OUT' if all(st(a)=='OUT' for a in rest) else f'{len(rest)} injury updates','\n'.join(f"{g}, {when(t)}: {', '.join(v)}" for (g,t),v in J.items())+(f'\nand {len(rest)-8} more' if len(rest)>8 else ''),'outs'+str(int(now)),'./?go=injuries&s='+rest[0]['sp'],only=not_);n+=1
   return n
 def early(S,B,now):  # only the two kinds that beat Underdog's price in testing (Dec 26, 2026): Underdog looks low, and 1st quarter over .5 catches for a player who usually has one: buzz for ones not sent yet today, or sent and since dropped to a lower number. 3 buzzes a day at most.
   d=datetime.fromtimestamp(now,CT).date();E=S['early']
@@ -126,7 +152,8 @@ def early(S,B,now):  # only the two kinds that beat Underdog's price in testing 
   R=sorted((r for r in D['rows'] if (r.get('lo') or r.get('sm') and r.get('uc')) and r['om'] and r['g'] in G and r['l']<E['sent'].get(k(r),1e9)),key=lambda r:-r['f']*r['om'])
   if not R:return 0
   R.sort(key=lambda r:not r.get('lo'));n=len(R);E['n']+=1;E['sent'].update({k(r):r['l'] for r in R})
-  alerts.send(KEYFILE,f"{n} line{'s' if n>1 else ''} worth a look",'; '.join(f"{r['p']} over {r['l']:g} {r['m'][:2]+r['m'][2:].lower()}"+(f" (books near {r['lo'][0]:g})" if r.get('lo') else '') for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+'. They move fast.','early','./?go=low&b=ud&s=nfl');return 1
+  lo=sum(bool(r.get('lo')) for r in R);w=lambda r:f"{r['p']} over {r['l']:g} {r['m'][:2]+r['m'][2:].lower()}"+(f" (books near {r['lo'][0]:g})" if r.get('lo') else '')
+  alerts.send(KEYFILE,f"{n} lower number{'s' if n>1 else ''} on Underdog" if lo==n else f"{n} early line{'s' if n>1 else ''} to review",'; '.join(map(w,R[:3]))+(f'; and {n-3} more' if n>3 else '')+'.'+(" A lower number isn't always a good price, so check what it pays." if lo else ' These are 1st quarter lines. Check the number and what it pays.')+' They move fast.','early','./?go=low&b=ud&s=nfl');return 1
 def good(S,B,now):  # good prices on either side, once per group of games, about 30 minutes before kickoff (was up to 90 until Dec 28, 2026, base4.py), so after the inactives (his yes, Dec 28, 2026; buzz.py). gdp comes from goodp() in engine.py. No daily cap needed: a Sunday has 3 or 4 kickoff times
   d=str(datetime.fromtimestamp(now,CT).date());E=S.get('good') or {}
   if E.get('d')!=d:E=dict(d=d,g=[])
@@ -137,7 +164,7 @@ def good(S,B,now):  # good prices on either side, once per group of games, about
   G={k:t for k,t in G.items() if t-t0<=3000}  # games kicking off soon after go in the same buzz
   R=sorted((r for r in D['rows'] if r.get('gdp') and r['g'] in G and S['st'].get('nfl',{}).get(key(r['p']))!='out'),key=lambda r:(not r.get('gdm'),not r.get('gds'),-((1-r['f'])*r['um'] if r['gdp']=='u' else r['f']*r['om'])));P={};[P.setdefault(key(r['p']),r) for r in R];R=list(P.values())
   if not R:return 0
-  hd=sum(bool(r.get('gds') and r.get('gdm')) for r in R);E['g']+=sorted(G);n=len(R);alerts.send(KEYFILE,f"{n} good price{'s' if n>1 else ''} before kickoff",(f"{hd} held {'their' if hd>1 else 'its'} price: " if hd else '')+'; '.join(f"{r['p']} {'under' if r['gdp']=='u' else 'over'} {r['l']:g} {r['m'].lower()}" for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+f". First game {when(min(G.values()))}. Check the number first.",'good','./?go=good&b=ud&s=nfl');return 1
+  hd=sum(bool(r.get('gds') and r.get('gdm')) for r in R);E['g']+=sorted(G);n=len(R);alerts.send(KEYFILE,'Kickoff picks to review',f"{n} close to a fair price"+(f", {hd} held {'their' if hd>1 else 'its'} price" if hd else '')+': '+'; '.join(f"{r['p']} {'under' if r['gdp']=='u' else 'over'} {r['l']:g} {r['m'].lower()}" for r in R[:3])+(f'; and {n-3} more' if n>3 else '')+f". First game {when(min(G.values()))}. Check the number and price first.",'good','./?go=good&b=ud&s=nfl');return 1
 def gaps(S,L,O,now):  # O: every NFL game's odds. Returns lines where Underdog just fell out of step. L keeps the last look, in memory only.
   F=[]
   for d in O:
@@ -203,7 +230,7 @@ def lows(S,F,now):  # buzz once per line, again only if it falls lower. 5 buzzes
   S['low']=E;R=sorted((f for f in F if f['l']<E['sent'].get(f['i'],1e9)),key=lambda f:-f['g'])
   if not R or E['n']>=5:return 0
   E['n']+=1;E['sent'].update({f['i']:f['l'] for f in R});nm=lambda f:f"{f['p']} over {f['l']:g} "+({'q1':'1Q ','h1':'1H '}.get(f['mk'].partition('@')[2],''))+NAME[f['mk'].partition('@')[0]]+f" ({'books' if f['n']>1 else 'a book'} at {f['z']:g})"
-  alerts.send(KEYFILE,f"{len(R)} line{'s' if len(R)>1 else ''} that look{'' if len(R)>1 else 's'} off",'; '.join(map(nm,R[:3]))+(f'; and {len(R)-3} more' if len(R)>3 else '')+'. Check the number in Underdog first.','low','./?go=low&b=ud&s=nfl');redo(S,now);return 1
+  alerts.send(KEYFILE,f"{len(R)} lower number{'s' if len(R)>1 else ''} on Underdog",'; '.join(map(nm,R[:3]))+(f'; and {len(R)-3} more' if len(R)>3 else '')+". A lower number isn't always a good price. Check the number and what it pays first.",'low','./?go=low&b=ud&s=nfl');redo(S,now);return 1
 def main():
   L={};lt=looks=faces=hrs=0
   S=load();B=None;bt=0;seen={};sent=0;ina=0

@@ -22,7 +22,7 @@ ck('5 minute old board, 5 minute old prices: sent',good(board(t-300),t)==1)
 ck('5 minute old board, 75 minute old prices: not sent',good(board(t-300,t-75*60),t)==0)
 ck('same on a board without prices by game',good(board(t-300,t-75*60,old=True),t)==0)
 ck('30 minute old board: not sent',good(board(t-1800),t)==0)
-late=dict(k='C@D',n='C at D',t=iso(KO+600),pa=iso(t-75*60));B=board(t-300,late=[late]);sent.clear();S=N.fresh();CL[0]=t;N.good(S,B,t);ck('one game stale, one fresh: only the fresh one goes',len(sent)==1 and sent[0][1].startswith('1 good') and S['good']['g']==['A@B'],(sent,S.get('good')))
+late=dict(k='C@D',n='C at D',t=iso(KO+600),pa=iso(t-75*60));B=board(t-300,late=[late]);sent.clear();S=N.fresh();CL[0]=t;N.good(S,B,t);ck('one game stale, one fresh: only the fresh one goes',len(sent)==1 and sent[0][1]=='Kickoff picks to review' and S['good']['g']==['A@B'],(sent,S.get('good')))
 r=dict(p='Rec',m='1Q receptions',l=.5,g='A@B',f=.5,om=1.0,sm=2,uc=1,t='A')
 for name,pr,want in(('fresh prices',t-300,1),('75 minute old prices',t-75*60,0)):
   B=board(t-300,pr);B['sports']['nfl']['rows']=[r];sent.clear();CL[0]=t;N.early(N.fresh(),B,t);ck(f'early lines, {name}: {"sent" if want else "not sent"}',len(sent)==want)

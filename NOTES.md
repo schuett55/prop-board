@@ -2448,3 +2448,18 @@ Everything is in PLAN.md under "Step 2 result". SHORT: under = 1 - corrected ove
 
 ## Step 4 of Customize, the real page on past nights (Dec 29, 2026, 4 PM)
 Everything is in PLAN.md under "Step 4 result". SHORT: NBA chances honest; football slips 12.3 said, 10.3 hit, back .68 simulated against Auto 1.03, because its slips are 90% overs and overs run low. The prototype's 60 of 72 is gone, the NBA 30%+ shortfall is smaller but still there.
+
+## RELEASES, December 30, 2026, evening (his yes at 7:40 PM Central, after ChatGPT's review)
+| | Release 1 | Release 2 |
+|---|---|---|
+| What | A missing number is not a 0 | The words on a price match the numbers |
+| Version | ca66d0eb26896e0e07ede4d34655a1af208017a0 (tested as 4121bf6) | f95a8c43e5cd3438b7870691c222927742e33ad7 (tested as 5591db4) |
+| Pushed, UTC Dec 31 | 01:41:27 | 01:51:50 |
+| Up, UTC Dec 31 | 01:42:43 | 01:52:17 |
+| Go back to | rollback-code-93003bd | rollback-code-ca66d0e |
+| History before it | keep-history-before-ca66d0e | keep-history-before-f95a8c4 |
+- Release 1 was pushed before its two backup branches were saved: the script did not stop when saving them failed. The history commit from before it (4b5c87f) was saved about 5 minutes later, unchanged. Release 2's script stops unless the backups are there.
+- To go back: put engine.py and index.html of the rollback branch on main, start refresh.yml (engine) or page.yml (page only). Do not put the old history back unless grades are damaged.
+- Release 1: NBA 1st quarter and 1st half charts change on a few lines. 0 picks, 0 grades. No odds asked for but the one normal board refresh.
+- Release 2: 0 of 1,332 entries change a pick. No 99% cap on "needed". The thin sportsbook warning comes first and is never cut off.
+- The 60 day study reads the published board, so both dates matter to it: both came before its first day.
