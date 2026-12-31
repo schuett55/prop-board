@@ -7,6 +7,11 @@ No made up time limits. The rules, and what they rest on (injury changes of Dec 
 from datetime import datetime
 from zoneinfo import ZoneInfo
 ET=ZoneInfo('America/New_York')
+# One team, one code, however it is written. The schedule says Los Angeles Clippers, the injury list LA Clippers (found Dec 30, 2026: no Clippers injury reached the board). The last word is different for all 30
+TEAMS=dict(hawks='ATL',celtics='BOS',nets='BKN',hornets='CHA',bulls='CHI',cavaliers='CLE',mavericks='DAL',nuggets='DEN',pistons='DET',warriors='GSW',rockets='HOU',pacers='IND',clippers='LAC',lakers='LAL',grizzlies='MEM',heat='MIA',bucks='MIL',timberwolves='MIN',pelicans='NOP',knicks='NYK',thunder='OKC',magic='ORL',suns='PHX',blazers='POR',kings='SAC',spurs='SAS',raptors='TOR',jazz='UTA',wizards='WAS',**{'76ers':'PHI','sixers':'PHI'})
+def team(x):  # the code, or for a name we don't know the name itself, so two equal new names still meet
+  w=x.strip().lower().split() if isinstance(x,str) else []
+  return TEAMS.get(w[-1],' '.join(w)) if w else ''
 OUT={'out','injured reserve','injured list','suspension','suspended'};Q={'questionable','doubtful','day-to-day','day to day'};OK={'probable','available','active'}
 def ts(s):  # a time we can use, or None. Never an error: missing, broken, without a zone and absurd years all give None
   if not isinstance(s,str):return None

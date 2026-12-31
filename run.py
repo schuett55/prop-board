@@ -28,8 +28,8 @@ for sport,sp in SP.items():
   if not use:continue
   teams={x for e in use for x in(e['home_team'],e['away_team'])};P=(api(f'/sports/{sport}/injuries') or {}).get('players',[]);o,q=[],[]
   if sp=='nba':  # one shared answer for the board and the alerts, see nbastatus.py
-    TIP={x:datetime.fromisoformat(e['commence_time'].replace('Z','+00:00')).timestamp() for e in use for x in(e['home_team'],e['away_team'])};A=nbastatus.read([p for p in P if p.get('team') in teams],lambda p:TIP[p['team']],now.timestamp());o=[n for n,a in A.items() if a['c']=='out'];q=[n for n,a in A.items() if a['c']=='q']
-    new=max((a['pub'] for a in A.values() if a['by']=='league'),default=0);print('NBA status: from the league',sum(a['by']=='league' for a in A.values()),'from ESPN',sum(a['by']=='espn' for a in A.values()),'nothing usable',sum(not a['by'] for a in A.values()),'| newest league report published',round((now.timestamp()-new)/60) if new else 'none','min before we asked')
+    tm_=nbastatus.team;TIP={tm_(x):datetime.fromisoformat(e['commence_time'].replace('Z','+00:00')).timestamp() for e in use for x in(e['home_team'],e['away_team'])};A=nbastatus.read([p for p in P if isinstance(p,dict) and tm_(p.get('team')) in TIP],lambda p:TIP[tm_(p['team'])],now.timestamp());o=[n for n,a in A.items() if a['c']=='out'];q=[n for n,a in A.items() if a['c']=='q']
+    new=max((a['pub'] for a in A.values() if a['by']=='league'),default=0);print('NBA status: from the league',sum(a['by']=='league' for a in A.values()),'from ESPN',sum(a['by']=='espn' for a in A.values()),'nothing usable',sum(not a['by'] for a in A.values()),'| newest league report published',round((now.timestamp()-new)/60) if new else 'none','min before we asked','| team names we do not know',len(({tm_(p.get('team')) for p in P if isinstance(p,dict)}|set(TIP))-set(nbastatus.TEAMS.values())))
   for p in P if sp!='nba' else ():
     if p.get('team') not in teams:continue
     st=(p.get('official_status') or p.get('status') or '').lower()
