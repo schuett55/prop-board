@@ -3,7 +3,7 @@ import gzip,os,sys,json,time,io,zipfile,shutil,subprocess,hashlib
 from datetime import datetime,timedelta,timezone
 from zoneinfo import ZoneInfo
 from common import BOOKS as BK,SP,LEFT,api,lock,unlock
-import nbabox,nbastatus
+import nbabox,nbastatus,sched
 BOOKS=BK+',prizepicks'  # PrizePicks comes in the same request
 HERE=os.path.dirname(os.path.abspath(__file__));STATE=os.path.join(HERE,'history','history.json')
 MK={'basketball_nba':'player_points,player_rebounds,player_assists,player_threes,player_steals,player_blocks,player_turnovers,player_points_rebounds_assists,player_points_rebounds,player_points_assists,player_rebounds_assists,player_blocks_steals',
@@ -16,11 +16,12 @@ if os.path.exists(STATE):
   except Exception:sys.exit('The saved history will not open with this BOARD_PASS. Put the old passcode back, or delete the "history" branch to start over.')
   z.extractall(W)
 WXF=W+'/log/wx.json';WX=json.load(open(WXF)) if os.path.exists(WXF) else {}  # weather is kept for 3 hours, 1 hour close to kickoff, to save requests
-ET=ZoneInfo('America/New_York');now=datetime.now(timezone.utc);today=now.astimezone(ET).date();files=[];early=0;down=0;games=0;notes={'games':{}};NBAEV=[]
+ET=ZoneInfo('America/New_York');now=datetime.now(timezone.utc);today=now.astimezone(ET).date();files=[];early=0;down=0;games=0;notes={'games':{}};NBAEV=[];EVL={}
 for sport,sp in SP.items():
   ev=api(f'/sports/{sport}/events')
   if ev is None:down+=1;continue
   if sp=='nba':NBAEV=ev
+  EVL[sp]=ev
   use=[]
   for e in ev:
     t=datetime.fromisoformat(e['commence_time'].replace('Z','+00:00'));t=t if t.tzinfo else t.replace(tzinfo=timezone.utc);d=t.astimezone(ET).date()
@@ -76,6 +77,8 @@ q=subprocess.run([sys.executable,os.path.join(HERE,'engine.py'),P]+files,env={**
 if q.returncode:print('WARNING: the PrizePicks board failed, only Underdog went up')
 else:
   J=json.loads(data);X=json.loads(open(P+'/data.js').read()[len('window.BOARD='):-1]);J['pp']=dict(asof=X['asof'],sports=X['sports']);data=json.dumps(J,separators=(',',':')).encode()
+try:J=json.loads(data);J['sch']=sched.page(sched.keep(W+'/log/sched.json',EVL,now.timestamp()));data=json.dumps(J,separators=(',',':')).encode()  # the days that have games, for the words on the page
+except Exception as e:print('WARNING: no game days for the page:',type(e).__name__)
 b=io.BytesIO()
 with zipfile.ZipFile(b,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
   for f in sorted(os.listdir(W+'/log')):z.write(f'{W}/log/{f}','log/'+f)

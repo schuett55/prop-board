@@ -10,7 +10,7 @@ This file is what is true now. The story behind each line is in `NOTES.md`: sear
 
 **How they bet** (his words, Dec 28, 2026): mostly $2 to $5 a slip, now and then $6 to $15 on ones they like or build themselves, with the app as their compass. Goal: $3 to $5 in, $30 to $50 back; $2 to $3 for $20 to $30 is fine too (Dec 29), so 3 legs at $5 or 4 legs at $3 to $4. No payout target on any slip. The 2 pick Locks is where he'd bet $10 to $25.
 
-**One chat changes the app at a time** (Dec 28, 2026): one chat does slips and fixes, another does research only and does not touch the app. Pull before every push. Release only with dev/ship.sh.
+**One chat changes the app at a time**: one does slips and fixes, another only research, never the app. Pull before every push. Release only with dev/ship.sh.
 
 ## Never
 - Never print picks, odds, names, the key or the passcode in a public run log. Never ask the owner for the key or passcode.
@@ -39,7 +39,7 @@ This file is what is true now. The story behind each line is in `NOTES.md`: sear
 - `news.yml`/`news.py` (8:12 AM to 10 PM): injuries every 10 minutes in the 4 hours before a game, else 30; NFL inactives every 5 in the last 100 minutes; NFL line check every 5 (paused at 400 requests left). "Out" goes to anyone with a line today, "questionable" only for players in today's slips. Buzzes 3 a day for `lo` and `uc` lines on the board, plus 5 a day for lines far under the books, once per line unless it falls lower. Starts a fresh board when a slip player is ruled out, a low line shows, or Underdog posts a new player (2+ bets, within 12 hours), 25 minutes apart at most. Sent items are in the `news` branch. Alert words: said(), soft(); tests/test_alerts.py OLDFOLDER proves only words changed. NBA status: nbastatus.py, one rule for board and alerts.
 - `alerts.py`, `sw.js`, `alerts.yml`: web push, Home Screen app only, iOS 16.4+. Each phone's code is a secret, ALERT_PHONE_1 to 4. The public key is ALERTPUB in index.html. Tapped alerts open ./?go=early, low, picks, injuries or half with &s=nfl or nba (openAt()).
 - `past.yml` (Tuesdays 5:44 AM, or by hand): saves finished NFL games, Underdog's number history and the books' history in the `past` branch, then tests. PropLine drops number history after about 30 days, so do not skip weeks. hist.py ids() finds new games. `score_only`, `share_only`, `catch_only` pull nothing; catch_only runs whichever one-off script its last step names (whatever the combos branch names). trial.py builds today's board with two engines and compares the slips without publishing (needs main's engine saved as engine_old.py). Finished box scores carry quarters and halves.
-- Test scripts: past, study, hist, moves, offs, share, catch, mix, safe, mixes, allmix, ours, season, deep, tds, q1td, q1own, q1first, q1rush, check, check1q, safer, legs28, dive, twoprice, betteras, tackle, yesterday. Nothing in them reaches the app.
+- Test scripts sit next to it, rulecheck.yml runs one by name. Nothing in them reaches the app.
 - `nbapast.yml` by hand (`pull` uses requests): nbapast.py saves finished NBA games in the `nbapast` branch, nbastudy.py tests them. Underdog's NBA history also drops after about 30 days.
 - `scout.yml` (9:23 AM, 1:23, 5:23 PM, `research` branch): hockey, college basketball, esports. `esports.yml` and `sports.yml` by hand, own branches.
 - Blank, NaN or infinite box score cells are never 0: known(), real(), BLANK (tests/test_zeros.py).
@@ -134,7 +134,7 @@ Full write-ups are in NOTES.md under "MOVED FROM CLAUDE.md, Dec 28, 2026": searc
 - Early lines: 1H overs lose, `uc` (1Q over .5 catches, usually has one, 1.7x+) 63.4, needed 48.3 (131), but ten years of plays say expect low 50s.
 - Underdog far under the books: BUILT as `lo`. Most are gone in 5 minutes.
 - Unders worth .98 to 1.0 back 1.05 (7,284, all three seasons), overs at the same prices .86 to .94.
-- Boosts are the best math found: 20% on 3 legs takes back per $1 from about .97 to 1.13. A helper was turned down.
+- Boosts are the best math found: 20% on 3 legs takes back per $1 from about .97 to 1.13.
 - When to bet: 1 hour before kickoff was best (1.14, 284, one month); a good price seen early should still be taken.
 - PLAYER LIMIT (three.py, nflstar.py, nine slips a night): 2 a player costs about 7% of paper return in football, 13 to 15 NBA, cuts the swing 29 to 43%; 3 or 4 costs about half as much. PICKED LEGS about 1 point rosy, NFL overs 1 to 5, NFL unders not. WHO MOVED (clock2.py): picks worth 1.0+ after a real move in the last hour by UNDERDOG alone NBA 48.8, 43.7 (663), NFL 50.0, 41.9 (93); by the BOOKS alone NBA 50.5, 56.9 (680), NFL nothing. A lead: FROZEN forward test from Dec 30, METHOD.md on branch `movestudy`, never adjust it. NBA prices: 15 minutes later 2% lost their value, 10 to 19% in the last hour. NOT LIVE.
 
@@ -197,6 +197,7 @@ Full write-ups are in NOTES.md under "MOVED FROM CLAUDE.md, Dec 28, 2026": searc
 - The injury bump is tracked, not used. Record counts every pair, tracks Standard with no boost, and grades the app's own choices only.
 
 ## The page
+- Prices in words (Dec 31, 2026): guide() puts the break-even first, never a pass number under it; starprice() = the featured pick's warning; gamesday() says why there is no pick. tests/test_words.py, test_podstatus.py.
 - Tabs: Picks, Lines, Games, Trends, Injuries, Record, plus Live now (yellow and "Halftime" at a half). Started games show only in Live now.
 - Game menu (gset(), gname(), games_()): any number of games, every tab but Record. Lines opens on the first day with games; picking a bet type sorts by Most likely.
 - Layout since Dec 29, 2026 (his yes): bubbles up top (#jp, jumps()), one slip shows at a time (S.pg, opens on Main slip), app dropdown (#ap) and Games under them. NFL, NBA or Both (S.both, Picks only): bothv() shows both main slips, never mixed; the last choice is kept even with no games (nfln() has typed-in dates, add new ones). Alerts and How it picks sit under Record. stale() old price note, empty_() why empty, graded() the Not graded tag. The reset button (#rs) sits under the Shuffle line and only shows when there is something to undo: "Undo my changes" or "Back to first slip". A leg opens the player card (card(), chart(), facts(), goodbad() follow the side picked). What we like / What to watch (gbox()) is on every card and opened line, shown only; `us` = shots, threes, targets, carries, passes or kicks a game (usage()). "Needed" is the 4 pick number. Words on a price: pj() only (Good = above needed on screen too; the box is "Kickoff picks", alert text unchanged); fewx() warns under 3 exact books, always shown.
