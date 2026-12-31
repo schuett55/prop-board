@@ -5,51 +5,96 @@ HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.environ.upda
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from cryptography.hazmat.primitives import serialization as SR
 k=X25519PrivateKey.generate();SEC=base64.b64encode(k.private_bytes(SR.Encoding.Raw,SR.PrivateFormat.Raw,SR.NoEncryption())).decode();os.environ['INJ_PUB']=base64.b64encode(k.public_key().public_bytes(SR.Encoding.Raw,SR.PublicFormat.Raw)).decode()
-import injlog,quotelog as Q,unseal
+import hashlib,math,injlog,quotelog as Q,quoteread as QR,unseal
 OPEN=unseal.opener(SEC);bad=n=0
 def ck(name,ok,x=''):
   global bad,n;n+=1;bad+=not ok;print('ok  ' if ok else 'FAIL',name,'' if ok else str(x)[:500])
 z=lambda t:dt.datetime.fromtimestamp(t,dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
-NOW=time.time();S='2027-01-01T00:00:00Z'
-out=lambda side,price,line=4.5,**k:dict(dict(name=side,price=price,point=line,description='Fake One',player_id='nfl:1',player_team='AAA',last_seen_at=S,last_change_at=S,payout_multiplier=None),**k)
-def ev(i=1,mins=60,books=None):return dict(id=i,commence_time=z(NOW+mins*60),away_team='A',home_team='B',bookmakers=books if books is not None else [dict(key='bookone',markets=[dict(key='player_receptions',line_type='main',outcomes=[out('Over',-115),out('Under',-105)])])])
+NOW=time.time();S=z(NOW-20);C0=z(NOW-900)
+out=lambda side,price,line=4.5,**k:dict(dict(name=side,price=price,point=line,description='Fake One',player_id='nfl:1',player_team='AAA',last_seen_at=S,last_change_at=C0,payout_multiplier=None),**k)
+def ev(i=1,mins=60,books=None):return dict(id=i,commence_time=z(NOW+mins*60),away_team='A',home_team='B',bookmakers=books if books is not None else [dict(key='bookone',markets=[dict(key='player_receptions',line_type='main',last_update=S,outcomes=[out('Over',-115),out('Under',-105)])])])
 row=lambda o,i=0:dict(zip(Q.FIELDS,o['games'][0]['rows'][i]));L=lambda O:Q.look(O,NOW-1,NOW)
-r=row(L([ev()]));ck('both sides on one row, prices as they came, with their times',(r['book'],r['line'],r['over'],r['under'],r['over_seen'],r['off'])==('bookone','4.5',-115,-105,S,0),r)
-bk=lambda *o,key='bookone',m='player_receptions',**k:[dict(key=key,markets=[dict(dict(key=m,line_type='main',outcomes=list(o)),**k)])]
-r=row(L([ev(books=bk(out('Over',150)))]));ck('a missing side stays empty',(r['over'],r['under'],r['under_seen'])==(150,None,None),r)
-o=L([ev(books=bk(out('Over',150,last_seen_at=None),out('Under',-180)))]);ck('a price without a time is kept and counted, no time made up',row(o)['over_seen'] is None and o['count']['no_time']==1,o)
-r=row(L([ev(books=bk(out('Over',-137,payout_multiplier=1.03),out('Under',-137,payout_multiplier='0.970'),key='underdog'))]));ck('a pick em payout stays a payout and never becomes odds',(r['over'],r['under'],r['over_payout'],r['under_payout'])==(None,None,'1.03','0.970'),r)
-r=row(L([ev(books=bk(out('Over',110),out('Over',120),out('Under',-130)))]));ck('two prices for one side at once are marked',r['off']==2,r)
-r=row(L([ev(books=bk(out('Over',110),out('Under',-130),suspended_at=S))]));ck('a bet that was taken down is marked',r['off']==1,r)
+r=row(L([ev()]));ck('both sides on one row, prices as they came, with their times',(r['book'],r['line'],r['over_price'],r['under_price'],r['over_seen'],r['over_changed'],r['over_bad'],r['under_bad'])==('bookone','4.5',-115,-105,S,C0,[],[]),r)
+bk=lambda *o,key='bookone',m='player_receptions',**k:[dict(key=key,markets=[dict(dict(key=m,line_type='main',last_update=S,outcomes=list(o)),**k)])]
+r=row(L([ev(books=bk(out('Over',150)))]));ck('a missing side stays empty',(r['over_price'],r['under_price'],r['under_seen'])==(150,None,None),r)
+o=L([ev(books=bk(out('Over',150,last_seen_at=None),out('Under',-180)))]);ck('a price without a time is marked, no time made up',row(o)['over_seen'] is None and row(o)['over_bad']==['no_time'] and row(o)['under_bad']==[] and o['count']['marked']==1,o)
+r=row(L([ev(books=bk(out('Over',-137,payout_multiplier=1.03),out('Under',-137,payout_multiplier='0.970'),key='underdog'))]));ck('a pick em payout stays a payout and never becomes odds',(r['over_price'],r['under_price'],r['over_payout'],r['under_payout'])==(None,None,'1.03','0.970'),r)
+r=row(L([ev(books=bk(out('Over',110),out('Over',120),out('Under',-130)))]));ck('two prices for one side at once are marked',r['over_bad']==['twice'] and r['under_bad']==[],r)
+r=row(L([ev(books=bk(out('Over',110),out('Under',-130),suspended_at=S))]));ck('a bet that was taken down is marked',r['over_bad']==r['under_bad']==['off'],r)
 ck('different numbers are different rows',len(L([ev(books=bk(out('Over',110),out('Under',-130),out('Over',180,5.5)))])['games'][0]['rows'])==2)
 ck('two players with one name stay apart',len(L([ev(books=bk(out('Over',110),out('Under',-130,player_id='nfl:2')))])['games'][0]['rows'])==2)
 o=L([ev(1,60),ev(2,-1),ev(3,101),ev(4,99.9)]);ck('only games that start in the next 100 minutes',[g['event'] for g in o['games']]==['1','4'],o['games'])
 ck('quarters, halves and other bets are left out',L([ev(books=bk(out('Over',110),period='q1')+bk(out('Over',110),m='player_kicking_points'))])['count']['rows']==0)
 o=L([ev(books=bk(dict(name='150+ Yards',price=-300,point=None,description='Fake One'),line_type='milestone'))]);ck('bets with only one side by nature are counted, not kept',o['count']['one_sided']==1 and o['count']['rows']==0,o)
 ck('a failed answer is written down as failed',L(None)['result']=='failed');ck('an empty one is not a failure',L([])['result']=='no game close')
-r=row(L([ev(books=bk(out('Over',1.87),out('Under',50)))]));ck('something that is not American odds is left empty',(r['over'],r['under'])==(None,None),r)
+r=row(L([ev(books=bk(out('Over',1.87),out('Under',50)))]));ck('something that is not American odds is left empty',(r['over_price'],r['under_price'])==(None,None),r)
+# what the outside review found, Dec 31, 2026
+one=lambda x=None,**k:row(L([ev(books=bk(dict(out('Over',-115),**(x or {})),out('Under',-105),**k))]))
+for f in('last_seen_at','last_change_at','book_updated_at'):ck('a time in the future is marked: '+f,'future' in one({f:z(NOW+60)})['over_bad'] and 'future' not in one({f:z(NOW+60)})['under_bad'])
+ck('two clocks a few seconds apart are not the future',one(dict(last_seen_at=z(NOW+2)),last_update=z(NOW+2))['over_bad']==[])
+ck('a time without a zone, or no time at all',all('no_time' in one(dict(last_seen_at=v))['over_bad'] for v in('2026-12-31T10:00:00','soon',5,None)))
+ck('changed after it was last seen',one(dict(last_change_at=z(NOW-5)))['over_bad']==['order'])
+for v in(None,float('nan'),float('inf'),-float('inf'),'NaN','abc','',True):
+  o=L([ev(books=bk(out('Over',-115,v),out('Under',-105)))]);ck('no usable number, left out and counted: '+repr(v),o['count']['no_number']==1 and all(QR.fin(x[6]) for x in o['games'][0]['rows']) and len(o['games'][0]['rows'])==1,o)
+for v in(float('inf'),-float('inf'),float('nan'),None,'-115',True,-115.5,10**400):
+  r=one(dict(price=v));ck('odds that are not odds never raise: '+str(v)[:9],r['over_price'] is None and r['over_bad']==['no_price'] and r['under_bad']==[],r)
+ck('a payout that is not a number',all(row(L([ev(books=bk(out('Over',-137,payout_multiplier=v),key='underdog'))]))['over_bad']==['no_price'] for v in(float('inf'),float('nan'),None,0,-1,'x')))
+ck('one side taken down, the other stands',(lambda r:(r['over_bad'],r['under_bad']))(one(dict(suspended_at=S)))==(['off'],[]))
+ck('a side the book stopped sending is marked, the other stands',(lambda r:(r['over_bad'],r['under_bad']))(one(dict(last_seen_at=z(NOW-300))))==(['gone'],[]))
+ck('no last update on the bet: nobody can say it was offered','no_time' in one(last_update=None)['over_bad'])
+r=one(dict(book_updated_at=z(NOW-60),last_change_at=None));ck("the book's own time is never called a price change",r['over_changed'] is None and r['over_book_time']==z(NOW-60) and r['over_bad']==[],r)
+ck('every look can be written as plain JSON',all(json.dumps(L([ev(books=bk(out('Over',v,w,payout_multiplier=v)))]),allow_nan=False) for v in(float('nan'),float('inf')) for w in(4.5,float('nan'))))
 FILES={};MODE=['ok']
+sha=lambda b:hashlib.sha1(b'blob %d\0'%len(b)+b).hexdigest()
 def web(req,timeout=0):
   if MODE[0]=='down':raise OSError('down')
-  p=req.full_url.split('/contents/')[1];q=json.loads(req.data)
+  p=req.full_url.split('/contents/')[1].split('?')[0]
+  if req.get_method()=='GET':return io.BytesIO(json.dumps(dict(sha=sha(FILES[p]) if p in FILES else 'other')).encode())
+  q=json.loads(req.data);b=base64.b64decode(q['content'])
   if MODE[0]=='taken' or p in FILES:raise urllib.error.HTTPError(p,422,'x',{},None)
-  assert q['branch']=='quotes';FILES[p]=base64.b64decode(q['content']);return io.BytesIO(b'{}')
+  assert q['branch']=='quotes'
+  if MODE[0]=='liar':return io.BytesIO(b'{}')  # says yes, does not say what it saved
+  FILES[p]=b
+  if MODE[0]=='lost':MODE[0]='ok';raise OSError('the answer got lost')
+  return io.BytesIO(json.dumps(dict(content=dict(sha=sha(b)))).encode())
 injlog.urllib.request.urlopen=web;wait=lambda:Q.T['job'] and Q.T['job'].join(10)
 A=[ev()];B=copy.deepcopy(A);Q.saw(A,NOW-1);wait();f=list(FILES)[0];g=OPEN(f,FILES[f]);ck('it lands on its own branch and only the private key opens it',g['games'][0]['rows'][0][0]=='bookone' and b'bookone' not in FILES[f],g);ck('the answer the alerts use is not touched',A==B)
 MODE[0]='down';Q.saw([ev()],NOW);wait();Q.saw([ev()],NOW);wait();ck('GitHub down: nothing raised, both looks wait',len(Q.WAIT)==2 and len(FILES)==1,Q.WAIT);MODE[0]='ok';Q.saw([ev()],NOW);wait();ck('back up: all of them are saved, once each',len(FILES)==4 and not Q.WAIT,len(FILES))
 MODE[0]='taken';old=dict(FILES);Q.saw([ev()],NOW);wait();ck('a taken name is never written over',FILES==old and Q.N['refused']==1,Q.N);MODE[0]='ok'
+k0=len(FILES);a0=Q.N['saved'];MODE[0]='lost';Q.saw([ev()],NOW);wait();Q.saw([ev()],NOW);wait();ck('saved but the answer got lost: found again, one file, counted once',len(FILES)==k0+2 and Q.N['saved']==a0+2 and not Q.WAIT,(len(FILES)-k0,Q.N))
+a0=Q.N['saved'];MODE[0]='liar';Q.saw([ev()],NOW);wait();ck('a yes that does not prove the file is there is not a save',Q.N['saved']==a0 and len(Q.WAIT)==1,Q.N);MODE[0]='ok';Q.saw([ev()],NOW);wait();ck('and it is tried again',Q.N['saved']==a0+2 and not Q.WAIT,Q.N)
 for junk in ('x',[1],[{}],[dict(commence_time=z(NOW+600),bookmakers=[{}])],{'a':1}):Q.saw(junk,NOW)
-wait();ck('a broken answer never reaches the alerts',Q.N['errors']>=3,Q.N)
+wait();ck('a broken answer never reaches the alerts',Q.N['errors']>=3,Q.N);ck('and is written down as a broken look',sum(OPEN(f,b).get('result')=='broken' for f,b in FILES.items())>=3)
 c=len(FILES);Q.ON=False;Q.saw([ev()],NOW);ck('switched off, it does nothing',len(FILES)==c);Q.ON=True
 MODE[0]='down'
 for _ in range(Q.MOST+5):
   with Q.M:pass
   Q.saw([ev()],NOW)
 wait();ck('a long outage cannot fill the memory',len(Q.WAIT)<=Q.MOST and Q.N['dropped']+Q.N['refused']>1,(len(Q.WAIT),Q.N));MODE[0]='ok';Q.done()
+E=[OPEN(f,b) for f,b in FILES.items()];e=[x for x in E if x['kind']=='end'];ck('the run ends with a count of its looks',len(e)==1 and e[0]['looks']==Q.T['n'],e)
+_,rep=QR.read({f:OPEN(f,b) for f,b in FILES.items()});h=rep['holes'][injlog.RUN];ck('every look that was not saved shows as a hole',len(h['missing'])==Q.T['n']-(len(E)-1) and h['missing'] and h['ended'],(Q.T['n'],len(E),len(h['missing'])))
+# the door to research
+def lk(n,O,got=NOW,run='r1',**k):o=Q.look(O,got-1,got);o.update(run=run,n=n,file=f'{run}-{n}.json');o.update(k);return o
+def door(*o):return QR.read({x['file']:x for x in o})
+sd,rep=door(lk(1,A));ck('a clean look goes through, both sides',len(sd)==2 and rep['prices']==2 and not rep['refused'],rep)
+sd,rep=door(lk(1,A),lk(2,A,NOW+5));ck('the same price in the next look is not a second price',len(sd)==4 and len(QR.prices(sd))==2,rep)
+A2=copy.deepcopy(A);A2[0]['bookmakers'][0]['markets'][0]['outcomes'][0].update(price=-125,last_change_at=z(NOW-30));sd,_=door(lk(1,A),lk(2,A2,NOW+5));ck('a changed price is',[e['price'] for e in QR.prices(sd)]==[-115,-105,-125],sd)
+A3=copy.deepcopy(A);A3[0]['bookmakers'][0]['markets'][0]['outcomes'][0]['book_updated_at']=z(NOW-2);ck("a new book time alone is not a new price",len(QR.prices(door(lk(1,A),lk(2,A3,NOW+5))[0]))==2)
+x=lk(1,A);y=dict(copy.deepcopy(x),file='copy.json');sd,rep=door(x,y);ck('a copied look is refused',len(sd)==2 and rep['refused']=={'file: the same look twice':1},rep)
+y=lk(1,A,run='r2');sd,rep=door(x,y);ck('two watchers at one moment count once',len(sd)==2 and rep['refused']=={'side: seen twice at one moment':2},rep)
+y=copy.deepcopy(x);y['games'][0]['rows']*=2;ck('a row twice in one look: neither goes through',door(y)[0]==[])
+ck('failed and broken looks give nothing and stay holes',all((lambda q:q[0]==[] and q[1]['holes']['r1']['unusable']==[1])(door(lk(1,None,result=w))) for w in('failed','broken')))
+sd,rep=QR.read({'r1-1.json':x,'r1-2.json':None,'r1-4.json':lk(4,A,NOW+9)});ck('a file that will not open, and numbers that are missing',len(sd)==4 and rep['refused']=={'file: would not open':1} and rep['holes']['r1']['missing']==[2,3] and not rep['holes']['r1']['ended'],rep)
+ck('a file under another name, an old version',QR.read({'z.json':x})[0]==[] and door(dict(x,v=1))[0]==[])
+bads=[dict(last_seen_at=z(NOW+60)),dict(last_seen_at=None),dict(price=float('inf')),dict(price=None),dict(suspended_at=S),dict(last_seen_at=z(NOW-300)),dict(point=None),dict(point=float('nan')),dict(last_change_at=z(NOW+60))]
+for q in bads:
+  O=copy.deepcopy(A);O[0]['bookmakers'][0]['markets'][0]['outcomes'][0].update(q);sd,rep=door(lk(1,O));ck('refused at the door: '+str(q)[:45],[e['side'] for e in sd]==['under'],rep)
+y=copy.deepcopy(x);R0=y['games'][0]['rows'][0];R0[Q.FIELDS.index('over_seen')]=z(NOW+60);ck('the door does not trust a missing mark',[e['side'] for e in door(y)[0]]==['under']);ck('writer and door agree on the layout',Q.FIELDS==QR.FIELDS)
+y=lk(1,A);y['games'][0]['kickoff']=z(NOW-1);ck('a game that had started is refused',door(y)[0]==[])
 src=open(HERE+'/quotelog.py').read();ck('it has no way to ask PropLine',"api(" not in src and 'prop-line' not in src);news=open(HERE+'/news.py').read();ck('the price check is still one request',news.count("api('/sports/football_nfl/odds'")==1)
 if len(sys.argv)>2:
   D=[json.load(open(x)) for x in sorted(glob.glob(sys.argv[2]))];D=[d for d in D if d.get('sport_key')=='football_nfl']
   for q,d in enumerate(D):d['commence_time']=z(NOW+3600)
   for many in(1,min(9,len(D))):
-    t=time.time();o=L(D[:many]);o['file']='x';b=injlog.shut(o);print('SIZE',many,'games at once:',o['count'],'| locked file',round(len(b)/1024),'KB | made in',round(time.time()-t,2),'s')
+    t=time.time();got=max(QR.ts(m['last_update']) for d in D for b in d['bookmakers'] for m in b['markets'])+1;[d.update(commence_time=z(got+3600)) for d in D];o=Q.look(D[:many],got-1,got);o['file']='x';b=injlog.shut(o);print('SIZE',many,'games at once:',o['count'],'| locked file',round(len(b)/1024),'KB | made in',round(time.time()-t,2),'s');o.update(run='r',n=1);print('DOOR',QR.read({'x':o})[1])
 print(f'{n-bad} of {n} right');sys.exit(bool(bad))
