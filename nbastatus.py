@@ -1,0 +1,34 @@
+"""Is he out tonight? One answer for the board (run.py) and the alerts (news.py), NBA only. Test copy, December 30, 2026.
+No made up time limits. The rules, and what they rest on (injury changes of Dec 19 to 29, 2026 against the box scores):
+1. The league's report counts only for the game it names. Out for that game at tip: 298, none played. A report about his last game says nothing about tonight.
+2. When it was PUBLISHED counts, not when we fetched it. A newer report with the same status is not a change (190 of 192 were not).
+3. ESPN is used when the league has nothing for this game, or when ESPN's status CHANGED to Out after the league's report was published. The next league report, 15 minutes later at most, decides again.
+4. No status is not Out. Neither is one we don't know."""
+from datetime import datetime
+from zoneinfo import ZoneInfo
+ET=ZoneInfo('America/New_York')
+OUT={'out','injured reserve','injured list','suspension','suspended'};Q={'questionable','doubtful','day-to-day','day to day'};OK={'probable','available','active'}
+def ts(s):
+  try:t=datetime.fromisoformat(s.replace('Z','+00:00'));return t.timestamp() if t.tzinfo else None
+  except (AttributeError,ValueError):return None
+day=lambda t:datetime.fromtimestamp(t,ET).date()
+low=lambda s:(s or '').strip().lower()
+code=lambda s:'out' if s in OUT else 'q' if s in Q else ''
+def say(rows,tip,now):  # rows: everything listed for one player. tip: his next game, or None when we don't follow one. now: this moment
+  L=None;E=None
+  for p in rows:
+    g,pub=ts(p.get('official_game_at')),ts(p.get('official_report_at'));o=low(p.get('official_status'))
+    if o in OUT|Q|OK and g and pub and pub<=now+60 and (day(g)==day(tip) if tip else g>now) and (not L or pub>L[1]):L=(o,pub,p)
+    s=low(p.get('status'))
+    if s and low(p.get('status_source') or p.get('source'))=='espn':  # both times can only be late, so the earlier one is nearest to the real change. Edits to his note move source_updated_at without a change
+      T=[x for x in(ts(p.get('source_updated_at')),ts(p.get('status_since'))) if x];c=min(T) if T else None
+      if not E or (c or 0)>(E[1] or 0):E=(s,c,p)
+  newer=L and E and E[0] in OUT and L[0] not in OUT and E[1] is not None and E[1]>L[1]
+  if L and not newer:return dict(c=code(L[0]),by='league',word=L[0],pub=L[1],p=L[2],other=E[0] if E and code(E[0])!=code(L[0]) else '')
+  if E and E[0] in OUT|Q|OK:return dict(c=code(E[0]),by='espn',word=E[0],pub=E[1],p=E[2],other=L[0] if L else '')
+  return dict(c='',by='',word='',pub=None,p=rows[0],other='')  # nothing we can use: not Out, not anything
+def read(players,tip_of,now):  # {name: answer}
+  N={}
+  for p in players:
+    if p.get('player_name'):N.setdefault(p['player_name'],[]).append(p)
+  return {n:say(r,tip_of(r[0]),now) for n,r in N.items()}
