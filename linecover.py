@@ -34,7 +34,7 @@ t=[x[7] for v in S.values() for x in v if x[7] is not None];t.sort();print('LC  
 P=J('past','past.json')['g'];N=collections.defaultdict(dict)
 import pandas as pd
 sch=json.load(open('p2sched.json'));NG={}
-for (g,p),n in ALL.items():N[g][key(n)]=p
+for (g,p),n in ALL.items():N[g][key(n or '')]=p
 G={}
 for i,q in P.items():
   g=sch.get(q.get('a','').split()[-1]+'|'+q.get('h','').split()[-1]+'|'+q['t'][:10]) if q.get('a') else None
