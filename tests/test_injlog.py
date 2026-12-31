@@ -3,14 +3,18 @@ python tests/test_injlog.py OLDFOLDER ARCHIVEFOLDER   (OLDFOLDER: the live news.
 import builtins,copy,gzip,base64,importlib.util,io,json,os,random,sys,time,urllib.error,datetime as dt,hashlib
 HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));OLD,ARC=sys.argv[1:3]
 os.environ.update(PROPLINE_KEY='none',BOARD_PASS='test-only-words-here',GH_TOKEN='x',INJ_LOG='on',GITHUB_RUN_ID='77',GITHUB_RUN_ATTEMPT='1',PP_PHONES='1');sys.path[:0]=[HERE,ARC]
-import common,alerts,nbastatus,injlog as J,pregame,collect
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+from cryptography.hazmat.primitives import serialization as SR
+def pair():k=X25519PrivateKey.generate();return base64.b64encode(k.private_bytes(SR.Encoding.Raw,SR.PrivateFormat.Raw,SR.NoEncryption())).decode(),base64.b64encode(k.public_key().public_bytes(SR.Encoding.Raw,SR.PublicFormat.Raw)).decode()
+SEC,os.environ['INJ_PUB']=pair()  # made for this test, thrown away after it
+import common,alerts,nbastatus,injlog as J,pregame,collect,unseal
+OPEN=unseal.opener(SEC)
 bad=n=0;say=builtins.print
 def ck(name,ok,x=''):
   global bad,n;n+=1;bad+=not ok;say('ok  ' if ok else 'FAIL',name,'' if ok else str(x)[:600])
 U=lambda y,mo,d,h,m=0:dt.datetime(y,mo,d,h,m,tzinfo=dt.timezone.utc).timestamp();iso=lambda t:dt.datetime.fromtimestamp(t,dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 D=U(2026,12,31,0);NOW=[D+22*3600];TIP=D+25*3600;LATE=D+27*3600.;
-common.ITER=1000  # quick lock for the tests only
-FILES={};MODE=['ok'];CALLS=[]
+FILES={};MODE=['ok'];CALLS=[];PUTS=[];REF=lambda p:False
 def web(req,timeout=0):
   u=getattr(req,'full_url',str(req));CALLS.append((u,timeout))
   if '/contents/' not in u:raise OSError('only the archive is allowed here')
@@ -18,7 +22,12 @@ def web(req,timeout=0):
   if MODE[0]=='hang':HOLD.wait(8);raise TimeoutError
   if MODE[0]=='slow':NOW[0]+=timeout;raise TimeoutError
   if MODE[0] in('401','500'):raise urllib.error.HTTPError(u,int(MODE[0]),'x',{},None)
-  q=json.loads(req.data);p=u.split('/contents/')[1]
+  p=u.split('/contents/')[1].split('?')[0]
+  if req.get_method()=='GET':
+    if p not in FILES:raise urllib.error.HTTPError(u,404,'none',{},None)
+    return io.BytesIO(json.dumps(dict(type='file',sha=collect.blob(FILES[p]))).encode())
+  q=json.loads(req.data);PUTS.append(p)
+  if MODE[0]=='refuse' or REF(p):raise urllib.error.HTTPError(u,422,'not valid',{},None)
   if p in FILES:raise urllib.error.HTTPError(u,422,'taken',{},None)
   ck_branch.add(q['branch']);FILES[p]=base64.b64decode(q['content']);return io.BytesIO(b'{}')
 GO=J.go;J.go=lambda f:f();import threading;HOLD=threading.Event();ck_branch=set();J.urllib.request.urlopen=web
@@ -27,8 +36,8 @@ def board(sp_games=None):
   g=sp_games or [dict(k='UTA@PHX',n='Jazz at Suns',t=iso(TIP)),dict(k='LAL@LAC',n='Lakers at Clippers',t=iso(LATE))];z=lambda G:dict(games=G,rows=[],rec=dict(slips=[]))
   return dict(at=iso(NOW[0]-600),asof=iso(NOW[0]-600),sports=dict(nba=z(g),nfl=z([dict(k='BAL@CIN',n='Ravens at Bengals',t=iso(D+24.25*3600))])))
 def fresh():
-  FILES.clear();J.WAIT.clear();J.SAW.clear();J.T.update(tried=0,paused=0,n=0);J.N.update({k:0 for k in J.N});MODE[0]='ok';common.LEFT[0]=4000
-S0=dict(rel={});opened=lambda:{p:json.loads(gzip.decompress(common.unlock(json.loads(b)))) for p,b in FILES.items()};looks=lambda:[o for o in opened().values() if o['kind']=='look']
+  FILES.clear();PUTS.clear();J.STOP.clear();J.WAIT.clear();J.SAW.clear();J.T.update(tried=0,paused=0,n=0);J.N.update({k:0 for k in J.N});MODE[0]='ok';common.LEFT[0]=4000
+S0=dict(rel={});opened=lambda:{p:OPEN(p,b) for p,b in FILES.items()};looks=lambda:[o for o in opened().values() if o['kind']=='look']
 def one(P,B=None,S=None,R=None,sp='nba',took=2,**k):
   if not k.get('more'):fresh()
   t=NOW[0];time.time=lambda:NOW[0];NOW[0]=t+took;J.saw(sp,P,t);J.keep(S or S0,B if B is not None else board(),t,R and {sp:R});r=looks();NOW[0]=t;return r[-1] if r else None
@@ -62,29 +71,29 @@ def late(f):
 ck('a minute at or after the tip is refused',late(lambda:l.at(G,K('Al Man'),TIP)) and late(lambda:l.at(G,K('Al Man'),TIP+1)));ck('the game really started earlier than planned: the real tip counts',late(lambda:l.at(G,K('Al Man'),TIP-600,real=TIP-1200)));ck('the tip was moved later: the earlier one still counts',late(lambda:(l.tips[G].add(TIP+3600),l.at(G,K('Al Man'),TIP+60))))
 fresh();NOW[0]=T;one(dict(players=[row('Al Man',o='Out',pub=2)]),more=1);x=L().at(G,K('Al Man'),T+60);ck('a report dated after we fetched it is not used as league news',x['by']=='espn',x);NOW[0]=T
 q=seq((0,ok_()));p=[f for f in FILES if 'nba' in f][0];Z=opened();ck('a file under another name is not used',pregame.Looks({'x.json':Z[p]}).bad==1)
-say('-- private, and never changed');one(ok_());b=b''.join(FILES.values());ck('locked: no name, team or status can be read, in the file or its name',all(w not in b+''.join(FILES).encode() for w in(b'Al Man',b'Jazz',b'Out',b'alman',b'UTA')) and all(set(json.loads(v))=={'v','iter','salt','iv','data'} for v in FILES.values()));ck('only the injuries branch is written to',ck_branch=={'injuries'})
-O=dict(FILES);p=[f for f in O if 'nba' in f][0];o=opened()[p];o2=dict(o,rows=[]);J.WAIT[:]=[o2];J.send(NOW[0]);ck('a second file under a name that is taken: refused, the first one stays, not tried forever',FILES==O and J.N['taken']==1 and not J.WAIT)
+say('-- private, and never changed');one(ok_());b=b''.join(FILES.values());ck('locked: no name, team or status can be read, in the file or its name',all(w not in b''.join(base64.b64decode(json.loads(v)['data']) for v in FILES.values())+''.join(FILES).encode() for w in(b'Al Man',b'Jazz',b'Utah',b'alman',b'UTA@')) and all(set(json.loads(v))=={'v','once','iv','data'} for v in FILES.values()));ck('only the injuries branch is written to',ck_branch=={'injuries'})
+O=dict(FILES);p=[f for f in O if 'nba' in f][0];o2=dict(opened()[p],rows=[]);J.WAIT[:]=[dict(o=o2,b=None,no=0)];J.send(NOW[0]);w=len(J.WAIT);same_=FILES==O;J.send(NOW[0]+300);ck('another file has that name: it is not touched, ours stays in line and is saved under a new name',same_ and w==1 and not J.WAIT and all(FILES[k]==v for k,v in O.items()) and len(FILES)==len(O)+1 and J.N['renamed']==1,(w,J.N,list(FILES)))
 out=[];builtins.print=lambda *a,**k:out.append(' '.join(map(str,a)));J.done(NOW[0]);builtins.print=say;ck('the public log: one line of counts',len(out)==1 and 'Al Man' not in out[0] and 'Jazz' not in out[0],out)
-say('-- the lock');fresh();NOW[0]=T;one(ok_());one(ok_(),more=1,took=2.5);V=[json.loads(v) for v in FILES.values()]
-import cryptography.exceptions as CX
-def shut_(o,pw=None):
-  old=common.PASS;common.PASS=pw or old
-  try:common.unlock(o);return False
-  except (CX.InvalidTag,ValueError,Exception):return True
-  finally:common.PASS=old
-ck('AES-256 key, 12 byte nonce, 16 byte salt, 600,000 rounds in the app',len(common.kdf(b'x'*16,1))==32 and all(len(base64.b64decode(v['iv']))==12 and len(base64.b64decode(v['salt']))==16 for v in V) and 'ITER=600000' in open(HERE+'/common.py').read())
-E_=[json.loads(J.shut(dict(a=1,file='x'))) for _ in range(300)];ck('300 locks of the same words: salt, nonce and text never repeat',all(len({v[k] for v in E_})==300 for k in('salt','iv','data')))
-v=V[-1];flip=lambda k,z:{**v,k:base64.b64encode(bytes(x^(i==z%len(base64.b64decode(v[k]))) for i,x in enumerate(base64.b64decode(v[k])))).decode()}
-ck('one changed bit anywhere, a cut off file, or a wrong passcode: refused, never half read',all(shut_(flip(k,z)) for k in('data','iv','salt') for z in range(0,400,7)) and shut_({**v,'data':v['data'][:-8]}) and shut_(v,'another-passcode') and not shut_(v))
-ck('no passcode or key in a file or in what is sent',all(common.PASS.encode() not in f for f in FILES.values()));src_=open(HERE+'/injlog.py').read();ck('the token goes only into the request header and is never printed',src_.count("os.environ['GH_TOKEN']")==1 and src_.count('print(')==1)
+say('-- the lock');fresh();NOW[0]=T;one(ok_());one(ok_(),more=1,took=2.5);V=list(FILES.items())
+def shut_(p,b,op=None):
+  try:(op or OPEN)(p,b);return False
+  except Exception:return True
+p,b=V[-1];v=json.loads(b);src_=open(HERE+'/injlog.py').read()
+ck('opens with the private key, and only with it',not shut_(p,b) and shut_(p,b,unseal.opener(pair()[0])));ck('knowing the board passcode and everything in the public project does not open it','PASS' not in src_ and 'lock' not in [x.strip() for x in src_.split('from common import ')[1].split(chr(10))[0].split(',')] and SEC not in src_ and shut_(p,b,lambda n,x:common.unlock(json.loads(x))))
+E_=[json.loads(J.shut(dict(a=1,file='x'))) for _ in range(300)];ck('300 locks of the same words: key, nonce and text never repeat',all(len({x[k] for x in E_})==300 for k in('once','iv','data')))
+flip=lambda k,z:json.dumps({**v,k:base64.b64encode(bytes(x^(i==z%len(base64.b64decode(v[k]))) for i,x in enumerate(base64.b64decode(v[k])))).decode()}).encode()
+ck('one changed bit anywhere, a cut off file, or a file put under another name: refused, never half read',all(shut_(p,flip(k,z)) for k in('data','iv','once') for z in range(0,400,7)) and shut_(p,json.dumps({**v,'data':v['data'][:-8]}).encode()) and shut_(V[0][0],b))
+ck('a short and a long list have the same size',len(J.shut(dict(file='x',r=[1])))==len(J.shut(dict(file='x',r=[os.urandom(9).hex() for _ in range(300)]))))
+ck('no private key or passcode in a file',all(SEC.encode() not in f and common.PASS.encode() not in f for f in FILES.values()));ck('the token goes only into the request header and is never printed',src_.count("os.environ['GH_TOKEN']")==1 and src_.count('print(')==1)
+ck('no key to lock with, a cut one, or one of zeros: nothing is saved, and it never falls back to the passcode',all(J.pub(x) is None for x in(None,'','abc','!!',os.environ['INJ_PUB'][:-6],base64.b64encode(bytes(32)).decode())))
 say('-- trouble at GitHub')
 for m in('down','slow','401','500'):
   fresh();NOW[0]=T;MODE[0]=m;t=T;J.SAW['nba']=(ok_(),t,t);J.keep(S0,board(),t);w=len(J.WAIT);took=NOW[0]-t;c=len(CALLS);J.keep(S0,board(),t+30);c2=len(CALLS)-c;MODE[0]='ok';J.keep(S0,board(),t+300);ck(f'{m}: no error, {took:.0f} seconds lost at most, not hammered, saved later',w==2 and took<=12 and c2==0 and len(FILES)==2 and not J.WAIT and J.N['errors']==0,(w,took,c2,len(FILES),J.N))
 fresh();NOW[0]=T;x=J.look;J.look=lambda *a:1/0;J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);J.look=x;r=looks()[0];ck('a mistake in our own code: written down as a failed look, alerts not touched',r['result']=='failed' and r['why']=='ZeroDivisionError' and J.N['errors']==1,r)
 fresh();NOW[0]=T;MODE[0]='down'
 for z in range(400):NOW[0]=T+z*60;J.SAW['nba']=(ok_(),NOW[0],NOW[0]);J.keep(S0,board(),NOW[0])
-w,d=len(J.WAIT),J.N['dropped'];MODE[0]='ok';J.LEFT[0]=4000;first=J.WAIT[0]['kind'];out=[];builtins.print=lambda *a,**k:out.append(' '.join(map(str,a)));J.done(NOW[0]);builtins.print=say;O=opened();e=[o for o in O.values() if o['kind']=='end'][0]
-ck('GitHub away for 400 looks: 150 wait, the rest let go and counted, all 150 saved when it is back, the last file says so',(w,d,first)==(150,251,'start') and len(O)==151 and not J.WAIT and e['counts']['dropped']==251 and 'not saved: 251' in out[0],(w,d,first,len(O),out))
+w,d=len(J.WAIT),J.N['dropped'];MODE[0]='ok';J.LEFT[0]=4000;first=J.WAIT[0]['o']['kind'];out=[];builtins.print=lambda *a,**k:out.append(' '.join(map(str,a)));J.done(NOW[0]);builtins.print=say;O=opened();e=[o for o in O.values() if o['kind']=='end'][0]
+ck('GitHub away for 400 looks: 150 wait, the rest let go and counted, all 150 saved when it is back, the last file says so',(w,d,first)==(150,251,'start') and len(O)==151 and not J.WAIT and e['counts']['dropped']==251 and 'NOT SAVED: 251' in out[0],(w,d,first,len(O),out))
 fresh();NOW[0]=T;MODE[0]='down'
 for z in range(20):NOW[0]=T+z*600;J.SAW['nba']=(ok_(),NOW[0],NOW[0]);J.keep(S0,board(),NOW[0])
 MODE[0]='ok';c=[]
@@ -93,7 +102,7 @@ G_=[o['n'] for o in sorted(opened().values(),key=lambda o:o['n'])];ck(f'away for
 fresh();J.SAW['nba']=(dict(players=[row('Al Man',odd=float('nan'))]),T,T);J.keep(S0,board(),T);NOW[0]=T+600;J.SAW['nba']=(ok_(),T+600,T+600);J.keep(S0,board(),T+600);NOW[0]=T;r=looks();ck('a look that can never be locked: replaced by a bare "failed" one, the next is saved',J.N['unlockable']==1 and [x['result'] for x in r]==['failed','ok'] and not J.WAIT,([x['result'] for x in r],J.N))
 fresh();real_=J.urllib.request.urlopen
 def lost(req,timeout=0):real_(req,timeout);raise TimeoutError
-J.urllib.request.urlopen=lost;J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);J.urllib.request.urlopen=real_;f1=dict(FILES);NOW[0]=T+300;J.keep(S0,board(),T+300);NOW[0]=T;ck('the save worked but its answer got lost: not saved twice, not changed, the queue moves on',len(FILES)==2 and all(FILES[k]==v for k,v in f1.items()) and not J.WAIT and J.N['taken']==1,(len(FILES),J.N))
+J.urllib.request.urlopen=lost;J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);J.urllib.request.urlopen=real_;f1=dict(FILES);NOW[0]=T+300;J.keep(S0,board(),T+300);NOW[0]=T;ck('the save worked but its answer got lost: not saved twice, not changed, the queue moves on',len(FILES)==2 and all(FILES[k]==v for k,v in f1.items()) and not J.WAIT and J.N['already']==1 and J.N['refused']==0,(len(FILES),J.N))
 fresh();NOW[0]=T;J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);MODE[0]='down';J.SAW['nba']=(ok_(),T+600,T+600);J.keep(S0,board(),T+600);J.WAIT.clear();MODE[0]='ok';J.T.update(n=0,tried=0);J.RUN='78-1';NOW[0]=T+1800;J.SAW['nba']=(ok_('Questionable'),T+1800,T+1800);J.keep(S0,board(),T+1800);J.RUN='77-1';NOW[0]=T;l=L();a,b_=l.at(G,K('Al Man'),T+1700),l.at(G,K('Al Man'),T+2000);ck('the watcher is killed with a look waiting and a new one starts: that look is lost, nothing else, and its age shows',len(looks())==2 and a['c']=='out' and a['age']==1700 and b_['c']=='q' and len(l.start)==2,(len(looks()),a,b_))
 fresh();common.LEFT[0]=10;J.keep(S0,board(),T);J.keep(S0,board(),T+60);ck('requests nearly gone: noted once, so the gap is explained',sum(o['kind']=='low' for o in opened().values())==1);J.ON=False;fresh();J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);J.done(T);ck('switched off: writes nothing',not FILES and not J.WAIT);J.ON=True
 JK=[None,5,'',[],{},'x',True,{'players':[None]},1e99]
@@ -115,15 +124,62 @@ for z in range(6000):
     leak+=any(nbastatus.ts(x['tip'])<=g for x in o['games']) or any(r['game'] not in {x['id'] for x in o['games']} for r in o['rows'])
   except Exception as e:boom+=1;J.SAW['nba']=(d,g-1,g);J.keep(S0,B,g);J.WAIT.clear()
 ck(f'6,000 damaged lists and boards: nothing from after a tip, no error gets out ({boom} caught and written down as failed)',leak==0,leak)
+say("-- the four things ChatGPT reproduced")
+fresh();NOW[0]=T;J.go=GO;IN=threading.Event();LET=threading.Event();BUSY=[0,0];plain=J.urllib.request.urlopen
+def held(req,timeout=0):  # GitHub is slow on the first file
+  BUSY[0]+=1;BUSY[1]=max(BUSY)
+  try:
+    if req.get_method()=='PUT' and not IN.is_set():IN.set();LET.wait(10)
+    return plain(req,timeout)
+  finally:BUSY[0]-=1
+J.urllib.request.urlopen=held;J.add(dict(v=2,kind='look',sport='nba',result='ok',A=1),T);J.add(dict(v=2,kind='look',sport='nba',result='ok',B=1),T);J.go(lambda:J.send(T));IN.wait(10);threading.Timer(.4,LET.set).start();builtins.print=lambda *a,**k:None;J.done(T);builtins.print=say;J.T['job'].join()
+O=opened().values();ck('1. the end comes while A is still being sent: A once, B once, the end file, never two at a time',sum('A' in o for o in O)==1 and sum('B' in o for o in O)==1 and len(O)==3 and len(PUTS)==3 and BUSY[1]==1 and not J.WAIT,(PUTS,BUSY,len(J.WAIT)))
+fresh();IN.clear();LET.clear();J.add(dict(v=2,kind='look',sport='nba',result='ok',A=1),T);J.add(dict(v=2,kind='look',sport='nba',result='ok',B=1),T);J.go(lambda:J.send(T));IN.wait(10);out=[];builtins.print=lambda *a,**k:out.append(' '.join(map(str,a)));J.done(T,wait=.2);builtins.print=say;LET.set();J.T['job'].join();ck('1. it never lets go: no second sender starts, and what was not saved is counted out loud',len(PUTS)==1 and 'NOT SAVED: 3' in out[0],(PUTS,out))
+bad_=0;J.urllib.request.urlopen=plain
+for z in range(150):
+  fresh();rz=random.Random(z)
+  def jit(req,timeout=0,rz=rz):
+    __import__('threading').Event().wait(rz.random()*.004)
+    if rz.random()<.15:
+      if rz.random()<.5:plain(req,timeout)
+      raise TimeoutError
+    return plain(req,timeout)
+  J.urllib.request.urlopen=jit;k=0
+  for i in range(rz.randint(2,12)):
+    J.add(dict(v=2,kind='look',sport='nba',result='ok',i=i),T+i);k+=1
+    if rz.random()<.6:J.go(lambda:J.send(T))
+    threading.Event().wait(rz.random()*.003)
+  J.urllib.request.urlopen=jit;builtins.print=lambda *a,**k:None;J.done(T);J.T['job'] and J.T['job'].join();J.urllib.request.urlopen=plain;J.send(T,99,end=True) if J.ONE.acquire(blocking=False) else 0;J.ONE.release();builtins.print=say
+  got=sorted(o['i'] for o in opened().values() if 'i' in o);bad_+=got!=list(range(k)) or bool(J.WAIT) or len(FILES)!=k+1
+J.go=lambda f:f();ck('1. 150 random endings with slow, failed and lost answers: every look saved exactly once',bad_==0,bad_)
+fresh();MODE[0]='refuse';J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);w=len(J.WAIT);MODE[0]='ok';J.send(T+300);ck('2. GitHub says 422 and the file is NOT there: nothing leaves the line, saved when it works again',w==2 and len(FILES)==2 and not J.WAIT and J.N['refused']==2 and J.N['already']==0,(w,len(FILES),J.N))
+fresh();seen_=[];REF=lambda p:p==(seen_ or [seen_.append(p),p][1:] )[0]
+for z in range(6):J.add(dict(v=2,kind='look',sport='nba',result='ok',i=z),T+z)
+for z in range(5):J.send(T+300*z)
+w=[x['o']['i'] for x in J.WAIT];builtins.print=lambda *a,**k:out.append(' '.join(map(str,a)));out.clear();J.done(T);builtins.print=say;REF=lambda p:False;ck('2. one file GitHub never likes: the others are saved, it stays in line and is reported as not saved',w==[0] and sorted(o['i'] for o in opened().values() if 'i' in o)==[1,2,3,4,5] and 'NOT SAVED: 1' in out[0],(w,out))
+fresh();MODE[0]='ok'
+def half(req,timeout=0):
+  if req.get_method()=='GET':raise TimeoutError
+  raise urllib.error.HTTPError('u',422,'x',{},None)
+J.urllib.request.urlopen=half;J.add(dict(v=2,kind='look',sport='nba',result='ok'),T);J.send(T);J.urllib.request.urlopen=plain;ck('2. 422, and the look at the file fails too: not proven, so it stays in line',len(J.WAIT)==1)
+fresh();one(ok_('Out'));p=[f for f in FILES if 'nba' in f][0];Z=opened()
+def door(ch):x=copy.deepcopy(Z);ch(x[p]);return pregame.Looks(x).at(G,K('Al Man'),T+3600)
+x=door(lambda o:o['rows'][0]['resolved'].update(published=iso(T+1800)));ck('3. a status dated after our look: unknown, and neither the status, its words nor the untouched row come out',x['state']=='unknown' and not {'c','word','by','raw','published'}&set(x) and 'out' not in json.dumps(x).lower().replace('our look',''),x)
+x=door(lambda o:o['rows'][0]['resolved'].update(published=dt.datetime.fromtimestamp(T+3,dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')));ck('3. even one second late',x['state']=='unknown',x);x=door(lambda o:None);ck('3. a proper one still comes out, without the untouched row',x['c']=='out' and 'raw' not in x,x)
+PRE=T-22*3600;prev=dict(rel={'nba|'+K('Al Man'):dict(t0=PRE)});o=one(dict(players=[row('Al Man',e=None,o='Out',pub=-24,game=PRE)]),S=prev);ck("4. out for LAST night's game, and the alerts still remember that tip: nothing for tonight",o['rows'][0]['game']==G and o['rows'][0]['tip']==iso(TIP) and (o['rows'][0]['resolved'] or {}).get('c') in('',None) and not (o['rows'][0]['resolved'] or {}).get('by'),o['rows'][0]['resolved'])
+o=one(dict(players=[row('Al Man',e=None,o='Out',pub=-24,game=PRE),row('Al Man',e=None,o='Questionable',pub=-1)]),S=prev);ck("4. both reports there: tonight's is the one used",o['rows'][0]['resolved']['word']=='questionable',o['rows'][0]['resolved'])
+t=NOW[0];J.SAW.clear();fresh();J.SAW['nba']=(dict(players=[row('Al Man',e='Questionable',o='Out',pub=.01)]),t,t+2);J.keep(S0,board(),t+900);o=looks()[0];ck('4. saved 15 minutes later: worked out for the minute it came in, so the report of 36 seconds later is not used',o['got']<o['rows'][0]['resolved']['published'] or o['rows'][0]['resolved']['word']=='questionable',o['rows'][0]['resolved'])
+x=door(lambda o:o['rows'][0].update(tip=iso(PRE)));ck('4. a row worked out for another tip is refused by the reader',x['state']=='unknown',x)
+o=one(dict(players=[row('Al Man',o='Out'),row('Al Man','LA Clippers',e='Probable',o=None)]));ck('4. two men with one name on two teams: each his own answer',[r['resolved']['c'] for r in sorted(o['rows'],key=lambda r:r['game'],reverse=True)]==['out',''],[(r['game'],r['resolved']) for r in o['rows']])
 say('-- the private copy');fresh();one(ok_());TREE=lambda:dict(tree=[dict(path=p,type='blob',sha=collect.blob(b)) for p,b in FILES.items()])
 import tempfile;collect.OUT=tempfile.mkdtemp();BAD=[None]
 def get(u):
   if 'api.github' in u:return json.dumps(TREE()).encode()
   b=FILES[u.split('/injuries/')[1]];return b[:-5] if BAD[0] else b
-builtins.print=lambda *a,**k:None;r=[collect.main(get,common.unlock),collect.main(get,common.unlock)];l=pregame.folder(collect.OUT,common.unlock);ck('copied once, then nothing new, and readable there',r==[(2,0,0),(0,2,0)] and l.at(G,K('Al Man'),T+3600)['c']=='out',r)
-one(ok_(),more=1,took=3);NOW[0]=T+900;one(ok_(),more=1);NOW[0]=T;BAD[0]=1;a=collect.main(get,common.unlock);BAD[0]=None;b_=collect.main(get,common.unlock);ck('a cut off download is not saved, and comes next time',a[0]==0 and a[2]>0 and b_[0]==a[2] and b_[2]==0,(a,b_))
+builtins.print=lambda *a,**k:None;r=[collect.main(get,OPEN),collect.main(get,OPEN)];l=pregame.folder(collect.OUT,OPEN);ck('copied once, then nothing new, and readable there',r==[(2,0,0),(0,2,0)] and l.at(G,K('Al Man'),T+3600)['c']=='out',r)
+one(ok_(),more=1,took=3);NOW[0]=T+900;one(ok_(),more=1);NOW[0]=T;BAD[0]=1;a=collect.main(get,OPEN);BAD[0]=None;b_=collect.main(get,OPEN);ck('a cut off download is not saved, and comes next time',a[0]==0 and a[2]>0 and b_[0]==a[2] and b_[2]==0,(a,b_))
 p=[f for f in FILES][0];keep_=open(os.path.join(collect.OUT,p),'rb').read();FILES[p]=b'{}'
-try:collect.main(get,common.unlock);st=False
+try:collect.main(get,OPEN);st=False
 except SystemExit:st=True
 builtins.print=say;ck('an old file changed on the branch: stops, our copy stays',st and open(os.path.join(collect.OUT,p),'rb').read()==keep_)
 say('-- the watcher, whole days, live version against test copy')
@@ -161,7 +217,7 @@ for seed in range(60):
 ck(f'60 days, {al} alerts, {ap} requests, archive up and down: same alerts, words, phones, times, requests, boards asked for and notes',diff==0 and al>100 and lk>100,(diff,al,ap,lk))
 J.go=GO;w=[]
 for seed in(1,4,8):
-  HOLD.clear();a=day(MO,seed,'ok');J.T['job']=None;x=MN.injlog.done;MN.injlog.done=lambda now:w.append((J.T['job'] is not None and J.T['job'].is_alive(),len(J.WAIT)));b=day(MN,seed,'hang');MN.injlog.done=x;HOLD.set();J.T['job'].join();w[-1]+=(a==b,)
+  HOLD.clear();a=day(MO,seed,'ok');J.T['job']=None;x=MN.injlog.done;MN.injlog.done=lambda now:w.append((J.T['job'] is not None and J.T['job'].is_alive(),len(J.WAIT)));b=day(MN,seed,'hang');MN.injlog.done=x;HOLD.set();J.STOP.set();J.T['job'].join();w[-1]+=(a==b,)
 ck('archive hanging the whole day, saving in the background: alerts the same to the second',all(z[0] and z[1]>5 and z[2] for z in w),w)
 HOLD.clear();a=day(MO,2,'ok');J.T['job']=None;b=day(MN,2,'ok');ck('in the background and working: same alerts, looks saved, nothing left over',a==b and len(looks())>5 and not J.WAIT and J.N['errors']==0,(a==b,len(FILES),J.WAIT and len(J.WAIT),J.N))
 say('INJURY LOOK TESTS',n,'failed',bad);sys.exit(bool(bad))
