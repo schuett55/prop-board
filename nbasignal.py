@@ -120,7 +120,7 @@ def study(R,B=2000):
     z=Z[:,j];F_=np.c_[one,z];r=y-f;v=f*(1-f)
     def lin(w):  # one step of the fit, plenty for effects this small, and fast
       a=(F_*(w*v)[:,None]).T@F_;return 25*np.linalg.solve(a,F_.T@(w*r))[1]
-    b=[lin(w) for w in W];e,l=coef(z,~late),coef(z,late);R_=rg(b,.714);q=np.quantile(z,[.2,.8]);ok=R_[0]*R_[1]>0 and e*l>0
+    b=[lin(w) for w in W];e,l=coef(z,~late),coef(z,late);R_=[float(q) for q in np.percentile(b,[.357,99.643])];q=np.quantile(z,[.2,.8]);ok=R_[0]*R_[1]>0 and e*l>0;R_=[round(x,3) for x in R_]  # judged before rounding
     print(f'NS {n:18} per step {coef(z,one>0):+.2f} points {R_} | first half {e:+.2f} second {l:+.2f} | bottom fifth hit less said {G(z<=q[0]):+.1f}, top fifth {G(z>=q[1]):+.1f}{"  LEAD" if ok else ""}')
     print('NS    by stat',{PARTS[m]:(round(coef(z,mk==m),2),int((mk==m).sum())) for m in sorted(set(mk)) if (mk==m).sum()>=600})
   def cmp(p,n):
