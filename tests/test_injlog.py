@@ -65,10 +65,36 @@ q=seq((0,ok_()));p=[f for f in FILES if 'nba' in f][0];Z=opened();ck('a file und
 say('-- private, and never changed');one(ok_());b=b''.join(FILES.values());ck('locked: no name, team or status can be read, in the file or its name',all(w not in b+''.join(FILES).encode() for w in(b'Al Man',b'Jazz',b'Out',b'alman',b'UTA')) and all(set(json.loads(v))=={'v','iter','salt','iv','data'} for v in FILES.values()));ck('only the injuries branch is written to',ck_branch=={'injuries'})
 O=dict(FILES);p=[f for f in O if 'nba' in f][0];o=opened()[p];o2=dict(o,rows=[]);J.WAIT[:]=[o2];J.send(NOW[0]);ck('a second file under a name that is taken: refused, the first one stays, not tried forever',FILES==O and J.N['taken']==1 and not J.WAIT)
 out=[];builtins.print=lambda *a,**k:out.append(' '.join(map(str,a)));J.done(NOW[0]);builtins.print=say;ck('the public log: one line of counts',len(out)==1 and 'Al Man' not in out[0] and 'Jazz' not in out[0],out)
+say('-- the lock');fresh();NOW[0]=T;one(ok_());one(ok_(),more=1,took=2.5);V=[json.loads(v) for v in FILES.values()]
+import cryptography.exceptions as CX
+def shut_(o,pw=None):
+  old=common.PASS;common.PASS=pw or old
+  try:common.unlock(o);return False
+  except (CX.InvalidTag,ValueError,Exception):return True
+  finally:common.PASS=old
+ck('AES-256 key, 12 byte nonce, 16 byte salt, 600,000 rounds in the app',len(common.kdf(b'x'*16,1))==32 and all(len(base64.b64decode(v['iv']))==12 and len(base64.b64decode(v['salt']))==16 for v in V) and 'ITER=600000' in open(HERE+'/common.py').read())
+E_=[json.loads(J.shut(dict(a=1,file='x'))) for _ in range(300)];ck('300 locks of the same words: salt, nonce and text never repeat',all(len({v[k] for v in E_})==300 for k in('salt','iv','data')))
+v=V[-1];flip=lambda k,z:{**v,k:base64.b64encode(bytes(x^(i==z%len(base64.b64decode(v[k]))) for i,x in enumerate(base64.b64decode(v[k])))).decode()}
+ck('one changed bit anywhere, a cut off file, or a wrong passcode: refused, never half read',all(shut_(flip(k,z)) for k in('data','iv','salt') for z in range(0,400,7)) and shut_({**v,'data':v['data'][:-8]}) and shut_(v,'another-passcode') and not shut_(v))
+ck('no passcode or key in a file or in what is sent',all(common.PASS.encode() not in f for f in FILES.values()));src_=open(HERE+'/injlog.py').read();ck('the token goes only into the request header and is never printed',src_.count("os.environ['GH_TOKEN']")==1 and src_.count('print(')==1)
 say('-- trouble at GitHub')
 for m in('down','slow','401','500'):
   fresh();NOW[0]=T;MODE[0]=m;t=T;J.SAW['nba']=(ok_(),t,t);J.keep(S0,board(),t);w=len(J.WAIT);took=NOW[0]-t;c=len(CALLS);J.keep(S0,board(),t+30);c2=len(CALLS)-c;MODE[0]='ok';J.keep(S0,board(),t+300);ck(f'{m}: no error, {took:.0f} seconds lost at most, not hammered, saved later',w==2 and took<=12 and c2==0 and len(FILES)==2 and not J.WAIT and J.N['errors']==0,(w,took,c2,len(FILES),J.N))
 fresh();NOW[0]=T;x=J.look;J.look=lambda *a:1/0;J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);J.look=x;r=looks()[0];ck('a mistake in our own code: written down as a failed look, alerts not touched',r['result']=='failed' and r['why']=='ZeroDivisionError' and J.N['errors']==1,r)
+fresh();NOW[0]=T;MODE[0]='down'
+for z in range(400):NOW[0]=T+z*60;J.SAW['nba']=(ok_(),NOW[0],NOW[0]);J.keep(S0,board(),NOW[0])
+w,d=len(J.WAIT),J.N['dropped'];MODE[0]='ok';J.LEFT[0]=4000;first=J.WAIT[0]['kind'];out=[];builtins.print=lambda *a,**k:out.append(' '.join(map(str,a)));J.done(NOW[0]);builtins.print=say;O=opened();e=[o for o in O.values() if o['kind']=='end'][0]
+ck('GitHub away for 400 looks: 150 wait, the rest let go and counted, all 150 saved when it is back, the last file says so',(w,d,first)==(150,251,'start') and len(O)==151 and not J.WAIT and e['counts']['dropped']==251 and 'not saved: 251' in out[0],(w,d,first,len(O),out))
+fresh();NOW[0]=T;MODE[0]='down'
+for z in range(20):NOW[0]=T+z*600;J.SAW['nba']=(ok_(),NOW[0],NOW[0]);J.keep(S0,board(),NOW[0])
+MODE[0]='ok';c=[]
+for z in range(60):NOW[0]+=30;J.keep(S0,board(),NOW[0]);c.append(len(J.WAIT))
+G_=[o['n'] for o in sorted(opened().values(),key=lambda o:o['n'])];ck(f'away for 20 looks, then back: all saved within {30*(c.index(0)+1)//60} minutes, in order, none twice',c[-1]==0 and G_==list(range(1,22)),(c,G_));NOW[0]=T
+fresh();J.SAW['nba']=(dict(players=[row('Al Man',odd=float('nan'))]),T,T);J.keep(S0,board(),T);NOW[0]=T+600;J.SAW['nba']=(ok_(),T+600,T+600);J.keep(S0,board(),T+600);NOW[0]=T;r=looks();ck('a look that can never be locked: replaced by a bare "failed" one, the next is saved',J.N['unlockable']==1 and [x['result'] for x in r]==['failed','ok'] and not J.WAIT,([x['result'] for x in r],J.N))
+fresh();real_=J.urllib.request.urlopen
+def lost(req,timeout=0):real_(req,timeout);raise TimeoutError
+J.urllib.request.urlopen=lost;J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);J.urllib.request.urlopen=real_;f1=dict(FILES);NOW[0]=T+300;J.keep(S0,board(),T+300);NOW[0]=T;ck('the save worked but its answer got lost: not saved twice, not changed, the queue moves on',len(FILES)==2 and all(FILES[k]==v for k,v in f1.items()) and not J.WAIT and J.N['taken']==1,(len(FILES),J.N))
+fresh();NOW[0]=T;J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);MODE[0]='down';J.SAW['nba']=(ok_(),T+600,T+600);J.keep(S0,board(),T+600);J.WAIT.clear();MODE[0]='ok';J.T.update(n=0,tried=0);J.RUN='78-1';NOW[0]=T+1800;J.SAW['nba']=(ok_('Questionable'),T+1800,T+1800);J.keep(S0,board(),T+1800);J.RUN='77-1';NOW[0]=T;l=L();a,b_=l.at(G,K('Al Man'),T+1700),l.at(G,K('Al Man'),T+2000);ck('the watcher is killed with a look waiting and a new one starts: that look is lost, nothing else, and its age shows',len(looks())==2 and a['c']=='out' and a['age']==1700 and b_['c']=='q' and len(l.start)==2,(len(looks()),a,b_))
 fresh();common.LEFT[0]=10;J.keep(S0,board(),T);J.keep(S0,board(),T+60);ck('requests nearly gone: noted once, so the gap is explained',sum(o['kind']=='low' for o in opened().values())==1);J.ON=False;fresh();J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);J.done(T);ck('switched off: writes nothing',not FILES and not J.WAIT);J.ON=True
 JK=[None,5,'',[],{},'x',True,{'players':[None]},1e99]
 rnd=random.Random(4);boom=0
