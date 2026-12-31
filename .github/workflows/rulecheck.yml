@@ -1,0 +1,25 @@
+name: Rules on other seasons
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        default: "returns"
+permissions:
+  contents: read
+jobs:
+  run:
+    if: github.ref_name == 'role-context'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pandas pyarrow cryptography numpy
+      - run: |
+          git fetch -q --depth 1 origin nbapast && mkdir -p nbapast && for f in close.json moves.json; do git show FETCH_HEAD:$f > nbapast/$f; done
+      - env:
+          PROPLINE_KEY: none
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+        run: python -u returns.py
