@@ -19,7 +19,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q cryptography
-      - run: python tests/test_earlylook.py | tail -3
+      - run: python tests/test_earlylook_whole.py
+      - run: python tests/test_earlylook.py  # no pipe here: a failed test has to stop the job
       - env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}

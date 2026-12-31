@@ -31,7 +31,7 @@ class World:
     return dict(status=200,headers=h,body=b)
   def claim(s,c):s.order.append('write');s.claims.append(c);return not s.k.get('noclaim')
   def go(s,h,reading='own'):
-    r=(lambda t:(s.left,t,True)) if reading=='own' else reading;return E.follow(dict(s.tips),h,s.now,s.sleep,s.fetch,s.book,s.claim,s.saved.append,r,say=lambda *a:None)
+    r=(lambda t:(s.left,t)) if reading=='own' else reading;return E.follow(dict(s.tips),h,s.now,s.sleep,s.fetch,s.book,s.claim,s.saved.append,r,say=lambda *a:None)
 tip=DAY+86400+3600*1.5;S0=tip-E.H12-3600  # 7:30 PM Central
 # --- the clock
 w=World(S0,{'g1':tip,'g2':tip,'g3':tip+1800});c=w.go(14);ck('two tip times: 4 looks for 3 games, all saved',c['requests']==4 and c['looks saved']==4 and c['games seen']==6,c)
@@ -57,8 +57,14 @@ w=World(S0,{'g1':tip},left=E.RESERVE+E.SLACK);w.go(2);ck('1,500 would be touched
 w=World(S0,{'g1':tip,'g2':tip+1800},left=E.RESERVE+E.SLACK+5);o=w.fetch
 def eat():r=o();w.left-=5000;r['headers']['X-Daily-Remaining']=str(1400);return r
 w.fetch=eat;w.go(2);ck("the last answer says the reserve is reached: the app's older reading does not overrule it",w.n==1,w.n)
-w=World(S0,{'g1':tip});w.go(2,lambda t:None);ck('requests left not known: no request',w.n==0);w=World(S0,{'g1':tip});w.go(2,lambda t:(4000,t-90000,True));ck("yesterday's reading is not a reading",w.n==0)
-t2=DAY+86400+1800+320;w=World(t2-3600,{'g1':t2});w.go(2,lambda t:None);ck('first hour after the reset: allowed without a reading',w.n==1,w.n)
+w=World(S0,{'g1':tip});w.go(2,lambda t:None);ck('requests left not known: no request',w.n==0);w=World(S0,{'g1':tip});w.go(2,lambda t:(4000,t-90000));ck("yesterday's reading is not a reading",w.n==0)
+t2=DAY+86400+1800+320;w=World(t2-3600,{'g1':t2});w.go(2,lambda t:None);ck('first hour after the reset, not known: no request',w.n==0,w.n)
+w=World(t2-3600,{'g1':t2});w.go(2,lambda t:(5000,DAY+86400-60));ck('first hour, only a reading from before the reset: no request',w.n==0,w.n)
+w=World(t2-3600,{'g1':t2});w.go(2,lambda t:(1600,t-30));ck('first hour, under the reserve: no request',w.n==0,w.n);w=World(t2-3600,{'g1':t2});w.go(2,lambda t:(4900,t-30));ck('first hour with a fresh reading: allowed',w.n==1,w.n)
+B_=lambda book,age,left=4000:E.balance(book,S0,(left,S0-age));at_=lambda x:dict(t=S0-x)
+ck('every try since the reading comes off, failed or not',B_([at_(500),at_(300),at_(200),at_(5000)],600)==B_([],600)-3);ck('what the app may use comes off too, more with an older reading',B_([],0)==4000-E.SLACK and abs(B_([],7200)-(4000-E.SLACK-2*E.PERHOUR))<1e-6)
+for nm,x in(('nothing',None),('a word',('4000',S0)),('not a number',(float('nan'),S0)),('from the future',(4000,S0+600)),('no time',(4000,None))):ck('a reading that is '+nm+' is not one',E.balance([],S0,x) is None and E.allowed([],S0,x)==(False,'requests left not known'))
+w=World(S0,{'g1':tip},fail={1:'500'},left=9999);x=S0-60;w.go(2,lambda t:(E.RESERVE+E.SLACK+1+E.PERHOUR*(tip+E.AIM['cutoff']-x)/3600+.001,x));ck('one request left above the reserve and it fails: no second try',w.n==1,w.n)
 w=World(S0,{'g1':tip},noclaim=True);w.go(2);ck('it could not be written down: no request',w.n==0)
 # --- one quote
 end=1e9;M=lambda **k:dict(dict(last_update=iso(end-20),suspended_at=None),**k);O=lambda **k:dict(dict(last_seen_at=iso(end-20)),**k)
@@ -77,6 +83,14 @@ def e2(D,at):
   if at>tip-3600:B=D[0]['bookmakers'];B[0]['markets'][0]['suspended_at']=iso(at);B[1]['markets'][0]['last_update']=None;B.append(dict(copy.deepcopy(B[2]),key='pinnacle'));del B[3]
 w=World(S0,{'g1':tip},edit=e2);w.go(14);W,C=E.report(w.saved,say=lambda *a:None);ck('panel: 4 books at the cutoff, 1 left, each loss with its reason, the late book never in it',C['panel quotes']==4 and C['panel still proven']==1 and C['panel lost: suspended']==1 and C['panel lost: no market update time']==1 and C['panel lost: not there any more']==1 and C['joined later, never used']==1,C)
 a,b=[World(S0,{'g1':tip},move={(k,True):d for k in('fanduel','draftkings','betmgm','bovada')}) for d in(1,-1)];x,y=[],[];a.go(14);b.go(14);E.report(a.saved,say=lambda *z:x.append(str(z)));E.report(b.saved,say=lambda *z:y.append(str(z)));ck('lines all up or all down: the report reads exactly the same',x==y and x and a.saved!=b.saved)
+w=World(S0,{'g1':tip,'g2':tip+1800,'g3':tip+3600});w.go(12.2);three=w.saved[:];ck('setup: 3 cutoffs and no closing yet',[r['kind'] for r in three]==['cutoff']*3,[r['kind'] for r in three])
+one=World(tip-900,{'g1':tip});one.go(1);W,C=E.report(three+one.saved,{'g1':tip,'g2':tip+1800,'g3':tip+3600},tip+9000,say=lambda *a:None);ck('2 of 3 closing looks missed: a third covered, not all of it',C['panel quotes']==12 and C['panel still proven']==4 and C['panel lost: no look was saved']==8 and C['closing games due']==3 and C['closing games seen']==1,C)
+W,C=E.report(three,{'g1':tip,'g2':tip+1800,'g3':tip+3600},tip+9000,say=lambda *a:None);ck('every closing look missed: 0%, said out loud',C['panel quotes']==12 and C['panel still proven']==0 and C['closing games seen']==0,C)
+W,C=E.report(three+one.saved,{'g1':tip,'g2':tip+1800,'g3':tip+3600},tip+60,say=lambda *a:None);ck('a closing look that is not due yet is not a miss',C['closing games due']==1 and C['games not due yet']==2 and C['panel quotes']==4,C)
+W,C=E.report(three[:1]+one.saved,{'g1':tip,'g2':tip+1800,'g3':tip+3600},tip+9000,say=lambda *a:None);ck('2 of 3 cutoff looks missed: a third there too',abs(C['cutoff proven, missed games as zero']-1/3)<1e-9 and C['cutoff games due']==3,C)
+w=World(tip-900,{'g1':tip},server_tips={'g1':tip+3600});w.go(1);W,C=E.report([three[0]]+w.saved,say=lambda *a:None);ck('tip moved before the closing look: counted against it, with the reason',C['panel quotes']==4 and C['panel lost: tip time changed']==4 and C['panel still proven']==0,C)
+x=E.plan({'a':tip},S0,S0+9e5);ck('a saved look is never planned again, a look tried twice neither, tried once still may',len(x)==2 and E.plan({'a':tip},S0,S0+9e5,E.finished({('cutoff',tip)},[]))==x[1:] and E.plan({'a':tip},S0,S0+9e5,E.finished(set(),[dict(kind='cutoff',tip=tip)]*2))==x[1:] and E.plan({'a':tip},S0,S0+9e5,E.finished(set(),[dict(kind='cutoff',tip=tip)]))==x)
+w=World(S0,{'g1':tip},fail={1:'500',2:'500'},book=[dict(t=tip-E.H12-200,kind='cutoff',tip=tip,games=['g1'])]);w.go(2);ck('one try before a restart: one more, not two',w.n==1,w.n)
 T={'a':tip,'b':tip+86400*2};x=E.nap(T,S0,S0,5.3*3600);ck('waits for the next look, 15 minutes early',abs(x[0]-(tip+E.AIM['cutoff']-900-S0))<1 and x[1]==4,x);x=E.nap({'b':tip+86400*2},S0,S0+100,5.3*3600);ck('nothing soon: waits out its own time, never a busy loop',abs(x[0]-(5.3*3600-100))<1,x);ck('nothing left: does not start again',E.nap({'a':tip},S0,tip,5.3*3600)==(0,0))
 ck('only the games of the trial dates',list(E.dates({'a':1798938000,'b':1799024400},['2027-01-02']))==['a'],[E.datetime.fromtimestamp(x,E.timezone.utc) for x in(1798938000,1799024400)])
 # --- trial and study
@@ -85,5 +99,6 @@ def raises(f):
   try:f();return False
   except E.Bad:return True
 ck('a trial look can not get into the study, nor one with no mark',raises(lambda:E.study(L)) and raises(lambda:E.study([w.saved[0]])) and len(E.study([dict(w.saved[0],trial=False)]))==1)
+yml=open(os.path.dirname(E.__file__)+'/.github/workflows/rulecheck.yml').read() if os.path.exists(os.path.dirname(E.__file__)+'/.github') else open(os.path.dirname(E.__file__)+'/job.yml').read();L_=[l for l in yml.split('\n') if 'test_earlylook' in l];ck('a failed test stops the job: no pipe, nothing that lets it go on',len(L_)==2 and not any(x in l.split('#')[0] for l in L_ for x in('|',';','&')) and 'continue-on-error' not in yml and yml.rindex('test_earlylook')<yml.index('python -u'),L_)
 src=open(E.__file__).read();ck('no way to start the real study in this file',"if sys.argv[1]!='trial':sys.exit" in src and "'study/'" not in src);ck('the old 28 days and the frozen logs are never read',not any(x in src for x in('clockpast','movelog','nbapast','shadowlog','records/')))
 print(f'EARLY LOOK TESTS {n} failed {bad}');sys.exit(bool(bad))
