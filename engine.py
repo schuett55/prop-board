@@ -399,12 +399,24 @@ def actual(sp,pid,m,team,date):  # his final number, 'void' when he did not take
   ln=key((FULL.get(('nfl',pid),'') or '').split(' ',1)[-1])
   return '' if date in MAYBE.get(('nfl',pid),()) or date in MAYBE.get(('nfl?',team,ln),()) else 'void'
 # --- grade
+# WAY BACK from Release 10 (Dec 31, 2026, his ask). Release 10 looked at every NBA game up to HOLD_ by stricter rules. What it left open, it left open on purpose: a disputed number, a missing quarter, nobody knows if he played. So nothing NBA up to that day is settled here by the old rules. It waits, and shows as Not verified after 10 days, until Release 10 is back
+def hold_():
+  F=[f for f in(W+'/log/nbabox.json.gz',W+'/../log/nbabox.json.gz') if os.path.exists(f)];mark=[r['date'] for r in LOG if r['sport']=='nba' and str(r.get('src') or '').startswith('propline')]+[s_['date'] for s_ in SL+QL if s_['sport']=='nba' and any(str(l.get('src') or '').startswith('propline') for l in s_['legs'])]
+  if not F:return '9999' if mark else ''  # Release 10 was here and its file is gone: settle nothing NBA
+  try:
+    import gzip;return max([g['d'] for g in json.load(gzip.open(F[0],'rt'))['g'].values()]+mark)
+  except Exception:return '9999'
+HOLD_=hold_();held_=lambda sp,d:sp=='nba' and d<=HOLD_;OLDSRC='old source, after going back'  # new NBA grades made here say so
+if HOLD_:print('WAY BACK: NBA bets up to',HOLD_,'that are still open stay open')
 new=0;stale=lambda d:(pd.Timestamp(TODAY)-pd.Timestamp(d)).days>10
 for r in LOG:
   if r['res']=='' and r['date']<=TODAY:
-    r['res']=actual(r['sport'],r['pid'],r['market'],r['team'],r['date']);new+=r['res']!='';r['gv']='2' if r['res']!='' else ''  # no result found is not a void: it stays open
+    if held_(r['sport'],r['date']):continue
+    r['res']=actual(r['sport'],r['pid'],r['market'],r['team'],r['date']);r['src']=OLDSRC if HOLD_ and r['sport']=='nba' and r['res']!='' else '';new+=r['res']!='';r['gv']='2' if r['res']!='' else ''  # no result found is not a void: it stays open
 def leg(l,s):
+  if held_(s['sport'],s['date']):return ''
   a=actual(s['sport'],l['pid'],l['mk'],l['t'],s['date'])
+  if a!='' and HOLD_ and s['sport']=='nba' and not l.get('r'):l['src']=OLDSRC
   if a in('','void'):return a
   a=float(a);return 'push' if a==l['l'] else 'won' if (a>l['l'])==(l['s']=='o') else 'lost'
 for s in SL+QL:  # QL: the quiet test slips, see below
@@ -1263,7 +1275,7 @@ for r in LOG:
 DATA=dict(lv=LIVE,lg=LVG,asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],story=STORY[sp],rec=record(sp),**({'star':STAR[sp]} if sp in STAR else {})) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
 json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));PP or json.dump(STR,open(W+'/log/star.json','w'),separators=(',',':'));json.dump(QL,open(W+'/log/quiet.json','w'),separators=(',',':'));json.dump(OLDER,open(W+'/log/older.json','w'),separators=(',',':'));json.dump(CLV,open(W+'/log/clv.json','w'),separators=(',',':'))
-cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','sm','gs','lo','tp','cu','gdp','pos','res','gv'];by=collections.defaultdict(list)
+cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','sm','gs','lo','tp','cu','gdp','pos','res','gv','src'];by=collections.defaultdict(list)
 for r in LOG:by[r['date'][:7]].append(r)
 for m,R in by.items():pd.DataFrame(R).reindex(columns=cols).fillna('').to_csv(f'{W}/log/lines-{m}.csv',index=False)
 print('long shots',{k:list(v.get('',{})) for k,v in SWING.items()});print('touchdown legs in them',[sum(tdleg(c) for c in b['legs']) for b in SWING.get('nfl',{}).get('',{}).values()],'| slip overs past the cutoff',sum(high(r,'nfl') for v in HOT.get('nfl',{}).values() for q in v.values() for r in rows['nfl'] if [r['p'],r['m'],r['l'],r['d']] in q));print('quiet test slips',len(QL),'graded',sum(bool(s['res']) for s in QL));print('as of',asof,'| rows',{k:len(v) for k,v in rows.items()},'| graded now',new,'| waiting',sum(r['res']=='' for r in LOG),'| names not matched',len(miss))

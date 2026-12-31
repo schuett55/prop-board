@@ -29,6 +29,19 @@ for c in('athlete_id_1','score_value','athlete_id_2'):
 x=b.copy();x.loc[x.athlete_display_name=='AA Manb','rebounds']=float('nan');W=world();run(W,x,p);ck('NBA one blank stat waits, his other stats count',(A(W,'AA Manb','player_rebounds'),A(W,'AA Manb','player_points'))==('','2.0'))
 W=world();run(W,b,p[p.type_text!='End Game']);ck('NBA no End Game: waits',A(W,'AA Mana','player_points')=='')
 x=b.copy();x['team_score']=x.team_score+2;W=world();run(W,x,p);ck('NBA points do not add up: waits',A(W,'AA Mana','player_points')=='')
+# --- the way back from Release 10: what it left open stays open, its marks stay, new grades say they are from the old source
+import json,gzip,tempfile,os as os_
+def way(file,date,mark=True,res=''):
+  w=tempfile.mkdtemp();os_.makedirs(w+'/log')
+  if file=='ok':gzip.open(w+'/log/nbabox.json.gz','wt').write(json.dumps({'g':{'1':{'d':'2026-12-27'}}}))
+  if file=='broken':open(w+'/log/nbabox.json.gz','w').write('x')
+  R=[dict(sport='nba',date='2026-12-26',pid='a',market='m',team='AA',game='AA@BB',res='3.0',src='propline/1 abc' if mark else '',gv='2'),dict(sport='nba',date=date,pid='b',market='m',team='AA',game='AA@BB',res=res),dict(sport='nfl',date=date,pid='c',market='m',team='CC',game='CC@DD',res='')]
+  S_=[dict(sport='nba',date=date,res='',legs=[dict(pid='b',mk='m',t='AA',l=1.5,s='o',x=1),dict(pid='a',mk='m',t='AA',l=1.5,s='o',x=1,r='won',src='propline/1 abc')])]
+  G=dict(W=w,os=os_,json=json,LOG=R,SL=S_,QL=[],TODAY='2026-12-29',pd=pd,BASE={2:3},actual=lambda *a_:'2.0',print=lambda *a_:None);exec(cut('def hold_():','FLEX={3:'),G);return R,S_[0]
+r,z=way('ok','2026-12-27');ck('WAY BACK a bet left open is not settled, line or leg',r[1]['res']=='' and z['legs'][0]['r']=='' and z['res']=='',(r,z));ck('WAY BACK grades and marks from Release 10 stay',r[0]['res']=='3.0' and r[0]['src']=='propline/1 abc' and z['legs'][1]['src']=='propline/1 abc');ck('WAY BACK football is graded as always, without a mark',r[2]['res']=='2.0' and not r[2]['src'])
+r,z=way('ok','2026-12-28');ck('WAY BACK a later night is graded and says old source',r[1]['res']=='2.0' and r[1]['src'].startswith('old source') and z['legs'][0]['r']=='won' and z['legs'][0]['src'].startswith('old source') and z['res']=='won',(r,z))
+for f_ in('lost','broken'):r,z=way(f_,'2026-12-28');ck('WAY BACK the season file is '+f_+': nothing NBA is settled',r[1]['res']=='' and z['legs'][0]['r']=='' and r[2]['res']=='2.0')
+r,z=way('lost','2026-12-28',mark=False);z2=z;ck('WAY BACK the marks on slip legs alone are enough to hold',r[1]['res']=='')
 # --- NFL
 def nfl():
   P=[];base=dict(game_id='g',game_date=D,home_team='HH',away_team='VV',home_score=7,away_score=0,total_home_score=7,total_away_score=0,qtr=1,two_point_attempt=0,pass_attempt=0,rush_attempt=0,sack=0,complete_pass=0,pass_touchdown=0,interception=0,posteam='HH',defteam='VV',td_team=None,desc='')
