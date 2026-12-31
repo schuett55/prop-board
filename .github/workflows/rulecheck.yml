@@ -33,6 +33,7 @@ jobs:
           python tests/test_news.py
           ENGINE=webkit SETS=150 python tests/test_page.py
           ENGINE=webkit python tests/test_podstatus.py
+          ENGINE=webkit python tests/test_prices.py
           ENGINE=webkit python tests/test_words.py
       - name: The board that is up now, main's page against this one, Safari's engine. Reads only, asks PropLine nothing
         if: inputs.run == 'live'
