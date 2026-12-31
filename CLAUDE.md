@@ -10,7 +10,7 @@ This file is what is true now. The story behind each line is in `NOTES.md`: sear
 
 **How they bet** (his words, Dec 28, 2026): mostly $2 to $5 a slip, now and then $6 to $15 on ones they like or build themselves, with the app as their compass. Goal: $3 to $5 in, $30 to $50 back; $2 to $3 for $20 to $30 is fine too (Dec 29), so 3 legs at $5 or 4 legs at $3 to $4. No payout target on any slip. The 2 pick Locks is where he'd bet $10 to $25.
 
-**One chat changes the app at a time** (Dec 28, 2026): one chat does slips and fixes, another does research only and does not touch the app. Pull before every push. Release only with dev/ship.sh.
+**One chat changes the app at a time**: one does slips and fixes, another only research, never the app. Pull before every push. Release only with dev/ship.sh.
 
 ## Never
 - Never print picks, odds, names, the key or the passcode in a public run log. Never ask the owner for the key or passcode.
@@ -134,7 +134,7 @@ Full write-ups are in NOTES.md under "MOVED FROM CLAUDE.md, Dec 28, 2026": searc
 - Early lines: 1H overs lose, `uc` (1Q over .5 catches, usually has one, 1.7x+) 63.4, needed 48.3 (131), but ten years of plays say expect low 50s.
 - Underdog far under the books: BUILT as `lo`. Most are gone in 5 minutes.
 - Unders worth .98 to 1.0 back 1.05 (7,284, all three seasons), overs at the same prices .86 to .94.
-- Boosts are the best math found: 20% on 3 legs takes back per $1 from about .97 to 1.13. A helper was turned down.
+- Boosts are the best math found: 20% on 3 legs takes back per $1 from about .97 to 1.13.
 - When to bet: 1 hour before kickoff was best (1.14, 284, one month); a good price seen early should still be taken.
 - PLAYER LIMIT (three.py, nflstar.py, nine slips a night): 2 a player costs about 7% of paper return in football, 13 to 15 NBA, cuts the swing 29 to 43%; 3 or 4 costs about half as much. PICKED LEGS about 1 point rosy, NFL overs 1 to 5, NFL unders not. WHO MOVED (clock2.py): picks worth 1.0+ after a real move in the last hour by UNDERDOG alone NBA 48.8, 43.7 (663), NFL 50.0, 41.9 (93); by the BOOKS alone NBA 50.5, 56.9 (680), NFL nothing. A lead: FROZEN forward test from Dec 30, METHOD.md on branch `movestudy`, never adjust it. NBA prices: 15 minutes later 2% lost their value, 10 to 19% in the last hour. NOT LIVE.
 
