@@ -34,12 +34,18 @@ class Box:  # box scores as they could be used at a cutoff: only games scheduled
       if len(Q)>=5 and Q[-1]['t']==t and np.mean([x['m'] for x in Q])>=20:op+=np.mean([x['m'] for x in Q])
     mt=sum(x['m'] for x in E);m5=np.mean([x['m'] for x in E[-5:]]);m10=[x['m'] for x in E[-10:]]
     return dict(rate={k:sum(x[c] for x in E)/mt*m5 for k,c in COLS.items()},avg={k:np.mean([x[c] for x in E]) for k,c in COLS.items()},pace=np.mean([x[1] for x in a])+np.mean([x[1] for x in z])-2*np.mean(lg),open=op,uns=np.std(m10)/np.mean(m10)),''
-def stand(seg,at,strictly=False):  # the price standing at a moment -> (number, chance, when set), or None if there is none or it can't be used
+half=lambda v:real(v) and v>0 and float(2*v).is_integer() and not float(v).is_integer()  # 0.5, 1.5, 2.5 ... Never a quarter, a whole number, zero or below
+real=lambda v:isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v)
+american=lambda v:real(v) and abs(v)>=100 and float(v).is_integer()
+def stand(seg,at,strictly=False):  # the price standing at a moment -> (number, chance, when set), or None if there is none or it can't be used. The order of the list never matters
+  if any(not isinstance(z,(list,tuple)) or len(z)!=4 or not real(z[0]) for z in seg):return None  # a time that can't be read: nobody knows which price stood
   q=[z for z in seg if (z[0]<at if strictly else z[0]<=at)]
   if not q:return None
-  t,pt,o,u=max(q,key=lambda z:z[0])
-  if not all(isinstance(v,(int,float)) and math.isfinite(v) for v in(t,pt,o,u)) or not pt%1 or min(abs(o),abs(u))<100:return None
-  a,z=ip(o),ip(u);return (pt,a/(a+z),t) if 1<=a+z<1.2 else None
+  t=max(z[0] for z in q);L={tuple(z[1:]) for z in q if z[0]==t}
+  if len(L)>1:return None  # two different prices at the same second: refused, not picked by order
+  pt,o,u=next(iter(L))
+  if not half(pt) or not american(o) or not american(u):return None
+  a,z=ip(o),ip(u);return (float(pt),a/(a+z),t) if 1<=a+z<1.2 else None
 def mode(v):c=collections.Counter(v);return min(c,key=lambda k:(-c[k],k)),max(c.values())
 def build(C,box,FULL):
   R=[];N=collections.Counter();Q=collections.Counter();age=[]

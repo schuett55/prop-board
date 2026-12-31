@@ -38,6 +38,15 @@ assert str(E.build(one,E.Box(b[b.game_id!=g],tip),FULL)[0])==str(A1)
 _,_,D=world(1,late=True);S=E.build(D,X,FULL);assert str(strip(S[0]))==str(strip(R)) and any(x['a2']!=y['a2'] for x,y in zip(S[0],R)) and S[2]['lines where a book joined later']>0
 # 4 quotes: missing is missing, never an older price; same books at both ends
 s=E.stand;assert s([[-90000,10.5,-110,-110],[-50000,11,-110,-110]],-E.H12) is None and s([[-90000,10.5,-110,-110],[-50000,11.5,-110,None]],-E.H12) is None and s([[-90000,10.5,-110,-110]],-E.H12)[0]==10.5 and s([[-43200,9.5,-110,-110]],-E.H12)[0]==9.5 and s([[-43199,9.5,-110,-110]],-E.H12) is None and s([[0,9.5,-110,-110]],0,True) is None and s([[-90000,10.5,-110,300]],-E.H12) is None
+# 4b the two bugs ChatGPT found, and what is next to them
+import itertools
+one_=lambda *z:s([[-90000,*z]],-E.H12);ok_=one_(10.5,-110,-110);assert ok_ and one_(.5,-110,-110)
+for v in(10.25,10.75,.25,10,0,-.5,-10.5,True,None,'10.5',float('nan'),float('inf')):assert one_(v,-110,-110) is None,v
+for v in(None,'-110',True,0,99,-99,50,-110.5,float('nan'),float('inf')):assert one_(10.5,v,-110) is None and one_(10.5,-110,v) is None,v
+T=[[-90000,10.5,-110,-110],[-80000,10.5,-120,100],[-80000,11.5,-110,-110]];assert all(s(list(x),-E.H12) is None for x in itertools.permutations(T))  # two prices at one second: refused in every order
+T[2]=[-80000,10.5,-120,100];assert len({s(list(x),-E.H12) for x in itertools.permutations(T)})==1 and s(T,-E.H12)  # the same price twice is one price
+T=[[-90000,10.5,-110,-110],[-90000,11.5,-110,-110],[-80000,12.5,-110,-110]];assert all(s(list(x),-E.H12)[0]==12.5 for x in itertools.permutations(T))  # an older clash does not matter once a later price stands
+assert s([[None,10.5,-110,-110],[-90000,10.5,-110,-110]],-E.H12) is None and s([[-90000,10.5,-110]],-E.H12) is None
 nm=next(r[2] for r in C[g]['r'] if E.key(r[2]) and any(x['p']==a['p'] for x in A1));P=[r for r in C[g]['r'] if r[2]==nm];mk=lambda F:{g:dict(C[g],r=[[b,'player_points',nm,s] for b,s in F.items()])}
 base=[-50000,10.5,-110,-110];y=E.build(mk({'fanduel':[base,[-100,10.5,-130,100]],'draftkings':[base,[-100,10.5,-130,100]],'betmgm':[base,[-100,10.5,-130,100]],'bovada':[[-50000,10.5,150,-190],[-100,11.5,-110,-110]]}),X,FULL)
 if y[0]:r=y[0][0];assert r['a']==0 and 0<r['b']<8 and y[1]['used in B']==1  # Bovada left the number: out at both ends, so its +150 can't make a move
