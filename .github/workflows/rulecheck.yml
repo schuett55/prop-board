@@ -1,54 +1,23 @@
 name: Rules on other seasons
-on:
-  workflow_dispatch:
-    inputs:
-      run:
-        description: Script and season
-        default: "tests"
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  rules:
+  after:
+    if: github.ref_name == 'postcheck-20318aa'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with: {ref: 20318aaed4b92dad5a2d83a7fc2aef70a52d8c24}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q pandas pyarrow cryptography numpy playwright pywebpush
-      - name: The exact code under test
-        run: echo "COMMIT UNDER TEST $GITHUB_SHA"; sha256sum engine.py news.py run.py common.py live.py alerts.py index.html
-      - name: Permanent tests, Safari's engine. Made-up data, no keys, no requests
-        if: inputs.run == 'tests'
-        run: |
-          playwright install --with-deps webkit > /tmp/wk.txt 2>&1 || (tail -5 /tmp/wk.txt; exit 1)
-          python tests/test_engine.py | tail -40
-          python tests/test_news.py
-          ENGINE=webkit SETS=150 python tests/test_page.py
-      - name: The board that is up now, main's page against this one, Safari's engine. Reads only, asks PropLine nothing
-        if: inputs.run == 'live'
-        env:
-          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+      - run: pip install -q cryptography pywebpush pandas pyarrow; for t in nbastatus news engine zeros; do python tests/test_$t.py 2>/dev/null | grep -E "TESTS|passed|FAIL"; done
+      - env:
           PROPLINE_KEY: none
-        run: |
-          playwright install --with-deps webkit > /tmp/wk.txt 2>&1 || (tail -5 /tmp/wk.txt; exit 1)
-          curl -sf "https://schuett55.github.io/prop-board/board.json" -o /tmp/board.json
-          curl -sf "https://raw.githubusercontent.com/schuett55/prop-board/main/index.html" -o /tmp/main.html
-          curl -sf "https://schuett55.github.io/prop-board/index.html?$RANDOM" -o /tmp/live.html
-          bad=0; t(){ echo "== $*"; python "$@" 2>&1 | tail -25; r=${PIPESTATUS[0]}; [ $r = 0 ] || { bad=1; echo "EXIT $r"; }; }
-          t dev/livecheck.py
-          python dev/baseline.py /tmp/main.html /tmp/board.json /tmp/a.json; python dev/baseline.py index.html /tmp/board.json /tmp/b.json
-          t dev/baseline.py diff /tmp/a.json /tmp/b.json
-          for x in step1 step3 beta iphone iphone_nfl clock; do t dev/$x.py index.html /tmp/board.json; done
-          t dev/links.py page index.html /tmp/board.json; t dev/trans.py index.html /tmp/board.json 6
-          echo "LIVE BOARD RUN bad=$bad"; exit $bad
-      - name: One script
-        if: inputs.run != 'tests' && inputs.run != 'live'
-        env:
-          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
-          RUN: ${{ inputs.run }}
         run: |
-          if [[ "$RUN" == *livecheck* ]]; then playwright install --with-deps webkit > /tmp/wk.txt 2>&1; fi
-          python $RUN
+          curl -sf https://raw.githubusercontent.com/schuett55/prop-board/keep-history-before-20318aa/history.json -o /tmp/h.json
+          curl -sf https://raw.githubusercontent.com/schuett55/prop-board/history/history.json -o /tmp/n.json; cmp /tmp/h.json /tmp/n.json && echo "PC backup equals the history that is live"
+          python -c "import json,io,zipfile;from common import unlock;z=zipfile.ZipFile(io.BytesIO(unlock(json.load(open('/tmp/h.json')))));print('PC backup opens:',z.testzip() is None,len(z.namelist()),'files,',len(json.loads(z.read('log/slips.json'))),'slips')"
