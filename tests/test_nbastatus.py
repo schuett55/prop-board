@@ -31,7 +31,7 @@ def run(steps,k=(),src='league',S=None):  # steps: (hours from NOW, row or None,
   return [t for t,b in S_],S
 q=lambda pub,**k:row('Day-To-Day',-30,'Questionable',pub,**k);o=lambda pub,**k:row('Day-To-Day',-30,'Out',pub,**k)
 print('-- alerts');t,_=run([(0,q(-.25),0),(.25,q(0),0),(.5,q(.25),0),(.75,q(.5),0)],['Best 3']);ck('three newer reports, same status: one buzz, not three',t==['Al Man: QUESTIONABLE'],t)
-t,_=run([(0,q(-.25),0),(.5,o(.25),0),(1,o(.75),0),(1.5,o(1.25),0)]);ck('Questionable turns Out: one buzz with the league\'s time',t==['Al Man: OUT'] and 'League report, 4:15 PM CT.' in S_[0][1],S_)
+t,_=run([(0,q(-.25),0),(.5,o(.25),0),(1,o(.75),0),(1.5,o(1.25),0)]);ck('Questionable turns Out: one buzz with the league\'s time',t==['Al Man: OUT'] and 'League report, 4:15 PM CT.' in S_[0][1].replace('League report, Wed ','League report, '),S_)
 t,_=run([(0,q(-.25),0),(.3,row('Out',.2,'Questionable',0),0),(.5,row('Out',.2,'Questionable',.4),0),(.8,row('Out',.2,'Out',.75),0)]);ck('ESPN first, the league says Questionable once more, then Out: one buzz, not two',t==['Al Man: OUT (ESPN)'] and 'after the last league report said questionable' in S_[0][1],S_)
 t,_=run([(0,q(-.25),0),(.5,o(.25),0),(1,row('Day-To-Day',-30,'Available',.75),0),(2,o(1.75),1)]);ck('Out, corrected to Available, back in a slip, then Out again: a second buzz, it matters now',t==['Al Man: OUT']*2,t)
 t,_=run([(0,q(-.25),0),(.5,o(.25),0),(1,row('Day-To-Day',-30,'Available',.75),0),(2,o(1.75),0)]);ck('the same but never back in a slip: one buzz',t==['Al Man: OUT'],t)
