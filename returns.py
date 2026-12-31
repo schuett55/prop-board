@@ -2,7 +2,7 @@
 import sys,io,contextlib,collections,math,random,statistics as st
 sys.argv=['x','nbawork']
 with contextlib.redirect_stdout(io.StringIO()):s=open('nbastudy.py').read();exec(compile(s[:s.index('R,E=[],[]')],'nbastudy','exec'))
-b=get(f'{SD}espn_nba_player_boxscores/player_box_{NBAY}.parquet',f'nba{NBAY}.parquet');b=b[b.season_type.isin([2,3])];m_=pd.to_numeric(b.minutes,errors='coerce');q=b[~(m_>0)&(b.did_not_play!=True)];MAY=collections.defaultdict(set);[MAY[key(n)].add(str(d)[:10]) for n,d in zip(q.athlete_display_name,q.game_date)]
+import glob;b=pd.read_parquet(sorted(glob.glob(f'**/nba{NBAY}.parquet',recursive=True))[0]);b=b[b.season_type.isin([2,3])];m_=pd.to_numeric(b.minutes,errors='coerce');q=b[~(m_>0)&(b.did_not_play!=True)];MAY=collections.defaultdict(set);[MAY[key(n)].add(str(d)[:10]) for n,d in zip(q.athlete_display_name,q.game_date)]
 Q=b[m_>0];k_=Q.athlete_display_name.map(key);d_=Q.game_date.astype(str).str[:10]
 for (k,d),n in collections.Counter(zip(k_,d_)).items():
   if n>1:MAY[k].add(d)
