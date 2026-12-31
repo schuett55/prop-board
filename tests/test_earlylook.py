@@ -74,6 +74,8 @@ def e2(D,at):
   if at>tip-3600:B=D[0]['bookmakers'];B[0]['markets'][0]['suspended_at']=iso(at);B[1]['markets'][0]['last_update']=None;B.append(dict(copy.deepcopy(B[2]),key='pinnacle'));del B[3]
 w=World(S0,{'g1':tip},edit=e2);w.go(14);W,C=E.report(w.saved,say=lambda *a:None);ck('panel: 4 books at the cutoff, 1 left, each loss with its reason, the late book never in it',C['panel quotes']==4 and C['panel still proven']==1 and C['panel lost: suspended']==1 and C['panel lost: no market update time']==1 and C['panel lost: not there any more']==1 and C['joined later, never used']==1,C)
 a,b=[World(S0,{'g1':tip},move={(k,True):d for k in('fanduel','draftkings','betmgm','bovada')}) for d in(1,-1)];x,y=[],[];a.go(14);b.go(14);E.report(a.saved,say=lambda *z:x.append(str(z)));E.report(b.saved,say=lambda *z:y.append(str(z)));ck('lines all up or all down: the report reads exactly the same',x==y and x and a.saved!=b.saved)
+T={'a':tip,'b':tip+86400*2};x=E.nap(T,S0,S0,5.3*3600);ck('waits for the next look, 15 minutes early',abs(x[0]-(tip+E.AIM['cutoff']-900-S0))<1 and x[1]==4,x);x=E.nap({'b':tip+86400*2},S0,S0+100,5.3*3600);ck('nothing soon: waits out its own time, never a busy loop',abs(x[0]-(5.3*3600-100))<1,x);ck('nothing left: does not start again',E.nap({'a':tip},S0,tip,5.3*3600)==(0,0))
+ck('only the games of the trial dates',list(E.dates({'a':1798938000,'b':1799024400},['2027-01-02']))==['a'],[E.datetime.fromtimestamp(x,E.timezone.utc) for x in(1798938000,1799024400)])
 # --- trial and study
 L=[dict(w.saved[0],trial=True)];
 def raises(f):

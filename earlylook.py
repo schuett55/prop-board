@@ -1,6 +1,7 @@
 """Live looks at NBA lines 12 hours and 5 minutes before the scheduled tip. Research only, nothing in the app reads this. Protocol draft 2 (NBA_Early_Move_New_Games.md).
 A quote counts only when it is PROVEN up at the moment the answer was complete. Every request is written down BEFORE it is made, so a crash still counts it. No write, no request.
-python earlylook.py trial HOURS   follow the coming HOURS, saved apart as a trial, never part of the study
+python earlylook.py trial 2027-01-02,2027-01-03   only the games of those dates (Eastern), saved apart as a trial, never part of the study. Starts itself again until they are done
+python earlylook.py trial check   everything but the request
 python earlylook.py report        counts only"""
 import collections,gzip,hashlib,json,math,os,re,subprocess,sys,tempfile,time,urllib.request,urllib.parse
 from datetime import datetime,timezone
@@ -99,6 +100,11 @@ def follow(S,hours,now,sleep,fetch,book,claim,save,reading,say=print):  # book: 
         save(r);N['looks saved']+=1;N['games seen']+=len(r['games']);[N.update({'game lost: '+w:1}) for w in r['lost'].values()];break
       sleep(20)
   say('EL',dict(N));return N
+def dates(S,D):  # only the games of these Eastern dates
+  from zoneinfo import ZoneInfo;return {i:t for i,t in S.items() if datetime.fromtimestamp(t,ZoneInfo('America/New_York')).strftime('%Y-%m-%d') in D}
+def nap(S,T0,now,limit):  # -> (seconds to wait before starting again, looks still to come). Never a busy loop: it waits for the next look or the end of this job
+  L=plan(S,now,now+4*86400)
+  return (max(60,min(T0+limit-now,L[0]['at']-900-now)) if L else 0),len(L)
 two=lambda q:{(b,m,p):pt for b,m,p,pt,o,u,w,*_ in q if not w and b!='underdog'}
 def report(LK,say=print):  # looks -> coverage at both moments, reasons, and what happened to the panel. No direction of any move
   A={};Z={};W=collections.defaultdict(collections.Counter)
@@ -157,13 +163,19 @@ def main():
       R=[r for r in json.loads(a('repos/schuett55/prop-board/actions/workflows/refresh.yml/runs?per_page=5&branch=main&status=success'))['workflow_runs']][0];j=json.loads(a(f"repos/schuett55/prop-board/actions/runs/{R['id']}/jobs"))['jobs'][0]['id'];m=re.findall(r'(\S+Z) Board built with \d+ games\. Requests left today: (\d+)',a(f'repos/schuett55/prop-board/actions/jobs/{j}/logs'))[-1];return int(m[1]),ts(re.sub(r'(\.\d{6})\d*Z','\\1Z',m[0])),True
     except Exception as x:print('EL reading failed:',type(x).__name__,(getattr(x,'stderr','') or str(x)).strip()[:160].replace(K.KEY,'***'),flush=True);return None
   if sys.argv[2]=='check':  # everything but the request
-    t=time.time();L=plan(S,t,t+48*3600);x=reading(t);print('EL check: games known',len(S),'| looks in the next 48 hours',len(L),dict(collections.Counter(k['kind'] for k in L)),'| most in one PropLine day',max(collections.Counter(day(k['at']) for k in L).values(),default=0),'| requests left known',bool(x),'| read',round((t-x[1])/60) if x else None,'minutes ago | may ask now',allowed(book,t,x),'| can write',put('claims/.check-'+str(int(t)),{}) );return
+    t=time.time();L=plan(S,t,t+48*3600);x=reading(t);print('EL check: games known',len(S),'| looks in the next 48 hours',len(L),dict(collections.Counter(k['kind'] for k in L)),'| by Eastern date, Central times',{d:[k['kind'][:3]+datetime.fromtimestamp(k['at'],__import__('zoneinfo').ZoneInfo('America/Chicago')).strftime(' %a %H:%M') for k in plan(dates(S,[d]),t,t+5*86400)] for d in('2027-01-02','2027-01-03','2027-01-04')},'| most in one PropLine day',max(collections.Counter(day(k['at']) for k in L).values(),default=0),'| requests left known',bool(x),'| read',round((t-x[1])/60) if x else None,'minutes ago | may ask now',allowed(book,t,x),'| can write',put('claims/.check-'+str(int(t)),{}) );return
+  want=sys.argv[2].split(',')
+  if not 1<=len(want)<=2 or not all(re.fullmatch(r'2027-01-\d\d',x) for x in want):sys.exit('EL one or two trial dates')
+  S=dates(S,want);T0=time.time();JOB=5.3*3600
   url=K.API+'/sports/basketball_nba/odds?'+urllib.parse.urlencode(dict(markets=MK,bookmakers=BOOKS))
   def fetch():
     try:
       with urllib.request.urlopen(urllib.request.Request(url,headers={'X-API-Key':K.KEY,'Accept-Encoding':'gzip','User-Agent':'prop-board/1.0'}),timeout=60) as r:return dict(status=r.status,headers=dict(r.headers),body=r.read())
     except urllib.error.HTTPError as e:return dict(status=e.code,headers=dict(e.headers),body=b'')
   nm=lambda t,k:datetime.fromtimestamp(t,timezone.utc).strftime('%Y%m%dT%H%M%S')+'-'+k+'.json'
-  print('EL games known',len(S),'requests written down so far',len(book),'looks ahead',len(plan(S,time.time(),time.time()+float(sys.argv[2])*3600)),flush=True)
-  follow(S,float(sys.argv[2]),time.time,time.sleep,fetch,book,lambda c:put('claims/'+nm(c['t'],c['kind']),c),lambda r:print('EL saved',r['kind'],put('trial/'+nm(r['end'],r['kind']),seal(dict(r,trial=True))),'seconds the answer took',round(r['end']-r['start'],1),flush=True),reading)
+  print('EL games known',len(S),'requests written down so far',len(book),'looks ahead',len(plan(S,T0,T0+4*86400)),flush=True)
+  follow(S,JOB/3600,time.time,time.sleep,fetch,book,lambda c:put('claims/'+nm(c['t'],c['kind']),c),lambda r:print('EL saved',r['kind'],put('trial/'+nm(r['end'],r['kind']),seal(dict(r,trial=True))),'seconds the answer took',round(r['end']-r['start'],1),flush=True),reading)
+  w,m=nap(S,T0,time.time(),JOB);print('EL looks still to come',m,flush=True)
+  if m:
+    time.sleep(w);subprocess.run(['gh','workflow','run','rulecheck.yml','-R','schuett55/prop-board','--ref','early-look','-f','run=earlylook.py trial '+sys.argv[2]],check=True);print('EL started again')
 if __name__=='__main__':main()
