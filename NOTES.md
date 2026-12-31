@@ -2478,4 +2478,4 @@ Everything is in PLAN.md under "Step 4 result". SHORT: NBA chances honest; footb
 
 
 ## Way back from Release 10 (Dec 31, 2026)
-Branch release9-safe: Release 9 plus two things in engine.py. The src column stays, and NBA bets up to the last day in log/nbabox.json.gz that are still open are not settled by the old rules. New NBA grades say "old source, after going back". If the file is lost or broken, nothing NBA is settled. To use it: git commit-tree release9-safe^{tree} -p MAIN, then dev/ship.sh, then refresh.yml.
+Branch release9-safe: Release 9 plus two things in engine.py. The src column stays, and no NBA bet is graded while it is on. Football as always. Release 10 grades what waited when it is back. To use it: git commit-tree release9-safe^{tree} -p MAIN, then dev/ship.sh, then refresh.yml.
