@@ -86,7 +86,7 @@ def lineup(S,L):  # one day's final lineups -> who was inactive. Only a confirme
       r['sat']=O;r['lu']='ok';r['dressed']={k:v for k,v in D.items() if k not in r['p']};C['lineups in']+=1
     except Exception:C['lineup not usable']+=1
   return C
-def same(r):return {k:v for k,v in r.items() if k not in('at','n','bad','q','qr','qno','per','noq','sat','lu','dressed')}  # the box score itself
+def same(r):return {k:v for k,v in r.items() if k not in('at','n','bad','again','q','qr','qno','per','noq','sat','lu','dressed')}  # the box score itself
 def new():return dict(v=V,g={},open={},held={},noq={},who={},pos={},lud={},day='')  # held: games kept out, with the reason. noq: games without usable quarters. pos: G, F or C as the app had it for every man when the source changed, so the matchup ranks do not move. New men get PropLine's first letter
 def take(S,i,d,want,now,final):  # one answer into the store. Never raises. Returns what happened
   o=S['held'].get(i,{})
