@@ -122,12 +122,15 @@ def NBAB(M=[]):  # the NBA games on file, read once
     with gzip.open(os.path.join(C,'nbabox.json.gz'),'rt') as f_:M.append(nbabox.frames(json.load(f_)))
   return M[0]
 NBAC=dict(points=['points'],rebounds=['rebounds'],assists=['assists'],threes=['three_point_field_goals_made'],steals=['steals'],blocks=['blocks'],turnovers=['turnovers'],points_rebounds_assists=['points','rebounds','assists'],points_rebounds=['points','rebounds'],points_assists=['points','assists'],rebounds_assists=['rebounds','assists'],blocks_steals=['blocks','steals'])
+NBAD={'three_point_field_goals_made':'threes'}
+OPEN_=set()  # NBA only: (team,day) whose score two sources disagree on
 WHERE={}  # NBA only: (player,day)->the team he played for, or was inactive for. A bet on him for another team that day is never graded
 SAT=collections.defaultdict(set)  # NBA only: (sport,player)->days the final lineup lists him as inactive. Only that is a void. Dressed and not in the box score is not known, so it waits
 def final_nba():  # NBA results from PropLine (nbabox.py), Dec 31, 2026. A game is only on file when its points make the score and its minutes make five men a side
   b,Q=NBAB();b=b.assign(k=b.athlete_display_name.map(key));fin,did,may,gst,nos,sat,whr=set(),collections.defaultdict(set),collections.defaultdict(set),{},set(),collections.defaultdict(set),{}
   T=collections.Counter((t,g['d']) for g in Q for t in(g['h'],g['a']));ids=collections.defaultdict(set)
   for i,k in zip(b.athlete_id,b.k):ids[k].add(i)
+  dis_={g['game_id']:g.get('dis') or {} for g in Q};opn={(t,g['d']) for g in Q for t in(g['h'],g['a']) if (g.get('dis') or {}).get('team')}
   for g in Q:
     NSRC.update({(t,g['d']):g.get('src','') for t in(g['h'],g['a'])})
     for i,(n,t) in g['sat'].items():ids[key(n)].add(i)
@@ -138,15 +141,17 @@ def final_nba():  # NBA results from PropLine (nbabox.py), Dec 31, 2026. A game 
   for r in b.itertuples():
     if r.k in two:may[('nba',r.k)].add(r.game_date);continue
     whr[r.k,r.game_date]=r.team_abbreviation;did[('nba',r.k)].add(r.game_date)  # also a man with a few seconds, whose minutes show as 0
-    for m,cs in NBAC.items():gst[('nba','player_'+m,r.k,r.game_date)]=sum(float(getattr(r,c)) for c in cs)
+    x_=dis_.get(r.game_id,{}).get('full',{}).get(r.athlete_id,())  # not settled between two sources: no new grade, also not for a sum it is part of
+    for m,cs in NBAC.items():
+      if not set(x_)&{m,*(z for z in cs),*(NBAD.get(z,z) for z in cs)}:gst[('nba','player_'+m,r.k,r.game_date)]=sum(float(getattr(r,c)) for c in cs)
   qs={g['game_id']:g['q'] or {} for g in Q}  # quarter numbers that add up, man by man and stat by stat. None: not known
   for r in b.itertuples():
-    v=qs.get(r.game_id,{}).get(r.athlete_id) or [None]*6;no=[m for m,x in zip(('points','rebounds','assists'),v) if x is None]
+    v=qs.get(r.game_id,{}).get(r.athlete_id) or [None]*6;no=[m for m,x in zip(('points','rebounds','assists'),v) if x is None or m in dis_.get(r.game_id,{}).get('part',{}).get(r.athlete_id,())]
     for m in no+(['points_rebounds_assists'] if no else []):nos.add(('nba','player_'+m+'@',r.k,r.game_date))
   for g in Q:
     for i,(n,t) in g['sat'].items():
       if key(n) not in two:sat[('nba',key(n))].add(g['d']);whr[key(n),g['d']]=t
-  FINAL.update(fin);GSTAT.update(gst);NOSTAT.update(nos);WHERE.update(whr)
+  FINAL.update(fin);GSTAT.update(gst);NOSTAT.update(nos);WHERE.update(whr);OPEN_.update(opn)
   for a,z in((DID,did),(MAYBE,may),(SAT,sat)):
     for k,v in z.items():a[k]|=v
 # NFL zeros need two sources (Audit 21 review): being on the field is not enough. ZERO: (team, date, kind of stat) where the play by play adds up to the official weekly file, so nobody's catch or carry is missing. MORE: men the official file gives more than 0
@@ -379,7 +384,7 @@ def known(sp,m,pid,D):  # the games of D with a number we can use for this stat,
 def actual(sp,pid,m,team,date):  # his final number, 'void' when he did not take part, '' when it is not known for sure. '' is never graded (Dec 30, 2026, outside audit 20)
   if (sp,team,date) not in FINAL:return ''
   if m in TEAM:
-    s=GS.get((sp,team,date,m.partition('@')[2]));return '' if s is None else str(float(tres(m,s)))
+    s=None if sp=='nba' and (team,date) in OPEN_ else GS.get((sp,team,date,m.partition('@')[2]));return '' if s is None else str(float(tres(m,s)))
   if sp=='nba':
     if date in MAYBE.get(('nba',pid),()) or WHERE.get((pid,date))!=team:return ''  # nobody can say, or he was with another team that day
     if date not in DID.get(('nba',pid),()):return 'void' if date in SAT.get(('nba',pid),()) else ''  # inactive is inactive, whether or not the quarters are in
@@ -397,8 +402,8 @@ def actual(sp,pid,m,team,date):  # his final number, 'void' when he did not take
   ln=key((FULL.get(('nfl',pid),'') or '').split(' ',1)[-1])
   return '' if date in MAYBE.get(('nfl',pid),()) or date in MAYBE.get(('nfl?',team,ln),()) else 'void'
 # --- grade
-def fits(sp,date,team,g):  # the bet's own game: the teams on it are the two that met that day. No game on the bet, or one we don't hold: nothing to compare
-  o=OPP.get((sp,team,date));return sp!='nba' or not g or '@' not in str(g) or not o or set(str(g).split('@'))=={team,o[0]}
+def fits(sp,date,team,g):  # NBA: the bet's own game has to be known and be the one on file: the same day and the same two teams (a team never plays twice on a day here, see final_nba). A bet that doesn't say its game, or a game we don't hold, waits
+  o=OPP.get((sp,team,date));return sp!='nba' or bool(o) and '@' in str(g or '') and set(str(g).split('@'))=={team,o[0]}
 SRC=lambda sp,team,date:NSRC.get((team,date),'') if sp=='nba' else ''  # which box score a new NBA grade came from
 new=0;stale=lambda d:(pd.Timestamp(TODAY)-pd.Timestamp(d)).days>10
 for r in LOG:
@@ -408,6 +413,7 @@ GKEY0={(r_['sport'],r_['date'],t_):r_['game'] for r_ in LOG for t_ in r_['game']
 def leg(l,s):
   if not fits(s['sport'],s['date'],l['t'],l.get('g') or GKEY0.get((s['sport'],s['date'],l['t']))):return ''
   a=actual(s['sport'],l['pid'],l['mk'],l['t'],s['date'])
+  if a!='' and s['sport']=='nba' and not l.get('r'):l['src']=SRC('nba',l['t'],s['date'])  # which copy of the box score this leg was graded from. Legs graded before stay as they are, without one
   if a in('','void'):return a
   a=float(a);return 'push' if a==l['l'] else 'won' if (a>l['l'])==(l['s']=='o') else 'lost'
 for s in SL+QL:  # QL: the quiet test slips, see below

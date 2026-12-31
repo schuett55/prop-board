@@ -86,8 +86,9 @@ def lineup(S,L):  # one day's final lineups -> who was inactive. Only a confirme
       r['sat']=O;r['lu']='ok';r['dressed']={k:v for k,v in D.items() if k not in r['p']};C['lineups in']+=1
     except Exception:C['lineup not usable']+=1
   return C
-def stamp(r):return 'propline/stats '+hashlib.sha256(json.dumps(r['p'],sort_keys=True).encode()).hexdigest()[:10]  # which copy of the box score: the source, and a short mark of its numbers
+def stamp(r):return f"propline/{r['id']} "+hashlib.sha256(json.dumps([r.get(k) for k in('nba','d','h','a','s','p','q','per','sat')],sort_keys=True).encode()).hexdigest()[:12]  # which copy a grade came from: PropLine, its number for the game, and a mark of everything a grade can rest on: score, box score, quarters and who was inactive
 def same(r):return {k:v for k,v in r.items() if k not in('at','n','bad','again','q','qr','qno','per','noq','sat','lu','dressed')}  # the box score itself
+# dis: numbers two sources disagree on, by game: {'full': {player: [stats]}, 'part': {player: [stats]}, 'team': True}. Nobody has settled them, so nothing new is graded from them. Taken out of the list by hand when there is proof
 def new():return dict(v=V,g={},open={},held={},noq={},who={},pos={},lud={},day='')  # held: games kept out, with the reason. noq: games without usable quarters. pos: G, F or C as the app had it for every man when the source changed, so the matchup ranks do not move. New men get PropLine's first letter
 def take(S,i,d,want,now,final):  # one answer into the store. Never raises. Returns what happened
   o=S['held'].get(i,{})
@@ -157,5 +158,5 @@ def frames(S):  # what engine.py reads: the box scores, and points, rebounds and
     for p,v in r['p'].items():
       t=v[1];hm=t==r['h'];w=S['who'].get(p) or ['',''];o=r['a'] if hm else r['h'];s=r['s'] if hm else r['s'][::-1]
       B.append(dict(game_id=i,season_type=3 if r['nba'][2]=='4' else 2,game_date=r['d'],athlete_id=p,athlete_display_name=nm(p,v[0]),minutes=float(math.floor(v[2]+.5)),minutes_real=v[2],did_not_play=False,played=True,team_abbreviation=t,opponent_team_abbreviation=o,home_away='home' if hm else 'away',team_display_name=FULL[t],team_score=s[0],opponent_team_score=s[1],team_winner=s[0]>s[1],athlete_position_abbreviation=S.get('pos',{}).get(p) or g1(w[0]),athlete_jersey=w[1],**{COL[c]:float(x) for c,x in zip(ST,v[3:])}))
-    Q.append(dict(game_id=i,d=r['d'],h=r['h'],a=r['a'],s=r['s'],per=r['per'],q=r['q'],src=stamp(r),sat={p:[nm(p,v[0]),v[1]] for p,v in r['sat'].items()}))
+    Q.append(dict(game_id=i,d=r['d'],h=r['h'],a=r['a'],s=r['s'],per=r['per'],q=r['q'],src=stamp(r),dis=S.get('dis',{}).get(i,{}),sat={p:[nm(p,v[0]),v[1]] for p,v in r['sat'].items()}))
   return pd.DataFrame(B),Q
