@@ -2,12 +2,13 @@
 state: 'listed' (with the status), 'not listed' (his team was covered and he was not on it: this is not proof that he is healthy), or 'unknown' (no good look: failed, missing or not covered for his team and this game, or a status without a time we can use).
 The untouched rows are never handed out here: they can hold words this door would not use.
 It refuses any minute at or after the tip. tip = the EARLIEST tip ever written down for that game, or the real one if you pass it and it is earlier."""
-import json,os
+import json,math,os
 from datetime import datetime
 def ts(s):
   try:t=datetime.fromisoformat(s.replace('Z','+00:00'));return t.timestamp() if t.tzinfo else None
   except (AttributeError,ValueError):return None
 class TooLate(ValueError):pass
+def good_(x):return isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x)  # a real moment. nan is never before or after anything, so it would slip past every check
 class Looks:
   def __init__(self,files):  # files: {name: opened look}
     self.L=[];self.tips={};self.start=[];self.bad=0
@@ -19,8 +20,13 @@ class Looks:
       self.L.append((g,o))
       for x in o['games']:self.tips.setdefault(x['id'],set()).add(ts(x['tip']))
     self.L.sort(key=lambda x:x[0])
-  def tip(self,game,real=None):T=set(self.tips.get(game,()))|({real} if real else set());return min(T) if T else None
+  def tip(self,game,real=None):
+    if real is not None and not good_(real):raise ValueError('the real tip is not a moment')
+    T=set(self.tips.get(game,()))|({real} if real is not None else set())
+    if not all(good_(x) for x in T):raise ValueError('a saved tip of this game can not be read')
+    return min(T) if T else None
   def at(self,game,player,team,when,real=None):  # team: as in cover, the 3 letter code in the NBA, the last word in small letters in football
+    if not good_(when):raise ValueError('the minute asked for is not a moment')
     tip=self.tip(game,real);sp=game.split('|')[0]
     if tip is None:return dict(state='unknown',why='this game was never covered',missed=sum(o['sport']==sp and g<=when for g,o in self.L))
     if when>=tip:raise TooLate('asked for a minute at or after the tip')

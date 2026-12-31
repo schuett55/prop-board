@@ -25,6 +25,13 @@ RULE=hashlib.sha256(open(nbastatus.__file__,'rb').read()).hexdigest()[:12];SAW={
 iso=lambda t:datetime.fromtimestamp(t,timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ');MOST=150  # looks that may wait for GitHub, more than a whole day of them. Past that the newest are let go and counted, what already waits is kept
 last=lambda s,sp='nfl':'' if not isinstance(s,str) or not s.strip() else nbastatus.team(s) if sp=='nba' else s.split()[-1].lower()  # NBA teams by the app's own code
 KNOWN=dict(nba=set(nbastatus.TEAMS.values()),nfl=set('cardinals falcons ravens bills panthers bears bengals browns cowboys broncos lions packers texans colts jaguars chiefs rams chargers raiders dolphins vikings patriots saints giants jets eagles steelers 49ers seahawks buccaneers titans commanders'.split()))
+NFLC=dict({x:'out' for x in('out','injured_reserve','ir','pup','physically_unable_to_perform','nfi','non_football_injury','suspended','suspension')},**{x:'q' for x in('questionable','doubtful','day_to_day')},probable='',available='',active='')  # words we know. Any other word is no status here, whatever the alerts make of it
+word=lambda x:x.strip().lower().replace(' ','_').replace('-','_') if isinstance(x,str) else None
+def ours(p,x,all_,got):  # a league report names its game by time. nbastatus takes any game of that day. Here, when it could be another game of that day, the league's part is not used
+  g=nbastatus.ts(p.get('official_game_at'))
+  if g is None or abs(g-x['t'])<=300 or nbastatus.day(g)!=nbastatus.day(x['t']):return p
+  if g>got and not any(y['id']!=x['id'] and nbastatus.day(y['t'])==nbastatus.day(x['t']) for y in all_):return p  # his only game that day, still ahead: a moved start
+  return {k:v for k,v in p.items() if not k.startswith('official_')}
 def saw(sp,d,asked):  # called right after the alerts' own request. Only remembers
   if ON:SAW[sp]=(d,asked,time.time())
 def games(B,sp):  # {last word of the team: its next game}. id: league, Eastern date of the tip, teams
@@ -52,7 +59,7 @@ def look(sp,d,asked,got,S,B,now,R=None):  # one look, ready to lock
   if sp=='nba':  # worked out for THIS game's tip and for the moment the list came in. Never with the tip the alerts remember, that can be his last game
     for (nm,k),q in W.items():
       x=nxt.get(k)
-      try:A[nm,k]=nbastatus.say(q,x['t'],got-60) if x else None  # say() lets a report be 60 seconds early, here nothing may be
+      try:A[nm,k]=nbastatus.say([ours(p,x,G[k],got) for p in q],x['t'],got-60) if x else None  # say() lets a report be 60 seconds early, here nothing may be
       except Exception:o['result']='ok, some statuses not worked out'
   names=[key(n) for n,_ in W]
   for p in P:
@@ -62,7 +69,7 @@ def look(sp,d,asked,got,S,B,now,R=None):  # one look, ready to lock
     if k not in G:C['no_game']+=1;off.add(p['team']);continue
     if not nxt[k]:C['started']+=1;continue
     if sp=='nba':a=A.get((p['player_name'],k));r=dict(c=a['c'],by=a['by'],word=a['word'],published=iso(a['pub'])) if a and a['by'] and a['pub'] else None  # a status without a time we can use is not a status
-    else:r=dict(c=(R.get(key(p['player_name'])) or [''])[0],by='list',word=p.get('status'),published=iso(nbastatus.ts(p['source_updated_at']))) if isinstance(R,dict) and (nbastatus.ts(p.get('source_updated_at')) or 9e99)<=got and names.count(key(p['player_name']))==1 else None  # two men with one name: the alerts can't tell them apart either
+    else:r=dict(c=NFLC[word(p.get('status_code'))],by='list',word=p.get('status'),published=iso(nbastatus.ts(p['source_updated_at']))) if isinstance(R,dict) and word(p.get('status_code')) in NFLC and (nbastatus.ts(p.get('source_updated_at')) or 9e99)<=got and names.count(key(p['player_name']))==1 else None  # two men with one name: the alerts can't tell them apart either
     o['rows'].append(dict(game=nxt[k]['id'],team=k,tip=nxt[k]['tip'],key=key(p['player_name']),resolved=r,raw=p));C['kept']+=1
   o['count']=C;o['not_playing']=sorted(off);return o  # not_playing: teams on the list without a game on our board, by name, so a team spelled a new way can be found
 def add(o,now):

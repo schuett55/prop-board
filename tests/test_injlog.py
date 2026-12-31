@@ -184,6 +184,24 @@ ck("6. his team plays an earlier game first: for the later game his team is NOT 
 NOW[0]=TIP+4*3600;one(dict(players=[row('Al Man',o='Out',game=LATER,pub=-.5)]),B=B2,more=1);NOW[0]=T;x=L().at(G2,K('Al Man'),'UTA',TIP+5*3600);ck('6. after the first game started the later one is covered for him too',x['state']=='listed' and x['c']=='out',x)
 fresh();one(ok_(),more=1);x=L().at(G,K('Al Man'),'BOS',T+3600);ck('6. asked with a team that is not in that game: unknown',x['state']=='unknown',x)
 fresh();NOW[0]=T;one(dict(players=[row('Al Man'),row('Bo Fine','Utah Somethings')]),more=1);x=L().at(G,K('Bo Fine'),'UTA',T+3600);ck("6. a team name we can't place on that list: nobody is called 'not listed'",x['state']=='unknown',x)
+say('-- the three ChatGPT found in version 4')
+EARLY=T-4*3600;two=board([dict(k='UTA@PHX',n='Jazz at Suns',t=iso(EARLY)),dict(k='UTA@DEN',n='Jazz at Nuggets',t=iso(TIP))]);gd=f"nba|{nbastatus.day(TIP)}|UTA@DEN"
+fresh();NOW[0]=T;o=one(dict(players=[row('Al Man',e=None,o='Out',game=EARLY,pub=-5)]),B=two,more=1);x=L().at(gd,K('Al Man'),'UTA',T+60);ck('7. out for the earlier game of the SAME day: nothing for the later one',nbastatus.day(EARLY)==nbastatus.day(TIP) and x['state']=='unknown' and 'c' not in x,x)
+fresh();NOW[0]=T;o=one(dict(players=[row('Al Man',e=None,o='Out',game=EARLY,pub=-5)]),more=1);x=L().at(G,K('Al Man'),'UTA',T+60);ck('7. the same when the board no longer shows the earlier game',x['state']=='unknown',x)
+fresh();NOW[0]=T;o=one(dict(players=[row('Al Man',e=None,o='Out',game=EARLY,pub=-5),row('Al Man',e=None,o='Questionable',game=TIP,pub=-1)]),B=two,more=1);x=L().at(gd,K('Al Man'),'UTA',T+60);ck("7. both games' reports there: the later game's is used",x.get('word')=='questionable',x)
+fresh();NOW[0]=T;o=one(dict(players=[row('Al Man',e=None,o='Out',game=TIP+1800,pub=-1)]),more=1);x=L().at(G,K('Al Man'),'UTA',T+60);ck('7. his only game that day, start moved by half an hour: still used',x.get('c')=='out',x)
+fresh();NOW[0]=T;o=one(dict(players=[row('Al Man',o='Out')]),more=1);ck('7. the untouched row still holds everything the source said',o['rows'][0]['raw']['official_status']=='Out')
+fresh();NOW[0]=T;one(ok_('Questionable'),more=1);NOW[0]=T+1800;one(ok_('Out'),more=1);l=L()
+def shuts(f):
+  try:return f().get('state')=='unknown'
+  except (ValueError,TypeError):return True
+bads=(float('nan'),float('inf'),-float('inf'),None,'soon',True);ck('8. a minute that is not a moment: refused, also as the real tip',all(shuts(lambda:l.at(G,K('Al Man'),'UTA',b)) for b in bads) and all(shuts(lambda:l.at(G,K('Al Man'),'UTA',T+60,real=b)) for b in bads if b is not None))
+ck('8. two looks: the later one never leaks into the earlier minute',l.at(G,K('Al Man'),'UTA',T+600)['c']=='q' and l.at(G,K('Al Man'),'UTA',T+3600)['c']=='out')
+Z=opened();p=sorted(f for f in Z if 'nba' in f)
+for nm,ch in(('tip',lambda o:[g.update(tip='nan') for g in o['games']]),('tip gone',lambda o:[g.update(tip=None) for g in o['games']]),('time of the look',lambda o:o.update(got='nan')),('time of the look gone',lambda o:o.update(got=None))):
+  x=copy.deepcopy(Z);[ch(x[f]) for f in p];l=pregame.Looks(x);ck(f'8. a saved {nm} that can not be read: shut, not open',shuts(lambda:l.at(G,K('Al Man'),'UTA',T+3600)))
+for w_,c_ in(('unknown',None),('',None),(None,None),('something new',None),('Out','out'),('injured-reserve','out'),('questionable','q'),('probable','')):
+  fresh();NOW[0]=T;o=one(dict(players=[row('Q Back','Cincinnati Bengals',status_code=w_)]),R={J.key('Q Back'):['out','','','OUT','']},sp='nfl');r_=o['rows'][0]['resolved'];ck(f'9. football, status {w_!r}: '+('no status, the untouched row is kept' if c_ is None else 'read as '+(c_ or 'playing')),(r_ is None if c_ is None else r_['c']==c_) and o['rows'][0]['raw']['status_code']==w_,r_)
 say('-- the real workflow')
 yw=open(HERE+'/.github/workflows/news.yml').read();pw=__import__('re').findall(r'^ +INJ_PUB: (\S+)',yw,8);ck('news.yml hands over one public key, and the collector takes it',len(pw)==1 and J.pub(pw[0]) is not None);ck('it stands in the same step that runs news.py, next to INJ_LOG',yw.index('INJ_LOG')<yw.index('INJ_PUB')<yw.index('run: python -u news.py') and yw[yw.index('INJ_LOG'):].count('- name')==0);ck('nothing public asks for the private half','INJ_KEY' not in yw and 'INJ_KEY' not in src_ and 'X25519PrivateKey.from_private' not in src_)
 say('-- the private copy');fresh();one(ok_());TREE=lambda:dict(tree=[dict(path=p,type='blob',sha=collect.blob(b)) for p,b in FILES.items()])
