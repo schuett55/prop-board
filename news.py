@@ -6,7 +6,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from common import BOOKS,LEFT,SP,api,lock,unlock
 from live import key
-import alerts,nbastatus,injlog
+import alerts,nbastatus,injlog,quotelog
 CT=ZoneInfo('America/Chicago');REPO=os.environ.get('GITHUB_REPOSITORY','schuett55/prop-board');BOARD=os.environ.get('BOARD_URL','https://schuett55.github.io/prop-board/board.json')
 KEYFILE=os.environ.get('ALERT_KEY','/tmp/a/alerts.json');SAVED=os.environ.get('NEWS_STATE','/tmp/n/news.json');LONG={'nfl':'the Hail Mary','nba':'the Buzzer Beater'};SPORT={v:k for k,v in SP.items()}
 STOP=time.time()+float(os.environ.get('NEWS_HOURS','5.3'))*3600;ts=lambda s:datetime.fromisoformat(s.replace('Z','+00:00')).timestamp();when=lambda t:datetime.fromtimestamp(t,CT).strftime('%-I:%M %p' if datetime.fromtimestamp(t,CT).date()==datetime.now(CT).date() else '%a %-I:%M %p')+' CT'
@@ -274,13 +274,13 @@ def main():
       if sp=='nfl' and any(0<t-now<6000 for t in T) and now-ina>=300 and not low:
         ina=now;A+=inactives(S,now)
     if now-lt>=float(os.environ.get('LOW_EVERY','300')) and (LEFT[0] is None or LEFT[0]>400) and any(k.startswith('nfl|') and 0<v['t0']-now<48*3600 for k,v in S['rel'].items()):  # one request brings every game. Pauses when requests run short, as on the free plan
-      lt=now;O=api('/sports/football_nfl/odds',ok404=True,markets=MKS,bookmakers=BOOKS,period='all') or [];sent+=lows(S,gaps(S,L,O,now),now);looks+=1;faces+=newface(S,B,O,now) if B else 0
+      lt=now;t_=time.time();O=api('/sports/football_nfl/odds',ok404=True,markets=MKS,bookmakers=BOOKS,period='all');quotelog.saw(O,t_);O=O or [];sent+=lows(S,gaps(S,L,O,now),now);looks+=1;faces+=newface(S,B,O,now) if B else 0
     A=list({a['key']:a for a in A}.values())
     A=once(S,A,B,now)
     if A:sent+=tell(S,A,now,B)
     if json.dumps(S,sort_keys=True)!=before:save(S)
     injlog.keep(S,B,now,RS)  # research notes, after everything that matters
     time.sleep(float(os.environ.get('NEWS_TICK','30')))
-  injlog.done(time.time())
+  injlog.done(time.time());quotelog.done()
   print('Done. Boards asked for on time:',hrs,'| line checks:',looks,'| new players that started a fresh board:',faces,'| alerts sent:',sent,'| players watched:',len(S['rel']))
 if __name__=='__main__':main()
