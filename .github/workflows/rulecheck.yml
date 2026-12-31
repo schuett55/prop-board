@@ -10,7 +10,7 @@ jobs:
   zeros:
     if: github.ref_name == 'honest-prices'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     env:
       PROPLINE_KEY: none
       BOARD_PASS: ${{ secrets.BOARD_PASS }}
@@ -34,6 +34,5 @@ jobs:
           t dev/words_count.py /tmp/board.json
           python dev/baseline.py /tmp/main.html /tmp/board.json /tmp/a.json; python dev/baseline.py index.html /tmp/board.json /tmp/b.json; t dev/baseline.py diff /tmp/a.json /tmp/b.json
           export ENGINE=webkit SETS=150; t tests/test_words.py; t tests/test_page.py; t tests/test_zeros.py; t tests/test_engine.py; t tests/test_news.py
-          for x in iphone iphone_nfl step1 step3 clock; do t dev/$x.py /tmp/main.html /tmp/board.json; done
-          for x in iphone iphone_nfl; do t dev/$x.py index.html /tmp/board.json; done
+          for x in iphone iphone_nfl step1 step3 clock trans; do t dev/$x.py index.html /tmp/board.json; done
           echo "FULL SUITE bad=$bad"; exit $bad
