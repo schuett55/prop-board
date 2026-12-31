@@ -10,13 +10,13 @@ def cut(a,b):i=SRC.index(a);return SRC[i:SRC.index(b,i)]
 nan=float('nan')
 def world():
   sys.argv=['engine.py',tempfile.mkdtemp()];W={'__name__':'x','__file__':F}
-  with contextlib.redirect_stdout(io.StringIO()):exec(SRC.split('# --- what is needed')[0]+'\nSEEN=set()\n'+'H2={}\n'+cut('def h2h(','def glist(')+cut('def gaps(','\n# --- grade')+'\n'+cut('BW={','# --- weather.'),W)
+  with contextlib.redirect_stdout(io.StringIO()):exec(SRC.split('# --- what is needed')[0]+'\nSEEN=set()\n'+'H2={}\n'+cut('def h2h(','def glist(')+(cut('def satout(pid','\n# --- grade') if 'def satout(pid' in SRC else cut('def gaps(','\n# --- grade'))+'\n'+cut('BW={','# --- weather.'),W)
   W.setdefault('known',lambda sp,m,pid,D:sorted(D))  # an older engine uses every game
   return W
 T_=[f'2026-11-{i:02d}' for i in range(1,21)]
 def put(W,sp,pid,tm,days,mins=30,pos='G',**st):
   W['WHO'][(sp,pid) if sp=='nba' else (sp,pid,tm)]=(pid,pos,tm)
-  for d in days:W['PLAY'][sp,pid][d]=('OP',True,mins if sp=='nba' else (mins,0),tm);W['DONE'].add((sp,tm,d));W['SEEN'].add((sp,tm,d));W['FINAL'].add((sp,tm,d));W['DID'][(sp,pid) if sp=='nba' else (sp,pid,0)].add(d)
+  for d in days:W['PLAY'][sp,pid][d]=('OP',True,mins if sp=='nba' else (mins,0),tm);W['DONE'].add((sp,tm,d));W['SEEN'].add((sp,tm,d));W['FINAL'].add((sp,tm,d));W['DID'][(sp,pid) if sp=='nba' else (sp,pid,0)].add(d);sp=='nba' and W.setdefault('WHERE',{}).update({(pid,d):tm})
   for m,v in st.items():
     for d,x in zip(days,v if isinstance(v,list) else [v]*len(days)):
       if x is not None:
@@ -27,12 +27,15 @@ def blank(W,m,pid,days):
     W['STAT']['nba','player_'+m,pid].pop(d,None);W['GSTAT'].pop(('nba','player_'+m,pid,d),None)
     if 'BLANK' in W:W['BLANK'].add(('nba','player_'+m,pid,d))
 A4=dict(points=20,rebounds=6,assists=4,threes=2)
-def club(sick=()):  # star misses the last 6. mate plays all 20. sick: mate's points are blank on these days
+def club(sick=(),sure=True):  # star misses the last 6. mate plays all 20. sick: mate's points are blank on these days
   W=world();put(W,'nba','star','AA',T_[:14],34,**dict(A4,points=25));put(W,'nba','mate','AA',T_,30,**dict(A4,points=[16]*14+[22]*6))
   for i in range(4):put(W,'nba',f'm{i}','AA',T_,25,**dict(A4,points=10))
+  if sure:W['SAT']['nba','star']|=set(T_[14:]);W['WHERE'].update({('star',d):'AA' for d in T_[14:]})
   blank(W,'points','mate',sick);return W
 b=lambda W,m='player_points',p='mate':W['bumps']('nba','AA','2026-12-01',['star'])[0].get((p,m))
 full=b(club())
+inf_=lambda W:[x for x in W['bumps']('nba','AA','2026-12-01',['star'])[1]][0][1:3]
+ck('the star proved out for 6: 6 missed of 15. Nobody can say: 0 missed of 9',lambda:inf_(club())==(6,15) and inf_(club(sure=False))==(0,9))
 ck('bump, nothing missing: his average of 15 games and a gain',lambda:abs(full[0]-(16*9+22*6)/15)<1e-9 and full[1]>0)
 gone=club(T_[14:]);w=b(gone);base=b(club(),'player_rebounds')
 ck('bump, all 6 comparison games blank: no comparison part, never below his normal (was -2.86 in ChatGPT\'s test)',lambda:w is not None and abs(w[0]-16)<1e-9 and w[1]>=0)
@@ -54,8 +57,8 @@ ck('a blank shot count is left out of the shot average',lambda:W['usage']('nba',
 ck('20 real zeros in assists all stay',lambda:kn(W,'assists')==T_)
 W=one();W['STAT']['nba','player_points','p'][T_[3]]=nan;ck('a number that is NaN is left out',lambda:T_[3] not in kn(W,'points') and len(kn(W,'points'))==19)
 W=one();W['DID']['nba','p'].discard(T_[5]);W['STAT']['nba','player_threes','p']={d:1 for d in T_ if d!=T_[5]}
-ck('not in the box score: waits, and a void only when the lineup has him inactive. Never a 0',lambda:W['actual']('nba','p','player_threes','AA',T_[5])=='' and (W['SAT']['nba','p'].add(T_[5]) or W['actual']('nba','p','player_threes','AA',T_[5])=='void') and T_[5] not in kn(W,'threes'))
-W=one();W['SEEN'].update({('nba','AA','2026-11-25'),('nba','AA','2026-11-27')});W['MAYBE']['nba','p'].add('2026-11-25')
+ck('not in the box score: waits, and a void only when the lineup has him inactive. Never a 0',lambda:W['actual']('nba','p','player_threes','AA',T_[5])=='' and (W['SAT']['nba','p'].add(T_[5]) or W['WHERE'].update({('p',T_[5]):'AA'}) or W['actual']('nba','p','player_threes','AA',T_[5])=='void') and T_[5] not in kn(W,'threes'))
+W=one();W['SEEN'].update({('nba','AA','2026-11-25'),('nba','AA','2026-11-27')});W['MAYBE']['nba','p'].add('2026-11-25');W['SAT']['nba','p'].add('2026-11-27');W['WHERE'][('p','2026-11-27')]='AA'
 ck('a night nobody can say if he played is not a missed game, a night he sat is',lambda:W['gaps']('nba','p','AA',T_,'2026-12-01')[0]==1)
 W=one();W['PER'].update({('nba','AA',d) for d in T_});W['STAT']['nba','player_points@q1','p']={d:6 for d in T_ if d!=T_[8]};W['NOSTAT'].add(('nba','player_points@','p',T_[2]))
 ck('quarter: a real 0 stays, a night whose plays do not add up is left out',lambda:T_[8] in kn(W,'points@q1') and T_[2] not in kn(W,'points@q1') and T_[2] in kn(W,'points'))

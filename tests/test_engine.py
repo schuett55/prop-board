@@ -6,7 +6,7 @@ def ck(name,ok,x=''):
   global bad,n;n+=1;bad+=not ok;print('ok  ' if ok else 'FAIL',name,'' if ok else x)
 def cut(a,b):i=SRC.index(a);return SRC[i:SRC.index(b,i)]
 def world():
-  W=dict(pd=pd,re=re,collections=collections,st=st,unicodedata=unicodedata,SD='',NF='',NBAY=2027,NFLY=2026,STAT=collections.defaultdict(dict),GS={},PER=set(),FULL={},PLAY=collections.defaultdict(dict),TEAM={'h2h','spreads','totals'},SEEN=set(),DONE=set())
+  W=dict(pd=pd,re=re,collections=collections,st=st,unicodedata=unicodedata,SD='',NF='',NBAY=2027,NFLY=2026,STAT=collections.defaultdict(dict),GS={},PER=set(),FULL={},PLAY=collections.defaultdict(dict),TEAM={'h2h','spreads','totals'},SEEN=set(),DONE=set(),NSRC={})
   exec('import math',W);exec(cut('def key(x)','\nnm='),W);exec(re.search(r'^DEFM=.*$',SRC,re.M)[0],W);exec(cut('FINAL=set()','TRK={}'),W);exec(cut('NBAC=dict(','def load_nba():'),W);exec(cut('def tres(','def actual('),W);exec(cut('def actual(','# --- grade'),W);return W
 D='2026-12-28'
 def nba():  # what nbabox.frames() hands over: only men who played, only games that add up (tests/test_nbabox.py)
@@ -34,6 +34,20 @@ W=world();run(W,b,p+[dict(p[0],game_id='2')]);ck('NBA a team twice on one day: w
 W=world();exec(re.search(r"^PMK=.*$",SRC,re.M)[0],W) if re.search(r"^PMK=.*$",SRC,re.M) else None;W['OPP']={};exec(cut('def nba_periods(','def load_nfl('),W);run(W,b,p);W['nba_periods'](b[b.minutes>0].assign(k=lambda x:x.athlete_display_name.map(W['key'])))
 ck('NBA 15 seconds and a basket: his 1st quarter is 2, never 0',(A(W,'AA Mana','player_points@q1'),A(W,'AA Mana','player_points_rebounds_assists@h1'),A(W,'AA Manb','player_points@q1'))==('2.0','3.0','0.0'),(A(W,'AA Mana','player_points@q1'),A(W,'AA Manb','player_points@q1')))
 W=world();q_=dict(p[0]['q']);q_['nba:1']=[0,None,0,0,None,0];run(W,b,[dict(p[0],q=q_)]);W['PER'].add(('nba','AA',D));ck('NBA one stat without a usable quarter: it waits, and so does the sum. His points do not',(A(W,'AA Manb','player_rebounds@q1'),A(W,'AA Manb','player_points_rebounds_assists@h1'),A(W,'AA Manb','player_points@q1'))==('','','0.0'))
+# third outside review, Dec 31, 2026
+W=world();run(W,b,p);ck('NBA a bet on a man under the other team is never graded, also when that team played that day',(A(W,'AA Mana','player_points','BB'),A(W,'AA Bench','player_points','BB'),A(W,'BB Mana','player_points'),A(W,'BB Mana','player_points','BB'))==('','','','1.0'),(A(W,'AA Mana','player_points','BB'),A(W,'AA Bench','player_points','BB')))
+W=world();run(W,b,[dict(p[0],q=None,per=None)]);ck('NBA inactive, and the quarters are not in: still a void at once, for the quarter and the game',(A(W,'AA Bench','player_points@q1'),A(W,'AA Bench','player_points'),A(W,'AA Mana','player_points@q1'),A(W,'AA Mana','player_points'))==('void','void','','2.0'))
+exec(cut('def fits(','SRC='),W);W['OPP']={('nba','AA',D):('BB',1)};ck('NBA the bet\'s own game: another opponent does not fit',[W['fits']('nba',D,'AA',g) for g in('BB@AA','AA@BB','CC@AA',None,'')]==[True,True,False,True,True] and W['fits']('nfl',D,'AA','X@Y'))
+G_=[f'2026-12-{i:02d}' for i in range(1,11)]
+def at(states):  # P played, I inactive, U dressed or on no list, S seconds
+  W=world();exec(cut('def satout(pid','\ndef played('),W);W['SEEN']={('nba','AA',d) for d in G_};P_=[]
+  for d,x in zip(G_,states):
+    if x=='P':W['PLAY']['nba','m'][d]=('BB',1,30,'AA');W['DID']['nba','m'].add(d);W['WHERE']['m',d]='AA';P_.append(d)
+    if x=='I':W['SAT']['nba','m'].add(d);W['WHERE']['m',d]='AA'
+    if x=='S':W['DID']['nba','m'].add(d);W['WHERE']['m',d]='AA'
+  return W['gaps']('nba','m','AA',P_,'2026-12-11')
+ck('NBA missed games: only the ones the lineup proves',(at('PPPPPPPIII')[:2],at('PPPPPPPUUU')[:2],at('PPPPPPPUIS')[:2],at('IIUUPPPPPP')[:2])==([3,3],[0,0],[1,1],[0,2]),(at('PPPPPPPIII'),at('PPPPPPPUUU'),at('PPPPPPPUIS'),at('IIUUPPPPPP')))
+ck('NBA the count says out of how many: unknown games are in neither number',at('IIUUPPPPPP')[3]==8 and at('PPPPPPPUUU')[3]==7)
 # --- NFL
 def nfl():
   P=[];base=dict(game_id='g',game_date=D,home_team='HH',away_team='VV',home_score=7,away_score=0,total_home_score=7,total_away_score=0,qtr=1,two_point_attempt=0,pass_attempt=0,rush_attempt=0,sack=0,complete_pass=0,pass_touchdown=0,interception=0,posteam='HH',defteam='VV',td_team=None,desc='')

@@ -4,7 +4,7 @@ Box scores and lineups only. Play by play is not asked for and not read: PropLin
 PropLine's box score lists only men who played. Not being in it proves nothing by itself: 'sat out' needs the lineup to list him as inactive. A man who was dressed and isn't in the box score is unknown.
   update(store, events, api, now): asks for games that should be over. Once soon after the end, once the next day for corrections, and one lineup list a day.
   frames(store): the two tables engine.py reads."""
-import collections,math,unicodedata
+import collections,hashlib,json,math,unicodedata
 from datetime import datetime
 from zoneinfo import ZoneInfo
 ET=ZoneInfo('America/New_York');V=2
@@ -77,15 +77,16 @@ def lineup(S,L):  # one day's final lineups -> who was inactive. Only a confirme
     try:
       r=S['g'].get(str(g['event_id']));T=g['teams']
       if not r:continue
-      if str(g['source_game_id'])!=r['nba'] or {AB.get(t['team_abbr'],t['team_abbr']) for t in T}!={r['h'],r['a']} or len(T)!=2 or any(t['status']!='confirmed' for t in T):C['lineup not usable']+=1;continue
+      if str(g['source_game_id'])!=r['nba'] or {AB.get(t['team_abbr'],t['team_abbr']) for t in T}!={r['h'],r['a']} or len(T)!=2 or any(bool(t.get('home'))!=(AB.get(t['team_abbr'],t['team_abbr'])==r['h']) for t in T if 'home' in t) or any(t['status']!='confirmed' for t in T):C['lineup not usable']+=1;continue
       O={};D={}
       for t in T:
         for p in t['players']:
           k=p['player_id'];need(isinstance(k,str) and k.startswith('nba:') and k not in O and k not in D,'lineup');(O if p['role']=='inactive' else D)[k]=[p['player_name'],AB.get(t['team_abbr'],t['team_abbr'])]
-      if set(O)&set(r['p']) or not set(r['p'])<=set(D):C['lineup and box score disagree']+=1;r['sat']={};r['lu']='disagrees';continue  # then neither one says who sat out
+      if set(O)&set(r['p']) or not set(r['p'])<=set(D) or any(D[k][1]!=v[1] for k,v in r['p'].items()):C['lineup and box score disagree']+=1;r['sat']={};r['lu']='disagrees';continue  # then neither one says who sat out
       r['sat']=O;r['lu']='ok';r['dressed']={k:v for k,v in D.items() if k not in r['p']};C['lineups in']+=1
     except Exception:C['lineup not usable']+=1
   return C
+def stamp(r):return 'propline/stats '+hashlib.sha256(json.dumps(r['p'],sort_keys=True).encode()).hexdigest()[:10]  # which copy of the box score: the source, and a short mark of its numbers
 def same(r):return {k:v for k,v in r.items() if k not in('at','n','bad','again','q','qr','qno','per','noq','sat','lu','dressed')}  # the box score itself
 def new():return dict(v=V,g={},open={},held={},noq={},who={},pos={},lud={},day='')  # held: games kept out, with the reason. noq: games without usable quarters. pos: G, F or C as the app had it for every man when the source changed, so the matchup ranks do not move. New men get PropLine's first letter
 def take(S,i,d,want,now,final):  # one answer into the store. Never raises. Returns what happened
@@ -96,6 +97,9 @@ def take(S,i,d,want,now,final):  # one answer into the store. Never raises. Retu
     if r and same(dict(r,tip=0))==same(dict(z,tip=0)):  # nothing changed: keep what was good
       z['sat'],z['lu'],z['dressed']=r['sat'],r.get('lu',''),r.get('dressed',{})
       if not z['q'] and r['q']:z['q'],z['qr'],z['qno'],z['per'],z['noq']=r['q'],r['qr'],r['qno'],r['per'],''
+    if r and r['p']!=z['p']:  # a correction: the old numbers are kept next to the new ones, with both marks
+      W=[(p,k,(r['p'].get(p) or {}) and r['p'][p][3+j],(z['p'].get(p) or {}) and z['p'][p][3+j]) for p in sorted(set(r['p'])|set(z['p'])) for j,k in enumerate(ST) if (r['p'].get(p) or [None]*(3+len(ST)))[3+j]!=(z['p'].get(p) or [None]*(3+len(ST)))[3+j]]
+      S.setdefault('was',{}).setdefault(i,[]).append(dict(at=int(now),old=stamp(r),new=stamp(z),got=r['at'],changed=[list(w) for w in W]))
     z['at']=int(now);z['n']=2 if final else 1;S['g'][i]=z;S['held'].pop(i,None)
     if z['q']:S['noq'].pop(i,None)
     else:S['noq'][i]=dict(n=S['noq'].get(i,{}).get('n',0)+1,at=int(now),why=z['noq'])
@@ -153,5 +157,5 @@ def frames(S):  # what engine.py reads: the box scores, and points, rebounds and
     for p,v in r['p'].items():
       t=v[1];hm=t==r['h'];w=S['who'].get(p) or ['',''];o=r['a'] if hm else r['h'];s=r['s'] if hm else r['s'][::-1]
       B.append(dict(game_id=i,season_type=3 if r['nba'][2]=='4' else 2,game_date=r['d'],athlete_id=p,athlete_display_name=nm(p,v[0]),minutes=float(math.floor(v[2]+.5)),minutes_real=v[2],did_not_play=False,played=True,team_abbreviation=t,opponent_team_abbreviation=o,home_away='home' if hm else 'away',team_display_name=FULL[t],team_score=s[0],opponent_team_score=s[1],team_winner=s[0]>s[1],athlete_position_abbreviation=S.get('pos',{}).get(p) or g1(w[0]),athlete_jersey=w[1],**{COL[c]:float(x) for c,x in zip(ST,v[3:])}))
-    Q.append(dict(game_id=i,d=r['d'],h=r['h'],a=r['a'],s=r['s'],per=r['per'],q=r['q'],sat={p:[nm(p,v[0]),v[1]] for p,v in r['sat'].items()}))
+    Q.append(dict(game_id=i,d=r['d'],h=r['h'],a=r['a'],s=r['s'],per=r['per'],q=r['q'],src=stamp(r),sat={p:[nm(p,v[0]),v[1]] for p,v in r['sat'].items()}))
   return pd.DataFrame(B),Q
