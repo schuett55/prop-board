@@ -47,7 +47,7 @@ try:
     ck('the chance on the card is the chance in the words, all sides',E("DATA.nba.rows.every(d=>['o','u'].every(s=>{const b=goodbad(d,s),t=b.A.concat(b.B).filter(x=>/4 pick/.test(x)).join(' ');return !t||t.includes(pc(nedd(d,s)))&&(t.includes(pc(fs(d,s)))||pc(nedd(d,s))==pc(fs(d,s)))}))"))
     E("COR.shown=1;DATA.nba.rows[0].fa=.523");g=box(0);ck('with a corrected chance on: the words follow the chance on the screen','Good price' not in g[0] and g[2]=='52%' and 'we say 52%' in g[1],g);E("COR.shown=0;delete DATA.nba.rows[0].fa")
     E("S.sz=3;draw(1)");v=E("$('vd').textContent");L=E("$('legs').innerText");W=E("worth(cur(),0,0).W");ck('the slip: good only above even, or it says best available is not a good price',('Good price by our estimate' in v)==(W>1),(v,W))
-    E("S.sz=5;draw(1)");v=E("$('vd').textContent");W=E("worth(cur(),0,0).W");ck('a 5 pick under even: best available, not a good price, with what it would have to pay',W<1 and ('best available right now, but it isn\'t a good price. To break even it has to pay' in v or 'paying low' in v),(v,W))
+    E("S.sz=5;draw(1)");v=E("$('vd').textContent");W=E("worth(cur(),0,0).W");ck('a 5 pick under even: best available, not a good price, with what it would have to pay',W<1 and v.startswith('To break even at our estimated chance it has to pay') and ('best available right now, but it isn\'t a good price.' in v or 'paying low' in v),(v,W))
   else:show(0,'card_good');show(2,'card_near');show(4,'card_moved')
   for z in(3,5):E(f"S.sz={z};S.fx='';draw(1);scrollTo(0,0)");pic(f'slip_{z}','#slip')
   print('     slip words',[E(f"(()=>{{S.sz={z};draw(1);return $('vd').textContent}})()") for z in(3,4,5)])
