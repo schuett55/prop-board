@@ -10,7 +10,8 @@ def load(e,d):
   if not callable(g.get('actual')) or 'def actual(' in src.split('# --- what is needed')[0]:sys.exit('NO REAL GRADER in '+e)
   return g
 nd=tempfile.mkdtemp();os.makedirs(nd+'/cache');S=json.load(open(store));W=json.load(open(plan));gzip.open(nd+'/cache/nbabox.json.gz','wt').write(json.dumps(S));A,B=load(o,od),load(n,nd)
-key=A['key'];E2N={int(p['espn_athlete_id']):p['player_id'] for p in json.load(open(ids))['players'] if p.get('espn_athlete_id')}
+key=A['key'];F_=B['NBAB']();NM=dict(zip(F_[0].athlete_id,F_[0].athlete_display_name));[NM.setdefault(p,v[0]) for g_ in F_[1] for p,v in g_['sat'].items()]  # the one name the app itself uses for each man
+E2N={int(p['espn_athlete_id']):p['player_id'] for p in json.load(open(ids))['players'] if p.get('espn_athlete_id')}
 b=pd.read_parquet(od+'/cache/nba2027.parquet');b=b[b.season_type.isin([2,3])];b['d']=b.game_date.astype(str).str[:10];OLD=collections.defaultdict(dict)
 for r in b.itertuples():
   if r.athlete_id==r.athlete_id:OLD[r.d,r.team_abbreviation][int(r.athlete_id)]=(r.athlete_display_name,bool(r.did_not_play),None if r.minutes!=r.minutes else r.minutes)
@@ -31,7 +32,7 @@ for w in W:
       else:C['team score same']+=1
     fx,fy=('nba',t,d) in A['FINAL'],('nba',t,d) in B['FINAL'];C[f'game may be graded: old {fx}, new {fy}']+=1
     if fx!=fy:X['final'].append((t,d,fx,fy))
-    new={**{p:(v[0],'played') for p,v in r['p'].items() if v[1]==t},**{p:(v[0],'inactive') for p,v in r['sat'].items() if v[1]==t},**{p:(v[0],'dressed, not in the box') for p,v in r.get('dressed',{}).items() if v[1]==t}};men={}
+    new={**{p:(NM[p],'played') for p,v in r['p'].items() if v[1]==t},**{p:(NM[p],'inactive') for p,v in r['sat'].items() if v[1]==t},**{p:(NM.get(p,v[0]),'dressed, not in the box') for p,v in r.get('dressed',{}).items() if v[1]==t}};men={}
     byk=collections.defaultdict(list)
     for p,v in new.items():byk[key(v[0])].append(p)
     for a,(nm,dnp,mi) in OLD[d,t].items():
