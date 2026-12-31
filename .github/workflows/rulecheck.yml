@@ -44,8 +44,19 @@ jobs:
           t dev/baseline.py diff /tmp/a.json /tmp/b.json
           t tests/test_zeros.py; t tests/test_engine.py; t tests/test_news.py; t smoke.py; for x in iphone iphone_nfl step1 step3 clock trans; do t dev/$x.py /tmp/main.html /tmp/board.json; done
           echo "LIVE BOARD RUN bad=$bad"; exit $bad
+      - name: Smoke
+        if: inputs.run == 'smoke'
+        env:
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          PROPLINE_KEY: none
+        run: |
+          curl -sf "https://schuett55.github.io/prop-board/board.json" -o /tmp/board.json
+          curl -sf https://raw.githubusercontent.com/schuett55/prop-board/history/history.json -o /tmp/hn.json
+          git clone -q --depth 1 -b rollback-code-93003bd https://github.com/schuett55/prop-board /tmp/oldcode
+          python smoke.py
+          for a in ud pp; do APP=$a PYTHONPATH=. python dev/zeros_board.py /tmp/oldcode/engine.py engine.py /tmp/board.json /tmp/hn.json; done
       - name: One script
-        if: inputs.run != 'tests' && inputs.run != 'live'
+        if: inputs.run != 'tests' && inputs.run != 'live' && inputs.run != 'smoke'
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
