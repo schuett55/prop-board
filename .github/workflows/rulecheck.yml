@@ -50,5 +50,6 @@ jobs:
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
           RUN: ${{ inputs.run }}
         run: |
+          git fetch -q --depth 1 origin history
           if [[ "$RUN" == *livecheck* ]]; then playwright install --with-deps webkit > /tmp/wk.txt 2>&1; fi
           python $RUN
