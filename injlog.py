@@ -24,6 +24,7 @@ M=threading.Lock();ONE=threading.Lock();STOP=threading.Event()  # M: the line it
 RULE=hashlib.sha256(open(nbastatus.__file__,'rb').read()).hexdigest()[:12];SAW={};WAIT=[];N=dict(saved=0,failed_looks=0,already=0,refused=0,renamed=0,errors=0,dropped=0,unlockable=0);T=dict(tried=0,paused=0,n=0,job=None)
 iso=lambda t:datetime.fromtimestamp(t,timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ');MOST=150  # looks that may wait for GitHub, more than a whole day of them. Past that the newest are let go and counted, what already waits is kept
 last=lambda s,sp='nfl':'' if not isinstance(s,str) or not s.strip() else nbastatus.team(s) if sp=='nba' else s.split()[-1].lower()  # NBA teams by the app's own code
+KNOWN=dict(nba=set(nbastatus.TEAMS.values()),nfl=set('cardinals falcons ravens bills panthers bears bengals browns cowboys broncos lions packers texans colts jaguars chiefs rams chargers raiders dolphins vikings patriots saints giants jets eagles steelers 49ers seahawks buccaneers titans commanders'.split()))
 def saw(sp,d,asked):  # called right after the alerts' own request. Only remembers
   if ON:SAW[sp]=(d,asked,time.time())
 def games(B,sp):  # {last word of the team: its next game}. id: league, Eastern date of the tip, teams
@@ -35,7 +36,7 @@ def games(B,sp):  # {last word of the team: its next game}. id: league, Eastern 
     for s in g['n'].split(' at '):G.setdefault(last(s,sp),[]).append(x)
   return {k:sorted(v,key=lambda x:x['t']) for k,v in G.items()}
 def look(sp,d,asked,got,S,B,now,R=None):  # one look, ready to lock
-  o=dict(v=2,kind='look',sport=sp,asked=iso(asked),got=iso(got),rule=RULE,board=(B or {}).get('at'),result='ok',games=[],rows=[],count={})
+  o=dict(v=3,kind='look',sport=sp,asked=iso(asked),got=iso(got),rule=RULE,board=(B or {}).get('at'),result='ok',games=[],cover=[],rows=[],count={})
   P=d.get('players') if isinstance(d,dict) else None
   if d is None:o['result']='failed';return o
   if not isinstance(P,list) or not P:o['result']='empty';return o
@@ -43,6 +44,7 @@ def look(sp,d,asked,got,S,B,now,R=None):  # one look, ready to lock
   except (KeyError,TypeError,AttributeError):G=None
   if not G:o['result']='no board';o['count']=dict(listed=len(P));return o  # without the games nobody can say which rows are from before a tip
   nxt={k:next((x for x in v if x['t']>got),None) for k,v in G.items()};o['games']=sorted({x['id']:{k:x[k] for k in('id','n','tip')} for x in nxt.values() if x}.values(),key=lambda x:x['id'])
+  o['cover']=sorted([x['id'],k] for k,x in nxt.items() if x)  # game and team. A team that plays an earlier game first is NOT covered for its later one: nobody can say 'not listed' about that
   C=dict(listed=len(P),kept=0,started=0,no_game=0,broken=0);A={};off=set()
   W={}
   for p in P:
@@ -56,11 +58,12 @@ def look(sp,d,asked,got,S,B,now,R=None):  # one look, ready to lock
   for p in P:
     if not isinstance(p,dict) or not isinstance(p.get('player_name'),str) or not last(p.get('team'),sp):C['broken']+=1;continue
     k=last(p['team'],sp)
+    if k not in KNOWN[sp]:C['broken']+=1;off.add(p['team']);continue  # a team name we can't place: his row can't be tied to a game, so nobody on this list may be called 'not listed'
     if k not in G:C['no_game']+=1;off.add(p['team']);continue
     if not nxt[k]:C['started']+=1;continue
-    if sp=='nba':a=A.get((p['player_name'],k));r=dict(c=a['c'],by=a['by'],word=a['word'],published=iso(a['pub']) if a['pub'] else None) if a else None
-    else:r=dict(c=(R.get(key(p['player_name'])) or [''])[0],by='list',word=p.get('status'),published=p.get('source_updated_at')) if isinstance(R,dict) and names.count(key(p['player_name']))==1 else None  # two men with one name: the alerts can't tell them apart either
-    o['rows'].append(dict(game=nxt[k]['id'],tip=nxt[k]['tip'],key=key(p['player_name']),resolved=r,raw=p));C['kept']+=1
+    if sp=='nba':a=A.get((p['player_name'],k));r=dict(c=a['c'],by=a['by'],word=a['word'],published=iso(a['pub'])) if a and a['by'] and a['pub'] else None  # a status without a time we can use is not a status
+    else:r=dict(c=(R.get(key(p['player_name'])) or [''])[0],by='list',word=p.get('status'),published=iso(nbastatus.ts(p['source_updated_at']))) if isinstance(R,dict) and (nbastatus.ts(p.get('source_updated_at')) or 9e99)<=got and names.count(key(p['player_name']))==1 else None  # two men with one name: the alerts can't tell them apart either
+    o['rows'].append(dict(game=nxt[k]['id'],team=k,tip=nxt[k]['tip'],key=key(p['player_name']),resolved=r,raw=p));C['kept']+=1
   o['count']=C;o['not_playing']=sorted(off);return o  # not_playing: teams on the list without a game on our board, by name, so a team spelled a new way can be found
 def add(o,now):
   T['n']+=1;o['run']=RUN;o['n']=T['n'];d=datetime.fromtimestamp(now,nbastatus.ET);o['file']=f"{d:%Y/%m/%d}/{o['sport']}-{datetime.fromtimestamp(now,timezone.utc):%Y%m%dT%H%M%SZ}-{RUN}-{T['n']}.json"
@@ -91,14 +94,14 @@ def push(w):  # one new file through GitHub's own door. True only when the file 
 def keep(S,B,now,R=None):  # at the very end of a round, after the alerts went out. Never raises
   if not ON:return
   try:
-    if not T['n']:add(dict(v=2,kind='start',sport='all',at=iso(now),rule=RULE),now)
+    if not T['n']:add(dict(v=3,kind='start',sport='all',at=iso(now),rule=RULE),now)
     new=bool(SAW)
     for sp in list(SAW):
       d,a,g=SAW.pop(sp)
       try:o=look(sp,d,a,g,S,B,now,(R or {}).get(sp))
-      except Exception as e:N['errors']+=1;o=dict(v=2,kind='look',sport=sp,asked=iso(a),got=iso(g),rule=RULE,result='failed',why=type(e).__name__,games=[],rows=[],count={})
+      except Exception as e:N['errors']+=1;o=dict(v=3,kind='look',sport=sp,asked=iso(a),got=iso(g),rule=RULE,result='failed',why=type(e).__name__,games=[],cover=[],rows=[],count={})
       N['failed_looks']+=not o['result'].startswith('ok');add(o,now)
-    if LEFT[0] is not None and LEFT[0]<45 and now-T['paused']>=1800:T['paused']=now;add(dict(v=2,kind='low',sport='all',at=iso(now),left=LEFT[0]),now)  # the alerts look less often now
+    if LEFT[0] is not None and LEFT[0]<45 and now-T['paused']>=1800:T['paused']=now;add(dict(v=3,kind='low',sport='all',at=iso(now),left=LEFT[0]),now)  # the alerts look less often now
     if WAIT and not STOP.is_set() and (new or now-T['tried']>=240):go(lambda:send(now))
   except Exception:N['errors']+=1
 def go(f):  # one save at a time, never waited for
@@ -115,7 +118,7 @@ def send(now,most=6,until=None,end=False):  # oldest first. Stops at the first t
       if w['b'] is None:
         try:w['b']=shut(w['o'])
         except Exception:  # this one can never be locked: it must not hold up the rest. A bare failed look takes its place
-          N['unlockable']+=1;w['o']={k:w['o'].get(k) for k in('v','kind','sport','asked','got','at','rule','run','n','file')}|dict(result='failed',why='could not be locked',games=[],rows=[],count={})
+          N['unlockable']+=1;w['o']={k:w['o'].get(k) for k in('v','kind','sport','asked','got','at','rule','run','n','file')}|dict(result='failed',why='could not be locked',games=[],cover=[],rows=[],count={})
           try:w['b']=shut(w['o'])
           except Exception:gone(w);continue
       try:ok=push(w)
@@ -133,7 +136,7 @@ def done(now,wait=60):
   try:
     STOP.set()  # the one in the background finishes the file it is on and stops
     mine=ONE.acquire(timeout=wait)
-    add(dict(v=2,kind='end',sport='all',at=iso(now),counts=dict(N,waiting=len(WAIT))),now)
+    add(dict(v=3,kind='end',sport='all',at=iso(now),counts=dict(N,waiting=len(WAIT))),now)
     if mine:
       try:send(now,2*MOST,time.time()+180,end=True)  # at most 3 minutes, the job has 25 to spare
       finally:ONE.release()

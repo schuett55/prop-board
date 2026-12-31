@@ -59,17 +59,17 @@ def seq(*st):
   for h,P in st:NOW[0]=T+h*3600;one(P,more=1)
   NOW[0]=T;return L()
 ok_=lambda e='Out':dict(players=[row('Al Man',e=e)])
-x=seq((0,None),(.2,None)).at(G,K('Al Man'),T+3600);ck('only failed looks: unknown',x['state']=='unknown' and x['missed']==2,x)
-x=seq((0,ok_()),(.2,None),(.4,None)).at(G,K('Al Man'),T+3600);ck('a good look, then two failed: the good one with its age, and 2 missed',x['state']=='listed' and x['c']=='out' and x['missed']==2 and x['age']==3598,x)
-x=seq((0,ok_())).at(G,K('Bo Fine'),T+3600);ck('his team covered, he is not on it: "not listed", never "healthy"',x['state']=='not listed' and 'c' not in x,x);x=seq((0,ok_())).at('nba|2026-12-31|MIA@BOS',K('Al Man'),T+3600);ck('a game nobody covered: unknown',x['state']=='unknown',x)
-x=seq((0,dict(players=[row('Al Man'),dict(team='Utah Jazz')]))).at(G,K('Bo Fine'),T+3600);ck('a row without a name in that look: unknown, not "not listed"',x['state']=='unknown',x);x=seq((0,dict(players=[row('Al Man',e='Reconditioning')]))).at(G,K('Al Man'),T+3600);ck('a status word nobody knows: listed, without a status',x['state']=='listed' and x['c'] is None,x)
+x=seq((0,None),(.2,None)).at(G,K('Al Man'),'UTA',T+3600);ck('only failed looks: unknown',x['state']=='unknown' and x['missed']==2,x)
+x=seq((0,ok_()),(.2,None),(.4,None)).at(G,K('Al Man'),'UTA',T+3600);ck('a good look, then two failed: the good one with its age, and 2 missed',x['state']=='listed' and x['c']=='out' and x['missed']==2 and x['age']==3598,x)
+x=seq((0,ok_())).at(G,K('Bo Fine'),'UTA',T+3600);ck('his team covered, he is not on it: "not listed", never "healthy"',x['state']=='not listed' and 'c' not in x,x);x=seq((0,ok_())).at('nba|2026-12-31|MIA@BOS',K('Al Man'),'MIA',T+3600);ck('a game nobody covered: unknown',x['state']=='unknown',x)
+x=seq((0,dict(players=[row('Al Man'),dict(team='Utah Jazz')]))).at(G,K('Bo Fine'),'UTA',T+3600);ck('a row without a name in that look: unknown, not "not listed"',x['state']=='unknown',x);x=seq((0,dict(players=[row('Al Man',e='Reconditioning')]))).at(G,K('Al Man'),'UTA',T+3600);ck('a status word nobody knows: unknown, no status given out',x['state']=='unknown' and 'c' not in x,x)
 say('-- the research door');l=seq((0,ok_('Questionable')),(1,ok_('Out')),(2.9,ok_('Day-To-Day')))
-ck('at each minute only what was known then',[l.at(G,K('Al Man'),T+h*3600)['word'] for h in(.5,1.5,2.95)]==['questionable','out','day-to-day'])
+ck('at each minute only what was known then',[l.at(G,K('Al Man'),'UTA',T+h*3600)['word'] for h in(.5,1.5,2.95)]==['questionable','out','day-to-day'])
 def late(f):
   try:f();return False
   except pregame.TooLate:return True
-ck('a minute at or after the tip is refused',late(lambda:l.at(G,K('Al Man'),TIP)) and late(lambda:l.at(G,K('Al Man'),TIP+1)));ck('the game really started earlier than planned: the real tip counts',late(lambda:l.at(G,K('Al Man'),TIP-600,real=TIP-1200)));ck('the tip was moved later: the earlier one still counts',late(lambda:(l.tips[G].add(TIP+3600),l.at(G,K('Al Man'),TIP+60))))
-fresh();NOW[0]=T;one(dict(players=[row('Al Man',o='Out',pub=2)]),more=1);x=L().at(G,K('Al Man'),T+60);ck('a report dated after we fetched it is not used as league news',x['by']=='espn',x);NOW[0]=T
+ck('a minute at or after the tip is refused',late(lambda:l.at(G,K('Al Man'),'UTA',TIP)) and late(lambda:l.at(G,K('Al Man'),'UTA',TIP+1)));ck('the game really started earlier than planned: the real tip counts',late(lambda:l.at(G,K('Al Man'),'UTA',TIP-600,real=TIP-1200)));ck('the tip was moved later: the earlier one still counts',late(lambda:(l.tips[G].add(TIP+3600),l.at(G,K('Al Man'),'UTA',TIP+60))))
+fresh();NOW[0]=T;one(dict(players=[row('Al Man',o='Out',pub=2)]),more=1);x=L().at(G,K('Al Man'),'UTA',T+60);ck('a report dated after we fetched it is not used as league news',x['by']=='espn',x);NOW[0]=T
 q=seq((0,ok_()));p=[f for f in FILES if 'nba' in f][0];Z=opened();ck('a file under another name is not used',pregame.Looks({'x.json':Z[p]}).bad==1)
 say('-- private, and never changed');one(ok_());b=b''.join(FILES.values());ck('locked: no name, team or status can be read, in the file or its name',all(w not in b''.join(base64.b64decode(json.loads(v)['data']) for v in FILES.values())+''.join(FILES).encode() for w in(b'Al Man',b'Jazz',b'Utah',b'alman',b'UTA@')) and all(set(json.loads(v))=={'v','once','iv','data'} for v in FILES.values()));ck('only the injuries branch is written to',ck_branch=={'injuries'})
 O=dict(FILES);p=[f for f in O if 'nba' in f][0];o2=dict(opened()[p],rows=[]);J.WAIT[:]=[dict(o=o2,b=None,no=0)];J.send(NOW[0]);w=len(J.WAIT);same_=FILES==O;J.send(NOW[0]+300);ck('another file has that name: it is not touched, ours stays in line and is saved under a new name',same_ and w==1 and not J.WAIT and all(FILES[k]==v for k,v in O.items()) and len(FILES)==len(O)+1 and J.N['renamed']==1,(w,J.N,list(FILES)))
@@ -103,7 +103,7 @@ fresh();J.SAW['nba']=(dict(players=[row('Al Man',odd=float('nan'))]),T,T);J.keep
 fresh();real_=J.urllib.request.urlopen
 def lost(req,timeout=0):real_(req,timeout);raise TimeoutError
 J.urllib.request.urlopen=lost;J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);J.urllib.request.urlopen=real_;f1=dict(FILES);NOW[0]=T+300;J.keep(S0,board(),T+300);NOW[0]=T;ck('the save worked but its answer got lost: not saved twice, not changed, the queue moves on',len(FILES)==2 and all(FILES[k]==v for k,v in f1.items()) and not J.WAIT and J.N['already']==1 and J.N['refused']==0,(len(FILES),J.N))
-fresh();NOW[0]=T;J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);MODE[0]='down';J.SAW['nba']=(ok_(),T+600,T+600);J.keep(S0,board(),T+600);J.WAIT.clear();MODE[0]='ok';J.T.update(n=0,tried=0);J.RUN='78-1';NOW[0]=T+1800;J.SAW['nba']=(ok_('Questionable'),T+1800,T+1800);J.keep(S0,board(),T+1800);J.RUN='77-1';NOW[0]=T;l=L();a,b_=l.at(G,K('Al Man'),T+1700),l.at(G,K('Al Man'),T+2000);ck('the watcher is killed with a look waiting and a new one starts: that look is lost, nothing else, and its age shows',len(looks())==2 and a['c']=='out' and a['age']==1700 and b_['c']=='q' and len(l.start)==2,(len(looks()),a,b_))
+fresh();NOW[0]=T;J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);MODE[0]='down';J.SAW['nba']=(ok_(),T+600,T+600);J.keep(S0,board(),T+600);J.WAIT.clear();MODE[0]='ok';J.T.update(n=0,tried=0);J.RUN='78-1';NOW[0]=T+1800;J.SAW['nba']=(ok_('Questionable'),T+1800,T+1800);J.keep(S0,board(),T+1800);J.RUN='77-1';NOW[0]=T;l=L();a,b_=l.at(G,K('Al Man'),'UTA',T+1700),l.at(G,K('Al Man'),'UTA',T+2000);ck('the watcher is killed with a look waiting and a new one starts: that look is lost, nothing else, and its age shows',len(looks())==2 and a['c']=='out' and a['age']==1700 and b_['c']=='q' and len(l.start)==2,(len(looks()),a,b_))
 fresh();common.LEFT[0]=10;J.keep(S0,board(),T);J.keep(S0,board(),T+60);ck('requests nearly gone: noted once, so the gap is explained',sum(o['kind']=='low' for o in opened().values())==1);J.ON=False;fresh();J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);J.done(T);ck('switched off: writes nothing',not FILES and not J.WAIT);J.ON=True
 JK=[None,5,'',[],{},'x',True,{'players':[None]},1e99]
 rnd=random.Random(4);boom=0
@@ -163,7 +163,7 @@ def half(req,timeout=0):
   raise urllib.error.HTTPError('u',422,'x',{},None)
 J.urllib.request.urlopen=half;J.add(dict(v=2,kind='look',sport='nba',result='ok'),T);J.send(T);J.urllib.request.urlopen=plain;ck('2. 422, and the look at the file fails too: not proven, so it stays in line',len(J.WAIT)==1)
 fresh();one(ok_('Out'));p=[f for f in FILES if 'nba' in f][0];Z=opened()
-def door(ch):x=copy.deepcopy(Z);ch(x[p]);return pregame.Looks(x).at(G,K('Al Man'),T+3600)
+def door(ch):x=copy.deepcopy(Z);ch(x[p]);return pregame.Looks(x).at(G,K('Al Man'),'UTA',T+3600)
 x=door(lambda o:o['rows'][0]['resolved'].update(published=iso(T+1800)));ck('3. a status dated after our look: unknown, and neither the status, its words nor the untouched row come out',x['state']=='unknown' and not {'c','word','by','raw','published'}&set(x) and 'out' not in json.dumps(x).lower().replace('our look',''),x)
 x=door(lambda o:o['rows'][0]['resolved'].update(published=dt.datetime.fromtimestamp(T+3,dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')));ck('3. even one second late',x['state']=='unknown',x);x=door(lambda o:None);ck('3. a proper one still comes out, without the untouched row',x['c']=='out' and 'raw' not in x,x)
 PRE=T-22*3600;prev=dict(rel={'nba|'+K('Al Man'):dict(t0=PRE)});o=one(dict(players=[row('Al Man',e=None,o='Out',pub=-24,game=PRE)]),S=prev);ck("4. out for LAST night's game, and the alerts still remember that tip: nothing for tonight",o['rows'][0]['game']==G and o['rows'][0]['tip']==iso(TIP) and (o['rows'][0]['resolved'] or {}).get('c') in('',None) and not (o['rows'][0]['resolved'] or {}).get('by'),o['rows'][0]['resolved'])
@@ -171,12 +171,25 @@ o=one(dict(players=[row('Al Man',e=None,o='Out',pub=-24,game=PRE),row('Al Man',e
 t=NOW[0];J.SAW.clear();fresh();J.SAW['nba']=(dict(players=[row('Al Man',e='Questionable',o='Out',pub=.01)]),t,t+2);J.keep(S0,board(),t+900);o=looks()[0];ck('4. saved 15 minutes later: worked out for the minute it came in, so the report of 36 seconds later is not used',o['got']<o['rows'][0]['resolved']['published'] or o['rows'][0]['resolved']['word']=='questionable',o['rows'][0]['resolved'])
 x=door(lambda o:o['rows'][0].update(tip=iso(PRE)));ck('4. a row worked out for another tip is refused by the reader',x['state']=='unknown',x)
 o=one(dict(players=[row('Al Man',o='Out'),row('Al Man','LA Clippers',e='Probable',o=None)]));ck('4. two men with one name on two teams: each his own answer',[r['resolved']['c'] for r in sorted(o['rows'],key=lambda r:r['game'],reverse=True)]==['out',''],[(r['game'],r['resolved']) for r in o['rows']])
+say('-- the two ChatGPT found in version 3')
+fut=dict(status_since=iso(T+3600),source_updated_at=iso(T+3600))
+for nm,k_ in(('both ESPN times in the future',fut),('no ESPN time at all',dict(status_since=None,source_updated_at=None)),('ESPN times that are not times',dict(status_since='soon',source_updated_at=7))):
+  fresh();NOW[0]=T;o=one(dict(players=[row('Al Man',e='Out',o=None,**k_)]),more=1);x=L().at(G,K('Al Man'),'UTA',T+3600);ck(f'5. Out with {nm}: unknown, nothing handed out',o['rows'][0]['resolved'] is None and x['state']=='unknown' and not {'c','word','by','published'}&set(x),(o['rows'][0]['resolved'],x))
+fresh();NOW[0]=T;one(dict(players=[row('Al Man',e='Out',o=None,status_since=iso(T-3600),source_updated_at=iso(T+3600))]),more=1);x=L().at(G,K('Al Man'),'UTA',T+3600);ck('5. one time wrong, the other good: the good one is used',x['state']=='listed' and x['c']=='out' and x['published'].startswith(iso(T-3600)[:19]),x)
+fresh();NOW[0]=T;one(dict(players=[row('Al Man',e='Out',o='Out',pub=-1,**fut)]),more=1);x=L().at(G,K('Al Man'),'UTA',T+3600);ck("5. ESPN's times are wrong but the league's report is good: the league's is used",x['c']=='out' and x['by']=='league',x)
+fresh();x=dict(players=[row('Q Back','Cincinnati Bengals',e='Out',source_updated_at=iso(T+3600))]);o=one(x,R={J.key('Q Back'):['out','','','OUT','']},sp='nfl');ck('5. football, time in the future: no status either',o['rows'][0]['resolved'] is None,o['rows'])
+LATER=TIP+20*3600;B2=board([dict(k='UTA@PHX',n='Jazz at Suns',t=iso(TIP)),dict(k='UTA@DEN',n='Jazz at Nuggets',t=iso(LATER))]);G2=[g for g in [f"nba|{nbastatus.day(LATER)}|UTA@DEN"]][0]
+fresh();NOW[0]=T;o=one(dict(players=[row('Al Man',o='Out')]),B=B2,more=1);l=L();a=l.at(G2,K('Al Man'),'UTA',T+3600);b_=l.at(G2,K('Al Man'),'DEN',T+3600);c=l.at(G,K('Al Man'),'UTA',T+3600)
+ck("6. his team plays an earlier game first: for the later game his team is NOT covered, so unknown, never 'not listed'",a['state']=='unknown' and c['state']=='listed' and c['c']=='out',(a,c));ck('6. the opponent of that later game IS covered: not listed is right for him',b_['state']=='not listed',b_);ck('6. what is covered is written as game and team',o['cover']==sorted([[G,'UTA'],[G,'PHX'],[G2,'DEN']]),o['cover'])
+NOW[0]=TIP+4*3600;one(dict(players=[row('Al Man',o='Out',game=LATER,pub=-.5)]),B=B2,more=1);NOW[0]=T;x=L().at(G2,K('Al Man'),'UTA',TIP+5*3600);ck('6. after the first game started the later one is covered for him too',x['state']=='listed' and x['c']=='out',x)
+fresh();one(ok_(),more=1);x=L().at(G,K('Al Man'),'BOS',T+3600);ck('6. asked with a team that is not in that game: unknown',x['state']=='unknown',x)
+fresh();NOW[0]=T;one(dict(players=[row('Al Man'),row('Bo Fine','Utah Somethings')]),more=1);x=L().at(G,K('Bo Fine'),'UTA',T+3600);ck("6. a team name we can't place on that list: nobody is called 'not listed'",x['state']=='unknown',x)
 say('-- the private copy');fresh();one(ok_());TREE=lambda:dict(tree=[dict(path=p,type='blob',sha=collect.blob(b)) for p,b in FILES.items()])
 import tempfile;collect.OUT=tempfile.mkdtemp();BAD=[None]
 def get(u):
   if 'api.github' in u:return json.dumps(TREE()).encode()
   b=FILES[u.split('/injuries/')[1]];return b[:-5] if BAD[0] else b
-builtins.print=lambda *a,**k:None;r=[collect.main(get,OPEN),collect.main(get,OPEN)];l=pregame.folder(collect.OUT,OPEN);ck('copied once, then nothing new, and readable there',r==[(2,0,0),(0,2,0)] and l.at(G,K('Al Man'),T+3600)['c']=='out',r)
+builtins.print=lambda *a,**k:None;r=[collect.main(get,OPEN),collect.main(get,OPEN)];l=pregame.folder(collect.OUT,OPEN);ck('copied once, then nothing new, and readable there',r==[(2,0,0),(0,2,0)] and l.at(G,K('Al Man'),'UTA',T+3600)['c']=='out',r)
 one(ok_(),more=1,took=3);NOW[0]=T+900;one(ok_(),more=1);NOW[0]=T;BAD[0]=1;a=collect.main(get,OPEN);BAD[0]=None;b_=collect.main(get,OPEN);ck('a cut off download is not saved, and comes next time',a[0]==0 and a[2]>0 and b_[0]==a[2] and b_[2]==0,(a,b_))
 p=[f for f in FILES][0];keep_=open(os.path.join(collect.OUT,p),'rb').read();FILES[p]=b'{}'
 try:collect.main(get,OPEN);st=False
