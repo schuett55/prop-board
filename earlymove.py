@@ -35,13 +35,16 @@ class Box:  # box scores as they could be used at a cutoff: only games scheduled
     mt=sum(x['m'] for x in E);m5=np.mean([x['m'] for x in E[-5:]]);m10=[x['m'] for x in E[-10:]]
     return dict(rate={k:sum(x[c] for x in E)/mt*m5 for k,c in COLS.items()},avg={k:np.mean([x[c] for x in E]) for k,c in COLS.items()},pace=np.mean([x[1] for x in a])+np.mean([x[1] for x in z])-2*np.mean(lg),open=op,uns=np.std(m10)/np.mean(m10)),''
 half=lambda v:real(v) and v>0 and float(2*v).is_integer() and not float(v).is_integer()  # 0.5, 1.5, 2.5 ... Never a quarter, a whole number, zero or below
-real=lambda v:isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v)
+def real(v):  # a plain number a price file can hold. Never raises, whatever comes in
+  return type(v) in(int,float) and abs(v)<1e12 and v==v
 american=lambda v:real(v) and abs(v)>=100 and float(v).is_integer()
 def stand(seg,at,strictly=False):  # the price standing at a moment -> (number, chance, when set), or None if there is none or it can't be used. The order of the list never matters
-  if any(not isinstance(z,(list,tuple)) or len(z)!=4 or not real(z[0]) for z in seg):return None  # a time that can't be read: nobody knows which price stood
+  if type(seg) not in(list,tuple) or any(type(z) not in(list,tuple) or len(z)!=4 or not real(z[0]) for z in seg):return None  # a time that can't be read: nobody knows which price stood
   q=[z for z in seg if (z[0]<at if strictly else z[0]<=at)]
   if not q:return None
-  t=max(z[0] for z in q);L={tuple(z[1:]) for z in q if z[0]==t}
+  t=max(z[0] for z in q);L=[tuple(z[1:]) for z in q if z[0]==t]
+  if not all(real(v) for z in L for v in z):return None  # looked at before anything is compared: a list, a word or a blank can't be a price
+  L=set(L)
   if len(L)>1:return None  # two different prices at the same second: refused, not picked by order
   pt,o,u=next(iter(L))
   if not half(pt) or not american(o) or not american(u):return None
