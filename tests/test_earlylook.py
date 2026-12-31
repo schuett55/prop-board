@@ -46,10 +46,13 @@ w=World(S0,{'g1':tip},fail={1:'500',2:'500'});c=w.go(2);ck('two bad answers: giv
 w=World(S0,{'g1':tip,'g2':tip},gone=('g2',));w.go(2);ck('a game missing from the answer is lost with its reason, not empty',w.saved[0]['lost']=={'g2':'game not in the answer'} and list(w.saved[0]['games'])==['g1'])
 w=World(S0,{'g1':tip},server_tips={'g1':tip+3600});c=w.go(2);ck('tip moved: the game is left out, the new time is kept',w.saved[0]['lost']=={'g1':'tip time changed'} and not w.saved[0]['games'] and w.saved[0]['newtip'])
 # --- caps
+w=World(S0,{f'g{i}':tip+i*60 for i in range(40)});c=w.go(2);ck('trial: stops at 20',E.TRIALCAP==20 and w.n==20 and sum(v for k,v in c.items() if 'trial cap' in k)==20,(w.n,c));w=World(S0,{f'g{i}':tip+i*60 for i in range(40)},fail={i:'500' for i in range(1,99)});w.go(2);ck('trial: tries again count toward the 20',w.n==20,w.n);w=World(S0,{'g1':tip},book=[dict(t=S0-90000)]*20);w.go(2);ck('trial: day one counts on day two',w.n==0,w.n)
+KEEP=E.TRIALCAP;E.TRIALCAP=10**9  # the other caps on their own
 w=World(S0,{'g1':tip},book=[dict(t=S0)]*E.DAYCAP);c=w.go(1.2);ck('24 already that day: no request',w.n==0,c);w=World(S0,{'g1':tip},book=[dict(t=S0-90000)]*E.DAYCAP);w.go(1.2);ck('24 the day before do not count today',w.n==1)
 w=World(S0,{f'g{i}':tip+i*60 for i in range(40)});c=w.go(2);ck('40 tip times in a day: stops at 24',w.n==24 and sum(v for k,v in c.items() if 'day cap' in k)==16,(w.n,c))
 w=World(S0,{f'g{i}':tip+i*60 for i in range(40)},fail={i:'500' for i in range(1,99)});w.go(2);ck('tries again count toward the 24',w.n<=24,w.n)
 w=World(S0,{'g1':tip},book=[dict(t=S0-9e5)]*(E.STUDYCAP-E.ALREADY));w.go(2);ck('1,000 for the study, the feasibility one included: no request',w.n==0);w=World(S0,{'g1':tip},book=[dict(t=S0-9e5)]*(E.STUDYCAP-E.ALREADY-1));w.go(13);ck('one left: exactly one',w.n==1,w.n)
+E.TRIALCAP=KEEP
 w=World(S0,{'g1':tip},left=E.RESERVE+E.SLACK);w.go(2);ck('1,500 would be touched: no request',w.n==0);w=World(S0,{'g1':tip},left=E.RESERVE+E.SLACK+1);w.go(2);ck('one above: allowed',w.n==1)
 w=World(S0,{'g1':tip,'g2':tip+1800},left=E.RESERVE+E.SLACK+5);o=w.fetch
 def eat():r=o();w.left-=5000;r['headers']['X-Daily-Remaining']=str(1400);return r

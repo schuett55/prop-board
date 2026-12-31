@@ -5,7 +5,7 @@ python earlylook.py trial check   everything but the request
 python earlylook.py report        counts only"""
 import collections,gzip,hashlib,json,math,os,re,subprocess,sys,tempfile,time,urllib.request,urllib.parse
 from datetime import datetime,timezone
-DAYCAP=24;STUDYCAP=1000;RESERVE=1500;ALREADY=1;SLACK=400  # ALREADY: the feasibility request. SLACK: what the app may have used since the last reading
+DAYCAP=24;STUDYCAP=1000;RESERVE=1500;ALREADY=1;TRIALCAP=20;SLACK=400  # ALREADY: the feasibility request. SLACK: what the app may have used since the last reading
 H12=12*3600;WIN=dict(cutoff=(-H12-300,-H12+300),closing=(-420,-180));AIM=dict(cutoff=-H12-60,closing=-320);FRESH=300;SKEW=2;CLOCK=5;MOVED=300
 MK='player_points,player_rebounds,player_assists,player_threes,player_steals,player_blocks,player_turnovers,player_points_rebounds_assists,player_points_rebounds,player_points_assists,player_rebounds_assists,player_blocks_steals'
 BOOKS='underdog,pinnacle,fanduel,draftkings,betmgm,betrivers,fanatics,bovada,betonlineag,novig,hardrock,thescorebet';SAME={'ballybet':'betrivers','unibet':'betrivers','betparx':'betrivers','lowvig':'betonlineag'}
@@ -74,6 +74,7 @@ day=lambda t:datetime.fromtimestamp(t,timezone.utc).strftime('%Y-%m-%d')  # Prop
 def allowed(book,now,left):  # may one more request be made? left: (requests left, when read) or None
   n=sum(day(c['t'])==day(now) for c in book)
   if n>=DAYCAP:return False,f'day cap of {DAYCAP} reached'
+  if len(book)>=TRIALCAP:return False,f'trial cap of {TRIALCAP} reached'  # approved: two days, about 20. Goes when the study is approved
   if len(book)+ALREADY>=STUDYCAP:return False,f'study cap of {STUDYCAP} reached'
   if left and day(left[1])==day(now):
     x=left[0]-(SLACK if left[2] else 0)
@@ -163,6 +164,7 @@ def main():
       R=[r for r in json.loads(a('repos/schuett55/prop-board/actions/workflows/refresh.yml/runs?per_page=5&branch=main&status=success'))['workflow_runs']][0];j=json.loads(a(f"repos/schuett55/prop-board/actions/runs/{R['id']}/jobs"))['jobs'][0]['id'];m=re.findall(r'(\S+Z) Board built with \d+ games\. Requests left today: (\d+)',a(f'repos/schuett55/prop-board/actions/jobs/{j}/logs'))[-1];return int(m[1]),ts(re.sub(r'(\.\d{6})\d*Z','\\1Z',m[0])),True
     except Exception as x:print('EL reading failed:',type(x).__name__,(getattr(x,'stderr','') or str(x)).strip()[:160].replace(K.KEY,'***'),flush=True);return None
   if sys.argv[2]=='check':  # everything but the request
+    if sys.argv[3:]==['again']:subprocess.run(['gh','workflow','run','rulecheck.yml','-R','schuett55/prop-board','--ref','early-look','-f','run=earlylook.py trial check'],check=True);print('EL started again')
     t=time.time();L=plan(S,t,t+48*3600);x=reading(t);print('EL check: games known',len(S),'| looks in the next 48 hours',len(L),dict(collections.Counter(k['kind'] for k in L)),'| by Eastern date, Central times',{d:[k['kind'][:3]+datetime.fromtimestamp(k['at'],__import__('zoneinfo').ZoneInfo('America/Chicago')).strftime(' %a %H:%M') for k in plan(dates(S,[d]),t,t+5*86400)] for d in('2027-01-02','2027-01-03','2027-01-04')},'| most in one PropLine day',max(collections.Counter(day(k['at']) for k in L).values(),default=0),'| requests left known',bool(x),'| read',round((t-x[1])/60) if x else None,'minutes ago | may ask now',allowed(book,t,x),'| can write',put('claims/.check-'+str(int(t)),{}) );return
   want=sys.argv[2].split(',')
   if not 1<=len(want)<=2 or not all(re.fullmatch(r'2027-01-\d\d',x) for x in want):sys.exit('EL one or two trial dates')
