@@ -1,0 +1,84 @@
+"""Live look collector against a pretend PropLine and a pretend clock. No requests. python tests/test_earlylook.py"""
+import sys,os,json,gzip,copy,collections
+from email.utils import formatdate
+sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))));import earlylook as E
+n=bad=0
+def ck(w,ok,x=''):
+  global n,bad;n+=1;bad+=not ok;print('ok  ' if ok else 'FAIL',w,'' if ok else str(x)[:600])
+iso=lambda t:E.datetime.fromtimestamp(t,E.timezone.utc).isoformat().replace('+00:00','Z');DAY=1800000000-1800000000%86400  # midnight UTC
+class World:
+  def __init__(s,t,tips,left=4000,slow=1.,late=0,**k):s.t=t;s.tips=tips;s.left=left;s.slow=slow;s.n=0;s.k=k;s.saved=[];s.claims=[];s.order=[];s.book=k.get('book',[])
+  def now(s):return s.t
+  def sleep(s,x):s.t+=x
+  def answer(s,at):
+    D=[]
+    for i,tip in s.k.get('server_tips',s.tips).items():
+      if i in s.k.get('gone',()):continue
+      B=[]
+      for j,b in enumerate(s.k.get('books',['fanduel','draftkings','betmgm','bovada','underdog'])):
+        o=lambda nm:dict(name=nm,description='Al Bee',price=-110,point=10.5+s.k.get('move',{}).get((b,at>tip-3600),0),last_seen_at=iso(at-30),last_change_at=iso(at-9000),payout_multiplier=1.0 if b=='underdog' else None);B.append(dict(key=b,markets=[dict(key='player_points',last_update=iso(at-30),suspended_at=None,line_type='main',outcomes=[o('Over'),o('Under')])]))
+      D.append(dict(id=i,commence_time=iso(tip),home_team='H',away_team='A',bookmakers=B))
+    f=s.k.get('edit');f and f(D,at);return D
+  def fetch(s):
+    s.n+=1;s.order.append('ask');t=s.t;s.t+=s.slow;s.left-=1;m=s.k.get('fail',{}).get(s.n)
+    if m=='boom':raise OSError
+    if m=='500':return dict(status=500,headers={},body=b'')
+    b=gzip.compress(json.dumps(s.answer(t)).encode());h={'Date':formatdate(t+s.k.get('clock',0),usegmt=True),'Content-Encoding':'gzip','Content-Length':str(len(b)),'X-Daily-Remaining':str(s.left)}
+    if m=='cut':b=b[:-20]
+    if m=='nolen':h.pop('Content-Length');b=b[:-20]
+    if m=='nodate':h.pop('Date')
+    if m=='object':b=gzip.compress(b'{}');h['Content-Length']=str(len(b))
+    return dict(status=200,headers=h,body=b)
+  def claim(s,c):s.order.append('write');s.claims.append(c);return not s.k.get('noclaim')
+  def go(s,h,reading='own'):
+    r=(lambda t:(s.left,t,True)) if reading=='own' else reading;return E.follow(dict(s.tips),h,s.now,s.sleep,s.fetch,s.book,s.claim,s.saved.append,r,say=lambda *a:None)
+tip=DAY+86400+3600*1.5;S0=tip-E.H12-3600  # 7:30 PM Central
+# --- the clock
+w=World(S0,{'g1':tip,'g2':tip,'g3':tip+1800});c=w.go(14);ck('two tip times: 4 looks for 3 games, all saved',c['requests']==4 and c['looks saved']==4 and c['games seen']==6,c)
+ck('each look starts and ends inside its window, every game',all(t['tip']+E.WIN[r['kind']][0]<=r['start']<r['end']<=t['tip']+E.WIN[r['kind']][1] for r in w.saved for t in r['games'].values()));ck('written down before every request',w.order==['write','ask']*4,w.order)
+w=World(tip-E.H12+400,{'g1':tip});c=w.go(13);ck('started too late for the cutoff: no late look, the closing one still comes',c['requests']==1 and w.saved[0]['kind']=='closing',c)
+w=World(tip-E.H12-100,{'g1':tip},slow=500);c=w.go(1);ck('the answer took too long: not kept, even though it started in time',c['looks saved']==0 and c['failed: the answer came outside the window']==1,c)
+w=World(S0,{'g1':tip},clock=30);c=w.go(2);ck('our clock is off against the server: nothing is kept',c['looks saved']==0,c)
+# --- answers that are not whole
+for m in('500','cut','nolen','boom','nodate','object'):
+  w=World(S0,{'g1':tip},fail={1:m});c=w.go(2);ck(f'first answer bad ({m}): one more try, both counted',c['requests']==2 and c['looks saved']==1 and len(w.claims)==2,c)
+w=World(S0,{'g1':tip},fail={1:'500',2:'500'});c=w.go(2);ck('two bad answers: given up, not three',c['requests']==2 and c['looks saved']==0,c)
+w=World(S0,{'g1':tip,'g2':tip},gone=('g2',));w.go(2);ck('a game missing from the answer is lost with its reason, not empty',w.saved[0]['lost']=={'g2':'game not in the answer'} and list(w.saved[0]['games'])==['g1'])
+w=World(S0,{'g1':tip},server_tips={'g1':tip+3600});c=w.go(2);ck('tip moved: the game is left out, the new time is kept',w.saved[0]['lost']=={'g1':'tip time changed'} and not w.saved[0]['games'] and w.saved[0]['newtip'])
+# --- caps
+w=World(S0,{'g1':tip},book=[dict(t=S0)]*E.DAYCAP);c=w.go(1.2);ck('24 already that day: no request',w.n==0,c);w=World(S0,{'g1':tip},book=[dict(t=S0-90000)]*E.DAYCAP);w.go(1.2);ck('24 the day before do not count today',w.n==1)
+w=World(S0,{f'g{i}':tip+i*60 for i in range(40)});c=w.go(2);ck('40 tip times in a day: stops at 24',w.n==24 and sum(v for k,v in c.items() if 'day cap' in k)==16,(w.n,c))
+w=World(S0,{f'g{i}':tip+i*60 for i in range(40)},fail={i:'500' for i in range(1,99)});w.go(2);ck('tries again count toward the 24',w.n<=24,w.n)
+w=World(S0,{'g1':tip},book=[dict(t=S0-9e5)]*(E.STUDYCAP-E.ALREADY));w.go(2);ck('1,000 for the study, the feasibility one included: no request',w.n==0);w=World(S0,{'g1':tip},book=[dict(t=S0-9e5)]*(E.STUDYCAP-E.ALREADY-1));w.go(13);ck('one left: exactly one',w.n==1,w.n)
+w=World(S0,{'g1':tip},left=E.RESERVE+E.SLACK);w.go(2);ck('1,500 would be touched: no request',w.n==0);w=World(S0,{'g1':tip},left=E.RESERVE+E.SLACK+1);w.go(2);ck('one above: allowed',w.n==1)
+w=World(S0,{'g1':tip,'g2':tip+1800},left=E.RESERVE+E.SLACK+5);o=w.fetch
+def eat():r=o();w.left-=5000;r['headers']['X-Daily-Remaining']=str(1400);return r
+w.fetch=eat;w.go(2);ck("the last answer says the reserve is reached: the app's older reading does not overrule it",w.n==1,w.n)
+w=World(S0,{'g1':tip});w.go(2,lambda t:None);ck('requests left not known: no request',w.n==0);w=World(S0,{'g1':tip});w.go(2,lambda t:(4000,t-90000,True));ck("yesterday's reading is not a reading",w.n==0)
+t2=DAY+86400+1800+320;w=World(t2-3600,{'g1':t2});w.go(2,lambda t:None);ck('first hour after the reset: allowed without a reading',w.n==1,w.n)
+w=World(S0,{'g1':tip},noclaim=True);w.go(2);ck('it could not be written down: no request',w.n==0)
+# --- one quote
+end=1e9;M=lambda **k:dict(dict(last_update=iso(end-20),suspended_at=None),**k);O=lambda **k:dict(dict(last_seen_at=iso(end-20)),**k)
+for nm,m,o,wt in(('seen now',M(),O(),''),('unchanged for a day but seen now',M(),O(last_change_at=iso(end-86400)),''),('no last seen',M(),O(last_seen_at=None),'no last seen time'),('no market update',M(last_update=None),O(),'no market update time'),('market update not there at all',{'suspended_at':None},O(),'no market update time'),('market update not a time',M(last_update='soon'),O(),'no market update time'),('no zone',M(last_update='2027-01-01T00:00:00'),O(),'no market update time'),('seen in the future',M(),O(last_seen_at=iso(end+60)),'a time in the future'),('market update in the future',M(last_update=iso(end+60)),O(),'a time in the future'),('suspended',M(suspended_at=iso(end-5)),O(),'suspended'),('missed the latest delivery',M(),O(last_seen_at=iso(end-90)),"missed its market's latest delivery"),('both old',M(last_update=iso(end-400)),O(last_seen_at=iso(end-400)),'last seen over 5 minutes ago'),('a number for a time',M(),O(last_seen_at=5),'no last seen time')):ck('quote, '+nm,E.why_not(m,o,end)==wt,E.why_not(m,o,end))
+def edit1(k,v,at_=None):
+  def f(D,at):
+    for b in D[0]['bookmakers'][:1]:
+      for x in b['markets'][0]['outcomes'][:1]:x[k]=v
+  return f
+for k,v,wt in(('price',None,'price'),('price',50,'price'),('price','-110','price'),('point',10.25,'one side'),('point',None,'one side')):
+  w=World(S0,{'g1':tip},edit=edit1(k,v));w.go(2);q=[x for x in w.saved[0]['games']['g1']['q'] if x[0]=='fanduel'];ck(f'{k} {v!r}: not proven, kept with a reason',q and all(x[6] for x in q),q)
+w=World(S0,{'g1':tip},edit=lambda D,at:[o.update(point=10) for b in D[0]['bookmakers'] for o in b['markets'][0]['outcomes']]);w.go(2);ck('whole numbers are not half numbers',all(x[6]=='not a half number' for x in w.saved[0]['games']['g1']['q']))
+w=World(S0,{'g1':tip});w.go(2);Q=w.saved[0]['games']['g1']['q'];ck('Underdog keeps its multiplier, books have none',len(Q)==5 and all((x[8]==[1.0,1.0]) if x[0]=='underdog' else x[8] is None for x in Q),Q)
+# --- coverage and the panel
+def e2(D,at):
+  if at>tip-3600:B=D[0]['bookmakers'];B[0]['markets'][0]['suspended_at']=iso(at);B[1]['markets'][0]['last_update']=None;B.append(dict(copy.deepcopy(B[2]),key='pinnacle'));del B[3]
+w=World(S0,{'g1':tip},edit=e2);w.go(14);W,C=E.report(w.saved,say=lambda *a:None);ck('panel: 4 books at the cutoff, 1 left, each loss with its reason, the late book never in it',C['panel quotes']==4 and C['panel still proven']==1 and C['panel lost: suspended']==1 and C['panel lost: no market update time']==1 and C['panel lost: not there any more']==1 and C['joined later, never used']==1,C)
+a,b=[World(S0,{'g1':tip},move={(k,True):d for k in('fanduel','draftkings','betmgm','bovada')}) for d in(1,-1)];x,y=[],[];a.go(14);b.go(14);E.report(a.saved,say=lambda *z:x.append(str(z)));E.report(b.saved,say=lambda *z:y.append(str(z)));ck('lines all up or all down: the report reads exactly the same',x==y and x and a.saved!=b.saved)
+# --- trial and study
+L=[dict(w.saved[0],trial=True)];
+def raises(f):
+  try:f();return False
+  except E.Bad:return True
+ck('a trial look can not get into the study, nor one with no mark',raises(lambda:E.study(L)) and raises(lambda:E.study([w.saved[0]])) and len(E.study([dict(w.saved[0],trial=False)]))==1)
+src=open(E.__file__).read();ck('no way to start the real study in this file',"if sys.argv[1]!='trial':sys.exit" in src and "'study/'" not in src);ck('the old 28 days and the frozen logs are never read',not any(x in src for x in('clockpast','movelog','nbapast','shadowlog','records/')))
+print(f'EARLY LOOK TESTS {n} failed {bad}');sys.exit(bool(bad))
