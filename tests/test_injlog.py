@@ -198,7 +198,7 @@ def shuts(f):
 bads=(float('nan'),float('inf'),-float('inf'),None,'soon',True);ck('8. a minute that is not a moment: refused, also as the real tip',all(shuts(lambda:l.at(G,K('Al Man'),'UTA',b)) for b in bads) and all(shuts(lambda:l.at(G,K('Al Man'),'UTA',T+60,real=b)) for b in bads if b is not None))
 ck('8. two looks: the later one never leaks into the earlier minute',l.at(G,K('Al Man'),'UTA',T+600)['c']=='q' and l.at(G,K('Al Man'),'UTA',T+3600)['c']=='out')
 Z=opened();p=sorted(f for f in Z if 'nba' in f)
-for nm,ch in(('tip',lambda o:o['games'][0].update(tip='nan')),('tip gone',lambda o:o['games'][0].update(tip=None)),('time of the look',lambda o:o.update(got='nan')),('time of the look gone',lambda o:o.update(got=None))):
+for nm,ch in(('tip',lambda o:[g.update(tip='nan') for g in o['games']]),('tip gone',lambda o:[g.update(tip=None) for g in o['games']]),('time of the look',lambda o:o.update(got='nan')),('time of the look gone',lambda o:o.update(got=None))):
   x=copy.deepcopy(Z);[ch(x[f]) for f in p];l=pregame.Looks(x);ck(f'8. a saved {nm} that can not be read: shut, not open',shuts(lambda:l.at(G,K('Al Man'),'UTA',T+3600)))
 for w_,c_ in(('unknown',None),('',None),(None,None),('something new',None),('Out','out'),('injured-reserve','out'),('questionable','q'),('probable','')):
   fresh();NOW[0]=T;o=one(dict(players=[row('Q Back','Cincinnati Bengals',status_code=w_)]),R={J.key('Q Back'):['out','','','OUT','']},sp='nfl');r_=o['rows'][0]['resolved'];ck(f'9. football, status {w_!r}: '+('no status, the untouched row is kept' if c_ is None else 'read as '+(c_ or 'playing')),(r_ is None if c_ is None else r_['c']==c_) and o['rows'][0]['raw']['status_code']==w_,r_)
