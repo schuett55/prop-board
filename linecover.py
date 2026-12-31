@@ -49,6 +49,23 @@ C=J('nbapast','close.json');D={};day=lambda t:str(pd.Timestamp(t).tz_convert('Am
 for i,q in C.items():
   if q.get('r'):D[day(q['t']),i]=q['r']
 print('LC   NBA days',min(k[0] for k in D),max(k[0] for k in D));show('NBA PropLine 2026-27',D,lambda g,p:M.get((g[0],key(p))))
+O=collections.defaultdict(list)
+for r in b.itertuples():O[r.athlete_id].append((r.game_date,r.team_abbreviation))
+two=collections.defaultdict(set)
+for g,R in D.items():
+  for bk,m,p,l,o,u in R:
+    if m.startswith('player_') and None not in(o,u,l) and bk not in SKIP:two[g,p,m,l].add(bk)
+for need,nm_ in((1,'any book'),(3,'3+ books')):
+  X={k[:3] for k,v in two.items() if len(v)>=need};c=collections.Counter();Y=set();dd=set()
+  for g,p,m in X:
+    a_=M.get((g[0],key(p)))
+    if a_ is None:continue
+    t_=next(t for d,t in O[a_] if d==g[0]);n=sum(d<g[0] and t==t_ for d,t in O[a_]);c['bets']+=1
+    for z in(5,10):
+      if n>=z:c['bets %d+ earlier'%z]+=1;Y.add((g,a_,z));dd.add((g[0],z))
+  print('LC NBA depth',nm_,dict(c),{z:(sum(y[2]==z for y in Y),sum(d[1]==z for d in dd)) for z in(5,10)})
+for y in('2024','2025'):
+  Z={(i,x[0]) for i,v in S.items() if i[:4]==y for x in v};print('LC NFL weeks with lines',y,len({i[:7] for i in S if i[:4]==y}),'weeks with a baseline and a line',len({i[:7] for i,p in Z if (i,p) in BASE}))
 H=J('nbapast','moves.json');print('LC NBA number history games',len(H),'with book history',sum(bool(x.get('b')) for x in H.values()),min(x['t'][:10] for x in H.values() if x.get('t')),max(x['t'][:10] for x in H.values() if x.get('t')))
 U=J('past','ud.json');U=U.get('g',U);print('LC NFL Underdog number history games',len(U),'not empty',sum(bool(x.get('r')) for x in U.values() if isinstance(x,dict)))
 # what the app itself saved before games
