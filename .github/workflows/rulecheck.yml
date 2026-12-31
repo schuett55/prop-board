@@ -1,0 +1,37 @@
+name: Rules on other seasons
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Script and season
+        default: "tests"
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pandas pyarrow cryptography numpy playwright pywebpush
+      - name: The page that is up, after Release 7. Reads only, asks PropLine nothing
+        env:
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          PROPLINE_KEY: none
+        run: |
+          playwright install --with-deps webkit > /tmp/wk.txt 2>&1 || (tail -5 /tmp/wk.txt; exit 1)
+          U=https://schuett55.github.io/prop-board
+          curl -sf "$U/board.json?$RANDOM" -o /tmp/board.json; curl -sf "$U/index.html?$RANDOM" -o /tmp/live.html
+          curl -sf "https://raw.githubusercontent.com/schuett55/prop-board/8ea2e14b8bbe938ce63be82fc9bbae35fc5b0e5e/index.html" -o /tmp/main.html
+          curl -sf "https://raw.githubusercontent.com/schuett55/prop-board/1e6b133338474030e18497a16cafed356c54d738/index.html" -o /tmp/old.html
+          bad=0; t(){ echo "== $*"; python "$@" 2>&1 | tail -25; r=${PIPESTATUS[0]}; [ $r = 0 ] || { bad=1; echo "EXIT $r"; }; }
+          t dev/livecheck.py
+          python dev/baseline.py /tmp/old.html /tmp/board.json /tmp/a.json; python dev/baseline.py /tmp/live.html /tmp/board.json /tmp/b.json
+          t dev/baseline.py diff /tmp/a.json /tmp/b.json
+          t dev/iphone.py /tmp/live.html /tmp/board.json
+          ENGINE=webkit SETS=60 python tests/test_page.py | tail -1
+          git fetch -q origin history keep-history-before-8ea2e14 2>/dev/null; echo "HISTORY same as backup: $([ "$(git ls-remote origin refs/heads/history | cut -f1)" = "$(git ls-remote origin refs/heads/keep-history-before-8ea2e14 | cut -f1)" ] && echo yes || echo no)"
+          echo "POSTCHECK bad=$bad"; exit $bad
