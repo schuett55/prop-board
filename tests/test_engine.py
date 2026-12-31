@@ -9,26 +9,24 @@ def world():
   W=dict(pd=pd,re=re,collections=collections,st=st,unicodedata=unicodedata,SD='',NF='',NBAY=2027,NFLY=2026,STAT=collections.defaultdict(dict),GS={},PER=set(),FULL={},PLAY=collections.defaultdict(dict),TEAM={'h2h','spreads','totals'},SEEN=set(),DONE=set())
   exec('import math',W);exec(cut('def key(x)','\nnm='),W);exec(re.search(r'^DEFM=.*$',SRC,re.M)[0],W);exec(cut('FINAL=set()','TRK={}'),W);exec(cut('NBAC=dict(','def load_nba():'),W);exec(cut('def tres(','def actual('),W);exec(cut('def actual(','# --- grade'),W);return W
 D='2026-12-28'
-def nba():
+def nba():  # what nbabox.frames() hands over: only men who played, only games that add up (tests/test_nbabox.py)
   R=[]
-  def p(i,name,t,o,pts,reb,ast,mins=48,dnp=False,ts=None):R.append(dict(game_id=1,season_type=2,game_date=D,athlete_id=i,athlete_display_name=name,team_abbreviation=t,opponent_team_abbreviation=o,minutes=mins,did_not_play=dnp,team_winner=t=='AA',team_score=ts,points=pts,rebounds=reb,assists=ast,three_point_field_goals_made=0,steals=0,blocks=0,turnovers=0))
-  for j,(t,o,s) in enumerate((('AA','BB',10),('BB','AA',5))):
-    for q in range(5):p(10*j+q,f'{t} Man'+'abcde'[q],t,o,2 if j==0 else 1,1 if q==0 else 0,0,ts=s)
-    p(10*j+9,f'{t} Bench',t,o,0,0,0,mins=None,dnp=True,ts=s)
-  b=pd.DataFrame(R);P=[dict(game_id=1,type_text='Shot',scoring_play=True,score_value=2 if i<10 else 1,athlete_id_1=i,athlete_id_2=None) for i in (0,1,2,3,4,10,11,12,13,14)]+[dict(game_id=1,type_text='Defensive Rebound',scoring_play=False,score_value=0,athlete_id_1=i,athlete_id_2=None) for i in(0,10)]+[dict(game_id=1,type_text='End Game',scoring_play=False,score_value=0,athlete_id_1=None,athlete_id_2=None)]
-  return b,pd.DataFrame(P)
+  for j,(t,o,s_) in enumerate((('AA','BB',10),('BB','AA',5))):
+    for q in range(5):R.append(dict(game_id='1',season_type=2,game_date=D,athlete_id=f'nba:{10*j+q}',athlete_display_name=f'{t} Man'+'abcde'[q],team_abbreviation=t,opponent_team_abbreviation=o,minutes=48. if q else 0.,did_not_play=False,team_score=s_,points=2. if j==0 else 1.,rebounds=1. if q==0 else 0.,assists=0.,three_point_field_goals_made=0.,steals=0.,blocks=0.,turnovers=0.))
+  return pd.DataFrame(R),[dict(game_id='1',d=D,h='AA',a='BB',s=[10,5],per=[[4,2],[6,3]],q={'nba:0':[2,1,0,2,1,0]})]
 A=lambda W,n_,m,t='AA':W['actual']('nba',W['key'](n_),m,t,D)
 def run(W,b,p):
-  try:W['final_nba'](b,p);return ''
+  W['NBAB']=lambda:(b,p)
+  try:W['final_nba']();return ''
   except Exception as e:return type(e).__name__
 b,p=nba();W=world();run(W,b,p)
-ck('NBA finished game: number, real zero, sat out',(A(W,'AA Mana','player_points'),A(W,'AA Manb','player_rebounds'),A(W,'AA Bench','player_points'))==('2.0','0.0','void'),(A(W,'AA Mana','player_points'),A(W,'AA Manb','player_rebounds'),A(W,'AA Bench','player_points')))
-W=world();e=run(W,b.drop(columns=['assists']),p);ck('NBA assists column missing: nobody is void, all wait',{A(W,f'AA {q}','player_points') for q in('Mana','Manb','Bench')}=={''} and not W['FINAL'],(e,A(W,'AA Mana','player_points')))
-for c in('athlete_id_1','score_value','athlete_id_2'):
-  W=world();e=run(W,b,p.drop(columns=[c]));ck(f'NBA play by play loses {c}: a man who played is never void',A(W,'AA Mana','player_points')!='void',(e,A(W,'AA Mana','player_points')))
-x=b.copy();x.loc[x.athlete_display_name=='AA Manb','rebounds']=float('nan');W=world();run(W,x,p);ck('NBA one blank stat waits, his other stats count',(A(W,'AA Manb','player_rebounds'),A(W,'AA Manb','player_points'))==('','2.0'))
-W=world();run(W,b,p[p.type_text!='End Game']);ck('NBA no End Game: waits',A(W,'AA Mana','player_points')=='')
-x=b.copy();x['team_score']=x.team_score+2;W=world();run(W,x,p);ck('NBA points do not add up: waits',A(W,'AA Mana','player_points')=='')
+ck('NBA finished game: number, real zero, sat out',(A(W,'AA Mana','player_points'),A(W,'AA Manb','player_rebounds'),A(W,'AA Bench','player_points'))==('2.0','0.0','void'))
+ck('NBA a few seconds on the floor (0 minutes) is not void',A(W,'AA Mana','player_rebounds')=='1.0')
+ck('NBA game that is not on file: waits',A(W,'CC Mana','player_points','CC')=='')
+W=world();e=run(W,b.drop(columns=['assists']),p);ck('NBA assists column missing: nobody is void, all wait',{A(W,f'AA {q}','player_points') for q in('Mana','Manb','Bench')}=={''} and not W['FINAL'],e)
+W=world();run(W,b,[dict(p[0],q=None)]);W['PER'].add(('nba','AA',D));ck('NBA quarters that did not add up: they wait, the whole game counts',(A(W,'AA Mana','player_points@q1'),A(W,'AA Mana','player_points'))==('','2.0'))
+W=world();run(W,b,p);W['PER'].add(('nba','AA',D));W['STAT'][('nba','player_points@q1',W['key']('AA Mana'))][D]=2.;ck('NBA quarters on file: number, real zero, sat out',(A(W,'AA Mana','player_points@q1'),A(W,'AA Manb','player_points@q1'),A(W,'AA Bench','player_points@q1'))==('2.0','0.0','void'))
+x=pd.concat([b,b.iloc[[0]].assign(athlete_id='nba:99')]);W=world();run(W,x,p);ck('NBA two men with one name: waits',A(W,'AA Mana','player_points')=='')
 # --- NFL
 def nfl():
   P=[];base=dict(game_id='g',game_date=D,home_team='HH',away_team='VV',home_score=7,away_score=0,total_home_score=7,total_away_score=0,qtr=1,two_point_attempt=0,pass_attempt=0,rush_attempt=0,sack=0,complete_pass=0,pass_touchdown=0,interception=0,posteam='HH',defteam='VV',td_team=None,desc='')

@@ -91,7 +91,7 @@ def load(cell,col='points'):
       for i in range(5):R.append(dict(game_id=int(d[-2:]),season_type=2,did_not_play=False,minutes=48.,game_date=d,athlete_display_name=f'Player {t}{"vwxyz"[i]}',athlete_id=i+10*(t=='BB'),athlete_position_abbreviation='PG',team_abbreviation=t,opponent_team_abbreviation=o,home_away=h,team_score=50 if t=='AA' else 45,opponent_team_score=45 if t=='AA' else 50,team_winner=t=='AA',team_display_name=t,points=10. if t=='AA' else 9.,rebounds=0.,assists=2.,three_point_field_goals_made=1.,steals=0.,blocks=0.,turnovers=1.,field_goals_attempted=8.,three_point_field_goals_attempted=3.,free_throws_attempted=2.,offensive_rebounds=1.))
   x=pd.DataFrame(R);x.loc[0,col]=cell
   pb=pd.DataFrame([dict(game_id=int(d[-2:]),type_text='End Game',scoring_play=False,score_value=0,athlete_id_1=None,athlete_id_2=None,period_number=4) for d in T_])
-  W['get']=lambda u,f,c=None:(x if 'box' in u else pb).copy()
+  W['NBAB']=lambda:(x.copy(),[dict(game_id=int(d[-2:]),d=d,h='AA',a='BB',s=[50,45],per=None,q=None) for d in T_])
   with contextlib.redirect_stdout(io.StringIO()):W['load_nba']()
   return W
 def lt(cell):

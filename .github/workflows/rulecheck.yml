@@ -6,13 +6,19 @@ on:
         description: Script and season
         default: "tests"
 permissions:
-  contents: read
+  contents: write
 jobs:
   rules:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: The live code, to read only
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: live_src
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

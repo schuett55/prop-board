@@ -1,5 +1,6 @@
 """Prop board engine. python3 -I engine.py WORKDIR ODDS_JSON...  Reads WORKDIR/notes.json, log/*.csv. Writes data.js and log/*.csv."""
 import sys,os,json,re,glob,time,math,collections,unicodedata,statistics as st,urllib.request
+sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
 import pandas as pd
 # APP=pp prices the board for PrizePicks instead of Underdog: its own numbers, payouts, slips and record, in its own work folder (Dec 28, 2026). Everything the sportsbooks and box scores say is the same.
 PP=os.environ.get('APP')=='pp';OWN='prizepicks' if PP else 'underdog'
@@ -114,38 +115,24 @@ def form(sp,G,least):  # G: {(team,date):(for,against,home)}
   T=collections.defaultdict(list)
   for (t,d),(a,b,h) in sorted(G.items(),key=lambda z:z[0][1]):T[t].append((a,b));VEN.setdefault((sp,t,h),[]).append(a>b)
   P={t:st.mean(a for a,b in v) for t,v in T.items() if len(v)>=least};o=sorted(P,key=lambda t:-P[t]);FORM.update({(sp,t):(round(P[t],1),o.index(t)+1,sum(a>b for a,b in T[t][-5:]),round(st.mean(b for a,b in T[t]),1)) for t in P})
+def NBAB(M=[]):  # the NBA games on file, read once
+  if not M:
+    import gzip,nbabox
+    with gzip.open(os.path.join(C,'nbabox.json.gz'),'rt') as f_:M.append(nbabox.frames(json.load(f_)))
+  return M[0]
 NBAC=dict(points=['points'],rebounds=['rebounds'],assists=['assists'],threes=['three_point_field_goals_made'],steals=['steals'],blocks=['blocks'],turnovers=['turnovers'],points_rebounds_assists=['points','rebounds','assists'],points_rebounds=['points','rebounds'],points_assists=['points','assists'],rebounds_assists=['rebounds','assists'],blocks_steals=['blocks','steals'])
-def final_nba(b=None,p=None):  # over = the play by play has its End Game, both teams are in, one winner, and the players' points add up to the score
-  if b is None:b=get(f'{SD}espn_nba_player_boxscores/player_box_{NBAY}.parquet',f'nba{NBAY}.parquet')
-  if p is None:p=get(f'{SD}espn_nba_pbp/play_by_play_{NBAY}.parquet',f'nbapbp{NBAY}.parquet')
-  b=b[b.season_type.isin([2,3])].copy();b['min']=fin_(pd.to_numeric(b.minutes,errors='coerce').astype(float));b['d']=b.game_date.astype(str).str[:10];b['k']=b.athlete_display_name.map(key)
-  over=set(p[p.type_text=='End Game'].game_id);n=lambda v:pd.to_numeric(v,errors='coerce')
-  fin,did,may,gst,nos=set(),collections.defaultdict(set),collections.defaultdict(set),{},set()  # all or nothing: nothing below counts until every step has worked (Audit 21 review). A blank column used to leave the games marked final with nobody checked, and everybody graded void
-  for gid,x in b.groupby('game_id'):
-    T=x.drop_duplicates('team_abbreviation')
-    if gid not in over or len(T)!=2 or (T.team_winner==True).sum()!=1:continue
-    if any(n(z.points).sum()!=n(z.team_score).iloc[0] or z['min'].sum()<230 for _,z in x.groupby('team_abbreviation')):continue
-    for t,d in zip(T.team_abbreviation,T.d):fin.add(('nba',t,d))
-  cols=sorted({c for v in NBAC.values() for c in v});twice=set(b[b.duplicated(['k','d'],keep=False)].apply(lambda r:(r.k,r.d),axis=1)) if b.duplicated(['k','d'],keep=False).any() else set()
+def final_nba():  # NBA results from PropLine (nbabox.py), Dec 31, 2026. A game is only on file when its points make the score and its minutes make five men a side, so whoever isn't listed sat out
+  b,Q=NBAB();b=b.assign(k=b.athlete_display_name.map(key));fin,did,may,gst,nos=set(),collections.defaultdict(set),collections.defaultdict(set),{},set();who={i:k for i,k in zip(b.athlete_id,b.k)}
+  for t,d in set(zip(b.team_abbreviation,b.game_date)):fin.add(('nba',t,d))
+  twice={z for z,n in collections.Counter(zip(b.k,b.game_date)).items() if n>1}
   for r in b.itertuples():
-    if ('nba',r.team_abbreviation,r.d) not in fin:continue
-    if (r.k,r.d) in twice:may[('nba',r.k)].add(r.d);continue  # two men with one name that day
-    v={c:x if real(x) else float('nan') for c in cols for x in [float(n(getattr(r,c)))]}
-    if r.min>0 or any(x>0 for x in v.values()):did[('nba',r.k)].add(r.d)  # a few seconds on the floor show as 0 minutes
-    elif r.did_not_play==True:continue
-    else:may[('nba',r.k)].add(r.d);continue  # not marked out, no minutes, no stats: nobody can say
-    for m,cs in NBAC.items():
-      z=sum(v[c] for c in cs)
-      if z==z:gst[('nba','player_'+m,r.k,r.d)]=z  # a blank stays blank, it is not a 0
-  w=lambda c:p[c] if c in p else pd.Series(float('nan'),index=p.index);who={int(a):k for a,k in zip(b.athlete_id,b.k)};day=b.drop_duplicates('game_id').set_index('game_id').d.to_dict();q=p[p.game_id.isin(day)]
-  s=q[(q.scoring_play==True)&q.athlete_id_1.notna()];a=q[(q.scoring_play==True)&q.athlete_id_2.notna()&~q.type_text.str.contains('Free Throw',na=False)];o=q[q.type_text.str.contains('Rebound',na=False)&q.athlete_id_1.notna()];V=collections.Counter()
-  for m,z,c,v in(('points',s,'athlete_id_1',s.score_value),('rebounds',o,'athlete_id_1',[1]*len(o)),('assists',a,'athlete_id_2',[1]*len(a))):
-    for g,i,x in zip(z.game_id,z[c],v):V[(m,who.get(int(i)),day[g])]+=x
-  for k,D in did.items():  # quarters and halves come from the play by play, so its whole game has to match the box score for him
-    if k[0]!='nba':continue
-    for d in D:
-      bad=[m for m in('points','rebounds','assists') if gst.get(('nba','player_'+m,k[1],d))!=V[(m,k[1],d)]]
-      for m in bad+(['points_rebounds_assists'] if bad else []):nos.add(('nba','player_'+m+'@',k[1],d))
+    if (r.k,r.game_date) in twice:may[('nba',r.k)].add(r.game_date);continue  # two men with one name that day
+    did[('nba',r.k)].add(r.game_date)
+    for m,cs in NBAC.items():gst[('nba','player_'+m,r.k,r.game_date)]=sum(float(getattr(r,c)) for c in cs)
+  no={g['game_id'] for g in Q if not g['q']}  # no quarter numbers that add up
+  for r in b.itertuples():
+    if r.game_id in no:
+      for m in('points','rebounds','assists','points_rebounds_assists'):nos.add(('nba','player_'+m+'@',r.k,r.game_date))
   FINAL.update(fin);GSTAT.update(gst);NOSTAT.update(nos)
   for a,z in((DID,did),(MAYBE,may)):
     for k,v in z.items():a[k]|=v
@@ -192,7 +179,7 @@ def final_nfl(p,s,ro,o):  # over = the play by play has END GAME and its running
   for a,z in((DID,did),(MAYBE,may)):
     for k,v in z.items():a[k]|=v
 def load_nba():
-  b=get(f'{SD}espn_nba_player_boxscores/player_box_{NBAY}.parquet',f'nba{NBAY}.parquet');b=b[(b.season_type.isin([2,3]))&(b.did_not_play!=True)].copy()
+  b=NBAB()[0].copy()
   b['min']=fin_(pd.to_numeric(b.minutes,errors='coerce').astype(float));b=b[b['min']>0];b['d']=b.game_date.astype(str).str[:10];b['k']=b.athlete_display_name.map(key)
   b['pos']=b.athlete_position_abbreviation.map(lambda x:{'PG':'G','SG':'G','G':'G','C':'C'}.get(x,'F'))
   try:final_nba()
@@ -219,24 +206,19 @@ def load_nba():
   try:nba_periods(b)
   except Exception as e:print('WARNING: no NBA quarter stats this run:',repr(e)[:200])
   return {t.split()[-1]:a for t,a in zip(b.team_display_name,b.team_abbreviation)}
-def nba_periods(b):  # plays, cut to the 1st quarter and 1st half; whole-game sums match the box scores 99%+
-  need=['game_id','type_text','period_number','scoring_play','score_value','athlete_id_1','athlete_id_2','home_score','away_score','home_team_abbrev','away_team_abbrev']
-  p=get(f'{SD}espn_nba_pbp/play_by_play_{NBAY}.parquet',f'nbapbp{NBAY}.parquet',need);p=p[p.game_id.isin(p[p.type_text=='End Game'].game_id)&p.game_id.isin(b.game_id)]
-  day=b.drop_duplicates('game_id').set_index('game_id').d.to_dict();who={int(a):k for a,k in zip(b.athlete_id,b.k)}
-  for q,hi in(('',99),('q1',1),('h1',2)):
-    x=p[p.period_number<=hi]
-    for g in x.groupby(['game_id','home_team_abbrev','away_team_abbrev'])[['home_score','away_score']].max().itertuples():
-      gid,h,a=g.Index;d=day[gid];GS[('nba',h,d,q)]=(int(g.home_score),int(g.away_score));GS[('nba',a,d,q)]=(int(g.away_score),int(g.home_score));PER.update({('nba',h,d),('nba',a,d)});OPP[('nba',h,d)]=(a,1);OPP[('nba',a,d)]=(h,0)
-    if not q:continue
-    s=x[x.scoring_play==True];V=collections.defaultdict(lambda:collections.defaultdict(float))
-    def add(m,df,c,v):
-      for gid,i,n in zip(df.game_id,df[c],v):
-        k=who.get(int(i))
-        if k:V['player_'+m+'@'+q,k][day[gid]]+=n;V['player_points_rebounds_assists@'+q,k][day[gid]]+=n
-    z=s[s.athlete_id_1.notna()];add('points',z,'athlete_id_1',z.score_value)
-    z=x[x.type_text.str.contains('Rebound',na=False)&x.athlete_id_1.notna()];add('rebounds',z,'athlete_id_1',[1]*len(z))
-    z=s[s.athlete_id_2.notna()&~s.type_text.str.contains('Free Throw',na=False)];add('assists',z,'athlete_id_2',[1]*len(z))
-    for (m,k),v in V.items():STAT[('nba',m,k)]=dict(v)
+def nba_periods(b):  # points, rebounds and assists in the 1st quarter and 1st half, from nbabox.py. Only games where they add up
+  who={i:k for i,k in zip(b.athlete_id,b.k)};V=collections.defaultdict(lambda:collections.defaultdict(float))
+  for g in NBAB()[1]:
+    h,a,d=g['h'],g['a'],g['d'];GS[('nba',h,d,'')]=(g['s'][0],g['s'][1]);GS[('nba',a,d,'')]=(g['s'][1],g['s'][0]);OPP[('nba',h,d)]=(a,1);OPP[('nba',a,d)]=(h,0)
+    if not g['q']:continue
+    PER.update({('nba',h,d),('nba',a,d)})
+    for n,q in enumerate(('q1','h1')):
+      x,y=g['per'][n];GS[('nba',h,d,q)]=(x,y);GS[('nba',a,d,q)]=(y,x)
+      for i,v in g['q'].items():
+        if i in who:
+          for m,z in zip(('points','rebounds','assists'),v[3*n:3*n+3]):
+            if z:V['player_'+m+'@'+q,who[i]][d]+=z;V['player_points_rebounds_assists@'+q,who[i]][d]+=z
+  for (m,k),v in V.items():STAT[('nba',m,k)]=dict(v)
 def load_nfl():
   p=get(f'{NF}pbp/play_by_play_{NFLY}.parquet',f'pbp{NFLY}.parquet');p['d']=p.game_date.astype(str).str[:10]
   for q,hi in(('',99),('q1',1),('h1',2)):
