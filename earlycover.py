@@ -43,7 +43,7 @@ for g,v in M.items():
     if '@' not in mk and mk.startswith('player_') and seg:P[p,mk][b]=seg
   G[g]=(v['t'],P)
 study('archive, number changes, full history',G,0);Z1=set(G)
-C_=br('clockpast','clockpast/nba.json') if 1 else {};G={}
+C_=br('clockpast','nba.json') if 1 else {};G={}
 for g,v in C_.items():
   P=collections.defaultdict(dict)
   for b,mk,p,seg in v['r']:
