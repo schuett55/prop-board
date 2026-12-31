@@ -6,7 +6,7 @@ on:
         description: Script and season
         default: "tests"
 permissions:
-  contents: read
+  contents: write
 jobs:
   rules:
     runs-on: ubuntu-latest
@@ -49,6 +49,7 @@ jobs:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
           RUN: ${{ inputs.run }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$RUN" == *livecheck* ]]; then playwright install --with-deps webkit > /tmp/wk.txt 2>&1; fi
           python $RUN
