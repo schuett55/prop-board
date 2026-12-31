@@ -18,7 +18,7 @@ r=row(L([ev()]));ck('both sides on one row, prices as they came, with their time
 bk=lambda *o,key='bookone',m='player_receptions',**k:[dict(key=key,markets=[dict(dict(key=m,line_type='main',last_update=S,outcomes=list(o)),**k)])]
 r=row(L([ev(books=bk(out('Over',150)))]));ck('a missing side stays empty',(r['over_price'],r['under_price'],r['under_seen'])==(150,None,None),r)
 o=L([ev(books=bk(out('Over',150,last_seen_at=None),out('Under',-180)))]);ck('a price without a time is marked, no time made up',row(o)['over_seen'] is None and row(o)['over_bad']==['no_time'] and row(o)['under_bad']==[] and o['count']['marked']==1,o)
-r=row(L([ev(books=bk(out('Over',-137,payout_multiplier=1.03),out('Under',-137,payout_multiplier='0.970'),key='underdog'))]));ck('a pick em payout stays a payout and never becomes odds',(r['over_price'],r['under_price'],r['over_payout'],r['under_payout'])==(None,None,'1.03','0.970'),r)
+r=row(L([ev(books=bk(out('Over',-137,payout_multiplier=1.03),out('Under',-137,payout_multiplier='0.970'),key='underdog'))]));ck('a pick em payout stays a payout and never becomes odds',(r['over_price'],r['under_price'],r['over_payout'],r['under_payout'])==(None,None,'1.03','0.97'),r)
 r=row(L([ev(books=bk(out('Over',110),out('Over',120),out('Under',-130)))]));ck('two prices for one side at once are marked',r['over_bad']==['twice'] and r['under_bad']==[],r)
 r=row(L([ev(books=bk(out('Over',110),out('Under',-130),suspended_at=S))]));ck('a bet that was taken down is marked',r['over_bad']==r['under_bad']==['off'],r)
 ck('different numbers are different rows',len(L([ev(books=bk(out('Over',110),out('Under',-130),out('Over',180,5.5)))])['games'][0]['rows'])==2)
@@ -85,11 +85,41 @@ y=lk(1,A,run='r2');sd,rep=door(x,y);ck('two watchers at one moment count once',l
 y=copy.deepcopy(x);y['games'][0]['rows']*=2;ck('a row twice in one look: neither goes through',door(y)[0]==[])
 ck('failed and broken looks give nothing and stay holes',all((lambda q:q[0]==[] and q[1]['holes']['r1']['unusable']==[1])(door(lk(1,None,result=w))) for w in('failed','broken')))
 sd,rep=QR.read({'r1-1.json':x,'r1-2.json':None,'r1-4.json':lk(4,A,NOW+9)});ck('a file that will not open, and numbers that are missing',len(sd)==4 and rep['refused']=={'file: would not open':1} and rep['holes']['r1']['missing']==[2,3] and not rep['holes']['r1']['ended'],rep)
-ck('a file under another name, an old version',QR.read({'z.json':x})[0]==[] and door(dict(x,v=1))[0]==[])
+ck('a file under another name, an old version',QR.read({'z.json':x})[0]==[] and all(door(dict(x,v=v))[0]==[] for v in(1,2,None,'3')))
 bads=[dict(last_seen_at=z(NOW+60)),dict(last_seen_at=None),dict(price=float('inf')),dict(price=None),dict(suspended_at=S),dict(last_seen_at=z(NOW-300)),dict(point=None),dict(point=float('nan')),dict(last_change_at=z(NOW+60))]
 for q in bads:
   O=copy.deepcopy(A);O[0]['bookmakers'][0]['markets'][0]['outcomes'][0].update(q);sd,rep=door(lk(1,O));ck('refused at the door: '+str(q)[:45],[e['side'] for e in sd]==['under'],rep)
 y=copy.deepcopy(x);R0=y['games'][0]['rows'][0];R0[Q.FIELDS.index('over_seen')]=z(NOW+60);ck('the door does not trust a missing mark',[e['side'] for e in door(y)[0]]==['under']);ck('writer and door agree on the layout',Q.FIELDS==QR.FIELDS)
+# second outside review, Dec 31, 2026
+F=Q.FIELDS.index
+for v in('4.50',4.5,'4.500','45e-1'):
+  y=lk(2,A,NOW+5,run='r1');y['games'][0]['rows'][0][F('line')]=v;sd,rep=door(x,y);ck('one threshold however it is written: '+repr(v),len(sd)==4 and len(QR.prices(sd))==2 and {e['line'] for e in sd}=={'4.5'},rep)
+y=copy.deepcopy(x);w=copy.deepcopy(y['games'][0]['rows'][0]);w[F('line')]='4.50';w[F('over_price')]=-130;y['games'][0]['rows'].append(w);ck('4.5 and 4.50 in one look: neither is chosen',door(y)[0]==[] and door(y)[1]['refused']=={'row: twice in one look':2})
+ck('the collector writes one way',[row(L([ev(books=bk(out('Over',-115,v),out('Under',-105,v)))]))['line'] for v in(4.5,'4.50',5,'5.0',50,-0.0)]==['4.5','4.5','5','5','50','0'])
+ck('4.5 and 4.50 at the collector are one bet',len(L([ev(books=bk(out('Over',-115,4.5),out('Under',-105,'4.50')))])['games'][0]['rows'])==1)
+y=lk(1,A,run='r2');y['games'][0]['rows'][0][F('over_price')]=-140
+for o in((x,y),(y,x)):
+  sd,rep=door(*o);ck('two prices for one moment: neither is used, the other side stays',[e['side'] for e in sd]==['under'] and rep['refused'].get('side: two answers for one moment')==1,rep)
+y=lk(1,A,run='r2');y['games'][0]['rows'][0][F('over_bad')]=['off'];ck('one watcher says taken down, the other gives a price: not used',[e['side'] for e in door(x,y)[0]]==['under'])
+y=lk(1,A,run='r2');y['games'][0]['rows'][0][F('over_changed')]=z(NOW-400);ck('same price, other change time: not used',[e['side'] for e in door(x,y)[0]]==['under'])
+r=row(L(A));ck('the last update is kept',r['over_updated']==S and r['under_updated']==S)
+y=copy.deepcopy(x);y['games'][0]['rows'][0][F('over_updated')]=None;ck('no last update: refused',[e['side'] for e in door(y)[0]]==['under'])
+y=copy.deepcopy(x);y['games'][0]['rows'][0][F('over_updated')]=z(NOW-5);ck('the door finds a stale side by itself',[e['side'] for e in door(y)[0]]==['under'] and door(y)[1]['refused'].get('side: gone')==1)
+e=door(x)[0][0];ck('both ages come out',abs(e['age']-20)<.2 and abs(e['update_age']-20)<.2,e)
+import random;rnd=random.Random(5);JUNK=[None,[],{},'x',5,float('nan'),float('inf'),True,[[]],{'a':1},'',-1,10**400,b'x','2026-13-45T00:00:00Z','0001-01-01T00:00:00+14:00'];hit=0;less=0
+def poke(o,depth=0):  # break one thing anywhere
+  if isinstance(o,dict) and o and (depth<1 or rnd.random()<.8):k=rnd.choice(list(o));o[k]=rnd.choice(JUNK) if rnd.random()<.25 else poke(o[k],depth+1);return o
+  if isinstance(o,list) and o and (depth<1 or rnd.random()<.9):i=rnd.randrange(len(o));o[i]=rnd.choice(JUNK) if rnd.random()<.25 else poke(o[i],depth+1);return o
+  return rnd.choice(JUNK)
+full={json.dumps({k:v for k,v in e.items()},sort_keys=True) for e in door(x)[0]};wrong=0
+for _ in range(20000):
+  y=poke(copy.deepcopy(x))
+  try:sd,rep=QR.read({'r1-1.json':y});json.dumps(rep)
+  except Exception as e:hit+=1;last_=(repr(e),str(y)[:300]);continue
+  for e in sd:wrong+=not(QR.fin(e['line']) and (e['price'] is None or type(e['price']) is int) and e['age']>=-5 and e['update_age']>=-5 and e['mins']>0)
+ck('20,000 broken looks: never an error',hit==0,hit and last_);ck('and nothing unusable gets through',wrong==0,wrong)
+for y in(dict(x,games=None),dict(x,games=[None]),dict(x,games=[dict(x['games'][0],rows=[None,5,[1],'x',{}])]),dict(x,games=[dict(x['games'][0],event=None)]),dict(x,games=x['games']*2)):ck('a broken part is refused and counted',door(y)[0]==[] and door(y)[1]['refused'],door(y)[1])
+ck('junk instead of a look, a broken end',QR.read({'a':5,'b':[],'c':'x',7:None})[0]==[] and all(door(dict(v=3,kind='end',file='e',run='r1',looks=v))[1]['refused'] for v in(None,'5',-1,float('nan'))))
 y=lk(1,A);y['games'][0]['kickoff']=z(NOW-1);ck('a game that had started is refused',door(y)[0]==[])
 src=open(HERE+'/quotelog.py').read();ck('it has no way to ask PropLine',"api(" not in src and 'prop-line' not in src);news=open(HERE+'/news.py').read();ck('the price check is still one request',news.count("api('/sports/football_nfl/odds'")==1)
 if len(sys.argv)>2:
