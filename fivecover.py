@@ -5,7 +5,7 @@ g_=lambda *a:subprocess.run(['git',*a],capture_output=True,check=True).stdout
 def br(b,f):g_('fetch','-q','--depth','1','origin',b);return unlock(json.loads(g_('show','FETCH_HEAD:'+f)))
 S=None
 for f in('lines.json','lastyear/lines.json'):
-  try:S=br('lastyear',f);break
+  try:S=json.loads(gzip.decompress(br('lastyear',f)));break
   except subprocess.CalledProcessError:pass
 if not isinstance(S,dict):raise SystemExit('FC no lines file')
 F=json.load(gzip.open('p2five.json.gz','rt'));SKIP={'underdog','underdog_predict','kalshi','polymarket','polymarket_us','prizepicks'}
