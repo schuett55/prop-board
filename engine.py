@@ -72,7 +72,7 @@ TAXE={'player_reception_yds@h1':-.043,'player_rush_yds@h1':-.043,'player_rush_yd
 def tax(m):b,_,e=m.partition('@');return TAXE[m] if m in TAXE else min(-.0165,TAX.get(b,0)) if e else TAX.get(b,-.0165)
 def fewrun(m,pid):  # rush yards for someone with under 3 carries a game in his last 4, mostly quarterbacks: overs hit 35.6%, needed 52.1 (99), and 38.6, 52.0 (70) on Underdog
   if m!='player_rush_yds':return 0
-  D=sorted(PLAY[('nfl',pid)])[-4:];C=STAT.get(('nfl','player_rush_attempts',pid),{});return int(len(D)==4 and sum(C.get(z,0) for z in D)<12)
+  D=known('nfl','player_rush_attempts',pid,PLAY[('nfl',pid)])[-4:];C=STAT.get(('nfl','player_rush_attempts',pid),{});return int(len(D)==4 and sum(C.get(z,0) for z in D)<12)
 def trap(m,pid,tm,l):  # overs kept out of the slips because of his share of the offense (share.py, Dec 26, 2026; sportsbook closing lines this season, then Underdog's own the last month). Rush attempts line far under what his share says: overs hit 30.8% of 65 and 39.7% of 73, it is low for a reason. Catches line far over it: 43.4% of 196 and 32.3% of 133
   z={'player_rush_attempts':'c','player_receptions':'t'}.get(m)
   if not z or not l:return 0
@@ -80,7 +80,7 @@ def trap(m,pid,tm,l):  # overs kept out of the slips because of his share of the
   if len(D)<5:return 0
   v=[SHR[z].get((pid,tm,d),0)/T_[tm,d] for d in D];G_=sorted(d for t,d in T_ if t==tm)[-6:];x=st.mean(T_[tm,d] for d in G_)*(.5*st.mean(v[-3:])+.5*st.mean(v[-10:]))
   if z=='c':return int(x>=1.25*l)
-  n=sum(SHR[z].get((pid,tm,d),0) for d in D[-10:]);c=sum(STAT.get(('nfl',m,pid),{}).get(d,0) for d in D[-10:]);return int(x*(c+.66*25)/(n+25)<=.75*l)
+  K_=known('nfl',m,pid,D[-10:]);n=sum(SHR[z].get((pid,tm,d),0) for d in K_);c=sum(STAT.get(('nfl',m,pid),{}).get(d,0) for d in K_);return int(x*(c+.66*25)/(n+25)<=.75*l)
 def moved(sp,m,pt,N,have):  # N: number -> {book: chance}. Each book not in have gives its chance moved from its closest number; numbers too far off are skipped
   C={};lt=lambda x:math.log(x+.5);k=MVK.get(m,1.5) if sp=='nfl' else MVK.get(m,2.25)
   for l,v in N.items():
@@ -93,15 +93,21 @@ OPP={};RZ=collections.defaultdict(dict);TDCUT=.95  # RZ: touches and targets ins
 GS={};PER=set()  # (sport,team,date,'' or q1 or h1)->(points for,against); teams whose quarter-by-quarter stats are in
 DEFM={'player_tackles_assists','player_solo_tackles','player_assists','player_sacks'};KICK={'player_kicking_points','player_field_goals_made','player_extra_points_made'}
 def ranks(sp,m,tab):  # tab: DataFrame pos,opp,date,v
-  ng=collections.Counter(t for s,t,d in DONE if s==sp)
+  ng=collections.Counter(t for s,t,d in DONE if s==sp);bad=set(zip(tab.opp[tab.v.isna()],tab.d[tab.v.isna()])) if 'd' in tab else set()
+  if bad:tab=tab[[z not in bad for z in zip(tab.opp,tab.d)]];ng=ng-collections.Counter(t for t,d in bad)  # a team's game with a blank in this stat is left out, it is not a game with nothing allowed
   for pos,x in tab.groupby('pos'):
     v=x.groupby('opp').v.sum();v=pd.Series({t:v.get(t,0)/n for t,n in sorted(ng.items())}).sort_values(ascending=False,kind='stable');RK[(sp,m,pos)]={t:i+1 for i,t in enumerate(v.index)}
 # --- results that are safe to grade (Dec 30, 2026, outside audit 20). Only grading reads these, so no pick, chart or average changes.
 # FINAL: teams whose game is over and whose box score adds up. DID: who took part. GSTAT: what he did, only where the source really has a number. NOSTAT: he took part, but that number is missing or does not add up
 FINAL=set();DID=collections.defaultdict(set);MAYBE=collections.defaultdict(set);GSTAT={};NOSTAT=set()
+BLANK=set()  # (sport,stat,player,date): he played and that box score cell is empty or not a number
+def real(v):  # a number we can use. Not empty (None), not NaN, not infinity. A 0 is real
+  try:return v is not None and math.isfinite(v)
+  except TypeError:return False
+fin_=lambda x:x.where(x.abs()!=math.inf)  # a pandas column with infinity turned into a blank
 TRK={}  # (sport,stat,team)->rank, 1 = gives up the most per game (pace: 1 = fastest). For the game script.
 def trank(sp,m,v,least):  # v: one number per game, indexed team,date
-  n=v.groupby(level=0).size();a=v.groupby(level=0).mean()[n>=least].sort_values(ascending=False);TRK.update({(sp,m,t):i+1 for i,t in enumerate(a.index)})
+  v=v[v.abs()!=math.inf];n=v.groupby(level=0).size();a=v.groupby(level=0).mean()[n>=least].sort_values(ascending=False);TRK.update({(sp,m,t):i+1 for i,t in enumerate(a.index)})
 FORM={}  # (sport,team)->(points a game, rank, won of last 5)
 VEN={}  # (sport,team,home)->[won?] oldest first
 def form(sp,G,least):  # G: {(team,date):(for,against,home)}
@@ -112,7 +118,7 @@ NBAC=dict(points=['points'],rebounds=['rebounds'],assists=['assists'],threes=['t
 def final_nba(b=None,p=None):  # over = the play by play has its End Game, both teams are in, one winner, and the players' points add up to the score
   if b is None:b=get(f'{SD}espn_nba_player_boxscores/player_box_{NBAY}.parquet',f'nba{NBAY}.parquet')
   if p is None:p=get(f'{SD}espn_nba_pbp/play_by_play_{NBAY}.parquet',f'nbapbp{NBAY}.parquet')
-  b=b[b.season_type.isin([2,3])].copy();b['min']=pd.to_numeric(b.minutes,errors='coerce');b['d']=b.game_date.astype(str).str[:10];b['k']=b.athlete_display_name.map(key)
+  b=b[b.season_type.isin([2,3])].copy();b['min']=fin_(pd.to_numeric(b.minutes,errors='coerce').astype(float));b['d']=b.game_date.astype(str).str[:10];b['k']=b.athlete_display_name.map(key)
   over=set(p[p.type_text=='End Game'].game_id);n=lambda v:pd.to_numeric(v,errors='coerce')
   fin,did,may,gst,nos=set(),collections.defaultdict(set),collections.defaultdict(set),{},set()  # all or nothing: nothing below counts until every step has worked (Audit 21 review). A blank column used to leave the games marked final with nobody checked, and everybody graded void
   for gid,x in b.groupby('game_id'):
@@ -124,7 +130,7 @@ def final_nba(b=None,p=None):  # over = the play by play has its End Game, both 
   for r in b.itertuples():
     if ('nba',r.team_abbreviation,r.d) not in fin:continue
     if (r.k,r.d) in twice:may[('nba',r.k)].add(r.d);continue  # two men with one name that day
-    v={c:float(n(getattr(r,c))) for c in cols}
+    v={c:x if real(x) else float('nan') for c in cols for x in [float(n(getattr(r,c)))]}
     if r.min>0 or any(x>0 for x in v.values()):did[('nba',r.k)].add(r.d)  # a few seconds on the floor show as 0 minutes
     elif r.did_not_play==True:continue
     else:may[('nba',r.k)].add(r.d);continue  # not marked out, no minutes, no stats: nobody can say
@@ -187,7 +193,7 @@ def final_nfl(p,s,ro,o):  # over = the play by play has END GAME and its running
     for k,v in z.items():a[k]|=v
 def load_nba():
   b=get(f'{SD}espn_nba_player_boxscores/player_box_{NBAY}.parquet',f'nba{NBAY}.parquet');b=b[(b.season_type.isin([2,3]))&(b.did_not_play!=True)].copy()
-  b['min']=pd.to_numeric(b.minutes,errors='coerce');b=b[b['min']>0];b['d']=b.game_date.astype(str).str[:10];b['k']=b.athlete_display_name.map(key)
+  b['min']=fin_(pd.to_numeric(b.minutes,errors='coerce').astype(float));b=b[b['min']>0];b['d']=b.game_date.astype(str).str[:10];b['k']=b.athlete_display_name.map(key)
   b['pos']=b.athlete_position_abbreviation.map(lambda x:{'PG':'G','SG':'G','G':'G','C':'C'}.get(x,'F'))
   try:final_nba()
   except Exception as e:print('WARNING: NBA results wait, not verified this run:',repr(e)[:150])
@@ -197,15 +203,18 @@ def load_nba():
   for r in b.itertuples():
     PLAY[('nba',r.k)][r.d]=(r.opponent_team_abbreviation,r.home_away=='home',int(r.min),r.team_abbreviation);DONE.add(('nba',r.team_abbreviation,r.d));FULL[('nba',r.k)]=r.athlete_display_name;WHO[('nba',r.k)]=(r.k,r.pos,r.team_abbreviation)
   for m,cs in c.items():
-    v=b[cs].astype(float).sum(axis=1)
-    for k,d,x in zip(b.k,b.d,v):STAT[('nba','player_'+m,k)][d]=x
-    ranks('nba','player_'+m,pd.DataFrame(dict(pos=b.pos,opp=b.opponent_team_abbreviation,v=v)))
+    v=fin_(b[cs].astype(float)).sum(axis=1,min_count=len(cs))
+    for k,d,x in zip(b.k,b.d,v):
+      if x==x:STAT[('nba','player_'+m,k)][d]=x
+      else:BLANK.add(('nba','player_'+m,k,d))
+    ranks('nba','player_'+m,pd.DataFrame(dict(pos=b.pos,opp=b.opponent_team_abbreviation,d=b.d,v=v)))
   for k_,c_ in(('sh','field_goals_attempted'),('th','three_point_field_goals_attempted')):
     if c_ in b:
-      for k,d,x in zip(b.k,b.d,b[c_].astype(float).fillna(0)):USE[('nba',k_,k)][d]=x
-  num=lambda c:b[c].astype(float).fillna(0);u=b.assign(poss=num('field_goals_attempted')+.44*num('free_throws_attempted')-num('offensive_rebounds')+num('turnovers'))
-  for m,col in(('pts','points'),('th','three_point_field_goals_made'),('ast','assists'),('reb','rebounds')):trank('nba',m,u.assign(z=num(col)).groupby(['opponent_team_abbreviation','d']).z.sum(),10)
-  x=u.groupby(['team_abbreviation','d']).poss.sum();y_=u.groupby(['opponent_team_abbreviation','d']).poss.sum();y_.index.names=x.index.names;trank('nba','pace',(x+y_)/2,10)
+      for k,d,x in zip(b.k,b.d,b[c_].astype(float)):
+        if real(x):USE[('nba',k_,k)][d]=x
+  num=lambda c:fin_(b[c].astype(float));whole=lambda q,t,c:(lambda g:g.sum()[g.count()==g.size()])(q.groupby([t,'d'])[c]);u=b.assign(poss=num('field_goals_attempted')+.44*num('free_throws_attempted')-num('offensive_rebounds')+num('turnovers'))
+  for m,col in(('pts','points'),('th','three_point_field_goals_made'),('ast','assists'),('reb','rebounds')):trank('nba',m,whole(u.assign(z=num(col)),'opponent_team_abbreviation','z'),10)
+  x=whole(u,'team_abbreviation','poss');y_=whole(u,'opponent_team_abbreviation','poss');y_.index.names=x.index.names;trank('nba','pace',(x+y_)/2,10)
   form('nba',{(r.team_abbreviation,r.d):(int(r.team_score),int(r.opponent_team_score),int(r.home_away=='home')) for r in b.drop_duplicates(['team_abbreviation','d']).itertuples()},10)
   try:nba_periods(b)
   except Exception as e:print('WARNING: no NBA quarter stats this run:',repr(e)[:200])
@@ -259,11 +268,12 @@ def load_nfl():
   for m,x,c in(('opass',p[p.pass_attempt==1],'passing_yards'),('orun',p[p.rush_attempt==1],'rushing_yards')):trank('nfl',m,x.groupby(['posteam','d'])[c].sum(),4)
   trank('nfl','pass',p[p.pass_attempt==1].groupby(['defteam','d']).passing_yards.sum(),4);trank('nfl','run',p[p.rush_attempt==1].groupby(['defteam','d']).rushing_yards.sum(),4)
   def put(m,ser,rank=True):
-    ser=ser.dropna();i=[z[0] for z in ser.index];d=[z[1] for z in ser.index];o=[z[2] for z in ser.index]
+    ser=ser.dropna().astype(float);inf_={z[:2] for z in ser[ser.abs()==math.inf].index};BLANK.update(('nfl',m,a,b) for a,b in inf_);ser=fin_(ser);i=[z[0] for z in ser.index];d=[z[1] for z in ser.index];o=[z[2] for z in ser.index]
     T_=collections.Counter()  # a player can have two entries in one game (tackles while his own team had the ball), so add them up
     for a,b,v in zip(i,d,ser):T_[(a,b)]+=float(v)
-    for (a,b),v in T_.items():STAT[('nfl',m,a)][b]=v
-    if rank:ranks('nfl',m,pd.DataFrame(dict(pos=[posm.get(a,'?') for a in i],opp=o,v=ser.values)))
+    for (a,b),v in T_.items():
+      if (a,b) not in inf_:STAT[('nfl',m,a)][b]=v
+    if rank:ranks('nfl',m,pd.DataFrame(dict(pos=[posm.get(a,'?') for a in i],opp=o,d=d,v=ser.values)))
   def G(df,c):return df.groupby([c,'d','defteam'])
   g=G(t,'receiver_player_id');h=G(r,'rusher_player_id');z=G(q,'passer_player_id');k=G(kk,'kicker_player_id')
   put('player_receptions',g.complete_pass.sum());put('player_reception_targets',g.size());a=g.receiving_yards.sum();put('player_reception_yds',a);put('player_reception_longest',g.receiving_yards.max())
@@ -291,6 +301,7 @@ UKIND={'nba':{'player_threes':'th',**{m:'sh' for m in('player_points','player_po
 'nfl':{**{m:'player_reception_targets' for m in('player_receptions','player_reception_yds','player_reception_longest')},**{m:'player_rush_attempts' for m in('player_rush_yds','player_rush_longest')},**{m:'player_pass_attempts' for m in('player_pass_yds','player_pass_completions','player_pass_tds','player_longest_completion','player_pass_interceptions')},'player_kicking_points':'fg','player_field_goals_made':'fg'}}
 def usage(sp,m,pid,D):  # [kind, a game this season, a game in his last 5], games he played
   k=UKIND[sp].get(m);A=(STAT.get((sp,k,pid)) if k and k.startswith('player_') else USE.get((sp,k,pid))) if k else None
+  D=known(sp,k,pid,D) if k and k.startswith('player_') else [d for d in D if real((A or {}).get(d))] if sp=='nba' else D  # his shots and targets have their own valid games
   if not A or len(D)<5:return None
   v=[A.get(d,0) for d in D];return [{'player_reception_targets':'t','player_rush_attempts':'c','player_pass_attempts':'p'}.get(k,k),round(st.mean(v),1),round(st.mean(v[-5:]),1)]
 # --- what is needed
@@ -314,6 +325,7 @@ for sp_,fn in(('nba',load_nba),('nfl',load_nfl)):
     try:TM[sp_]=fn()
     except Exception as e:print('WARNING: no',sp_,'box scores this run:',repr(e)[:200])
 OD=[d for d in OD if sp_of(d) in TM]
+if BLANK:print('WARNING: blank box score cells, left out of that stat, not read as 0:',len(BLANK))
 SEEN={(sp_,v[3],d) for (sp_,_),P in PLAY.items() for d,v in P.items() if v[3]}  # games whose player list is in, so a missing player really sat out
 GL={'nfl':[],'nba':[]};GI={}  # game labels for the page, stored once per set of games: [month/day, opponent, home]
 try:
@@ -324,6 +336,7 @@ def h2h(sp,pid,m,op,tm,D,V):  # every game against tonight's opponent, oldest fi
   J=H2.get(sp) or {};K=J.get('m',[]);o=[]
   for d,t,a,b,z in ((J.get('p') or {}).get(pid) or {}).get(op,[]):
     v={K[i]:x for i,x in z};use=v.get(m)
+    if m in v and not real(use):continue
     if use is None and (sp=='nba' or m in KICK or (b if m in DEFM else a)>0) and not ('@' in m and sp=='nba' and d in J.get('nq',[])):use=0
     if use is not None and ('@' not in m or m.partition('@')[0] in PMK[sp]):o.append([d,t,use])
   o+=[[d,t,v] for d,t,v in D_(sp,pid,op,D,V)]
@@ -336,12 +349,36 @@ def glist(sp,G):
   return GI[k]
 def gaps(sp,pid,tm,D,date):  # [team games missed since he last played, missed in the team's last 10, last game played]
   T=sorted(d for a,t,d in SEEN if a==sp and t==tm and d<date);P=PLAY.get((sp,pid),{})
+  if sp=='nba':u=MAYBE.get((sp,pid),set())|DID.get((sp,pid),set());T=[d for d in T if d in P or d not in u]  # nobody can say if he played, or a few seconds on the floor: not a missed game
   if not T or not D:return None
   mv=P[D[-1]][3] not in(tm,None);n10=T[-10:];return [0 if mv else sum(d>D[-1] for d in T),0 if any(P[d][3] not in(tm,None) for d in D[-10:]) else sum(d not in D for d in n10),f'{int(D[-1][5:7])}/{int(D[-1][8:])}',len(n10),int(mv)]
 def played(sp,pid,m):
   P=PLAY.get((sp,pid),{});i=1 if m in DEFM else 0
   return {d:v for d,v in P.items() if ('@' not in m or (sp,v[3],d) in PER) and (sp=='nba' or m in KICK or v[2][i]>0 or d in STAT.get((sp,m,pid),{}))}
 def tres(m,s):return s[0]+s[1] if m=='totals' else s[0]-s[1]  # total points, or this team's winning margin
+def zero(sp,m,pid,d,team):  # he played and nothing usable is listed for this stat. 'real': a checked 0. 'likely': nothing says otherwise, it stays a 0 (dropping every unchecked 0 would hide bad games and flatter overs). 'missing': blank, or the sources contradict each other. Then the game is left out of this stat only
+  b=m.partition('@')[0]
+  if (sp,m,pid,d) in BLANK or (sp,b,pid,d) in BLANK:return 'missing'
+  if not any(k[0]==sp for k in FINAL):return 'likely'  # nothing could be checked this run: as before
+  a=actual(sp,pid,m,team,d)
+  if a=='void':return 'missing'  # one source has him playing, the other says he did not
+  if a!='':return 'real' if float(a)==0 else 'missing'
+  if (sp,team,d) not in FINAL:return 'likely'
+  if d in MAYBE.get((sp,pid),()) or sp=='nba':return 'missing'
+  return 'missing' if any((pid,d,k) in MORE for k in ZK.get(b,())) and ('@' not in m or d not in STAT.get((sp,b,pid),{})) else 'likely'
+KN={}
+def known(sp,m,pid,D):  # the games of D with a number we can use for this stat, oldest first
+  S=STAT.get((sp,m,pid),{});P=PLAY.get((sp,pid),{});b=m.partition('@')[0]+'@';o=[]
+  for d in sorted(D):
+    v=S.get(d)
+    if d in S and not real(v):continue  # an empty, NaN or infinite entry is never a 0, also when nothing could be checked this run
+    if v is not None and '@' in m and (sp,b,pid,d) in NOSTAT:continue  # his plays do not add up to his box score, so the quarter can't be trusted. Grading refuses it too
+    if v is None:
+      k=(sp,m,pid,d)
+      if k not in KN:KN[k]=zero(sp,m,pid,d,P[d][3]) if d in P else 'likely'
+      if KN[k]=='missing':continue
+    o.append(d)
+  return o
 def actual(sp,pid,m,team,date):  # his final number, 'void' when he did not take part, '' when it is not known for sure. '' is never graded (Dec 30, 2026, outside audit 20)
   if (sp,team,date) not in FINAL:return ''
   if m in TEAM:
@@ -350,9 +387,10 @@ def actual(sp,pid,m,team,date):  # his final number, 'void' when he did not take
   if sp=='nba':
     if date in MAYBE.get(('nba',pid),()):return ''
     if date not in DID.get(('nba',pid),()):return 'void'
-    if '@' in m:return '' if ('nba',m.partition('@')[0]+'@',pid,date) in NOSTAT else str(STAT.get((sp,m,pid),{}).get(date,0.0))
-    v=GSTAT.get((sp,m,pid,date));return '' if v is None else str(v)
+    if '@' in m:return '' if ('nba',m.partition('@')[0]+'@',pid,date) in NOSTAT else (lambda v:str(v) if real(v) else '')(STAT.get((sp,m,pid),{}).get(date,0.0))
+    v=GSTAT.get((sp,m,pid,date));return str(v) if real(v) else ''
   v=STAT.get((sp,m,pid),{}).get(date)
+  if (sp,m,pid,date) in BLANK or date in STAT.get((sp,m,pid),{}) and not real(v):return ''
   if v is not None:return str(v)  # he has the stat, so he played, whatever the snap file calls him
   if m in KICK:return '' if date in DID.get(('nfl',pid,2),()) or date in MAYBE.get(('nfl',pid),()) else 'void'  # he was out there and no kick of any kind is listed: nobody can say
   if date in DID.get(('nfl',pid,1 if m in DEFM else 0),()):  # on the field, and nothing listed. A 0 only when the plays add up to the official file for his team and that file gives him nothing either
@@ -424,26 +462,29 @@ BW={'nba': {'player_points': [0.1018, 0.4317, 0.3913], 'player_rebounds': [0.118
 JOB={'player_reception_targets':3,'player_receptions':2,'player_reception_yds':22.5,'player_rush_attempts':4.5,'player_rush_yds':18}  # NFL: the absentee must really do this job
 PARTS={'player_points_rebounds_assists':['player_points','player_rebounds','player_assists'],'player_points_rebounds':['player_points','player_rebounds'],'player_points_assists':['player_points','player_assists'],'player_rebounds_assists':['player_rebounds','player_assists'],'player_rush_reception_yds':['player_rush_yds','player_reception_yds']}
 avg=lambda v:sum(v)/len(v) if v else 0
-def bumps(sp,tm,date,outs):
+def bumps(sp,tm,date,outs):  # an average is None, not 0, when fewer than MINV of his games have the stat. A bump that needs a None is left out
+  MINV=4 if sp=='nba' else 2
+  def mean(m,p,D):K=known(sp,m,p,D);return (avg([STAT.get((sp,m,p),{}).get(d,0) for d in K]) if K else None,len(K))
   WN,mg,sh=(15,10,12) if sp=='nba' else (6,4,15);MK=list(BW[sp]);prior=sorted(d for a,t,d in DONE if a==sp and t==tm and d<date);rec=set(prior[-WN:]);av={};has={}
   ps={v[0]:v[1] for z,v in WHO.items() if z[0]==sp and v[2]==tm and (sp=='nba' or v[1] in('QB','RB','WR','TE','FB'))}
   for p,pos in ps.items():
     h=[d for d in prior if d in PLAY.get((sp,p),{}) and PLAY[(sp,p)][d][3]==tm and (sp=='nba' or PLAY[(sp,p)][d][2][0]>0)];q=h[-WN:]
     if len(q)<mg-2 or not rec&set(h):continue
     use=lambda d,p=p:PLAY[(sp,p)][d][2] if sp=='nba' else PLAY[(sp,p)][d][2][0]
-    av[p]=dict({m:avg([STAT.get((sp,m,p),{}).get(d,0) for d in q]) for m in MK},use=avg([use(d) for d in q]),pos=pos,q=q);has[p]=set(h)
-  reg=lambda a:a['use']>=24 if sp=='nba' else a['player_reception_targets']>=3.5 or a['player_rush_attempts']>=6
-  miss=[p for p in outs if p in av and reg(av[p])];info=[(p,sum(d not in has[p] for d in prior[-WN:]),len(prior[-WN:]),round(av[p]['player_points'] if sp=='nba' else max(av[p]['player_reception_targets'],av[p]['player_rush_attempts']),1)) for p in miss];res={}
+    av[p]=dict({m:x if n>=MINV else None for m in MK for x,n in [mean(m,p,q)]},use=avg([use(d) for d in q]),pos=pos,q=q);has[p]=set(h)
+  reg=lambda a:a['use']>=24 if sp=='nba' else (a['player_reception_targets'] or 0)>=3.5 or (a['player_rush_attempts'] or 0)>=6
+  miss=[p for p in outs if p in av and reg(av[p])];info=[(p,sum(d not in has[p] for d in prior[-WN:]),len(prior[-WN:]),(lambda v:round(max(v),1) if v else None)([x for x in ([av[p]['player_points']] if sp=='nba' else [av[p]['player_reception_targets'],av[p]['player_rush_attempts']]) if x is not None])) for p in miss];res={}
   if not miss:return res,info
   for p,a in av.items():
     if p in outs or a['use']<sh:continue
     F={m:avg([d in has[m] for d in a['q']]) for m in miss};
     for m in MK:
+      if any(v[m] is None for z,v in av.items() if z in miss or z not in outs):continue
       can=[z for z in miss if sp=='nba' or av[z][m]>=JOB[m]];big=max(can,key=lambda z:av[z]['use']*F[z],default=None)
       wo=[d for d in prior if d in has[p] and d not in has[big] and d>=min(has[big])] if big else []
       same=sum(av[z][m]*F[z] for z in miss if av[z]['pos']==a['pos']);al=sum(av[z][m]*F[z] for z in miss)
       tot=sum(v[m] for z,v in av.items() if z not in outs) or 1;ts=sum(v[m] for z,v in av.items() if z not in outs and v['pos']==a['pos']) or 1
-      dr=len(wo)/(len(wo)+5)*(avg([STAT.get((sp,m,p),{}).get(d,0) for d in wo])-a[m]) if wo else 0
+      wa,wn=mean(m,p,wo);dr=wn/(wn+5)*(wa-a[m]) if wn else 0
       w=BW[sp][m];res[(p,m)]=(a[m],w[0]*same*a[m]/ts+w[1]*al*a[m]/tot+w[2]*dr)
     for k,z in PARTS.items():
       if all((p,m) in res for m in z):res[(p,k)]=(sum(res[(p,m)][0] for m in z),sum(res[(p,m)][1] for m in z))
@@ -494,12 +535,12 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
     if mb in SWX or k in out or k in qs or (not ea and (k,mk) not in ud):continue
     w=WHO.get(('nba',k)) if sp=='nba' else WHO.get(('nfl',k,A)) or WHO.get(('nfl',k,H))
     if not w or w[2] not in(A,H):continue
-    pid,pos,tm=w;op=H if tm==A else A;P=played(sp,pid,mk);S=STAT.get((sp,mk,pid),{});D=sorted(P);gp=gaps(sp,pid,tm,D,date)
+    pid,pos,tm=w;op=H if tm==A else A;P=played(sp,pid,mk);S=STAT.get((sp,mk,pid),{});DA=sorted(P);D=known(sp,mk,pid,DA);gp=gaps(sp,pid,tm,DA,date)
     if len(D)<6 or not gp or gp[4] or gp[0]>=(2 if sp=='nba' else 1) or gp[1]>=3:continue  # needs a real, recent run of games
     lab=LAB[sp][mk]
     WX=weather(gn) if sp=='nfl' else []
     if not ea and badwx(lab,99,WX):continue
-    V=[S.get(z,0) for z in D];L=V[-10:];use=[P[z][2] if sp=='nba' else P[z][2][0] for z in D];best=None;mins=st.mean(use[-10:]);gap_=abs(fav(H))
+    V=[S.get(z,0) for z in D];L=V[-10:];use=[P[z][2] if sp=='nba' else P[z][2][0] for z in DA];best=None;mins=st.mean(use[-10:]);gap_=abs(fav(H))
     if sp=='nba' and gap_>=12 and mins>=28:continue  # likely blowout, starters may sit
     for pt,b in v.items():
       if len(b)<(1 if ea else 3) or PP and (k,mk,pt) not in N:continue  # PrizePicks: only numbers it really has up, demons included
@@ -511,7 +552,7 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
       if sp=='nfl' and not td and longc(x):continue  # early lines too, which the next rule leaves alone
       if sp=='nfl' and not td and not ea and om and f*om/BE<.9:continue  # pays too little for its chance: these did the worst of all (season.py, Dec 26, 2026)
       if td:
-        z5=sum(RZ[pid].get(z,0) for z in D[-5:]);imp=(tot+fav(tm))/2 if tot else 0
+        z5=sum(RZ[pid].get(z,0) for z in DA[-5:]);imp=(tot+fav(tm))/2 if tot else 0
         if h>=4:why.append(f'Scored in {h} of his last {len(L)}')
         if z5>=5:why.append(f'{z5} chances inside the 10 in his last 5 games')
         if imp>=26:why.append(f'{tm} is expected to score about {imp:.0f}')
@@ -757,10 +798,10 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       o_,u_=[(x.get(z) or {}).get('payout_multiplier') for z in('Over','Under')];own=u_/(o_+u_) if o_ and u_ else (.5 if o_<1.5 else .4)/o_ if o_ else None
       if PP and own:own=.5  # no price of its own to read, so this is only a guess
     if not bk and not own:continue
-    P=played(sp,pid,m);S=STAT.get((sp,m,pid),{});D=sorted(P);V=[S.get(z,0) for z in D];i=1 if m in DEFM else 0;L=[num(v) for v in V[-10:]]
+    P=played(sp,pid,m);S=STAT.get((sp,m,pid),{});DA=sorted(P);D=known(sp,m,pid,DA);V=[S.get(z,0) for z in D];i=1 if m in DEFM else 0;L=[num(v) for v in V[-10:]]
     hv=[S.get(z,0) for z in D if P[z][1]==(tm==H)];vs=[num(S.get(z,0)) for z in D if P[z][0]==op]
     fr=own or st.median(bk.values());om,um=[(x.get(z) or {}).get('payout_multiplier') for z in('Over','Under')];lab=LAB[sp][m]
-    r=dict(g=g,p=pl,t=tm,o=op,pos=pos,m=lab,l=pt,f=round(fr,3),n=len(bk),om=om,um=um,lg=L,sn=[P[z][2] if sp=='nba' else P[z][2][i] for z in D[-3:]],rk=RK.get((sp,m,pos),{}).get(op),av=round(st.mean(V),1) if V else None,se=[sum(v>pt for v in V),len(V)],ha=[sum(v>pt for v in hv),len(hv)],vs=vs[-4:],hm=int(tm==H),pid=pid,mk=m,d=date)
+    r=dict(g=g,p=pl,t=tm,o=op,pos=pos,m=lab,l=pt,f=round(fr,3),n=len(bk),om=om,um=um,lg=L,sn=[P[z][2] if sp=='nba' else P[z][2][i] for z in DA[-3:]],rk=RK.get((sp,m,pos),{}).get(op),av=round(st.mean(V),1) if V else None,se=[sum(v>pt for v in V),len(V)],ha=[sum(v>pt for v in hv),len(hv)],vs=vs[-4:],hm=int(tm==H),pid=pid,mk=m,d=date)
     if nosoft(sp,m,pos):r['ns']=1
     if sp=='nfl' and m in RUNS and r['rk'] and r['rk']>=25:r['ru']=1
     if cold_(sp,m,r['lg'],pt):r['cu']=1 if any(v>pt for v in r['lg'][-3:]) else 2
@@ -773,7 +814,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       if sh_ and sh_[0]+sh_[1]>0:r['sh']=sh_
     if m=='player_sacks':
       r['sk']=list(SKA.get(op,()))
-    us_=usage(sp,m,pid,D) if '@' not in m else None
+    us_=usage(sp,m,pid,DA) if '@' not in m else None
     if us_:r['us']=us_
     if own and (PP or not um):r['rg']=1
     if mv:r['mb']=mv  # not mv, that is the opening line
@@ -788,7 +829,7 @@ for d in sorted(OD,key=lambda d:d['commence_time']):
       r['bu']=[round(bu[0],1),round(sum(bu),1)];nc=NEW[(tm,'all' if sp=='nba' else 'rush' if 'rush' in m else 'rec')]-{pl}
       if nc:r['nc']=sorted(nc)[:2]
     if k in qs:r['q']=1
-    r['v']=[num(v) for v in V];r['gi']=glist(sp,[(z,P[z][0],P[z][1]) for z in D]);r['gp']=gaps(sp,pid,tm,D,date)
+    r['v']=[num(v) for v in V];r['gi']=glist(sp,[(z,P[z][0],P[z][1]) for z in D]);r['gp']=gaps(sp,pid,tm,DA,date)
     if H2:r['vh']=h2h(sp,pid,m,op,tm,D,V)
     if k in skip:r['z']=1
     if SCR and any(m in SCM[c] and (c!='run' or pos=='RB') for c in SCR['lean'].get(tm,[])):r['gs']=1
@@ -1215,8 +1256,8 @@ for r in LOG:
     except ValueError:pass
   if r['date']!=TODAY or m not in ['player_'+x for x in LVM[sp]]:continue
   try:
-    A_,B_=STAT.get((sp,m,r['pid']),{}),STAT.get((sp,m+'@h1',r['pid']),{});D_=[z for z in sorted(played(sp,r['pid'],m+'@h1')) if z<TODAY][-10:] if B_ else []
-    G_=[z for z in sorted(played(sp,r['pid'],m)) if z<TODAY][-10:]
+    A_,B_=STAT.get((sp,m,r['pid']),{}),STAT.get((sp,m+'@h1',r['pid']),{});G_=[z for z in known(sp,m,r['pid'],played(sp,r['pid'],m)) if z<TODAY];D_=[z for z in known(sp,m+'@h1',r['pid'],played(sp,r['pid'],m+'@h1')) if z in G_ and ('yds' in m or A_.get(z,0)>=B_.get(z,0))][-10:] if B_ else []  # yards can go down after halftime, nothing else can
+    G_=G_[-10:]
     LIVE[sp][pk_(r['player'])+'|'+m]=dict(g=[round(A_.get(z,0)) for z in G_],o=r['opp'],k=int(float(r['rank'])) if r['rank']!='' else None,s=r.get('pos',''),p=r['player'],t=r['team'],l=float(r['line']),v=[round(A_.get(z,0)-B_.get(z,0)) for z in D_],w='ru' if sp=='nfl' and m in RUNS and r['rank']!='' and float(r['rank'])>=25 else 'cu' if str(r.get('cu',''))[:1]=='1' else '')
   except Exception as e:print('WARNING: live notes skipped one line:',type(e).__name__)
 DATA=dict(lv=LIVE,lg=LVG,asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],story=STORY[sp],rec=record(sp),**({'star':STAR[sp]} if sp in STAR else {})) for sp in rows})
