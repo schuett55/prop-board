@@ -18,3 +18,24 @@ k=next(k for k in F if k[1]=='2026-11-15');t=F[k]['t'];x=b[~((b.game_date==k[1])
 # by hand
 m=b[(b.athlete_id==k[0])&(b.game_date<k[1])].sort_values('game_date');assert abs(F[k]['rate']['P']-m.points.sum()/m.minutes_real.sum()*m.minutes_real.tail(5).mean())<1e-9 and abs(F[k]['avg']['R']-m.rebounds.mean())<1e-9
 print('features: earlier games only, by hand equal,',len(F),'made-up player games')
+
+# --- the three safeguards
+good=N['good'];assert all(good(v) for v in(0,3,2.5,np.float64(1))) and not any(good(v) for v in(None,float('nan'),float('inf'),-1,'5',True))
+D='2026-12-01';mkb=lambda **k:pd.DataFrame([dict(game_date=D,athlete_display_name=n,athlete_id=i,team_abbreviation=t) for n,i,t in k['P']])
+on,ever=N['people'](mkb(P=[('Al Bee','1','BOS'),('Al Bee Jr.','2','NY'),('Cy Dee','3','BOS'),('Cy Dee','4','LAL'),('Eve Fox','5','LAL')]))
+w=lambda k,a='NY',h='BOS':N['who'](on,ever,D,k,a,h);assert w('albee')[0] is None and 'two men' in w('albee')[1];assert w('cydee')==('3','');assert w('evefox')[0] is None and 'another team' in w('evefox')[1] and w('nobody')[0] is None
+# a man with that name sat out and his namesake played: not guessed either
+on2,ev2=N['people'](pd.concat([mkb(P=[('Al Bee','1','BOS')]),mkb(P=[('Al Bee','2','NY')]).assign(game_date='2026-11-01')]));assert N['who'](on2,ev2,D,'albee','NY','BOS')[0] is None
+K={'t':D+'T23:00:00Z','a':'New York Knicks','h':'Boston Celtics'};bk=['fanduel','draftkings','betmgm'];seg=lambda late:[[-7200,10.5,-110,-110],[-60,11.5,-110,-110],*([[late,12.5,-110,-110]] if late is not None else [])]
+for late,want in((None,11.5),(0,11.5),(5,11.5),(-1,12.5)):assert list(N['strict'](dict(K,r=[[b,'player_points','Cy Dee',seg(late)] for b in bk]))['cydee','player_points']['fanduel'])==[want],late
+C={'g':dict(K,r=[[b,'spreads','Boston Celtics',-3.5,-110,-110] for b in bk]+[[b,'totals','total',220.5,-110,-110] for b in bk]+[[b,m,'Cy Dee',10.5,-110,-110] for b in bk for m in('player_points','player_points_rebounds')])}
+base=dict(rate=dict.fromkeys('PRATSBO',5.),avg=dict.fromkeys('PRATSBO',5.),pace=0.,tp=110.,open=0.,uns=.1,t='BOS',o='NY',lg=110.)
+import os;os.path.exists('p2teams.json') or sys.exit('run it next to p2teams.json')
+for miss,n in((None,1),(float('nan'),1),(float('inf'),1),(3.,2)):
+  R=N['lines'](C,{},on,ever,{('3',D):dict(base,y=dict(dict.fromkeys('PRATSBO',4.),P=12.,R=miss))});assert len(R)==n and R[0]['mk']=='player_points' and R[0]['y']==1,(miss,len(R))  # points are known, points + rebounds are not: refused, not a miss
+assert not N['lines'](C,{},on,ever,{('3',D):dict(base,y=dict.fromkeys('PRATSBO',None))})
+x=b.copy();k=next(k for k in F if k[1]=='2026-11-25');early=x[(x.athlete_id==k[0])&(x.game_date<k[1])].index[0]
+for v in(np.nan,np.inf,-2.):
+  z=x.copy();z.loc[early,'points']=v;H=N['features'](z);assert k not in H
+z=x.copy();i=x[(x.athlete_id==k[0])&(x.game_date==k[1])].index[0];z.loc[i,'rebounds']=np.nan;H=N['features'](z);assert k in H and not good(H[k]['y']['R']) and good(H[k]['y']['P']) and str(strip(H[k]))==str(strip(F[k]))
+print('safeguards: missing results refused, two men with one name refused, nothing from the tip on')
