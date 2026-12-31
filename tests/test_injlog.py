@@ -184,6 +184,8 @@ ck("6. his team plays an earlier game first: for the later game his team is NOT 
 NOW[0]=TIP+4*3600;one(dict(players=[row('Al Man',o='Out',game=LATER,pub=-.5)]),B=B2,more=1);NOW[0]=T;x=L().at(G2,K('Al Man'),'UTA',TIP+5*3600);ck('6. after the first game started the later one is covered for him too',x['state']=='listed' and x['c']=='out',x)
 fresh();one(ok_(),more=1);x=L().at(G,K('Al Man'),'BOS',T+3600);ck('6. asked with a team that is not in that game: unknown',x['state']=='unknown',x)
 fresh();NOW[0]=T;one(dict(players=[row('Al Man'),row('Bo Fine','Utah Somethings')]),more=1);x=L().at(G,K('Bo Fine'),'UTA',T+3600);ck("6. a team name we can't place on that list: nobody is called 'not listed'",x['state']=='unknown',x)
+say('-- the real workflow')
+yw=open(HERE+'/.github/workflows/news.yml').read();pw=__import__('re').findall(r'^ +INJ_PUB: (\S+)',yw,8);ck('news.yml hands over one public key, and the collector takes it',len(pw)==1 and J.pub(pw[0]) is not None);ck('it stands in the same step that runs news.py, next to INJ_LOG',yw.index('INJ_LOG')<yw.index('INJ_PUB')<yw.index('run: python -u news.py') and yw[yw.index('INJ_LOG'):].count('- name')==0);ck('nothing public asks for the private half','INJ_KEY' not in yw and 'INJ_KEY' not in src_ and 'X25519PrivateKey.from_private' not in src_)
 say('-- the private copy');fresh();one(ok_());TREE=lambda:dict(tree=[dict(path=p,type='blob',sha=collect.blob(b)) for p,b in FILES.items()])
 import tempfile;collect.OUT=tempfile.mkdtemp();BAD=[None]
 def get(u):

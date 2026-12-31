@@ -43,5 +43,6 @@ jobs:
           PP_PHONES: ${{ vars.PP_PHONES || '1' }}
           GH_TOKEN: ${{ github.token }}
           INJ_LOG: "on"
+          INJ_PUB: LOhBvJISjfOWuC/z+akOzaR7lbH7fg1KpchwKdJCelk=  # can only lock. What opens it is in the private project
           NEWS_PUSH: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: python -u news.py
