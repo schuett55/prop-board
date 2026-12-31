@@ -3,6 +3,7 @@ import os,sys,json,time,io,zipfile,shutil,subprocess,hashlib
 from datetime import datetime,timedelta,timezone
 from zoneinfo import ZoneInfo
 from common import BOOKS as BK,SP,LEFT,api,lock,unlock
+import nbastatus
 BOOKS=BK+',prizepicks'  # PrizePicks comes in the same request
 HERE=os.path.dirname(os.path.abspath(__file__));STATE=os.path.join(HERE,'history','history.json')
 MK={'basketball_nba':'player_points,player_rebounds,player_assists,player_threes,player_steals,player_blocks,player_turnovers,player_points_rebounds_assists,player_points_rebounds,player_points_assists,player_rebounds_assists,player_blocks_steals',
@@ -26,7 +27,10 @@ for sport,sp in SP.items():
   print(sp,'games:',len(use));games+=len(use)
   if not use:continue
   teams={x for e in use for x in(e['home_team'],e['away_team'])};P=(api(f'/sports/{sport}/injuries') or {}).get('players',[]);o,q=[],[]
-  for p in P:
+  if sp=='nba':  # one shared answer for the board and the alerts, see nbastatus.py
+    TIP={x:datetime.fromisoformat(e['commence_time'].replace('Z','+00:00')).timestamp() for e in use for x in(e['home_team'],e['away_team'])};A=nbastatus.read([p for p in P if p.get('team') in teams],lambda p:TIP[p['team']],now.timestamp());o=[n for n,a in A.items() if a['c']=='out'];q=[n for n,a in A.items() if a['c']=='q']
+    new=max((a['pub'] for a in A.values() if a['by']=='league'),default=0);print('NBA status: from the league',sum(a['by']=='league' for a in A.values()),'from ESPN',sum(a['by']=='espn' for a in A.values()),'nothing usable',sum(not a['by'] for a in A.values()),'| newest league report published',round((now.timestamp()-new)/60) if new else 'none','min before we asked')
+  for p in P if sp!='nba' else ():
     if p.get('team') not in teams:continue
     st=(p.get('official_status') or p.get('status') or '').lower()
     if st in('probable','available'):continue

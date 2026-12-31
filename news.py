@@ -6,7 +6,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from common import BOOKS,LEFT,SP,api,lock,unlock
 from live import key
-import alerts
+import alerts,nbastatus
 CT=ZoneInfo('America/Chicago');REPO=os.environ.get('GITHUB_REPOSITORY','schuett55/prop-board');BOARD=os.environ.get('BOARD_URL','https://schuett55.github.io/prop-board/board.json')
 KEYFILE=os.environ.get('ALERT_KEY','/tmp/a/alerts.json');SAVED=os.environ.get('NEWS_STATE','/tmp/n/news.json');LONG={'nfl':'the Hail Mary','nba':'the Buzzer Beater'};SPORT={v:k for k,v in SP.items()}
 STOP=time.time()+float(os.environ.get('NEWS_HOURS','5.3'))*3600;ts=lambda s:datetime.fromisoformat(s.replace('Z','+00:00')).timestamp();when=lambda t:datetime.fromtimestamp(t,CT).strftime('%-I:%M %p' if datetime.fromtimestamp(t,CT).date()==datetime.now(CT).date() else '%a %-I:%M %p')+' CT'
@@ -69,9 +69,29 @@ def said(p):  # (the status as reported, what to add). Words only: who gets a bu
   if not x:return 'STATUS UNCLEAR',f' Listed as {a}.' if a else ' The list gives no status.'
   if not y:return x,ir
   return ('OUT (league report)',f' {src} says {a.lower()}.') if y=='OUT' else (f'{x} ({src})',f" The league report says {b.lower()}.")
-def reports(sp):  # {name: [out or q, why, since, the status in words, what to add]}
+def reason(p,lg):  # words only, and never an error
+  p={k:v if isinstance(v,str) else '' for k,v in p.items()};return why(p if lg else dict(p,official_reason=''))
+def league(d,S,now):  # the NBA half of reports(). The status, its source and when that source published it
+  R={}
+  for n,a in nbastatus.read(d['players'],lambda p:(S['rel'].get('nba|'+key(p['player_name'])) or {}).get('t0'),now).items():
+    if not a['c']:continue
+    w='OUT' if a['c']=='out' else a['word'].upper();src=f" League report, {when(a['pub'])}."+(f" ESPN still says {a['other']}." if a['other'] else '') if a['by']=='league' else (f" From ESPN, after the last league report said {a['other']}." if a['other'] else ' From ESPN. No league report for this game yet.')
+    R[key(n)]=[a['c'],reason(a['p'],a['by']=='league'),'' if a['by']=='league' or (nbastatus.ts(a['p'].get('status_since')) or 9e99)>now+60 else a['p']['status_since'],w if a['by']=='league' else w+' (ESPN)',src]
+  return R
+def once(S,A,B,now):  # NBA: one buzz per player, game and status. A second OUT only when a board made after the first one had him back in a slip
+  T={k:v for k,v in (S.get('told') or {}).items() if v[0]>now};K=[];In={key(l[0]) for D in((B or {}).get('sports'),((B or {}).get('pp') or {}).get('sports')) for z in (D or {}).values() for s in z['rec']['slips'] if not s['res'] for l in s['legs']}
+  for a in A:
+    if a['sp']=='nba':
+      w=T.get(a['key'])
+      if w and w[0]==a['t0'] and (w[1]==a['c']=='q' or w[1]=='out' and not (a['key'] in In and made(B)>w[2])):continue
+      T[a['key']]=[a['t0'],a['c'],now]
+    K.append(a)
+  if T or 'told' in S:S['told']=T
+  return K
+def reports(sp,S=None,now=None):  # {name: [out or q, why, since, the status in words, what to add]}
   d=api(f'/sports/{SPORT[sp]}/injuries')
   if not d or not d.get('players'):return None
+  if sp=='nba':return league(d,S or fresh(),now or time.time())
   R={}
   for p in d['players']:
     c=(p.get('status_code') or '').lower()
@@ -80,9 +100,10 @@ def reports(sp):  # {name: [out or q, why, since, the status in words, what to a
   return R
 def changes(S,sp,R,now):  # injury list: what is new since the last look. The very first look only takes notes.
   was=S['st'].get(sp);A=[]
+  if sp=='nba' and S.get('src')!='league':was=None;S['src']='league'  # the first look under the new rule only takes notes, so nobody gets old news twice
   for k,(c,y,since,*sd) in (R.items() if was is not None else ()):
     m=S['rel'].get(sp+'|'+k);o=was.get(k)
-    if not m or o==c or (o=='out' and c=='q') or (since and now-ts(since)>30*3600):continue
+    if not m or o==c or (o=='out' and c=='q') or (since and now-(nbastatus.ts(since) or now)>30*3600):continue
     if c=='out' or m['k'] or m.get('pk'):A.append(dict(m,c=c,y=y,key=k,sp=sp,sd=sd))
   S['st'][sp]={k:v[0] for k,v in R.items()}
   if sp=='nfl':S['st'][sp].update({x.split('|')[1]:'out' for x in S['ina']})
@@ -248,13 +269,14 @@ def main():
       T=[v['t0'] for k,v in S['rel'].items() if k.startswith(sp+'|') and v['t0']>now]
       if not T or (low and now-seen.get(sp,0)<1800):continue
       if now-seen.get(sp,0)>=(600 if min(T)-now<4*3600 else 1800):
-        seen[sp]=now;R=reports(sp)
+        seen[sp]=now;R=reports(sp,S,now)
         if R is not None:A+=changes(S,sp,R,now)
       if sp=='nfl' and any(0<t-now<6000 for t in T) and now-ina>=300 and not low:
         ina=now;A+=inactives(S,now)
     if now-lt>=float(os.environ.get('LOW_EVERY','300')) and (LEFT[0] is None or LEFT[0]>400) and any(k.startswith('nfl|') and 0<v['t0']-now<48*3600 for k,v in S['rel'].items()):  # one request brings every game. Pauses when requests run short, as on the free plan
       lt=now;O=api('/sports/football_nfl/odds',ok404=True,markets=MKS,bookmakers=BOOKS,period='all') or [];sent+=lows(S,gaps(S,L,O,now),now);looks+=1;faces+=newface(S,B,O,now) if B else 0
     A=list({a['key']:a for a in A}.values())
+    A=once(S,A,B,now)
     if A:sent+=tell(S,A,now,B)
     if json.dumps(S,sort_keys=True)!=before:save(S)
     time.sleep(float(os.environ.get('NEWS_TICK','30')))
