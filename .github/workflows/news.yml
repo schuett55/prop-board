@@ -42,5 +42,6 @@ jobs:
           ALERT_PHONE_4: ${{ secrets.ALERT_PHONE_4 }}
           PP_PHONES: ${{ vars.PP_PHONES || '1' }}
           GH_TOKEN: ${{ github.token }}
+          INJ_LOG: "on"
           NEWS_PUSH: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: python -u news.py

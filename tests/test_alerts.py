@@ -68,6 +68,7 @@ if len(sys.argv)>1:
   ck(f'2,000 rounds of low lines, early lines, kickoff picks and board requests, {X} alerts: the same',D==0 and X>1500,(D,X))
   a,b=half(load(sys.argv[1],'live')),half(V);ck('halftime: same games and links',[(x[2]) for x in a]==[(x[2]) for x in b])
   src=lambda d,f:open(os.path.join(d,f)).read();cut=lambda s,a,b:s[s.index(a):s.index(b,s.index(a))]
-  old,new=src(sys.argv[1],'news.py').replace(",sd=['OUT','']",''),src(HERE,'news.py').replace(",sd=['OUT','']","");ck('the main loop, clocks, limits, inactives, who matters and requests are the same code',all(cut(new,a,b).replace("    A=once(S,A,B,now)\n",'').replace('reports(sp,S,now)','reports(sp)')==cut(old,a,b) for a,b in(('def main():',"if __name__"),('def inactives(','def tell('),('def gaps(','def lows('),('def learn(',"KEEP={"))))
+  IJ=('    injlog.keep(S,B,now,RS)  # research notes, after everything that matters\n','  injlog.done(time.time())\n')  # the only lines the injury archive added to the loop
+  old,new=src(sys.argv[1],'news.py').replace(",sd=['OUT','']",''),src(HERE,'news.py').replace(",sd=['OUT','']","");ck('the main loop, clocks, limits, inactives, who matters and requests are the same code',all(cut(new,a,b).replace("    A=once(S,A,B,now)\n",'').replace('reports(sp,S,now)','reports(sp)').replace(IJ[0],'').replace(IJ[1],'').replace('R=RS[sp]=','R=').replace('RS={};','')==cut(old,a,b).replace("    A=once(S,A,B,now)\n",'').replace('reports(sp,S,now)','reports(sp)') for a,b in(('def main():',"if __name__"),('def inactives(','def tell('),('def gaps(','def lows('),('def learn(',"KEEP={"))))
 ck('nothing was read from the internet',all('api.prop' not in u for u in NET))
 print('ALERT TESTS',n,'failed',bad);sys.exit(bool(bad))

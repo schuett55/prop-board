@@ -6,7 +6,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from common import BOOKS,LEFT,SP,api,lock,unlock
 from live import key
-import alerts,nbastatus
+import alerts,nbastatus,injlog
 CT=ZoneInfo('America/Chicago');REPO=os.environ.get('GITHUB_REPOSITORY','schuett55/prop-board');BOARD=os.environ.get('BOARD_URL','https://schuett55.github.io/prop-board/board.json')
 KEYFILE=os.environ.get('ALERT_KEY','/tmp/a/alerts.json');SAVED=os.environ.get('NEWS_STATE','/tmp/n/news.json');LONG={'nfl':'the Hail Mary','nba':'the Buzzer Beater'};SPORT={v:k for k,v in SP.items()}
 STOP=time.time()+float(os.environ.get('NEWS_HOURS','5.3'))*3600;ts=lambda s:datetime.fromisoformat(s.replace('Z','+00:00')).timestamp();when=lambda t:datetime.fromtimestamp(t,CT).strftime('%-I:%M %p' if datetime.fromtimestamp(t,CT).date()==datetime.now(CT).date() else '%a %-I:%M %p')+' CT'
@@ -89,7 +89,7 @@ def once(S,A,B,now):  # NBA: one buzz per player, game and status. A second OUT 
   if T or 'told' in S:S['told']=T
   return K
 def reports(sp,S=None,now=None):  # {name: [out or q, why, since, the status in words, what to add]}
-  d=api(f'/sports/{SPORT[sp]}/injuries')
+  t_=time.time();d=api(f'/sports/{SPORT[sp]}/injuries');injlog.saw(sp,d,t_)
   if not d or not d.get('players'):return None
   if sp=='nba':return league(d,S or fresh(),now or time.time())
   R={}
@@ -264,12 +264,12 @@ def main():
       if b:B=b;learn(S,B,now);sent+=early(S,B,now)+good(S,B,now)
       if hourly(S,B,now):hrs+=1;print('asked for a fresh board',datetime.fromtimestamp(now,CT).strftime('%-I:%M %p'),flush=True)
     if B:later(S,B,now)
-    A=[];low=LEFT[0] is not None and LEFT[0]<45
+    A=[];RS={};low=LEFT[0] is not None and LEFT[0]<45
     for sp in SPORT:
       T=[v['t0'] for k,v in S['rel'].items() if k.startswith(sp+'|') and v['t0']>now]
       if not T or (low and now-seen.get(sp,0)<1800):continue
       if now-seen.get(sp,0)>=(600 if min(T)-now<4*3600 else 1800):
-        seen[sp]=now;R=reports(sp,S,now)
+        seen[sp]=now;R=RS[sp]=reports(sp,S,now)
         if R is not None:A+=changes(S,sp,R,now)
       if sp=='nfl' and any(0<t-now<6000 for t in T) and now-ina>=300 and not low:
         ina=now;A+=inactives(S,now)
@@ -279,6 +279,8 @@ def main():
     A=once(S,A,B,now)
     if A:sent+=tell(S,A,now,B)
     if json.dumps(S,sort_keys=True)!=before:save(S)
+    injlog.keep(S,B,now,RS)  # research notes, after everything that matters
     time.sleep(float(os.environ.get('NEWS_TICK','30')))
+  injlog.done(time.time())
   print('Done. Boards asked for on time:',hrs,'| line checks:',looks,'| new players that started a fresh board:',faces,'| alerts sent:',sent,'| players watched:',len(S['rel']))
 if __name__=='__main__':main()

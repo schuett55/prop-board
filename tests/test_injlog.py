@@ -1,0 +1,141 @@
+"""The saved injury looks: right, private, only from before the tip, and unable to touch the alerts. Made up players, a fake clock, nothing asked for or sent.
+python tests/test_injlog.py OLDFOLDER ARCHIVEFOLDER   (OLDFOLDER: the live news.py and its files. ARCHIVEFOLDER: pregame.py and collect.py)"""
+import builtins,copy,gzip,base64,importlib.util,io,json,os,random,sys,time,urllib.error,datetime as dt,hashlib
+HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));OLD,ARC=sys.argv[1:3]
+os.environ.update(PROPLINE_KEY='none',BOARD_PASS='test-only-words-here',GH_TOKEN='x',INJ_LOG='on',GITHUB_RUN_ID='77',GITHUB_RUN_ATTEMPT='1',PP_PHONES='1');sys.path[:0]=[HERE,ARC]
+import common,alerts,nbastatus,injlog as J,pregame,collect
+bad=n=0;say=builtins.print
+def ck(name,ok,x=''):
+  global bad,n;n+=1;bad+=not ok;say('ok  ' if ok else 'FAIL',name,'' if ok else str(x)[:600])
+U=lambda y,mo,d,h,m=0:dt.datetime(y,mo,d,h,m,tzinfo=dt.timezone.utc).timestamp();iso=lambda t:dt.datetime.fromtimestamp(t,dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+D=U(2026,12,31,0);NOW=[D+22*3600];TIP=D+25*3600;LATE=D+27*3600.;
+common.ITER=1000  # quick lock for the tests only
+FILES={};MODE=['ok'];CALLS=[]
+def web(req,timeout=0):
+  u=getattr(req,'full_url',str(req));CALLS.append((u,timeout))
+  if '/contents/' not in u:raise OSError('only the archive is allowed here')
+  if MODE[0]=='down':raise OSError('down')
+  if MODE[0]=='hang':HOLD.wait(8);raise TimeoutError
+  if MODE[0]=='slow':NOW[0]+=timeout;raise TimeoutError
+  if MODE[0] in('401','500'):raise urllib.error.HTTPError(u,int(MODE[0]),'x',{},None)
+  q=json.loads(req.data);p=u.split('/contents/')[1]
+  if p in FILES:raise urllib.error.HTTPError(u,422,'taken',{},None)
+  ck_branch.add(q['branch']);FILES[p]=base64.b64decode(q['content']);return io.BytesIO(b'{}')
+GO=J.go;J.go=lambda f:f();import threading;HOLD=threading.Event();ck_branch=set();J.urllib.request.urlopen=web
+def row(name,team='Utah Jazz',e='Out',o=None,pub=-.25,game=None,**k):return dict(dict(player_name=name,team=team,status=e or o,status_code=(e or o or '').lower(),status_source='espn' if e else 'nba_official',source='espn',status_since=iso(NOW[0]-7200),source_updated_at=iso(NOW[0]-7200),official_status=o,official_reason='Injury/Illness - Left Knee Soreness' if o else None,official_report_at=iso(NOW[0]+pub*3600) if o else None,official_game_at=iso(game or TIP) if o else None,injury_type='Knee'),**k)
+def board(sp_games=None):
+  g=sp_games or [dict(k='UTA@PHX',n='Jazz at Suns',t=iso(TIP)),dict(k='LAL@LAC',n='Lakers at Clippers',t=iso(LATE))];z=lambda G:dict(games=G,rows=[],rec=dict(slips=[]))
+  return dict(at=iso(NOW[0]-600),asof=iso(NOW[0]-600),sports=dict(nba=z(g),nfl=z([dict(k='BAL@CIN',n='Ravens at Bengals',t=iso(D+24.25*3600))])))
+def fresh():
+  FILES.clear();J.WAIT.clear();J.SAW.clear();J.T.update(tried=0,paused=0,n=0);J.N.update({k:0 for k in J.N});MODE[0]='ok';common.LEFT[0]=4000
+S0=dict(rel={});opened=lambda:{p:json.loads(gzip.decompress(common.unlock(json.loads(b)))) for p,b in FILES.items()};looks=lambda:[o for o in opened().values() if o['kind']=='look']
+def one(P,B=None,S=None,R=None,sp='nba',took=2,**k):
+  if not k.get('more'):fresh()
+  t=NOW[0];time.time=lambda:NOW[0];NOW[0]=t+took;J.saw(sp,P,t);J.keep(S or S0,B if B is not None else board(),t,R and {sp:R});r=looks();NOW[0]=t;return r[-1] if r else None
+say('-- what is kept')
+o=one(dict(players=[row('Al Man',e='Out',o='Questionable'),row('Bo Fine',e='Day-To-Day',o='Available'),row('Cy Late','LA Clippers',o='Out',game=LATE),row('Di Off','Miami Heat')]));R={r['key']:r for r in o['rows']}
+ck('both sources, word for word',R['al man' if 'al man' in R else 'alman']['raw']==row('Al Man',e='Out',o='Questionable'));A=[r for r in o['rows'] if r['raw']['player_name']=='Al Man'][0]
+ck('status worked out by the same rule as the app, with its source and publication time',A['resolved']==dict(c='q',by='league',word='questionable',published=o and dt.datetime.fromtimestamp(NOW[0]-900,dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ')),A['resolved'])
+ck('asked, answered and published are three different times',o['asked']<o['got'] and A['resolved']['published']<o['asked'] and len({o['asked'],o['got'],A['resolved']['published']})==3,o['asked']);ck('game: league, Eastern date, teams and tip',A['game']=='nba|2026-12-31|UTA@PHX' and o['games'][1]==dict(id='nba|2026-12-31|UTA@PHX',n='Jazz at Suns',tip=iso(TIP)),o['games'])
+ck('Clippers under both names, and a team that is not playing is left out by name',any(r['raw']['team']=='LA Clippers' and r['game'].endswith('LAL@LAC') for r in o['rows']) and o['not_playing']==['Miami Heat'] and o['count']['no_game']==1,o['count']);ck('which version of the rule was used',o['rule']==hashlib.sha256(open(nbastatus.__file__,'rb').read()).hexdigest()[:12])
+f=one(dict(players=[row('Q Back','Cincinnati Bengals',e='Questionable')]),R={J.key('Q Back'):['q','','','QUESTIONABLE','']},sp='nfl');ck('football: raw row and the status the alerts used',f['rows'][0]['resolved']['c']=='q' and f['games'][0]['id']=='nfl|2026-12-31|BAL@CIN',f['rows'])
+say('-- nothing from after the tip');T=NOW[0]
+NOW[0]=TIP+60;o=one(dict(players=[row('Al Man'),row('Cy Late','LA Clippers')]));ck('a game that started: its rows are not kept, the late game is',[r['raw']['player_name'] for r in o['rows']]==['Cy Late'] and o['count']['started']==1 and all('UTA' not in g['id'] for g in o['games']),o['count'])
+NOW[0]=TIP-1;o=one(dict(players=[row('Al Man')]),took=2);ck('asked before the tip, answered after it: not kept',o['rows']==[] and o['count']['started']==1,o['count']);NOW[0]=TIP;o=one(dict(players=[row('Al Man')]),took=0);ck('answered in the very second of the tip: not kept',o['rows']==[]);NOW[0]=LATE+9999;o=one(dict(players=[row('Al Man')]));ck('all games started: nothing kept',o['rows']==[] and o['games']==[]);NOW[0]=T
+say('-- missing is not healthy')
+for nm,d,B,w in(('no answer',None,None,'failed'),('empty list',dict(players=[]),None,'empty'),('not a list',dict(players='x'),None,'empty'),('something else',['x'],None,'empty'),('no board to tell the games',dict(players=[row('Al Man')]),{},'no board')):o=one(d,B);ck(f'{nm}: written down as "{w}", no players',o['result']==w and o['rows']==[],o)
+L=lambda:pregame.Looks(opened());G='nba|2026-12-31|UTA@PHX';K=J.key
+def seq(*st):
+  fresh();NOW[0]=T
+  for h,P in st:NOW[0]=T+h*3600;one(P,more=1)
+  NOW[0]=T;return L()
+ok_=lambda e='Out':dict(players=[row('Al Man',e=e)])
+x=seq((0,None),(.2,None)).at(G,K('Al Man'),T+3600);ck('only failed looks: unknown',x['state']=='unknown' and x['missed']==2,x)
+x=seq((0,ok_()),(.2,None),(.4,None)).at(G,K('Al Man'),T+3600);ck('a good look, then two failed: the good one with its age, and 2 missed',x['state']=='listed' and x['c']=='out' and x['missed']==2 and x['age']==3598,x)
+x=seq((0,ok_())).at(G,K('Bo Fine'),T+3600);ck('his team covered, he is not on it: "not listed", never "healthy"',x['state']=='not listed' and 'c' not in x,x);x=seq((0,ok_())).at('nba|2026-12-31|MIA@BOS',K('Al Man'),T+3600);ck('a game nobody covered: unknown',x['state']=='unknown',x)
+x=seq((0,dict(players=[row('Al Man'),dict(team='Utah Jazz')]))).at(G,K('Bo Fine'),T+3600);ck('a row without a name in that look: unknown, not "not listed"',x['state']=='unknown',x);x=seq((0,dict(players=[row('Al Man',e='Reconditioning')]))).at(G,K('Al Man'),T+3600);ck('a status word nobody knows: listed, without a status',x['state']=='listed' and x['c'] is None,x)
+say('-- the research door');l=seq((0,ok_('Questionable')),(1,ok_('Out')),(2.9,ok_('Day-To-Day')))
+ck('at each minute only what was known then',[l.at(G,K('Al Man'),T+h*3600)['word'] for h in(.5,1.5,2.95)]==['questionable','out','day-to-day'])
+def late(f):
+  try:f();return False
+  except pregame.TooLate:return True
+ck('a minute at or after the tip is refused',late(lambda:l.at(G,K('Al Man'),TIP)) and late(lambda:l.at(G,K('Al Man'),TIP+1)));ck('the game really started earlier than planned: the real tip counts',late(lambda:l.at(G,K('Al Man'),TIP-600,real=TIP-1200)));ck('the tip was moved later: the earlier one still counts',late(lambda:(l.tips[G].add(TIP+3600),l.at(G,K('Al Man'),TIP+60))))
+fresh();NOW[0]=T;one(dict(players=[row('Al Man',o='Out',pub=2)]),more=1);x=L().at(G,K('Al Man'),T+60);ck('a report dated after we fetched it is not used as league news',x['by']=='espn',x);NOW[0]=T
+q=seq((0,ok_()));p=[f for f in FILES if 'nba' in f][0];Z=opened();ck('a file under another name is not used',pregame.Looks({'x.json':Z[p]}).bad==1)
+say('-- private, and never changed');one(ok_());b=b''.join(FILES.values());ck('locked: no name, team or status can be read, in the file or its name',all(w not in b+''.join(FILES).encode() for w in(b'Al Man',b'Jazz',b'Out',b'alman',b'UTA')) and all(set(json.loads(v))=={'v','iter','salt','iv','data'} for v in FILES.values()));ck('only the injuries branch is written to',ck_branch=={'injuries'})
+O=dict(FILES);p=[f for f in O if 'nba' in f][0];o=opened()[p];o2=dict(o,rows=[]);J.WAIT[:]=[o2];J.send(NOW[0]);ck('a second file under a name that is taken: refused, the first one stays, not tried forever',FILES==O and J.N['taken']==1 and not J.WAIT)
+out=[];builtins.print=lambda *a,**k:out.append(' '.join(map(str,a)));J.done(NOW[0]);builtins.print=say;ck('the public log: one line of counts',len(out)==1 and 'Al Man' not in out[0] and 'Jazz' not in out[0],out)
+say('-- trouble at GitHub')
+for m in('down','slow','401','500'):
+  fresh();NOW[0]=T;MODE[0]=m;t=T;J.SAW['nba']=(ok_(),t,t);J.keep(S0,board(),t);w=len(J.WAIT);took=NOW[0]-t;c=len(CALLS);J.keep(S0,board(),t+30);c2=len(CALLS)-c;MODE[0]='ok';J.keep(S0,board(),t+300);ck(f'{m}: no error, {took:.0f} seconds lost at most, not hammered, saved later',w==2 and took<=12 and c2==0 and len(FILES)==2 and not J.WAIT and J.N['errors']==0,(w,took,c2,len(FILES),J.N))
+fresh();NOW[0]=T;x=J.look;J.look=lambda *a:1/0;J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);J.look=x;r=looks()[0];ck('a mistake in our own code: written down as a failed look, alerts not touched',r['result']=='failed' and r['why']=='ZeroDivisionError' and J.N['errors']==1,r)
+fresh();common.LEFT[0]=10;J.keep(S0,board(),T);J.keep(S0,board(),T+60);ck('requests nearly gone: noted once, so the gap is explained',sum(o['kind']=='low' for o in opened().values())==1);J.ON=False;fresh();J.SAW['nba']=(ok_(),T,T);J.keep(S0,board(),T);J.done(T);ck('switched off: writes nothing',not FILES and not J.WAIT);J.ON=True
+JK=[None,5,'',[],{},'x',True,{'players':[None]},1e99]
+rnd=random.Random(4);boom=0
+def spots(x,o):
+  if isinstance(x,dict):
+    for k in list(x):o.append((x,k));spots(x[k],o)
+  elif isinstance(x,list):
+    for k in range(len(x)):o.append((x,k));spots(x[k],o)
+  return o
+leak=0;fresh();MODE[0]='down'
+for z in range(6000):
+  d=dict(players=[row('Al Man',o=rnd.choice([None,'Out'])),row('Cy Late','LA Clippers')]);B=board()
+  for _ in range(rnd.randint(1,4)):
+    c,k=rnd.choice(spots(rnd.choice([d,B]),[]));c[k]=copy.deepcopy(rnd.choice(JK))
+  g=rnd.choice([T,TIP-1,TIP,TIP+5,LATE+5])
+  try:
+    o=J.look('nba',d,g-1,g,S0,B,g-1);json.dumps(o)
+    leak+=any(nbastatus.ts(x['tip'])<=g for x in o['games']) or any(r['game'] not in {x['id'] for x in o['games']} for r in o['rows'])
+  except Exception as e:boom+=1;J.SAW['nba']=(d,g-1,g);J.keep(S0,B,g);J.WAIT.clear()
+ck(f'6,000 damaged lists and boards: nothing from after a tip, no error gets out ({boom} caught and written down as failed)',leak==0,leak)
+say('-- the private copy');fresh();one(ok_());TREE=lambda:dict(tree=[dict(path=p,type='blob',sha=collect.blob(b)) for p,b in FILES.items()])
+import tempfile;collect.OUT=tempfile.mkdtemp();BAD=[None]
+def get(u):
+  if 'api.github' in u:return json.dumps(TREE()).encode()
+  b=FILES[u.split('/injuries/')[1]];return b[:-5] if BAD[0] else b
+builtins.print=lambda *a,**k:None;r=[collect.main(get,common.unlock),collect.main(get,common.unlock)];l=pregame.folder(collect.OUT,common.unlock);ck('copied once, then nothing new, and readable there',r==[(2,0,0),(0,2,0)] and l.at(G,K('Al Man'),T+3600)['c']=='out',r)
+one(ok_(),more=1,took=3);NOW[0]=T+900;one(ok_(),more=1);NOW[0]=T;BAD[0]=1;a=collect.main(get,common.unlock);BAD[0]=None;b_=collect.main(get,common.unlock);ck('a cut off download is not saved, and comes next time',a[0]==0 and a[2]>0 and b_[0]==a[2] and b_[2]==0,(a,b_))
+p=[f for f in FILES][0];keep_=open(os.path.join(collect.OUT,p),'rb').read();FILES[p]=b'{}'
+try:collect.main(get,common.unlock);st=False
+except SystemExit:st=True
+builtins.print=say;ck('an old file changed on the branch: stops, our copy stays',st and open(os.path.join(collect.OUT,p),'rb').read()==keep_)
+say('-- the watcher, whole days, live version against test copy')
+def mod(d,nm):
+  s=importlib.util.spec_from_file_location(nm,d+'/news.py');sys.path.insert(0,d);M=importlib.util.module_from_spec(s);s.loader.exec_module(M);sys.path.pop(0);return M
+MO,MN=mod(OLD,'old_news'),mod(HERE,'new_news');SENT=[];alerts.send=lambda path,t,b,tag='',url='./',ttl=3600,only=None:SENT.append((round(NOW[0]),t,b,tag,url,sorted(only) if only else None)) or 1
+class DT(dt.datetime):
+  @classmethod
+  def now(c,tz=None):return dt.datetime.fromtimestamp(NOW[0],tz)
+def day(M,seed,mode):
+  rnd=random.Random(seed);SENT.clear();fresh();MODE[0]=mode;NOW[0]=D+rnd.choice([14.2,17,20])*3600;t0=NOW[0];M.STOP=NOW[0]+5.3*3600;M.datetime=DT;API=[];ASK=[];SV=[]
+  sl=[];names=[(f'Man {chr(65+i)}x',rnd.choice(['Utah Jazz','LA Clippers','Los Angeles Lakers']),'nba') for i in range(12)]+[(f'Foot {chr(65+i)}x',rnd.choice(['Baltimore Ravens','Cincinnati Bengals']),'nfl') for i in range(8)];turn={a:(t0+rnd.random()*5*3600,rnd.choice(['Out','Questionable','Day-To-Day','Probable']),rnd.choice([None,'Out','Questionable'])) for a,_,_ in names}
+  gk={'Utah Jazz':'UTA@PHX','LA Clippers':'LAL@LAC','Los Angeles Lakers':'LAL@LAC'};B=board();B['iv']='1';TT={k:rnd.randint(0,3) for k in range(4)}
+  for sp in('nba','nfl'):B['sports'][sp]['rows']=[dict(p=a,t='X',g=gk.get(tm,'BAL@CIN'),m='Points',l=5.5,f=.5,om=1.,um=1.) for a,tm,s in names if s==sp]
+  B['sports']['nba']['rec']['slips']=[dict(z=3,res='',legs=[[a] for a,_,s in names[:4]])];B['sports']['nfl']['rec']['slips']=[dict(z=3,res='',legs=[[a] for a,_,s in names[-3:]])]
+  fails={rnd.randint(0,30) for _ in range(6)}
+  def api(path,ok404=False,**q):
+    API.append((round(NOW[0]),path,tuple(sorted(q))));common.LEFT[0]-=1 if seed%5 else 190;common.LEFT[0]=max(common.LEFT[0],5)
+    if len(API) in fails:return None
+    if path.endswith('/injuries'):
+      s='nba' if 'nba' in path else 'nfl';P=[]
+      for a,tm,x in names:
+        tt,e,of=turn[a]
+        if x==s and NOW[0]>tt:P.append(dict(player_name=a,team=tm,status=e,status_code=e.lower().replace('-','_'),status_source='espn',source='espn',status_since=iso(tt),source_updated_at=iso(tt),injury_type='Knee',official_status=of if s=='nba' else None,official_report_at=iso(tt+1800 if NOW[0]>tt+1800 else tt),official_game_at=iso(TIP if tm=='Utah Jazz' else LATE)))
+      return dict(players=P or [dict(player_name='Zed Other',team='Miami Heat',status='Out',status_code='out')])
+    return {} if 'lineups' in path else []
+  M.api=api;M.board=lambda old=None:dict(B,at=iso(NOW[0]-rnd2(NOW[0])));rnd2=lambda t:int(t)%3000;M.start=lambda now:ASK.append(round(now)) or True;M.load=lambda:M.fresh();M.save=lambda S:SV.append((round(NOW[0]),json.dumps(S,sort_keys=True)));real=time.time,time.sleep;time.time=lambda:NOW[0];time.sleep=lambda s:NOW.__setitem__(0,NOW[0]+s)
+  builtins.print=lambda *a,**k:None
+  try:M.main()
+  finally:builtins.print=say;time.time,time.sleep=real
+  return list(SENT),API,ASK,SV
+diff=al=lk=0;ap=0
+for seed in range(60):
+  mode=['ok','down','500'][seed%3];a=day(MO,seed,'ok');b=day(MN,seed,mode);diff+=a!=b;al+=len(a[0]);ap+=len(a[1]);lk+=sum(o['kind']=='look' for o in opened().values())
+ck(f'60 days, {al} alerts, {ap} requests, archive up and down: same alerts, words, phones, times, requests, boards asked for and notes',diff==0 and al>100 and lk>100,(diff,al,ap,lk))
+J.go=GO;w=[]
+for seed in(1,4,8):
+  HOLD.clear();a=day(MO,seed,'ok');J.T['job']=None;x=MN.injlog.done;MN.injlog.done=lambda now:w.append((J.T['job'] is not None and J.T['job'].is_alive(),len(J.WAIT)));b=day(MN,seed,'hang');MN.injlog.done=x;HOLD.set();J.T['job'].join();w[-1]+=(a==b,)
+ck('archive hanging the whole day, saving in the background: alerts the same to the second',all(z[0] and z[1]>5 and z[2] for z in w),w)
+HOLD.clear();a=day(MO,2,'ok');J.T['job']=None;b=day(MN,2,'ok');ck('in the background and working: same alerts, looks saved, nothing left over',a==b and len(looks())>5 and not J.WAIT and J.N['errors']==0,(a==b,len(FILES),J.WAIT and len(J.WAIT),J.N))
+say('INJURY LOOK TESTS',n,'failed',bad);sys.exit(bool(bad))
