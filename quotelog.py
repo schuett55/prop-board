@@ -3,7 +3,7 @@ It never asks for anything. It is handed the answer the alerts' own 5 minute pri
 One locked file a look on the `quotes` branch, made once and never replaced. It is locked the way the injury looks are: what is here can only lock, the key that opens it is in the private project.
 What is kept: kickoff as it was listed, and for each book the number, both prices, when the book was last seen with it and when it changed. Prices stay as they came: American odds as whole numbers, a pick'em payout as exact text, never one turned into the other.
 A side that was not offered stays empty. Games that had started when the answer came in are left out, and so is a bet whose number is missing or is not a number.
-Version 3 (Dec 31, 2026, two outside reviews): every side carries what is wrong with it, see BAD. Nothing wrong is repaired, and quoteread.py, the only door to research, refuses every side with a mark. The book's own time is kept apart from the time the price changed.
+Version 4 (Dec 31, 2026, three outside reviews): every side carries what is wrong with it, see BAD. Nothing wrong is repaired, and quoteread.py, the only door to research, refuses every side with a mark. The book's own time is kept apart from the time the price changed.
 Whatever goes wrong in here stays in here. Saving runs in the background. The public log shows counts only."""
 import base64,hashlib,json,os,threading,time,urllib.error,urllib.parse
 from datetime import datetime,timezone
@@ -15,7 +15,7 @@ WANT={'player_receptions','player_reception_yds','player_rush_attempts','player_
 PICKEM={'underdog','prizepicks','betr','sleeper'}
 SIDE=['price','payout','seen','changed','updated','book_time','bad'];FIELDS=['book','market','line_type','player_id','player','team','line']+[f'{a}_{b}' for a in('over','under') for b in SIDE]
 # updated: when the book last sent this bet, whatever side it left out. changed: when PropLine saw this price change. book_time: the book's own clock on it, which says nothing about a change. Most books send none
-BAD=dict(off='the book had taken the bet down',gone='the book sent the bet again without this side',twice='two prices for one side at once',no_time='no time, or one that can not be read',future='a time later than our own clock when the answer came',order='changed after it was last seen',no_price='no price we can use')
+BAD=dict(off='the book had taken the bet down',gone='the book sent the bet again without this side',twice='two prices for one side at once',no_time='no time, or one that can not be read',future='a time later than our own clock when the answer came',order='changed after it was last seen, or seen after the bet was last sent',no_price='no price we can use',no_id='no player number, so nobody can say who it is')
 AHEAD_OK=5  # seconds two clocks may differ
 M=threading.Lock();WAIT=[];N=dict(saved=0,failed=0,dropped=0,errors=0,refused=0);T=dict(n=0,job=None,stop=False);iso=injlog.iso
 def num(x):  # American odds, a whole number of 100 or more either way. Else None, never an error
@@ -31,15 +31,16 @@ def side(x,m,b,got):  # one side of a bet: what came, and what is wrong with it
   pk=b['key'] in PICKEM;S=nbastatus.ts;p=None if pk else num(x.get('price'));y=dec(x.get('payout_multiplier'),0) if pk else None
   seen,ch,bt=x.get('last_seen_at'),x.get('last_change_at'),x.get('book_updated_at');a,c,u,w=S(seen),S(ch),S(m.get('last_update')),S(bt);bad=set()
   if m.get('suspended_at') or m.get('suspended') or x.get('suspended_at') or x.get('suspended') or b.get('suspended_at'):bad.add('off')
-  if a is None or u is None or (ch and c is None):bad.add('no_time')  # without the bet's own last time nobody can say this side was still offered
+  if a is None or u is None or (ch is not None and c is None) or (bt is not None and w is None):bad.add('no_time')  # without the bet's own last time nobody can say this side was still offered
   if a is not None and u is not None and a<u-1:bad.add('gone')  # PropLine's rule: a side last seen before the bet's last update is no longer offered
   if any(t is not None and t>got+AHEAD_OK for t in(a,c,u,w)):bad.add('future')
-  if a is not None and c is not None and c>a+1:bad.add('order')
+  if a is not None and (c is not None and c>a+1 or u is not None and a>u+1):bad.add('order')
+  if not x.get('player_id') or not isinstance(x['player_id'],str):bad.add('no_id')
   if (y if pk else p) is None:bad.add('no_price')
   t=lambda v:v if isinstance(v,str) else None
   return dict(price=p,payout=y,seen=t(seen),changed=t(ch),updated=t(m.get('last_update')),book_time=t(bt),bad=bad)
 def look(O,asked,got):  # the answer as it came, cut down to what is needed
-  o=dict(v=3,kind='quotes',sport='nfl',asked=iso(asked),got=iso(got),fields=FIELDS,games=[],count=dict(events=0,rows=0,both=0,marked=0,no_number=0,one_sided=0,odd=0))
+  o=dict(v=4,kind='quotes',sport='nfl',asked=iso(asked),got=iso(got),fields=FIELDS,games=[],count=dict(events=0,rows=0,both=0,marked=0,no_number=0,one_sided=0,odd=0))
   if O is None:o['result']='failed';return o
   C=o['count']
   for d in O:
@@ -73,7 +74,7 @@ def saw(O,asked):  # right after the price check. Never raises, never waits
   try:
     got=time.time()
     try:o=look(O,asked,got)
-    except Exception:N['errors']+=1;o=dict(v=3,kind='quotes',sport='nfl',asked=iso(asked),got=iso(got),fields=FIELDS,games=[],count={},result='broken')  # an answer we can't read is written down as that, so it is a known gap
+    except Exception:N['errors']+=1;o=dict(v=4,kind='quotes',sport='nfl',asked=iso(asked),got=iso(got),fields=FIELDS,games=[],count={},result='broken')  # an answer we can't read is written down as that, so it is a known gap
     if o['result']=='no game close':return
     N['failed']+=o['result']=='failed';T['n']+=1;d=datetime.fromtimestamp(got,nbastatus.ET);o['run']=injlog.RUN;o['n']=T['n'];o['left']=LEFT[0]
     o['file']=f"{d:%Y/%m/%d}/nfl-{datetime.fromtimestamp(got,timezone.utc):%Y%m%dT%H%M%SZ}-{injlog.RUN}-{T['n']}.json"
@@ -107,7 +108,7 @@ def send(until=None):  # oldest first. Stops at the first trouble, the next look
     N['saved']+=1
     with M:WAIT[:]=[x for x in WAIT if x is not w]
 def end():  # the last file of a run says how many looks there were, so a look that was lost at the end is missed too
-  now=time.time();o=dict(v=3,kind='end',sport='nfl',got=iso(now),run=injlog.RUN,looks=T['n'],saved=N['saved']);d=datetime.fromtimestamp(now,nbastatus.ET);o['file']=f"{d:%Y/%m/%d}/nfl-end-{injlog.RUN}.json"
+  now=time.time();o=dict(v=4,kind='end',sport='nfl',got=iso(now),run=injlog.RUN,looks=T['n'],saved=N['saved']);d=datetime.fromtimestamp(now,nbastatus.ET);o['file']=f"{d:%Y/%m/%d}/nfl-end-{injlog.RUN}.json"
   w=dict(o=o,no=0);w['b']=injlog.shut(o);put(w)
 def done():
   if not ON:return
