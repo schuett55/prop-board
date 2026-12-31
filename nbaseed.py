@@ -1,39 +1,53 @@
-"""Fills the season once: every finished NBA game from PropLine, onto the locked branch `nbabox`, before the switch goes live. By hand, never on a schedule. Picks up where it stopped. Counts only.
-Then: python nbaseed.py check   compares everything the app learns from the old source and the new, all games, no requests
-python nbaseed.py [most requests]   needs FLOOR requests left for the day, 2,500 unless told otherwise"""
-import gzip,json,os,subprocess,sys,time
+"""Fills this season once: every finished game on the approved schedule list, into the locked staging checkpoint. By hand. Counts only in the log.
+python nbaseed.py LEFT     LEFT: what PropLine said was left today, read from the last board's log a few minutes before
+Order: box scores, then one lineup list a day, then the player list. One go a game. What does not fit is held back with its reason."""
+import base64,collections,hashlib,json,os,subprocess,sys,time
 import nbabox as N
-from common import api,lock,unlock,LEFT
-MOST=int(sys.argv[1]) if len(sys.argv)>1 else 700;FLOOR=int(os.environ.get('FLOOR') or 2500);F='nbabox.json'
-def git(*a,**k):return subprocess.run(['git',*a],check=True,capture_output=True,**k).stdout
-def old():
-  try:git('fetch','-q','--depth','1','origin','nbabox');return json.loads(gzip.decompress(unlock(json.loads(git('show','FETCH_HEAD:'+F)))))
-  except subprocess.CalledProcessError:return N.new()
-def keep(S):
-  d='/tmp/nbabox_out';subprocess.run(['rm','-rf',d]);os.makedirs(d);json.dump(lock(gzip.compress(json.dumps(S,separators=(',',':'),sort_keys=True).encode(),9)),open(f'{d}/{F}','w'));u=git('remote','get-url','origin').decode().strip()
-  h=git('config','--get-all','http.https://github.com/.extraheader').decode().strip()
-  for a in(['init','-q','-b','nbabox'],['config','user.name','board'],['config','user.email','board@users.noreply.github.com'],['add',F],['commit','-qm','NBA box scores, locked'],['-c','http.https://github.com/.extraheader='+h,'push','-qf',u,'nbabox']):git(*a,cwd=d)
-def freeze(S):  # the positions the app uses today, one letter a man, so the matchup ranks stay as they are. Read once from the old file, kept locked
-  import engine_old_names as E,pandas as pd
-  b=pd.read_parquet(E.box());b=b[(b.season_type.isin([2,3]))&(pd.to_numeric(b.minutes,errors='coerce')>0)].sort_values('game_date',kind='stable');L={E.key(n):{'PG':'G','SG':'G','G':'G','C':'C'}.get(p,'F') for n,p in zip(b.athlete_display_name,b.athlete_position_abbreviation)}
-  men={p:v[0] for g in S['g'].values() for p,v in g['p'].items()};S['pos']={p:L[E.key(n)] for p,n in men.items() if E.key(n) in L};print('SEED positions kept',len(S['pos']),'of',len(men))
+from nbameter import Meter,Stop,CAP
+from nbastore import Store,Bad
+SHA='ee1ef447f6d83702dd3f5b3677fa7895fe56813b2f3a9af1947093201bc2bbfe';EVERY=50
+def plan():
+  b=open('nbaseed_games.json','rb').read()
+  if hashlib.sha256(b).hexdigest()!=SHA:sys.exit('SEED the schedule list is not the approved one')
+  return json.loads(b)
+def fill(S,W,ask,save,now):
+  C=collections.Counter();n=0
+  def mark():
+    S['spent']=ask.spent+2*EVERY+4;S['clean']=0;save(S);S['spent']=ask.spent  # until the next save the count on file is high on purpose: a crash can only make us stop early
+  S['who']=S.get('who') or {}
+  try:
+    mark()
+    for w in W:
+      i=w['id']
+      if i in S['g'] or i in S['held'] and S['held'][i].get('asked',0)>=2:continue
+      d=ask(f'/sports/basketball_nba/events/{i}/stats',ok404=True);C[N.take(S,i,d,w,now(),True)]+=1
+      if i in S['held']:S['held'][i]['asked']=S['held'][i]['n']
+      n+=1
+      if n%EVERY==0:mark()
+    for d in sorted({r['d'] for r in S['g'].values() if not r.get('lu')}):
+      if d in S['lud']:continue
+      x=ask('/sports/basketball_nba/lineups',ok404=True,date=d);S['lud'][d]=int(now());C.update(N.lineup(S,x));n+=1
+      if n%EVERY==0:mark()
+    if not S['who']:
+      d=ask('/sports/basketball_nba/players/ids',ok404=True)
+      for p in (d or {}).get('players') or []:
+        if p.get('player_id') and p.get('position'):S['who'][p['player_id']]=[p['position'],p.get('jersey') or '']
+    why='done'
+  except Stop as e:why='stopped: '+str(e)
+  S['spent']=ask.spent;S['clean']=1;save(S,True);return C,why
 def main():
-  S=old();had=len(S['g']);I=json.load(open('nbaseed_ids.json'));now=time.time()
-  ev=[dict(id=i,commence_time=t,home_team='New York Knicks',away_team='Boston Celtics') for i,t in I if i not in S['g'] or S['g'][i].get('n',1)<2]  # update() reads the real teams from the answer
-  T={};used=0;stop=[0]
-  def ask(*a,**k):
-    if LEFT[0] is not None and LEFT[0]<=FLOOR:stop[0]=1;return None
-    return api(*a,**k)
-  for j in range(0,len(ev),40):
-    if stop[0] or used>=MOST:break
-    c=N.update(S,ev[j:j+40],ask,now,most=min(90,MOST-used));used+=c.get('requests',0)
-    for k,v in c.items():
-      if k!='games on file':T[k]=T.get(k,0)+v
-    keep(S)
-  freeze(S);keep(S)
-  print('SEED games before',had,'now',len(S['g']),'of',len(I),'| with quarters',sum(bool(g['q']) for g in S['g'].values()),'| overtime',sum(g['ot']>0 for g in S['g'].values()),'| requests',used,'left today',LEFT[0],'| stopped to save requests',bool(stop[0]));print('SEED',T)
-def check():
-  import engine_old_names as E
-  S=old();O='/tmp/chk/old/cache';W='/tmp/chk/new/cache';[os.makedirs(d,exist_ok=True) for d in(O,W)];gzip.open(W+'/nbabox.json.gz','wt').write(json.dumps(S));E.files(O);open('/tmp/chk/engine_old.py','wb').write(open('live_src/engine.py','rb').read())
-  r=subprocess.run([sys.executable,'dev/nba_same.py','/tmp/chk/engine_old.py',os.path.abspath('engine.py'),'/tmp/chk/old','/tmp/chk/new'],capture_output=True,text=True);print(r.stdout);print(r.stderr[-300:] if r.returncode>1 else '')
-if __name__=='__main__':check() if sys.argv[1:]==['check'] else main()
+  from common import lock,unlock,KEY
+  W=plan();h=subprocess.run(['git','config','--get-all','http.https://github.com/.extraheader'],capture_output=True,text=True).stdout.strip();url=subprocess.run(['git','remote','get-url','origin'],capture_output=True,text=True).stdout.strip()
+  st=Store(url,'nba-staging',lock,unlock,auth=h,seal=seal);S=st.load(dict(N.new(),spent=0,clean=1) if 'start' in sys.argv else None)
+  if type(S.get('spent')) is not int:sys.exit('SEED the count so far is not known')
+  had=len(S['g']);ask=Meter(KEY,S['spent'],int(sys.argv[1]));print('SEED begin: games',had,'| counted so far',S['spent'],'of',CAP,'| said to be left',sys.argv[1],flush=True)
+  C,why=fill(S,W,ask,st.save,time.time)
+  Q=collections.Counter(r['noq'] or 'yes' for r in S['g'].values());print('SEED',why,'| games',len(S['g']),'of',len(W),'| held back',dict(collections.Counter(h['why'] for h in S['held'].values())),'| tries this run',ask.here,'all',ask.spent,'of',CAP,'| left today',ask.left,'lowest seen',ask.low)
+  print('SEED quarters',dict(Q),'| overtime',sum(r['ot']>0 for r in S['g'].values()),'| minutes exact to rounding',sum(r['tight'] for r in S['g'].values()),'| lineups',dict(collections.Counter(r.get('lu') or 'none' for r in S['g'].values())),'| inactive',sum(len(r['sat']) for r in S['g'].values()),'| dressed, not in the box',sum(len(r.get('dressed',{})) for r in S['g'].values()));print('SEED',dict(C),'| checkpoint',st.at[:8])
+def seal(b):  # a second lock on the same bytes, for the private check. Only the private workspace can open it
+  from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+  from cryptography.hazmat.primitives import serialization,hashes
+  from cryptography.hazmat.primitives.asymmetric import padding
+  k,v=AESGCM.generate_key(256),os.urandom(12);p=serialization.load_pem_public_key(open('nbaseed_pub.pem','rb').read());e=lambda x:base64.b64encode(x).decode()
+  return dict(key=e(p.encrypt(k,padding.OAEP(padding.MGF1(hashes.SHA256()),hashes.SHA256(),None))),iv=e(v),data=e(AESGCM(k).encrypt(v,b,None)))
+if __name__=='__main__':main()

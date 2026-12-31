@@ -121,20 +121,30 @@ def NBAB(M=[]):  # the NBA games on file, read once
     with gzip.open(os.path.join(C,'nbabox.json.gz'),'rt') as f_:M.append(nbabox.frames(json.load(f_)))
   return M[0]
 NBAC=dict(points=['points'],rebounds=['rebounds'],assists=['assists'],threes=['three_point_field_goals_made'],steals=['steals'],blocks=['blocks'],turnovers=['turnovers'],points_rebounds_assists=['points','rebounds','assists'],points_rebounds=['points','rebounds'],points_assists=['points','assists'],rebounds_assists=['rebounds','assists'],blocks_steals=['blocks','steals'])
-def final_nba():  # NBA results from PropLine (nbabox.py), Dec 31, 2026. A game is only on file when its points make the score and its minutes make five men a side, so whoever isn't listed sat out
-  b,Q=NBAB();b=b.assign(k=b.athlete_display_name.map(key));fin,did,may,gst,nos=set(),collections.defaultdict(set),collections.defaultdict(set),{},set();who={i:k for i,k in zip(b.athlete_id,b.k)}
-  for t,d in set(zip(b.team_abbreviation,b.game_date)):fin.add(('nba',t,d))
-  twice={z for z,n in collections.Counter(zip(b.k,b.game_date)).items() if n>1}
+SAT=collections.defaultdict(set)  # NBA only: (sport,player)->days the final lineup lists him as inactive. Only that is a void. Dressed and not in the box score is not known, so it waits
+def final_nba():  # NBA results from PropLine (nbabox.py), Dec 31, 2026. A game is only on file when its points make the score and its minutes make five men a side
+  b,Q=NBAB();b=b.assign(k=b.athlete_display_name.map(key));fin,did,may,gst,nos,sat=set(),collections.defaultdict(set),collections.defaultdict(set),{},set(),collections.defaultdict(set)
+  T=collections.Counter((t,g['d']) for g in Q for t in(g['h'],g['a']));ids=collections.defaultdict(set)
+  for i,k in zip(b.athlete_id,b.k):ids[k].add(i)
+  for g in Q:
+    for i,(n,t) in g['sat'].items():ids[key(n)].add(i)
+  two={k for k,v in ids.items() if len(v)>1}  # one name, two men: nothing of theirs is graded
+  if two or max(T.values(),default=0)>1:print('WARNING: NBA names shared by two men',len(two),'| teams with two games on a day',sum(n>1 for n in T.values()))
+  for t,d in T:
+    if T[t,d]==1:fin.add(('nba',t,d))
   for r in b.itertuples():
-    if (r.k,r.game_date) in twice:may[('nba',r.k)].add(r.game_date);continue  # two men with one name that day
-    did[('nba',r.k)].add(r.game_date)
+    if r.k in two:may[('nba',r.k)].add(r.game_date);continue
+    did[('nba',r.k)].add(r.game_date)  # also a man with a few seconds, whose minutes show as 0
     for m,cs in NBAC.items():gst[('nba','player_'+m,r.k,r.game_date)]=sum(float(getattr(r,c)) for c in cs)
   no={g['game_id'] for g in Q if not g['q']}  # no quarter numbers that add up
   for r in b.itertuples():
     if r.game_id in no:
       for m in('points','rebounds','assists','points_rebounds_assists'):nos.add(('nba','player_'+m+'@',r.k,r.game_date))
+  for g in Q:
+    for i,(n,t) in g['sat'].items():
+      if key(n) not in two:sat[('nba',key(n))].add(g['d'])
   FINAL.update(fin);GSTAT.update(gst);NOSTAT.update(nos)
-  for a,z in((DID,did),(MAYBE,may)):
+  for a,z in((DID,did),(MAYBE,may),(SAT,sat)):
     for k,v in z.items():a[k]|=v
 # NFL zeros need two sources (Audit 21 review): being on the field is not enough. ZERO: (team, date, kind of stat) where the play by play adds up to the official weekly file, so nobody's catch or carry is missing. MORE: men the official file gives more than 0
 ZERO=set();MORE=set()
@@ -206,8 +216,8 @@ def load_nba():
   try:nba_periods(b)
   except Exception as e:print('WARNING: no NBA quarter stats this run:',repr(e)[:200])
   return {t.split()[-1]:a for t,a in zip(b.team_display_name,b.team_abbreviation)}
-def nba_periods(b):  # points, rebounds and assists in the 1st quarter and 1st half, from nbabox.py. Only games where they add up
-  who={i:k for i,k in zip(b.athlete_id,b.k)};V=collections.defaultdict(lambda:collections.defaultdict(float))
+def nba_periods(b):  # b is not used: it leaves out men whose minutes show as 0, and their quarters count too. Points, rebounds and assists in the 1st quarter and 1st half, from nbabox.py. Only games where they add up
+  B_=NBAB()[0];who={i:key(n) for i,n in zip(B_.athlete_id,B_.athlete_display_name)};V=collections.defaultdict(lambda:collections.defaultdict(float))
   for g in NBAB()[1]:
     h,a,d=g['h'],g['a'],g['d'];GS[('nba',h,d,'')]=(g['s'][0],g['s'][1]);GS[('nba',a,d,'')]=(g['s'][1],g['s'][0]);OPP[('nba',h,d)]=(a,1);OPP[('nba',a,d)]=(h,0)
     if not g['q']:continue
@@ -368,7 +378,7 @@ def actual(sp,pid,m,team,date):  # his final number, 'void' when he did not take
   if '@' in m and (sp,team,date) not in PER:return ''
   if sp=='nba':
     if date in MAYBE.get(('nba',pid),()):return ''
-    if date not in DID.get(('nba',pid),()):return 'void'
+    if date not in DID.get(('nba',pid),()):return 'void' if date in SAT.get(('nba',pid),()) else ''
     if '@' in m:return '' if ('nba',m.partition('@')[0]+'@',pid,date) in NOSTAT else (lambda v:str(v) if real(v) else '')(STAT.get((sp,m,pid),{}).get(date,0.0))
     v=GSTAT.get((sp,m,pid,date));return str(v) if real(v) else ''
   v=STAT.get((sp,m,pid),{}).get(date)
