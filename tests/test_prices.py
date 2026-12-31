@@ -18,7 +18,7 @@ B_='''  T,U,V='2027-01-01T01:00:00Z','2027-01-01T01:30:00Z','2027-01-01T02:00:00
   o=see(rd,feat(.61,1.48/1.87),W,sp='nba',shot=None);ck('the case he saw: 61% chance, 68% needed, 1.48x',all(k in o['r'][0] for k in('61%','68%','1.48x','Careful: the price is a bit low. In a 4 pick it needs 68%')),o['r'][0])
   o=see(lambda q,E:' '.join(q.inner_text('#pd').split()),feat(.61,1.48/1.87,1.40/1.87),W,sp='nba');ck('a price that moved is said, with its own need','about 1.40x now, which needs 72%' in o['r'],o['r'])
   # the guide on its own: never a pass number under the break-even
-  def many(q,E):return E("(()=>{let bad=0,n=0;for(let f=1.5;f<40;f+=.37)for(let k=.6;k<1.6;k+=.043){const need=f*k,t=guide(f,need,0,0),a=t.match(/has to pay ([\\\\d.]+)x/)[1],u=t.match(/Under ([\\\\d.]+)x/);n++;if(a!=up(need)||u&&+u[1]<+a||(f<need-.005)!=/against you/.test(t)||f<need-.005&&u)bad++}return[n,bad]})()")
+  def many(q,E):return E("(()=>{let bad=0,n=0;for(let f=1.5;f<40;f+=.37)for(let k=.6;k<1.6;k+=.043){const need=f*k,t=guide(f,need,0,0),a=t.match(/has to pay ([\\\\d.]+)x/)[1],u=t.match(/Under ([\\\\d.]+)x/);n++;if(a!=up(need)||u&&+u[1]<+a||(f<need-.005)!=/against you/.test(t)||u||(t.match(/[\\\\d.]+x/g)||[]).some(x=>parseFloat(x)<parseFloat(a)&&!/against you/.test(t)))bad++}return[n,bad]})()")
   # a real slip: two legs from one game, shows 6.83x at most, has to pay 8.3x
   p3=(1/8.25)**(1/3);x3=(6.83/6.5)**(1/3)
   L=[R('Alpha Man','AA@BB',T,p3,x3),dict(R('Bravo Man','AA@BB',T,p3,x3,),m='Rebounds',t='BB',o='AA',hm=1),dict(R('Carl Man','CC@DD',U,p3,x3),m='Assists')]
@@ -36,6 +36,7 @@ B_='''  T,U,V='2027-01-01T01:00:00Z','2027-01-01T01:30:00Z','2027-01-01T02:00:00
   rec=lambda q,E:' '.join((E("S.v='record';draw(1);document.querySelector('main')?.innerText||document.body.innerText")).split())
   o=see(rec,board(M,sport(),sport(GS,L,star('2026-12-31'))),W,sp='nba');ck('Record opens',not o['er'],o)
   src=open(IDX).read();ck('Record: new heading, no count called enough','Performance by strategy' in src and not re.search(r'What is working|before trusting it|50 or more of each|before it means much',src))
+  ck('no words left anywhere that name a payout to pass at other than the break-even',not re.search(r'pass there|pass under \$|worse than usual|bigger cut than usual|of fair|fair payout|charging extra|\*\.9\)\}x',src),re.findall(r'.{30}(?:pass there|pass under \$|worse than usual|bigger cut than usual|of fair|fair payout|charging extra|\*\.9\)\}x).{30}',src)[:5])
   b.close()
 finally:srv.kill()
 print(f'PRICE WORD TESTS {n} failed {bad}');sys.exit(bool(bad))
