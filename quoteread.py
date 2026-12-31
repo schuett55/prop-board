@@ -6,7 +6,7 @@ sides: every usable side of every good look. 'fresh' is True the first time a pr
   A man is his number (player_id), never his name. 'names' lists every spelling that came with it.
 report: what was refused and why, and the holes. A hole means nobody looked. It never means the price stood still.
   coverage(looks, games): the looks each game should have had in its last 100 minutes, and the ones that are missing.
-  asof(sides, cutoff): what was known at one moment, nothing later. A price is what came, never turned into another kind."""
+  asof(looks, cutoff): what could still be bet at one moment, nothing later and nothing that was taken down before it. A price is what came, never turned into another kind."""
 import collections,json,math,re
 from datetime import datetime
 from decimal import Decimal,InvalidOperation
@@ -103,11 +103,25 @@ def read(looks):
   holes={u:dict(missing=sorted(set(range(1,max([*L,ends.get(u) or 0])+1))-set(L)),unusable=sorted(n for n,x in L.items() if x!='ok'),ended=u in ends) for u,L in {**{u:{} for u in ends},**ran}.items()}
   return out,dict(refused={k:v for k,v in R.items() if v},usable=len(out),prices=sum(e['fresh'] for e in out),holes=holes)
 def prices(sides):return [e for e in sides if e['fresh']]
-def asof(sides,cutoff):  # the last thing known about every bet at one moment. Nothing seen after it
-  o={}
-  for e in sorted(sides,key=lambda e:e['got']):
-    if e['got']<=cutoff:o[tuple(e[k] for k in('event','book','market','line_type','player_id','line','side'))]=e
-  return list(o.values())
+def asof(looks,cutoff,most=600):  # what could still be bet at one moment -> (sides, report). It starts from the looks themselves, because the usable sides alone don't show when a price was taken down
+  # For every game only the last word before the moment counts. That is the newest good look that covers the game: a bet that is refused, taken down, doubled or simply not in it any more is gone, however good its older price was
+  # most: a last look older than this many seconds says nothing about the moment. So does a moment at or after kickoff, by any look's kickoff time up to then
+  C=collections.Counter();R=collections.Counter();good,_,_=files(looks,R);last={};kick=collections.defaultdict(set)
+  sides,_=read(looks)
+  for got,path,o in good:
+    if got>cutoff:continue
+    for g in o['games']:
+      if isinstance(g,dict) and isinstance(g.get('event'),str) and g['event']:
+        last[g['event']]=max(last.get(g['event'],0),got);t=ts(g.get('kickoff'));kick[g['event']].add(t)
+  newest=max([got for got,_,_ in good if got<=cutoff],default=0);out=[]
+  for ev in last:
+    if None in kick[ev] or min(kick[ev])<=cutoff:C['games: started, or no kickoff time']+=1;last[ev]=None
+    elif newest>last[ev]:C['games: not in the newest look any more']+=1;last[ev]=None
+    elif cutoff-last[ev]>most:C['games: last look too old']+=1;last[ev]=None
+  for e in sides:
+    if e['got']>cutoff:continue
+    if last.get(e['event'])==e['got']:out.append(dict(e,look_age=round(cutoff-e['got'],1)))
+  C['sides']=len(out);return out,dict(C)
 def coverage(looks,games,first=100,every=5,slack=2.5):  # games: {event: kickoff in seconds}, from the schedule, not from the looks. The watcher should look every 5 minutes in the last 100
   R=collections.Counter();good,ran,_=files(looks,R);O={}
   for ev,t in games.items():

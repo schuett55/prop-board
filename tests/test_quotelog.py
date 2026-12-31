@@ -121,7 +121,36 @@ for f in('over_seen','over_changed','over_updated','over_book_time'):
   y=copy.deepcopy(x);y['games'][0]['rows'][0][F(f)]=z(NOW+2);ck('research takes nothing from later than the look, not by 2 seconds: '+f,[e['side'] for e in door(y)[0]]==['under'])
 y=lk(1,A,run='r2');w=copy.deepcopy(y['games'][0]['rows'][0]);w[F('over_price')]=-160;y['games'][0]['rows'].append(w);ck('a bet doubled in one file is not saved by a clean copy in another',door(x,y)[0]==[])
 y=lk(1,A,run='r2');[y['games'][0]['rows'][0].__setitem__(F('over_'+f),None) for f in Q.SIDE];ck('one file has no over, the other gives a price for the same moment: not used',[e['side'] for e in door(x,y)[0]]==['under'])
-sd,_=door(lk(1,A),lk(2,A2,NOW+300));ck('what was known at a moment: nothing later',[e['price'] for e in QR.asof(sd,NOW+299) if e['side']=='over']==[-115] and [e['price'] for e in QR.asof(sd,NOW+301) if e['side']=='over']==[-125] and QR.asof(sd,NOW-1)==[])
+D_=lambda *o:{x_['file']:x_ for x_ in o}
+AS=lambda t,*o,**k:sorted((e['side'],e['price']) for e in QR.asof(D_(*o),t,**k)[0])
+def later(g_,**ch):  # the same bet in a later look, with something changed on the over
+  O=copy.deepcopy(A);[(m_.update(last_update=z(g_-9)),[o_.update(last_seen_at=z(g_-9)) for o_ in m_['outcomes']]) for m_ in O[0]['bookmakers'][0]['markets']];O[0]['bookmakers'][0]['markets'][0]['outcomes'][0].update(ch);return O
+T1,T2,T3=NOW+300,NOW+600,NOW+900;both=[('over',-115),('under',-105)];un=[('under',-105)]
+ck('at a moment: nothing later, and the last price',AS(NOW+1,lk(1,A),lk(2,later(T1,price=-125,last_change_at=z(T1-30)),T1))==both and AS(T1+1,lk(1,A),lk(2,later(T1,price=-125,last_change_at=z(T1-30)),T1))==[('over',-125),('under',-105)] and AS(NOW-1,lk(1,A))==[])
+for nm,ch in(('taken down',dict(suspended_at=z(T1-20))),('no longer sent',dict(last_seen_at=z(T1-300))),('no price',dict(price=None)),('a time from the future',dict(last_change_at=z(T1+99)))):
+  ck('an old price does not come back after it was: '+nm,AS(T1+1,lk(1,A),lk(2,later(T1,**ch),T1))==un and AS(T1-1,lk(1,A),lk(2,later(T1,**ch),T1))==both,AS(T1+1,lk(1,A),lk(2,later(T1,**ch),T1)))
+O=later(T1);O[0]['bookmakers'][0]['markets'][0]['suspended_at']=z(T1-9);ck('the whole bet taken down',AS(T1+1,lk(1,A),lk(2,O,T1))==[]);ck('taken down and put back: the new price counts',AS(T2+1,lk(1,A),lk(2,O,T1),lk(3,later(T2,price=-120,last_change_at=z(T2-30)),T2))==[('over',-120),('under',-105)])
+O=later(T1);O[0]['bookmakers'][0]['markets'][0]['outcomes'].pop(0);ck('one side left out of the next look',AS(T1+1,lk(1,A),lk(2,O,T1))==un)
+O=later(T1);O[0]['bookmakers']=[dict(key='booktwo',markets=O[0]['bookmakers'][0]['markets'])];ck('the book left out of the next look: its price is gone, the other book stands',{e['book'] for e in QR.asof(D_(lk(1,A),lk(2,O,T1)),T1+1)[0]}=={'booktwo'})
+O=later(T1);[o_.update(point=5.5) for o_ in O[0]['bookmakers'][0]['markets'][0]['outcomes']];ck('the number moved: the old number is gone',{e['line'] for e in QR.asof(D_(lk(1,A),lk(2,O,T1)),T1+1)[0]}=={'5.5'})
+y1=lk(2,later(T1),T1,run='r2');y1['games'][0]['rows'][0][F('over_price')]=-160;ck('two answers that disagree later on: the older one does not come back',AS(T1+1,lk(1,A),lk(2,later(T1),T1),y1)==un)
+O2=[dict(ev(2),commence_time=z(NOW+3600))];ck('the game itself left out of the next look',AS(T1+1,lk(1,A),lk(2,[dict(copy.deepcopy(later(T1)[0]),id=2)],T1))==both and {e['event'] for e in QR.asof(D_(lk(1,A),lk(2,[dict(copy.deepcopy(later(T1)[0]),id=2)],T1)),T1+1)[0]}=={'2'})
+ck('a failed look says nothing, and a last look that is too old says nothing',AS(T1+1,lk(1,A),lk(2,None,T1))==both and AS(NOW+601,lk(1,A))==[] and AS(NOW+599,lk(1,A))==both and AS(NOW+601,lk(1,A),most=700)==both)
+ck('nothing at or after kickoff',AS(NOW+3601,lk(1,A),most=9999)==[] and AS(NOW+3599,lk(1,A),most=9999)==both)
+O=later(T1);O[0]['commence_time']=z(NOW+400);ck('kickoff moved up: the earlier time counts',AS(NOW+401,lk(1,A),lk(2,O,T1))==[])
+import random;rn=random.Random(8);wr=0
+for _ in range(400):  # against a plain replay: walk the looks in order and keep only what the last one offers
+  L_=[];now_={}
+  for q in range(rn.randint(1,6)):
+    g_=NOW+q*300;O=later(g_);st=rn.choice(('ok','off','gone','drop','price'));b_=O[0]['bookmakers'][0]['markets'][0];p_=rn.choice((-110,-120,-130))
+    if st=='off':b_['outcomes'][0]['suspended_at']=z(g_-5)
+    if st=='gone':b_['outcomes'][0]['last_seen_at']=z(g_-400)
+    if st=='drop':b_['outcomes'].pop(0)
+    if st=='price':b_['outcomes'][0].update(price=p_,last_change_at=z(g_-30))
+    L_.append(lk(q+1,O,g_));now_[g_]=None if st in('off','gone','drop') else p_ if st=='price' else -115
+  c_=NOW+rn.uniform(0,1700);w_=max((t for t in now_ if t<=c_),default=None);want=[] if w_ is None or c_-w_>600 else ([('over',now_[w_])] if now_[w_] else [])+un
+  wr+=AS(c_,*L_)!=want
+ck('400 random days against a plain replay: the same every time',wr==0,wr)
 K=NOW+99*60
 def day_(skip=(),bad_=()):
   L_=[]
