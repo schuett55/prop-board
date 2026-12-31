@@ -13,7 +13,7 @@ def nba():  # what nbabox.frames() hands over: only men who played, only games t
   R=[]
   for j,(t,o,s_) in enumerate((('AA','BB',10),('BB','AA',5))):
     for q in range(5):R.append(dict(game_id='1',season_type=2,game_date=D,athlete_id=f'nba:{10*j+q}',athlete_display_name=f'{t} Man'+'abcde'[q],team_abbreviation=t,opponent_team_abbreviation=o,minutes=48. if q else 0.,did_not_play=False,team_score=s_,points=2. if j==0 else 1.,rebounds=1. if q==0 else 0.,assists=0.,three_point_field_goals_made=0.,steals=0.,blocks=0.,turnovers=0.))
-  return pd.DataFrame(R),[dict(game_id='1',d=D,h='AA',a='BB',s=[10,5],per=[[4,2],[6,3]],q={'nba:0':[2,1,0,2,1,0]})]
+  return pd.DataFrame(R),[dict(game_id='1',d=D,h='AA',a='BB',s=[10,5],per=[[4,2],[6,3]],q={**{f'nba:{i}':[0]*6 for i in(1,2,3,4,10,11,12,13,14)},'nba:0':[2,1,0,2,1,0]},sat={'nba:50':['AA Bench','AA']})]
 A=lambda W,n_,m,t='AA':W['actual']('nba',W['key'](n_),m,t,D)
 def run(W,b,p):
   W['NBAB']=lambda:(b,p)
@@ -21,12 +21,19 @@ def run(W,b,p):
   except Exception as e:return type(e).__name__
 b,p=nba();W=world();run(W,b,p)
 ck('NBA finished game: number, real zero, sat out',(A(W,'AA Mana','player_points'),A(W,'AA Manb','player_rebounds'),A(W,'AA Bench','player_points'))==('2.0','0.0','void'))
+ck('NBA dressed, or on nobody\'s list, and not in the box score: waits, not void',A(W,'AA Nobody','player_points')=='')
 ck('NBA a few seconds on the floor (0 minutes) is not void',A(W,'AA Mana','player_rebounds')=='1.0')
 ck('NBA game that is not on file: waits',A(W,'CC Mana','player_points','CC')=='')
 W=world();e=run(W,b.drop(columns=['assists']),p);ck('NBA assists column missing: nobody is void, all wait',{A(W,f'AA {q}','player_points') for q in('Mana','Manb','Bench')}=={''} and not W['FINAL'],e)
 W=world();run(W,b,[dict(p[0],q=None)]);W['PER'].add(('nba','AA',D));ck('NBA quarters that did not add up: they wait, the whole game counts',(A(W,'AA Mana','player_points@q1'),A(W,'AA Mana','player_points'))==('','2.0'))
 W=world();run(W,b,p);W['PER'].add(('nba','AA',D));W['STAT'][('nba','player_points@q1',W['key']('AA Mana'))][D]=2.;ck('NBA quarters on file: number, real zero, sat out',(A(W,'AA Mana','player_points@q1'),A(W,'AA Manb','player_points@q1'),A(W,'AA Bench','player_points@q1'))==('2.0','0.0','void'))
 x=pd.concat([b,b.iloc[[0]].assign(athlete_id='nba:99')]);W=world();run(W,x,p);ck('NBA two men with one name: waits',A(W,'AA Mana','player_points')=='')
+x=[dict(p[0],sat={'nba:50':['AA Mana','AA']})];W=world();run(W,b,x);ck('NBA an inactive man with the name of one who played: both wait',A(W,'AA Mana','player_points')=='')
+W=world();run(W,b,p+[dict(p[0],game_id='2')]);ck('NBA a team twice on one day: waits',A(W,'AA Mana','player_points')=='')
+# a man who played 15 seconds and scored: his quarter is his quarter, also when his minutes show as 0 (outside review, Dec 31, 2026)
+W=world();exec(re.search(r"^PMK=.*$",SRC,re.M)[0],W) if re.search(r"^PMK=.*$",SRC,re.M) else None;W['OPP']={};exec(cut('def nba_periods(','def load_nfl('),W);run(W,b,p);W['nba_periods'](b[b.minutes>0].assign(k=lambda x:x.athlete_display_name.map(W['key'])))
+ck('NBA 15 seconds and a basket: his 1st quarter is 2, never 0',(A(W,'AA Mana','player_points@q1'),A(W,'AA Mana','player_points_rebounds_assists@h1'),A(W,'AA Manb','player_points@q1'))==('2.0','3.0','0.0'),(A(W,'AA Mana','player_points@q1'),A(W,'AA Manb','player_points@q1')))
+W=world();q_=dict(p[0]['q']);q_['nba:1']=[0,None,0,0,None,0];run(W,b,[dict(p[0],q=q_)]);W['PER'].add(('nba','AA',D));ck('NBA one stat without a usable quarter: it waits, and so does the sum. His points do not',(A(W,'AA Manb','player_rebounds@q1'),A(W,'AA Manb','player_points_rebounds_assists@h1'),A(W,'AA Manb','player_points@q1'))==('','','0.0'))
 # --- NFL
 def nfl():
   P=[];base=dict(game_id='g',game_date=D,home_team='HH',away_team='VV',home_score=7,away_score=0,total_home_score=7,total_away_score=0,qtr=1,two_point_attempt=0,pass_attempt=0,rush_attempt=0,sack=0,complete_pass=0,pass_touchdown=0,interception=0,posteam='HH',defteam='VV',td_team=None,desc='')

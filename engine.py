@@ -136,10 +136,10 @@ def final_nba():  # NBA results from PropLine (nbabox.py), Dec 31, 2026. A game 
     if r.k in two:may[('nba',r.k)].add(r.game_date);continue
     did[('nba',r.k)].add(r.game_date)  # also a man with a few seconds, whose minutes show as 0
     for m,cs in NBAC.items():gst[('nba','player_'+m,r.k,r.game_date)]=sum(float(getattr(r,c)) for c in cs)
-  no={g['game_id'] for g in Q if not g['q']}  # no quarter numbers that add up
+  qs={g['game_id']:g['q'] or {} for g in Q}  # quarter numbers that add up, man by man and stat by stat. None: not known
   for r in b.itertuples():
-    if r.game_id in no:
-      for m in('points','rebounds','assists','points_rebounds_assists'):nos.add(('nba','player_'+m+'@',r.k,r.game_date))
+    v=qs.get(r.game_id,{}).get(r.athlete_id) or [None]*6;no=[m for m,x in zip(('points','rebounds','assists'),v) if x is None]
+    for m in no+(['points_rebounds_assists'] if no else []):nos.add(('nba','player_'+m+'@',r.k,r.game_date))
   for g in Q:
     for i,(n,t) in g['sat'].items():
       if key(n) not in two:sat[('nba',key(n))].add(g['d'])
@@ -226,8 +226,9 @@ def nba_periods(b):  # b is not used: it leaves out men whose minutes show as 0,
       x,y=g['per'][n];GS[('nba',h,d,q)]=(x,y);GS[('nba',a,d,q)]=(y,x)
       for i,v in g['q'].items():
         if i in who:
-          for m,z in zip(('points','rebounds','assists'),v[3*n:3*n+3]):
-            if z:V['player_'+m+'@'+q,who[i]][d]+=z;V['player_points_rebounds_assists@'+q,who[i]][d]+=z
+          x_=v[3*n:3*n+3]
+          for m,z in zip(('points','rebounds','assists','points_rebounds_assists'),x_+[None if None in x_ else sum(x_)]):
+            if z:V['player_'+m+'@'+q,who[i]][d]+=z
   for (m,k),v in V.items():STAT[('nba',m,k)]=dict(v)
 def load_nfl():
   p=get(f'{NF}pbp/play_by_play_{NFLY}.parquet',f'pbp{NFLY}.parquet');p['d']=p.game_date.astype(str).str[:10]

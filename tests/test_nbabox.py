@@ -29,7 +29,7 @@ def game(ot=0,quarters=True,i=1,ago=5*3600,league=None):  # a truth, then the an
       for k,c in N.SUMS.items():b[k]=sum(b[z] for z in c)
       if quarters:
         for st in('points','rebounds','assists'):
-          for q in range(1,5):b[f'period_q{q}:{st}']=C[p,st,q]
+          for q in range(1,nq+1):b[f'period_q{q}:{st}' if q<5 else f'period_ot{q-4}:{st}']=C[p,st,q]
           b['period_h1:'+st]=C[p,st,1]+C[p,st,2]
       A+=[dict(player_name=nm,player_id=p,team_abbr=who[s][1],stat_type=k,stat_value=v) for k,v in b.items()]
   g=dict(nba_game_id=league or 22600000+i,overtime_periods=ot)
@@ -60,7 +60,9 @@ ck('no league id',tw(lambda x:x['stats'].remove(stat(x,'nba_game_id')))=='no lea
 ck('preseason, All-Star and play-in are left out, cup final and playoffs are in',[bool(no(N.box,game(league=k)[0],1)) for k in(12600001,32600001,52600101,62600001,42600101)]==[True,True,True,False,False])
 def wrongq(x):  # a basket in the wrong quarter: his own total still adds up
   q=next(s for s in x['stats'] if s['stat_type']=='period_q1:points' and s['stat_value']>=2 and s['player_id']);q['stat_value']-=2;stat(x,'period_q2:points',q['player_id'])['stat_value']+=2
-x=copy.deepcopy(d);wrongq(x);r=N.box(x,1);ck('a basket in the wrong quarter: no quarters, the whole game stays',r['q'] is None and len(r['p'])==18)
+x=copy.deepcopy(d);wrongq(x);r=N.box(x,1);tm_=next(r['p'][p_][1] for p_ in r['p'] if x['stats'] and r['qr'][p_][0]!=N.box(d,1)['qr'][p_][0]);ck('a basket in the wrong quarter: nobody on that team keeps quarter points, everything else stays',all((r['q'][p_][0] is None and r['q'][p_][3] is None)==(v[1]==tm_) and r['q'][p_][1] is not None for p_,v in r['p'].items()) and r['qno']==9 and len(r['p'])==18)
+x=copy.deepcopy(d);z_=next(e for e in x['stats'] if e['stat_type']=='period_q1:rebounds');z_['stat_value']+=1;r=N.box(x,1);ck('one man whose rebounds do not add up: only his rebounds are unknown',r['qno']==1 and r['q'][z_['player_id']][1] is None and r['q'][z_['player_id']][0] is not None and r['q'][z_['player_id']][2] is not None)
+x=copy.deepcopy(d);q1=next(e for e in x['stats'] if e['stat_type']=='period_q1:rebounds' and e['stat_value']);stat(x,'period_h1:rebounds',q1['player_id'])['stat_value']-=1;stat(x,'period_q3:rebounds',q1['player_id'])['stat_value']+=1;q1['stat_value']-=1;print('known limit: a rebound moved to another quarter everywhere at once is not seen:',N.box(x,1)['qno']==0)
 x=copy.deepcopy(d);x['stats']=[s for s in x['stats'] if not str(s['stat_type']).startswith('period_h1:')];ck('no half numbers: no quarters',N.box(x,1)['q'] is None)
 b0=N.box(d,1)
 # the outside review, Dec 31, 2026
@@ -77,6 +79,7 @@ def lu(r,out=2,bench=1,**k):
 S=N.new();N.take(S,'1',d,WT,NOW,True);c=N.lineup(S,lu(S['g']['1']));g1=S['g']['1'];ck('the lineup says who was inactive, and who was dressed but is not in the box score',c['lineups in']==1 and len(g1['sat'])==4 and len(g1['dressed'])==2)
 def bl(f):S=N.new();N.take(S,'1',d,WT,NOW,True);L=lu(S['g']['1']);f(L['games'][0]);N.lineup(S,L);return S['g']['1']['sat']
 ck('a lineup that is not confirmed, of another game, or that has a man who played as inactive says nothing',[bl(lambda g:g['teams'][0].update(status='expected')),bl(lambda g:g.update(source_game_id='0022600777')),bl(lambda g:g['teams'][0]['players'][0].update(role='inactive')),bl(lambda g:g['teams'][0]['players'].pop(0))]==[{}]*4)
+g_=game(i=1)[0];S=N.new();N.take(S,'1',g_,WT,NOW,True);S['who']={'nba:100':['G','1','Home Mana Jr.']};S['g']['9']=copy.deepcopy(S['g']['1']);S['g']['9']['p']['nba:101'][0]='H. Manb';S['g']['8']=S['g']['1'];B,_=N.frames(S);ck('one man has one name in every game: the list\'s, else his most common one',set(B[B.athlete_id=='nba:100'].athlete_display_name)=={'Home Mana Jr.'} and set(B[B.athlete_id=='nba:101'].athlete_display_name)=={'Home Manb'})
 # when it asks
 class Api:
   def __init__(s):s.G={};s.n=collections.Counter();s.who=[dict(player_id=f'nba:{i}',position='G-F',jersey='5') for i in range(400)];s.sc=[]
@@ -95,7 +98,9 @@ S2=copy.deepcopy(S);S2['open']['1']=dict(tip=iso(NOW-3600),h='LAL',a='NY');S2['g
 q=game(i=2,quarters=False,ago=3600);a=Api();a.G['2']=q;S=N.new();e2=dict(ev(2,NOW-3600));N.update(S,[e2],a,NOW+3*3600);ck('no quarters in the box score: unknown, listed, and no play by play is asked for',S['g']['2']['q'] is None and S['noq']['2']['why']=='not in the box score' and a.n['plays']==0)
 N.update(S,[],a,NOW+22*3600);ck('still open the day after, though the box score is closed','2' in S['open'] and S['g']['2']['n']==2)
 full=copy.deepcopy(q[0])
-a.G['2']=(dict(full,stats=full['stats']+[dict(player_name=x['player_name'],player_id=x['player_id'],team_abbr=x['team_abbr'],stat_type=f'period_{z}:{st}',stat_value=0 if z in('q1','q2','h1','q3') else x['stat_value']) for x in full['stats'] if x['player_id'] and x['stat_type'] in('points','rebounds','assists') for st in [x['stat_type']] for z in('q1','q2','q3','q4','h1')]),None);c=N.update(S,[],a,NOW+44*3600);ck('quarters that do not make the team quarters stay unknown',S['g']['2']['q'] is None and S['noq']['2']['why']=='quarters do not add up',S['noq'])
+a.G['2']=(dict(full,stats=full['stats']+[dict(player_name=x['player_name'],player_id=x['player_id'],team_abbr=x['team_abbr'],stat_type=f'period_{z}:{st}',stat_value=0 if z in('q1','q2','h1','q3') else x['stat_value']) for x in full['stats'] if x['player_id'] and x['stat_type'] in('points','rebounds','assists') for st in [x['stat_type']] for z in('q1','q2','q3','q4','h1')]),None);c=N.update(S,[],a,NOW+44*3600);ck('quarter points that do not make the team quarters stay unknown',S['g']['2']['q'] is None or all(v[0] is None for v in S['g']['2']['q'].values()),S['noq'])
+q=game(i=2,quarters=False,ago=3600);a=Api();a.G['2']=q;S=N.new();N.update(S,[e2],a,NOW+3*3600)
+for k in range(1,3):N.update(S,[],a,NOW+(22*k)*3600)
 for k in range(3,14):N.update(S,[],a,NOW+(22*k)*3600)
 ck('after eight looks it is closed, and stays on the list','2' not in S['open'] and '2' in S['noq'] and a.n['stats']<=9,a.n)
 g3=game(i=2,ago=3600);S=N.new();N.take(S,'2',g3[0],dict(WT,tip=g3[0]['commence_time']),NOW,False);good=S['g']['2']['q'];cut=dict(g3[0],stats=[x for x in g3[0]['stats'] if not x['stat_type'].startswith('period_')]);N.take(S,'2',cut,dict(WT,tip=cut['commence_time']),NOW,True);ck('same box score, quarters gone: the good quarters stay',good and S['g']['2']['q']==good and '2' not in S['noq'])

@@ -13,7 +13,7 @@ TEAMS=set('ATL BKN BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MI
 NAMES=dict(hawks='ATL',nets='BKN',celtics='BOS',hornets='CHA',bulls='CHI',cavaliers='CLE',mavericks='DAL',nuggets='DEN',pistons='DET',warriors='GS',rockets='HOU',pacers='IND',clippers='LAC',lakers='LAL',grizzlies='MEM',heat='MIA',bucks='MIL',timberwolves='MIN',pelicans='NO',knicks='NY',thunder='OKC',magic='ORL',sixers='PHI',suns='PHX',blazers='POR',spurs='SA',kings='SAC',raptors='TOR',jazz='UTAH',wizards='WSH');NAMES['76ers']='PHI'
 FULL=dict(ATL='Atlanta Hawks',BKN='Brooklyn Nets',BOS='Boston Celtics',CHA='Charlotte Hornets',CHI='Chicago Bulls',CLE='Cleveland Cavaliers',DAL='Dallas Mavericks',DEN='Denver Nuggets',DET='Detroit Pistons',GS='Golden State Warriors',HOU='Houston Rockets',IND='Indiana Pacers',LAC='LA Clippers',LAL='Los Angeles Lakers',MEM='Memphis Grizzlies',MIA='Miami Heat',MIL='Milwaukee Bucks',MIN='Minnesota Timberwolves',NO='New Orleans Pelicans',NY='New York Knicks',OKC='Oklahoma City Thunder',ORL='Orlando Magic',PHI='Philadelphia 76ers',PHX='Phoenix Suns',POR='Portland Trail Blazers',SA='San Antonio Spurs',SAC='Sacramento Kings',TOR='Toronto Raptors',UTAH='Utah Jazz',WSH='Washington Wizards')
 COL=dict(points='points',rebounds='rebounds',assists='assists',threes='three_point_field_goals_made',steals='steals',blocks='blocks',turnovers='turnovers',field_goals_attempted='field_goals_attempted',threes_attempted='three_point_field_goals_attempted',free_throws_attempted='free_throws_attempted',offensive_rebounds='offensive_rebounds')
-ST=list(COL);PQ=[f'{q}:{s}' for q in('q1','h1') for s in('points','rebounds','assists')]
+ST=list(COL)
 SUMS=dict(points_assists=('points','assists'),points_rebounds=('points','rebounds'),points_rebounds_assists=('points','rebounds','assists'),rebounds_assists=('rebounds','assists'),blocks_steals=('blocks','steals'))
 class No(Exception):pass
 def need(ok,why):
@@ -54,21 +54,23 @@ def box(d,i=None,want=None):  # PropLine's answer for one game -> one record. wa
   for q in('q1','q2','q3','q4','h1'):
     x,y=cnt(G.get(f'period_{q}_home')),cnt(G.get(f'period_{q}_away'));per[q]=[x,y] if x is not None and y is not None else None
   if None not in per.values():need(all(per['h1'][j]==per['q1'][j]+per['q2'][j] for j in(0,1)) and all((sum(per[q][j] for q in('q1','q2','q3','q4'))<=z) if ot else (sum(per[q][j] for q in('q1','q2','q3','q4'))==z) for j,z in((0,hs),(1,as_))),'quarters do not make the score')
-  Q={p:[cnt(v.get('period_'+k)) for k in PQ] for p,v in P.items()}
-  r=dict(v=V,id=str(d['id']),nba=g,tip=tip,d=dd,tight=tight,sat={},h=h,a=a,s=[hs,as_],ot=ot,per=[per['q1'],per['h1']] if per['q1'] and per['h1'] else None,p={p:[who[p],tm[p],round(v['minutes'],2),*[cnt(v[s]) for s in ST]] for p,v in sorted(P.items())},q=None)
-  r['noq']='' if any(None not in v for v in Q.values()) else 'not in the box score'
-  if r['per'] and split(r,Q,{p:[[cnt(v.get(f'period_{q}:{s}')) for q in('q1','q2','q3','q4')] for s in('points','rebounds','assists')] for p,v in P.items()}):r['q']=Q
-  elif not r['noq']:r['noq']='quarters do not add up'
-  return r
-def split(r,Q,every=None):  # do these quarter and half numbers fit the box score and the team's own quarters?
-  if any(None in v for v in Q.values()) or set(Q)!=set(r['p']):return False
-  for p,v in Q.items():
-    b=r['p'][p][3:6]
-    if any(not v[j]<=v[j+3]<=b[j] for j in range(3)):return False
-    if every:
-      for j,e in enumerate(every[p]):
-        if None in e or e[0]!=v[j] or e[0]+e[1]!=v[j+3] or (sum(e)>b[j] if r['ot'] else sum(e)!=b[j]):return False
-  return all(sum(v[3*n] for p,v in Q.items() if r['p'][p][1]==t)==r['per'][n][j] for j,t in enumerate((r['h'],r['a'])) for n in(0,1))  # every basket in its right quarter: the players' points must make the team's
+  want_q=['q1','q2','q3','q4']+[f'ot{n+1}' for n in range(ot)];raw={p:[[cnt(v.get(f'period_{q}:{s}')) for q in want_q+['h1']] for s in('points','rebounds','assists')] for p,v in P.items()}
+  r=dict(v=V,id=str(d['id']),nba=g,tip=tip,d=dd,tight=tight,sat={},h=h,a=a,s=[hs,as_],ot=ot,per=[per['q1'],per['h1']] if per['q1'] and per['h1'] else None,p={p:[who[p],tm[p],round(v['minutes'],2),*[cnt(v[s]) for s in ST]] for p,v in sorted(P.items())},qr=raw)
+  r['q'],r['noq'],r['qno']=split(r);return r
+def split(r):  # which 1st quarter and 1st half numbers can be used, man by man and stat by stat -> (numbers or None, why not, how many are left out)
+  Z=r['qr']
+  if not r['per'] or all(x is None for v in Z.values() for e in v for x in e):return None,'not in the box score',0
+  O={p:[None]*6 for p in Z};n=0
+  for j in range(3):
+    ok={p:None not in e and e[0]+e[1]==e[-1] and sum(e[:-1])==r['p'][p][3+j] for p,v in Z.items() for e in [v[j]]}  # all his quarters, and overtimes, make his whole game, and the first two make the half
+    if j==0:
+      for k,t in enumerate((r['h'],r['a'])):  # the men's points must also make the team's own quarter and half. One man wrong and nobody's quarter points on that team are used. Rebounds and assists have no team number to hold them to
+        M=[p for p in Z if r['p'][p][1]==t]
+        if not all(ok[p] for p in M) or sum(Z[p][0][0] for p in M)!=r['per'][0][k] or sum(Z[p][0][-1] for p in M)!=r['per'][1][k]:ok.update({p:False for p in M})
+    for p in Z:
+      if ok[p]:O[p][j],O[p][j+3]=Z[p][j][0],Z[p][j][-1]
+      else:n+=1
+  return (O,'',n) if n<3*len(Z) else (None,'quarters do not add up',n)
 def lineup(S,L):  # one day's final lineups -> who was inactive. Only a confirmed list for the same league game counts
   C=collections.Counter()
   for g in (L or {}).get('games') or [] if isinstance(L,dict) else []:
@@ -84,7 +86,7 @@ def lineup(S,L):  # one day's final lineups -> who was inactive. Only a confirme
       r['sat']=O;r['lu']='ok';r['dressed']={k:v for k,v in D.items() if k not in r['p']};C['lineups in']+=1
     except Exception:C['lineup not usable']+=1
   return C
-def same(r):return {k:v for k,v in r.items() if k not in('at','n','bad','q','per','noq','sat','lu','dressed')}  # the box score itself
+def same(r):return {k:v for k,v in r.items() if k not in('at','n','bad','q','qr','qno','per','noq','sat','lu','dressed')}  # the box score itself
 def new():return dict(v=V,g={},open={},held={},noq={},who={},pos={},lud={},day='')  # held: games kept out, with the reason. noq: games without usable quarters. pos: G, F or C as the app had it for every man when the source changed, so the matchup ranks do not move. New men get PropLine's first letter
 def take(S,i,d,want,now,final):  # one answer into the store. Never raises. Returns what happened
   o=S['held'].get(i,{})
@@ -93,7 +95,7 @@ def take(S,i,d,want,now,final):  # one answer into the store. Never raises. Retu
     need(not [j for j,g in S['g'].items() if j!=i and g['d']==z['d'] and {g['h'],g['a']}&{z['h'],z['a']}],'a team twice on one day')
     if r and same(dict(r,tip=0))==same(dict(z,tip=0)):  # nothing changed: keep what was good
       z['sat'],z['lu'],z['dressed']=r['sat'],r.get('lu',''),r.get('dressed',{})
-      if not z['q'] and r['q']:z['q'],z['per'],z['noq']=r['q'],r['per'],''
+      if not z['q'] and r['q']:z['q'],z['qr'],z['qno'],z['per'],z['noq']=r['q'],r['qr'],r['qno'],r['per'],''
     z['at']=int(now);z['n']=2 if final else 1;S['g'][i]=z;S['held'].pop(i,None)
     if z['q']:S['noq'].pop(i,None)
     else:S['noq'][i]=dict(n=S['noq'].get(i,{}).get('n',0)+1,at=int(now),why=z['noq'])
@@ -113,7 +115,7 @@ def update(S,events,api,now,most=80):  # events: what PropLine lists as coming u
     d=ask('/sports/basketball_nba/players/ids',ok404=True)
     if isinstance(d,dict) and len(d.get('players') or [])>300:
       for p in d['players']:
-        if p.get('player_id') and p.get('position'):S['who'][p['player_id']]=[p['position'],p.get('jersey') or '']  # men who left the league stay on the list
+        if p.get('player_id') and p.get('position'):S['who'][p['player_id']]=[p['position'],p.get('jersey') or '',p.get('name') or '']  # men who left the league stay on the list
       S['day']=today
     d=ask('/sports/basketball_nba/scores',ok404=True,days_from=4)
     for e in d if isinstance(d,list) else []:  # a game nobody saw coming
@@ -141,11 +143,15 @@ def update(S,events,api,now,most=80):  # events: what PropLine lists as coming u
   yr=max((r['nba'][3:5] for r in S['g'].values()),default='');S['g']={i:r for i,r in S['g'].items() if r['nba'][3:5]==yr};C['games on file']=len(S['g']);C['games held back']=len(S['held']);C['games without quarters']=len(S['noq']);return dict(C)
 def frames(S):  # what engine.py reads: the box scores, and points, rebounds and assists by quarter
   import pandas as pd
-  B=[];Q=[];g1=lambda x:x[:1] if x else ''
+  B=[];Q=[];g1=lambda x:x[:1] if x else '';N=collections.defaultdict(collections.Counter)
+  for r in S['g'].values():
+    for p,v in r['p'].items():N[p][v[0]]+=1
+  def nm(p,x):  # one man, one name, whatever a single box score calls him: the name on the player list, else the one he had most often
+    w=S['who'].get(p) or [];return plain(w[2] if len(w)>2 and w[2] else max(N[p].items(),key=lambda z:(z[1],z[0]))[0] if N[p] else x)
   yr=max((r['nba'][3:5] for r in S['g'].values()),default='')  # one season at a time, as before
   for i,r in sorted(((i,r) for i,r in S['g'].items() if r['nba'][3:5]==yr),key=lambda z:(z[1]['tip'],z[0])):
     for p,v in r['p'].items():
       t=v[1];hm=t==r['h'];w=S['who'].get(p) or ['',''];o=r['a'] if hm else r['h'];s=r['s'] if hm else r['s'][::-1]
-      B.append(dict(game_id=i,season_type=3 if r['nba'][2]=='4' else 2,game_date=r['d'],athlete_id=p,athlete_display_name=plain(v[0]),minutes=float(math.floor(v[2]+.5)),minutes_real=v[2],did_not_play=False,played=True,team_abbreviation=t,opponent_team_abbreviation=o,home_away='home' if hm else 'away',team_display_name=FULL[t],team_score=s[0],opponent_team_score=s[1],team_winner=s[0]>s[1],athlete_position_abbreviation=S.get('pos',{}).get(p) or g1(w[0]),athlete_jersey=w[1],**{COL[c]:float(x) for c,x in zip(ST,v[3:])}))
-    Q.append(dict(game_id=i,d=r['d'],h=r['h'],a=r['a'],s=r['s'],per=r['per'],q=r['q'],sat={p:[plain(v[0]),v[1]] for p,v in r['sat'].items()}))
+      B.append(dict(game_id=i,season_type=3 if r['nba'][2]=='4' else 2,game_date=r['d'],athlete_id=p,athlete_display_name=nm(p,v[0]),minutes=float(math.floor(v[2]+.5)),minutes_real=v[2],did_not_play=False,played=True,team_abbreviation=t,opponent_team_abbreviation=o,home_away='home' if hm else 'away',team_display_name=FULL[t],team_score=s[0],opponent_team_score=s[1],team_winner=s[0]>s[1],athlete_position_abbreviation=S.get('pos',{}).get(p) or g1(w[0]),athlete_jersey=w[1],**{COL[c]:float(x) for c,x in zip(ST,v[3:])}))
+    Q.append(dict(game_id=i,d=r['d'],h=r['h'],a=r['a'],s=r['s'],per=r['per'],q=r['q'],sat={p:[nm(p,v[0]),v[1]] for p,v in r['sat'].items()}))
   return pd.DataFrame(B),Q

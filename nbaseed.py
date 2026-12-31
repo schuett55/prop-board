@@ -17,6 +17,15 @@ def fill(S,W,ask,save,now):
   S['who']=S.get('who') or {}
   try:
     mark()
+    if S.get('v')!=N.V or any('qr' not in r for r in S['g'].values()):  # the first fill kept no raw quarters. Ask once more, only where quarters came but did not fit
+      for w in W:
+        r=S['g'].get(w['id'])
+        if r and 'qr' not in r and r['noq']=='quarters do not add up' and not r.get('again'):
+          r['again']=1;C['quarters: '+N.take(S,w['id'],ask(f"/sports/basketball_nba/events/{w['id']}/stats",ok404=True),w,now(),True)]+=1;n+=1
+          if not S['g'][w['id']].get('lu'):S['lud'].pop(S['g'][w['id']]['d'],None)  # the box score changed, so look at that day's lineups again
+          if w['id'] in S['held']:S['held'].pop(w['id']);C['quarters: kept as it was']+=1
+          if n%EVERY==0:mark()
+      if all(len(v)<3 for v in S['who'].values()):S['who']={}  # the player list again, with names
     for w in W:
       i=w['id']
       if i in S['g'] or i in S['held'] and S['held'][i].get('asked',0)>=2:continue
@@ -31,7 +40,7 @@ def fill(S,W,ask,save,now):
     if not S['who']:
       d=ask('/sports/basketball_nba/players/ids',ok404=True)
       for p in (d or {}).get('players') or []:
-        if p.get('player_id') and p.get('position'):S['who'][p['player_id']]=[p['position'],p.get('jersey') or '']
+        if p.get('player_id') and p.get('position'):S['who'][p['player_id']]=[p['position'],p.get('jersey') or '',p.get('name') or '']
     why='done'
   except Stop as e:why='stopped: '+str(e)
   S['spent']=ask.spent;S['clean']=1;save(S,True);return C,why
@@ -43,7 +52,7 @@ def main():
   had=len(S['g']);ask=Meter(KEY,S['spent'],int(sys.argv[1]));print('SEED begin: games',had,'| counted so far',S['spent'],'of',CAP,'| said to be left',sys.argv[1],flush=True)
   C,why=fill(S,W,ask,st.save,time.time)
   Q=collections.Counter(r['noq'] or 'yes' for r in S['g'].values());print('SEED',why,'| games',len(S['g']),'of',len(W),'| held back',dict(collections.Counter(h['why'] for h in S['held'].values())),'| tries this run',ask.here,'all',ask.spent,'of',CAP,'| left today',ask.left,'lowest seen',ask.low)
-  print('SEED quarters',dict(Q),'| overtime',sum(r['ot']>0 for r in S['g'].values()),'| minutes exact to rounding',sum(r['tight'] for r in S['g'].values()),'| lineups',dict(collections.Counter(r.get('lu') or 'none' for r in S['g'].values())),'| inactive',sum(len(r['sat']) for r in S['g'].values()),'| dressed, not in the box',sum(len(r.get('dressed',{})) for r in S['g'].values()));print('SEED',dict(C),'| checkpoint',st.at[:8])
+  print('SEED quarters',dict(Q),'| men and stats without quarters in the games that have them',sum(r.get('qno',0) for r in S['g'].values() if r['q']),'| overtime',sum(r['ot']>0 for r in S['g'].values()),'| minutes exact to rounding',sum(r['tight'] for r in S['g'].values()),'| lineups',dict(collections.Counter(r.get('lu') or 'none' for r in S['g'].values())),'| inactive',sum(len(r['sat']) for r in S['g'].values()),'| dressed, not in the box',sum(len(r.get('dressed',{})) for r in S['g'].values()));print('SEED',dict(C),'| checkpoint',st.at[:8])
 def seal(b):  # a second lock on the same bytes, for the private check. Only the private workspace can open it
   from cryptography.hazmat.primitives.ciphers.aead import AESGCM
   from cryptography.hazmat.primitives import serialization,hashes
