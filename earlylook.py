@@ -5,7 +5,7 @@ python earlylook.py trial check   everything but the request
 python earlylook.py report        counts only"""
 import collections,gzip,hashlib,json,math,os,re,subprocess,sys,tempfile,time,urllib.request,urllib.parse
 from datetime import datetime,timezone
-DAYCAP=24;STUDYCAP=1000;RESERVE=1500;ALREADY=1;TRIALCAP=20;SLACK=700;PERHOUR=400  # ALREADY: the feasibility request. SLACK and PERHOUR: what the app may use at the same time, from its own logs Dec 26 to 31
+DAYCAP=24;STUDYCAP=1000;RESERVE=1500;ALREADY=1;TRIALCAP=21;SLACK=700;PERHOUR=400  # ALREADY: the feasibility request. SLACK and PERHOUR: what the app may use at the same time, from its own logs Dec 26 to 31
 H12=12*3600;WIN=dict(cutoff=(-H12-300,-H12+300),closing=(-420,-180));AIM=dict(cutoff=-H12-60,closing=-320);FRESH=300;SKEW=2;CLOCK=5;MOVED=300
 MK='player_points,player_rebounds,player_assists,player_threes,player_steals,player_blocks,player_turnovers,player_points_rebounds_assists,player_points_rebounds,player_points_assists,player_rebounds_assists,player_blocks_steals'
 BOOKS='underdog,pinnacle,fanduel,draftkings,betmgm,betrivers,fanatics,bovada,betonlineag,novig,hardrock,thescorebet';SAME={'ballybet':'betrivers','unibet':'betrivers','betparx':'betrivers','lowvig':'betonlineag'}
