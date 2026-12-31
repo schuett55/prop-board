@@ -145,7 +145,16 @@ def main():
   if not S or time.time()-n.get('at',0)>30*3600:sys.exit('EL STOPPED: no fresh list of games')
   def reading(t):  # what the app's last board said was left. Public log, no request to PropLine
     try:
-      a=lambda p:subprocess.run(['gh','api',p],capture_output=True,text=True,check=True).stdout;R=[r for r in json.loads(a('repos/schuett55/prop-board/actions/workflows/refresh.yml/runs?per_page=5&branch=main&status=success'))['workflow_runs']][0];j=json.loads(a(f"repos/schuett55/prop-board/actions/runs/{R['id']}/jobs"))['jobs'][0]['id'];m=re.findall(r'(\S+Z) Board built with \d+ games\. Requests left today: (\d+)',a(f'repos/schuett55/prop-board/actions/jobs/{j}/logs'))[-1];return int(m[1]),ts(re.sub(r'(\.\d{6})\d*Z','\\1Z',m[0])),True
+      class Stop(urllib.request.HTTPRedirectHandler):
+        def redirect_request(s,*a,**k):return None
+      def a(p):  # GitHub sends logs from another address, which must not get our token
+        q=urllib.request.Request('https://api.github.com/'+p,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'User-Agent':'prop-board'})
+        try:b=urllib.request.build_opener(Stop).open(q,timeout=60).read()
+        except urllib.error.HTTPError as e:
+          if e.code not in(301,302,307):raise
+          b=urllib.request.urlopen(e.headers['Location'],timeout=60).read()
+        return b.decode('utf-8','replace')
+      R=[r for r in json.loads(a('repos/schuett55/prop-board/actions/workflows/refresh.yml/runs?per_page=5&branch=main&status=success'))['workflow_runs']][0];j=json.loads(a(f"repos/schuett55/prop-board/actions/runs/{R['id']}/jobs"))['jobs'][0]['id'];m=re.findall(r'(\S+Z) Board built with \d+ games\. Requests left today: (\d+)',a(f'repos/schuett55/prop-board/actions/jobs/{j}/logs'))[-1];return int(m[1]),ts(re.sub(r'(\.\d{6})\d*Z','\\1Z',m[0])),True
     except Exception as x:print('EL reading failed:',type(x).__name__,(getattr(x,'stderr','') or str(x)).strip()[:160].replace(K.KEY,'***'),flush=True);return None
   if sys.argv[2]=='check':  # everything but the request
     t=time.time();L=plan(S,t,t+48*3600);x=reading(t);print('EL check: games known',len(S),'| looks in the next 48 hours',len(L),dict(collections.Counter(k['kind'] for k in L)),'| most in one PropLine day',max(collections.Counter(day(k['at']) for k in L).values(),default=0),'| requests left known',bool(x),'| read',round((t-x[1])/60) if x else None,'minutes ago | may ask now',allowed(book,t,x),'| can write',put('claims/.check-'+str(int(t)),{}) );return
