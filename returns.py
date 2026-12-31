@@ -16,7 +16,7 @@ def ctx(k,d,tm):
   if mn<20:return None,'under 20 minutes'
   if any(z>=L[0] for z in MAY.get(k,()) if z<d):return None,'nobody can say if he played one night'
   return dict(miss=sum(z>D[-1] for z in T),mn=mn,L=L),''
-GR=[('none',0,0),('1',1,1),('2 to 4',2,4),('5 to 9',5,9),('10+',10,999)];gr=lambda n:next(g for g,a,z in GR if a<=n<=z);R=[];why=collections.Counter();sat=collections.Counter();N=collections.Counter();seen=set()
+GRPS=[('none',0,0),('1',1,1),('2 to 4',2,4),('5 to 9',5,9),('10+',10,999)];gr=lambda n:next(g for g,a,z in GRPS if a<=n<=z);R=[];why=collections.Counter();sat=collections.Counter();N=collections.Counter();seen=set()
 for gid,g in C.items():
   if not g.get('r'):continue
   t0=pd.Timestamp(g['t']);d=t0.tz_convert(ET).strftime('%Y-%m-%d');A,H=[TM.get(g[x].split()[-1]) for x in('a','h')]
@@ -34,7 +34,7 @@ for gid,g in C.items():
     V=STAT.get(('nba',mk,k),{});n=collections.Counter(p for v in B.values() for p in v);C_=[p for p in n if n[p]>=3]
     if not C_ or d not in V or any(z not in V for z in c['L']):continue
     l=min(C_,key=lambda p:abs(st.median(v[p][0] for v in B.values() if p in v)-.5));f=st.median(x[l][0] for x in B.values() if l in x);av=st.mean(V[z] for z in c['L']);R.append(dict(k=k,d=d,mk=mk,l=l,f=f,a=V[d],y=int(V[d]>l),av=av,g=gr(c['miss']),dm=PLAY['nba',k][d][2]-c['mn'],mn=c['mn']))
-print('RT players with a line, played:',dict(N),'| had a line and sat:',{g:f'{sat[g]} of {sat[g]+N[g]}' for g,_,_ in GR},'| left out',dict(why))
+print('RT players with a line, played:',dict(N),'| had a line and sat:',{g:f'{sat[g]} of {sat[g]+N[g]}' for g,_,_ in GRPS},'| left out',dict(why))
 S=collections.defaultdict(list)
 for r in R:
   if r['g']=='none':S[r['mk']].append((r['l'],r['a']-r['l']))
@@ -57,7 +57,7 @@ def diff(a,b,f):  # a less b, days redrawn together
   o.sort();return st.mean(x[f] for x in a)-st.mean(x[f] for x in b),o[int(.025*len(o))],o[int(.975*len(o))]
 def table(t,Q):
   V=votes(Q);b=[x for x in V if x['g']=='none'];print('RT',t)
-  for n,F in [(g,lambda x,g=g:x['g']==g) for g,_,_ in GR]+[('2+ together',lambda x:x['g'] in('2 to 4','5 to 9','10+'))]:
+  for n,F in [(g,lambda x,g=g:x['g']==g) for g,_,_ in GRPS]+[('2+ together',lambda x:x['g'] in('2 to 4','5 to 9','10+'))]:
     a=[x for x in V if F(x)]
     if not a:continue
     h=f"RT   {n:11} {len(a):5} player nights, {len({x['d'] for x in a})} days | minutes {st.mean(x['dm'] for x in a):+.1f} | said {st.mean(x['f'] for x in a):.1f} hit {st.mean(x['y'] for x in a):.1f} | result less line {st.mean(x['z'] for x in a):+.3f}"
@@ -65,7 +65,7 @@ def table(t,Q):
     z,e=diff(a,b,'z'),diff(a,b,'e');print(h+f" | against the yardstick: {z[0]:+.3f} [{z[1]:+.3f} {z[2]:+.3f}], hit {e[0]:+.1f} [{e[1]:+.1f} {e[2]:+.1f}]"+('  TOO FEW TO READ' if len(a)<60 else ''))
 pts=[r for r in R if r['mk']=='player_points'];print('RT lines',len(R),'points',len(pts));table('C. MAIN, points',pts);table('C. all full-game stats, one vote a player a night',R)
 print('RT B. DID THE BOOKS CUT THE LINE? points, against his last 10 average')
-for g,_,_ in GR:
+for g,_,_ in GRPS:
   q=[r for r in pts if r['g']==g and r['av']>0]
   if q:print(f"RT   {g:7} {len(q):5} | his average {st.mean(r['av'] for r in q):.1f}, line {st.mean(r['l'] for r in q):.1f} ({100*(sum(r['l'] for r in q)/sum(r['av'] for r in q)-1):+.0f}%), scored {st.mean(r['a'] for r in q):.1f} ({100*(sum(r['a'] for r in q)/sum(r['av'] for r in q)-1):+.0f}%) | minutes {100*(sum(r['dm'] for r in q)/sum(r['mn'] for r in q)):+.0f}%")
 V=votes(pts);print('RT E. HINDSIGHT, nobody knows it before tip: points on nights his minutes fell 5+')
