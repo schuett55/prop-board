@@ -34,17 +34,29 @@ jobs:
         run: |
           playwright install --with-deps webkit > /tmp/wk.txt 2>&1 || (tail -5 /tmp/wk.txt; exit 1)
           curl -sf "https://schuett55.github.io/prop-board/board.json" -o /tmp/board.json
+          curl -sf "https://raw.githubusercontent.com/schuett55/prop-board/c5170d059f2001c5b413b5097f39ba5e3a4e3250/index.html" -o /tmp/old.html
           curl -sf "https://raw.githubusercontent.com/schuett55/prop-board/main/index.html" -o /tmp/main.html
+          curl -sf https://raw.githubusercontent.com/schuett55/prop-board/history/history.json -o /tmp/hn.json; curl -sf https://raw.githubusercontent.com/schuett55/prop-board/keep-history-before-3825e28/history.json -o /tmp/hb.json
           curl -sf "https://schuett55.github.io/prop-board/index.html?$RANDOM" -o /tmp/live.html
-          bad=0; t(){ echo "== $*"; python "$@" 2>&1 | tail -25; r=${PIPESTATUS[0]}; [ $r = 0 ] || { bad=1; echo "EXIT $r"; }; }
-          t dev/livecheck.py
-          python dev/baseline.py /tmp/main.html /tmp/board.json /tmp/a.json; python dev/baseline.py index.html /tmp/board.json /tmp/b.json
+          bad=0; t(){ echo "== $*"; python "$@" 2>&1 | tail -60; r=${PIPESTATUS[0]}; [ $r = 0 ] || { bad=1; echo "EXIT $r"; }; }
+          t dev/livecheck.py; t postcheck.py
+          python dev/baseline.py /tmp/old.html /tmp/board.json /tmp/a.json; python dev/baseline.py index.html /tmp/board.json /tmp/b.json
           t dev/baseline.py diff /tmp/a.json /tmp/b.json
-          for x in step1 step3 beta iphone iphone_nfl clock; do t dev/$x.py index.html /tmp/board.json; done
-          t dev/links.py page index.html /tmp/board.json; t dev/trans.py index.html /tmp/board.json 6
+          git clone -q --depth 1 -b rollback-code-10c6035 https://github.com/schuett55/prop-board /tmp/oldcode; t tests/test_alerts.py /tmp/oldcode; t tests/test_nbastatus.py; t tests/test_words.py; PYTHONPATH=. t dev/words_count.py /tmp/board.json; t tests/test_zeros.py; t tests/test_engine.py; t tests/test_news.py; t smoke.py; for x in iphone iphone_nfl step1 step3 clock trans; do t dev/$x.py /tmp/main.html /tmp/board.json; done
           echo "LIVE BOARD RUN bad=$bad"; exit $bad
+      - name: Smoke
+        if: inputs.run == 'smoke'
+        env:
+          BOARD_PASS: ${{ secrets.BOARD_PASS }}
+          PROPLINE_KEY: none
+        run: |
+          curl -sf "https://schuett55.github.io/prop-board/board.json" -o /tmp/board.json
+          curl -sf https://raw.githubusercontent.com/schuett55/prop-board/history/history.json -o /tmp/hn.json
+          git clone -q --depth 1 -b rollback-code-ca66d0e https://github.com/schuett55/prop-board /tmp/oldcode
+          python smoke.py
+          for a in ud pp; do APP=$a PYTHONPATH=. python dev/zeros_board.py /tmp/oldcode/engine.py engine.py /tmp/board.json /tmp/hn.json; done
       - name: One script
-        if: inputs.run != 'tests' && inputs.run != 'live'
+        if: inputs.run != 'tests' && inputs.run != 'live' && inputs.run != 'smoke'
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
