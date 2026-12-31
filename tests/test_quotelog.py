@@ -23,7 +23,7 @@ r=row(L([ev(books=bk(out('Over',110),out('Over',120),out('Under',-130)))]));ck('
 r=row(L([ev(books=bk(out('Over',110),out('Under',-130),suspended_at=S))]));ck('a bet that was taken down is marked',r['off']==1,r)
 ck('different numbers are different rows',len(L([ev(books=bk(out('Over',110),out('Under',-130),out('Over',180,5.5)))])['games'][0]['rows'])==2)
 ck('two players with one name stay apart',len(L([ev(books=bk(out('Over',110),out('Under',-130,player_id='nfl:2')))])['games'][0]['rows'])==2)
-o=L([ev(1,60),ev(2,-1),ev(3,101),ev(4,100)]);ck('only games that start in the next 100 minutes',[g['event'] for g in o['games']]==['1','4'],o['games'])
+o=L([ev(1,60),ev(2,-1),ev(3,101),ev(4,99.9)]);ck('only games that start in the next 100 minutes',[g['event'] for g in o['games']]==['1','4'],o['games'])
 ck('quarters, halves and other bets are left out',L([ev(books=bk(out('Over',110),period='q1')+bk(out('Over',110),m='player_kicking_points'))])['count']['rows']==0)
 o=L([ev(books=bk(dict(name='150+ Yards',price=-300,point=None,description='Fake One'),line_type='milestone'))]);ck('bets with only one side by nature are counted, not kept',o['count']['one_sided']==1 and o['count']['rows']==0,o)
 ck('a failed answer is written down as failed',L(None)['result']=='failed');ck('an empty one is not a failure',L([])['result']=='no game close')
