@@ -95,6 +95,7 @@ def follow(S,hours,now,sleep,fetch,book,claim,save,reading,done=(),say=print):  
       c=dict(t=t,kind=k['kind'],tip=k['tip'],games=sorted(k['games']),try_=go)
       if not claim(c):N['not asked: could not write it down first']+=1;break
       book.append(c);N['requests']+=1
+      if not k['first']<=now()<=k['last']-5:N['not asked: the window closed while it was written down']+=1;N['requests']-=1;break  # the last check before it goes out. It stays written down and counts as a try
       try:r=observe(fetch,now,k)
       except Bad as x:N['failed: '+str(x)]+=1;r=None
       except Exception as x:N['failed: '+type(x).__name__]+=1;r=None

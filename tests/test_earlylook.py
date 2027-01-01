@@ -65,6 +65,13 @@ B_=lambda book,age,left=4000:E.balance(book,S0,(left,S0-age));at_=lambda x:dict(
 ck('every try since the reading comes off, failed or not',B_([at_(500),at_(300),at_(200),at_(5000)],600)==B_([],600)-3);ck('what the app may use comes off too, more with an older reading',B_([],0)==4000-E.SLACK and abs(B_([],7200)-(4000-E.SLACK-2*E.PERHOUR))<1e-6)
 for nm,x in(('nothing',None),('a word',('4000',S0)),('not a number',(float('nan'),S0)),('from the future',(4000,S0+600)),('no time',(4000,None))):ck('a reading that is '+nm+' is not one',E.balance([],S0,x) is None and E.allowed([],S0,x)==(False,'requests left not known'))
 w=World(S0,{'g1':tip},fail={1:'500'},left=9999);x=S0-60;w.go(2,lambda t:(E.RESERVE+E.SLACK+1+E.PERHOUR*(tip+E.AIM['cutoff']-x)/3600+.001,x));ck('one request left above the reserve and it fails: no second try',w.n==1,w.n)
+for nm,sec,kind in(('cutoff',500,0),('closing',200,1)):
+  w=World(S0 if not kind else tip-900,{'g1':tip});o_=w.claim
+  def slowclaim(c,w=w,o_=o_,sec=sec):w.t+=sec;return o_(c)
+  w.claim=slowclaim;c=w.go(1.3);ck(f'writing it down took too long ({nm}): checked again right before sending, nothing sent, still counted as a try',w.n==0 and len(w.claims)==1 and len(w.book)==1 and not w.saved and c['requests']==0,(w.n,c))
+  w=World(S0 if not kind else tip-900,{'g1':tip});o_=w.claim
+  def slowclaim(c,w=w,o_=o_):w.t+=20;return o_(c)
+  w.claim=slowclaim;w.go(1.3);ck(f'writing it down took 20 seconds ({nm}): still in the window, sent',w.n==1 and len(w.saved)==1,w.n)
 w=World(S0,{'g1':tip},noclaim=True);w.go(2);ck('it could not be written down: no request',w.n==0)
 # --- one quote
 end=1e9;M=lambda **k:dict(dict(last_update=iso(end-20),suspended_at=None),**k);O=lambda **k:dict(dict(last_seen_at=iso(end-20)),**k)
