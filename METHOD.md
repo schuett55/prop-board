@@ -32,3 +32,6 @@ Research only. Nothing here is read by the app, the board, the alerts or either 
 
 ## Changes
 Jan 1, 2027: bug fix in the collector only (movepull.py). A list of saved news and the function that reads Underdog's last seen times shared one name, so the first collection stopped before it saved any game. The name was changed. No rule, cut off, group or look time changed, movestudy.py is untouched and the fingerprint is the same.
+
+Jan 1, 2027, 11 AM Central: bug fix in movestudy.py, the collect step only, approved by the owner for this branch. The study scripts it runs reuse short names (k, L), which overwrote the saved row count and, for football, the log itself, so its own safety check stopped it. The collect step now keeps its own names. All 17 functions, every cut off and constant, the payout map and the grading files are identical, and the moved steps match line for line. No rule, group, look time, price formula or grading changed.
+Fingerprints: 227ddfd74bd7 (Dec 29, 2026, to Jan 1, 2027, no game and no pick logged under it) and c0891dfaec3d (from Jan 1, 2027). Before the change the saved log was opened and held 0 games and 0 picks (logcheck.py, run 53170311808). That log is kept on branch movelog-before-c0891dfaec3d. No result had been read.

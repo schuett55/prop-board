@@ -131,6 +131,18 @@ def add(L,rows,games):  # rows are only ever added
     if k in have or r['g'] in L['games']:continue
     have.add(k);L['rows'].append(dict(r,fp=FP));n+=1
   L['games']+=[g for g in games if g not in L['games']];return n
+def collect():  # its own names, because props() runs the study scripts, which reuse short names like k and L
+  if frozen()!=FP:sys.exit('MS STOPPED: the method is not the frozen one')
+  import movepull as MP
+  L=load_log()
+  if L['fp'] not in(None,FP):sys.exit('MS STOPPED: the log was started with another method')
+  L['fp']=FP;old=json.dumps(L['rows']);k=len(L['rows']);J={i:g for i,g in MP.raw(SP_).items() if i not in L['games']}
+  assert all(pd.Timestamp(g['t']).tz_convert('America/Chicago').strftime('%Y-%m-%d')>=START for g in J.values()) and not set(J)&MP.old_ids(),'an old game got in'
+  if J:
+    B,w=props(SP_,J,MP.news());R=[r for b in B for r in [pick(b)] if r];n=add(L,R,[i for i in J if i not in w]);print('MS NEW',SP_,'games',len(J)-len(w),'waiting for a box score',len(w),'props',len(B),'picks added',n)
+  else:print('MS NEW',SP_,'no new games')
+  assert json.dumps(L['rows'][:k])==old,'an old row changed'
+  L['runs'].append(dict(at=time.strftime('%Y-%m-%dT%H:%MZ',time.gmtime()),sp=SP_,rows=len(L['rows'])));os.makedirs('movelog',exist_ok=True);json.dump(lock(gzip.compress(json.dumps(L,separators=(',',':')).encode())),open(LOG,'w'))
 if __name__=='__main__':
   print('MS fingerprint',FP,'frozen',frozen())
   if MODE=='discovery':  # the old sample under the frozen rules, for comparison only, never saved with the new rows
@@ -138,17 +150,7 @@ if __name__=='__main__':
     B,w=props(SP_,CP.load(SP_),CP.load('news'));R=[r for b in B for r in [pick(b)] if r];print('MS OLD',SP_,'props',len(B),'games waiting',len(w),'picks',len(R));[print('MS',x) for x in table(R,'OLD')]
     L=dict(rows=[],games=[]);n=add(L,R,list({r['g'] for r in R}));c=json.dumps(L['rows']);print('MS check: added',n,'added again',add(L,R,[]),'rows unchanged',c==json.dumps(L['rows']),'same prop twice',len(L['rows'])-len({(r['d'],r['p'],r['mk']) for r in L['rows']}))
   elif MODE=='collect':
-    if frozen()!=FP:sys.exit('MS STOPPED: the method is not the frozen one')
-    import movepull as MP
-    L=load_log()
-    if L['fp'] not in(None,FP):sys.exit('MS STOPPED: the log was started with another method')
-    L['fp']=FP;old=json.dumps(L['rows']);k=len(L['rows']);J={i:g for i,g in MP.raw(SP_).items() if i not in L['games']}
-    assert all(pd.Timestamp(g['t']).tz_convert('America/Chicago').strftime('%Y-%m-%d')>=START for g in J.values()) and not set(J)&MP.old_ids(),'an old game got in'
-    if J:
-      B,w=props(SP_,J,MP.news());R=[r for b in B for r in [pick(b)] if r];n=add(L,R,[i for i in J if i not in w]);print('MS NEW',SP_,'games',len(J)-len(w),'waiting for a box score',len(w),'props',len(B),'picks added',n)
-    else:print('MS NEW',SP_,'no new games')
-    assert json.dumps(L['rows'][:k])==old,'an old row changed'
-    L['runs'].append(dict(at=time.strftime('%Y-%m-%dT%H:%MZ',time.gmtime()),sp=SP_,rows=len(L['rows'])));os.makedirs('movelog',exist_ok=True);json.dump(lock(gzip.compress(json.dumps(L,separators=(',',':')).encode())),open(LOG,'w'))
+    collect()
   elif MODE=='report':
     L=load_log();o=[f"Method {L['fp']}, games logged {len(L['games'])}, picks {len(L['rows'])}"]+table(L['rows'],'NEW');q=[r for r in L['rows'] if r['sp']=='nba' and r['grp']=='books only' and r['y'] is not None];o.append(f"Main test: {len(q)} of 300 NBA books only picks")
     if len(q)>=300:o+=['MAIN TEST, the first 300']+[x for x in table(q[:300],'FIRST 300') if ', all:' in x]

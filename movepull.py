@@ -35,7 +35,15 @@ def pull(s,key,I,MK,H):
       if c and c['r']:D[i]=c
   if D:wr(f"movelog/raw-{s}-{NOW:%Y%m%d%H}.json",D)
   print('MSP',s,'wanted',len(W),'saved',len(D),'left',LEFT[0],flush=True)
+def rekey(old='227ddfd74bd7',new='c0891dfaec3d'):  # once, Jan 1, 2027: an EMPTY log moves to the new fingerprint and keeps both. See Changes in METHOD.md
+  f='movelog/log.json'
+  if not os.path.exists(f):return
+  L=rd(f)
+  if L['fp']==new:return
+  if L['fp']!=old or L['rows'] or L['games']:raise SystemExit('MSP STOPPED: the log is not the empty one this change was approved for')
+  L['fp_history']=[dict(fp=old,until='2027-01-01',rows=0,games=0),dict(fp=new,since='2027-01-01',why='collect step kept its own names, no rule changed')];L['fp']=new;wr(f,L);print('MSP empty log moved from',old,'to',new,flush=True)
 if __name__=='__main__':
+  rekey()
   ok=lambda t:FIRST<=T(t)<NOW-timedelta(hours=6);N=news();H=old_ids();k=lambda c:json.dumps(c,sort_keys=True)
   for s,key in(('nba','basketball_nba'),('nfl','football_nfl')):  # the feed keeps only the newest 2,000 changes, so this runs twice a week
     for w in('injuries','lineups'):
