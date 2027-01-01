@@ -31,4 +31,4 @@ Research only. Nothing here is read by the app, the board, the alerts or either 
 **The old sample under these exact rules** (for comparison only, never pooled): NBA books only 409 picks, said 50.6, hit 62.1, needed 49.3 listed and 52.0 on the slip estimate; Underdog only 434, 48.7, 41.0, 47.6 and 50.8; neither 3,042, 48.4, 47.9, 47.8 and 51.0. NFL books only 51 picks hit 43.1, needed 50.5. The two cut offs were chosen on that sample, so new games are expected to come in lower.
 
 ## Changes
-None.
+Jan 1, 2027: bug fix in the collector only (movepull.py). A list of saved news and the function that reads Underdog's last seen times shared one name, so the first collection stopped before it saved any game. The name was changed. No rule, cut off, group or look time changed, movestudy.py is untouched and the fingerprint is the same.

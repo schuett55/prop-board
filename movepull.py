@@ -39,7 +39,7 @@ if __name__=='__main__':
   ok=lambda t:FIRST<=T(t)<NOW-timedelta(hours=6);N=news();H=old_ids();k=lambda c:json.dumps(c,sort_keys=True)
   for s,key in(('nba','basketball_nba'),('nfl','football_nfl')):  # the feed keeps only the newest 2,000 changes, so this runs twice a week
     for w in('injuries','lineups'):
-      n=[{x:c.get(x) for x in('player_name','team','team_abbr','old_status','new_status','old_role','new_role','changed_at','source_updated_at')} for c in (api(f'/sports/{key}/{w}/history',ok404=True,days=8) or {}).get('changes') or []];o=N.get(s+w) or [];seen={k(c) for c in o};gap=bool(o and n and min(c['changed_at'] for c in n)>max(c['changed_at'] for c in o));N[s+w]=o+[c for c in n if k(c) not in seen];print('MSP news',s,w,'new',len(N[s+w])-len(o),'total',len(N[s+w]),'back to',min((c['changed_at'] for c in n),default='-')[:16],'GAP' if gap else '')
+      n=[{x:c.get(x) for x in('player_name','team','team_abbr','old_status','new_status','old_role','new_role','changed_at','source_updated_at')} for c in (api(f'/sports/{key}/{w}/history',ok404=True,days=8) or {}).get('changes') or []];o=N.get(s+w) or [];had={k(c) for c in o};gap=bool(o and n and min(c['changed_at'] for c in n)>max(c['changed_at'] for c in o));N[s+w]=o+[c for c in n if k(c) not in had];print('MSP news',s,w,'new',len(N[s+w])-len(o),'total',len(N[s+w]),'back to',min((c['changed_at'] for c in n),default='-')[:16],'GAP' if gap else '')
   wr('movelog/news.json',N)
   pull('nba','basketball_nba',[str(i) for i,t in nbapast.ids() if ok(t)],nbapast.MK,H)
   pull('nfl','football_nfl',[str(i) for i,t in hist.ids() if ok(t)],hist.MK,H)
