@@ -1,0 +1,8 @@
+import json
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+  b=p.chromium.launch(executable_path='/opt/pw-browsers/chromium-1243/real/chrome-linux64/chrome',args=['--no-sandbox']);q=b.new_page(viewport=dict(width=393,height=852));er=[];q.on('pageerror',lambda e:er.append(str(e)));q.goto('file:///tmp/cast/index.html');q.wait_for_timeout(2500)
+  R=q.evaluate("""()=>{const O=[];for(const c of N.map(x=>x[0]))for(const m of MV.flatMap(x=>x[1].map(y=>y[0])))for(const fps of[30,60,120]){const cv=document.createElement('canvas');cv.width=255;cv.height=180;let ph=null,HJ=0,FS=0,bad=0,lk=[null,null],n=0,pz=0,MISS=0;const f=rick(cv,IM[c],{m,meta:{...SH,...A[c]},body:CAST[c],sp:/shoot|pass/.test(m)?'nba':'nfl',a:'#0b2f6b',b:'#ffffff',n:'7',x:.44,probe:o=>{const v=[...o.N,...o.Q,...o.LN,...o.LF,...o.P];if(v.some(x=>!isFinite(x)))bad++;if(ph&&o.t>.6)for(const i of[0,2]){HJ=Math.max(HJ,Math.hypot(v[i]-ph[i],v[i+1]-ph[i+1])*fps/60)}ph=v;if(o.tN)MISS=Math.max(MISS,Math.hypot(o.N[0]-o.tN[0],o.N[1]-o.tN[1]));[[o.lockN,o.LN],[o.lockF,o.LF]].forEach(([l,h])=>{if(l!=null)FS=Math.max(FS,Math.abs(h[0]-l))});n++}});const T=9,t0=performance.now();for(let t=0;t<T;t+=1/fps)f(t);O.push([c,m,fps,Math.round(HJ),Math.round(FS),Math.round(MISS),bad,n,(performance.now()-t0)/n])}return O}""")
+  print('frames',sum(x[7] for x in R),'bad',sum(x[6] for x in R),'page errors',er)
+  for c in dict.fromkeys(x[0] for x in R):print(c,' | '.join(f'{x[1]} step{x[3]} slip{x[4]} miss{x[5]}' for x in R if x[0]==c and x[2]==60),'| ms/frame',round(max(x[8] for x in R if x[0]==c),2))
+  q.click('[data-m=wait]');q.wait_for_timeout(1500);q.screenshot(path='/tmp/cast/phone.png');b.close()
