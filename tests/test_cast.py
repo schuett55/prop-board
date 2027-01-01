@@ -20,6 +20,12 @@ root=tempfile.mkdtemp();H='function start(BOARD){\n';t=open(IDX).read();assert H
 ART={};AT=re.search(r"CASTAT='([^']+)'",open(IDX).read()).group(1)
 for c in('uncle','deb','gene','dale','randy','shared'):ART[c]=urllib.request.urlopen(AT+c+'.json',timeout=60).read()
 ck('each character is under 150 KB',all(len(ART[c])<150*1024 for c in ART),{c:len(v)//1024 for c,v in ART.items()})
+def fonts(r,u):
+  D=os.environ['FONTS']+'/node_modules/@fontsource/'
+  if 'fonts.googleapis' in u:
+    F=[('Barlow','barlow',w,'normal') for w in(400,500,600,700,800)]+[('Barlow Condensed','barlow-condensed',w,st) for w in(600,700,800) for st in('normal','italic')]
+    return r.fulfill(status=200,content_type='text/css',headers={'access-control-allow-origin':'*'},body=''.join(f"@font-face{{font-family:'{n}';font-weight:{w};font-style:{st};src:url(https://fonts.gstatic.com/{d}/files/{d}-latin-{w}-{st}.woff2) format('woff2')}}" for n,d,w,st in F if os.path.exists(f'{D}{d}/files/{d}-latin-{w}-{st}.woff2')))
+  return r.fulfill(status=200,path=D+u.split('.com/')[1],headers={'access-control-allow-origin':'*','content-type':'font/woff2'})
 try:
  with sync_playwright() as p:
   E_=os.environ.get('ENGINE','webkit');b=p.webkit.launch() if E_=='webkit' else p.chromium.launch(executable_path=os.environ.get('EXE') or None,args=['--no-sandbox']);print('browser',E_,b.version)
@@ -32,6 +38,7 @@ try:
       q.rq.append(u)
       if u.startswith(AT) and art=='ok':return r.fulfill(status=200,body=ART[u[len(AT):-5]],headers={'access-control-allow-origin':'*','content-type':'text/plain'})
       if u.startswith(AT) and art=='bad':return r.fulfill(status=200,body='{"torso_shirt":{"u":"data:image/webp;base64,AAAA","w":1,"h":1}}',headers={'access-control-allow-origin':'*'})
+      if os.environ.get('FONTS') and ('fonts.g' in u):return fonts(r,u)
       r.abort()
     q.route('**/*',rt);q.clock.install(time=d+'T18:00:00Z')
     q.add_init_script(f"localStorage.setItem('propboard-pass','{PASS}');localStorage.setItem('propboard3',{json.dumps(json.dumps(dict(sp=sp,v='picks',sz=3,g={},both=both,side=dict(nfl='b',nba='o'))))});sessionStorage.setItem('pbpg','pd')");q.goto('http://localhost:8983/');[q.wait_for_timeout(50) or q.clock.run_for(50) for _ in range(300) if not q.evaluate('!!window.__ev')];E=lambda x:q.evaluate('c=>window.__ev(c)',x);E("S.pg='pd';draw(1)")
@@ -62,6 +69,12 @@ try:
   o=see(W['randy'],side='u');ck('an under: the lawn chair',o['cv'][0][1]=='chair',o)
   for m,a in(('Assists','pass'),('Rebounds','catch'),('Points','shoot')):o=see(W['deb'],m=m);ck(f'{m}: {a}',o['cv'][0][1]==a,o)
   for m,a in(('Pass yards','throw'),('Rush yards','run'),('Receiving yards','catch'),('Kicking points','kick'),('Tackles','tackle')):o=see(W['uncle'],sp='nfl',m=m,shot='nfl_'+a);ck(f'{m}: {a}',o['cv'][0][1]==a and o['new']==[True] and not o['er'],o)
+  # sayings: in character, never one of the last two, and a loss never says what a win says
+  c=b.new_context();q=c.new_page();q.goto('http://localhost:8983/');q.wait_for_timeout(300)
+  J=re.search(r"const SAY=(\{.*?\}),VO=",open(IDX).read(),re.S).group(1);SAY=json.loads(J);ck('five people, five moods, at least three lines each',len(SAY)==5 and all(set(v)==set('ouwln') and all(len(x)>=3 and len(set(x))==len(x) for x in v.values()) for v in SAY.values()))
+  al=[x for v in SAY.values() for y in v.values() for x in y];ck('no line is used twice',len(al)==len(set(al)),len(al));c.close()
+  c=b.new_context(viewport=dict(width=390,height=844));q=c.new_page();fn=re.search(r"const sayline=.*?return L\[i\]\};",open(IDX).read(),re.S).group(0);q.goto('http://localhost:8983/')
+  R=q.evaluate("([J,f])=>{const SAY=JSON.parse(J);let SAID={};const g=eval('(function(SAY,getS){'+f.replaceAll('SAID[','getS()[')+';return sayline})')(SAY,()=>SAID);const O=[];for(const n in SAY)for(const v in SAY[n]){const L=[];for(let i=0;i<200;i++){SAID={};const a=g(n,v),b=g(n,v);if(a!=b)O.push('changed while open');L.push(a)}for(let i=2;i<200;i++)if(L[i]==L[i-1]||L[i]==L[i-2])O.push(n+v);if(new Set(L).size!=SAY[n][v].length)O.push('unused '+n+v)}return O}",[J,fn]);ck('5,000 openings: never a repeat within three, every line gets its turn, and it holds still while open',R==[],R[:5]);c.close()
   for w in(320,375,440):o=see(W['randy'],w=w,shot=f'w{w}');ck(f'{w} wide: nothing runs off the side',o['wd']<=w,o['wd'])
   for dk in(0,1):o=see(W['gene'],both=True,dark=dk,shot=f'both{dk}');ck(f"both sports, {'dark' if dk else 'light'}: two characters",len(o['new'])==2 and all(o['new']) and not o['er'],o)
   for ch in W:see(W[ch],dark=True,shot=f'{ch}_dark')
