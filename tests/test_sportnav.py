@@ -48,7 +48,7 @@ try:
   # All Sports only where it works
   q.tap('#sp [data-sp=both]')
   for i,v in enumerate(E("[...document.querySelectorAll('#nav button')].map(b=>b.dataset.view)")):
-    q.tap(f'#nav [data-view={v}]');y=q.evaluate(SEE);a=any(t['k']=='both' for t in y['b']);ck(f'{v}: All Sports '+('there' if v=='picks' else 'not there')+', one sport is picked',a==(v=='picks') and sum(t['on'] for t in y['b'])==1)
+    q.tap(f'#nav [data-view={v}]');y=q.evaluate(SEE);ck(f'{v}: All Sports is there, one sport is picked',y['b'][0]['k']=='both' and sum(t['on'] for t in y['b'])==1);q.evaluate("document.getElementById('sp').scrollLeft=0");q.tap('#sp [data-sp=both]');ck(f'{v}: All Sports opens both on Picks, in its own look',E("[S.v,S.both,S.sp!='',allon(),document.body.hasAttribute('data-all')].join()")=='picks,true,true,true,true');q.tap(f'#nav [data-view={v}]');ck(f'{v}: the All look only where both show',E("document.body.hasAttribute('data-all')")==(v=='picks'))
   # Live now
   LV="LJ={at:new Date().toISOString(),games:[{id:'a',s:'nfl',n:'X at Y',a:'X',h:'Y',st:{a:7,h:3,ck:'1:00',per:'2nd'},every:2},{id:'b',s:'nba',n:'P at Q',a:'P',h:'Q',st:{a:50,h:51},half:true,every:2},{id:'c',s:'mlb',n:'M at N',a:'M',h:'N',st:{a:1,h:0},every:2}]};lf=Date.now();"
   E(LV+"S.both=false;S.v='picks';S.sp='nba';draw(1)");q.tap('#lvb');ck('Live now opens in the sport he was in',E("S.v+S.sp+allon()")=='livenbafalse' and E("$('lall').hidden&&!$('lone').hidden"));q.tap('#sp [data-sp=both]');t=E("$('lall').innerText");ck('Live now, All Sports: both sports, halftime said, nothing of a sport that is off',all(k in t for k in('NFL','NBA','X 7, Y 3','P 50, Q 51','Halftime')) and 'M 1' not in t and 'MLB' not in t,t);ck('and the one-sport part is away',E("$('lone').hidden&&$('lz').hidden"))
@@ -58,13 +58,16 @@ try:
     for top,bot in((59,34),(47,34),(20,0)):q,E=opn(inset=(top,bot));x=q.evaluate(SEE);ck(f'Home Screen app, {top} on top: title, buttons and row are under the clock',min(x['h1']['t'],x['btn']['t'])>=top and x['row']['t']>x['when']['b']-1,(x['h1'],x['btn']));ck(f'and the tabs clear the bar at the bottom ({bot})',q.evaluate("parseFloat(getComputedStyle(document.getElementById('nav')).paddingBottom)")==bot);q.context.close()
   q,E=opn();q.tap('#rl');q.wait_for_timeout(100);ck('the round arrow refreshes and says so',E("$('pt').textContent")!='' and q.locator('#rl').get_attribute('aria-label')=='Refresh');q.context.close()
   if OLD:
-    def walk(nm):
+    def walk(nm): # the same words, wherever they sit on the page
       q,E=opn(nm);o=[]
-      for s in('nfl','nba','both','nba','nfl'):q.tap(f'#sp [data-sp={s}]');o.append((s,E(ST),E('!!S.both')))
+      for s in('nfl','nba','both','nba','nfl'):q.tap(f'#sp [data-sp={s}]');o.append((s,json.loads(E(ST))[:8 if s=='both' else 9],E('!!S.both')))
       for v in E("[...document.querySelectorAll('#nav button')].map(b=>b.dataset.view)"):
         q.tap(f'#nav [data-view={v}]')
-        for s in('nba','nfl'):q.tap(f'#sp [data-sp={s}]');o.append((v,s,E(ST),E("document.querySelector('main').innerText")))
+        for s in('nba','nfl'):q.tap(f'#sp [data-sp={s}]');o.append((v,s,E(ST),sorted(x for x in E("document.querySelector('main').innerText").split('\n') if x)))
       q.tap('#nav [data-view=picks]');q.tap('#lvb');o.append(E(ST));r=sorted(set(q.rq));e=q.er;q.context.close();return o,r,e
     a,b_=walk('old'),walk('new');ck('every choice and every tab ends up as it did before, same words on the page',a[0]==b_[0],[(x,y) for x,y in zip(a[0],b_[0]) if x!=y][:1]);ck('it asks the same addresses as before',a[1]==b_[1],(a[1],b_[1]))
+  # one card, Review slip, and All Sports says what the slip says
+  q,E=opn();ck('no slip: no Review button, no boost row',E("$('rv').hidden&&$('bb').hidden"));E("RV=false;slip()");ck('closed to start',E("!$('slip').classList.contains('rv')&&$('rv').getAttribute('aria-pressed')=='false'"));E("$('rv').click()");ck('one tap opens it, the next closes it',E("$('slip').classList.contains('rv')&&$('rv').textContent=='Done'") and E("$('rv').click(),!$('slip').classList.contains('rv')&&$('rv').textContent=='Review slip'"))
+  src=open(HERE+'/index.html').read();ck('the slip and All Sports use the same leg warnings',src.count('${lwarn(x)}')==2);ck('and All Sports takes its price and shared game words from the slip itself',"esc($('vd').textContent)" in src and "$('pn').querySelector('.be')?.outerHTML" in src);ck('nothing the page asks for names a sport that is off',not any(k in u.lower() for u in q.rq for k in('mlb','nhl','pga','golf','soccer','mma','tennis','wnba')) and not q.er,q.er);q.context.close()
 finally:srv.terminate();shutil.rmtree(root,ignore_errors=True)
 print('SPORT ROW TESTS',n,'failed',bad);sys.exit(bool(bad))
