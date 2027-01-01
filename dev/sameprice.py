@@ -34,3 +34,23 @@ for pre in('','/pp'):
       sec=[k for k in a['sports'][sp] if k not in('rows',) and a['sports'][sp].get(k)!=b['sports'][sp].get(k)]
       print('SP',pre[1:] or 'ud',sp,'r9 against',other,'| lines',len(ra),len(rb),'in both',len(both),'| fields that differ',dict(F.most_common(12)),'| slips',len(ka),len(kb),'with other legs',len(z),sorted(q[0] for q in z),'| parts that differ',sec[:12])
 print('SP requests used',len(os.listdir(cache)))
+for pre in('','/pp'):
+  (a,_),(b,_)=load(D['r9'],pre),load(D['r10'],pre);K=lambda r:json.dumps([r.get(k) for k in('p','m','l','t','d')]);ra,rb=[{K(r):r for r in J['sports']['nba']['rows']} for J in(a,b)];T=C.Counter();P=C.Counter();Q=C.Counter()
+  for q in set(ra)&set(rb):
+    x,y=ra[q],rb[q];early=any(w in str(x.get('m')) for w in('1Q','1H','quarter','half'));kind='quarter or half' if early else 'full game';T[kind]+=1;v,w=x.get('v') or [],y.get('v') or []
+    if v==w:P[kind,'history the same']+=1
+    elif len(w)<len(v):P[kind,'fewer games known']+=1
+    elif len(w)>len(v):P[kind,'more games known']+=1
+    else:P[kind,f'same count, {sum(i!=j for i,j in zip(v,w))} values differ']+=1
+    for k in('f','om','um','n'):Q[k]+=x.get(k)!=y.get(k)
+  print('SQ',pre[1:] or 'ud','lines',dict(T),'| player history',{' / '.join(k):n for k,n in P.most_common(14)},'| chance, over price, under price, books that differ',dict(Q))
+  def walk(x,y,p,o):
+    if type(x)!=type(y):o[p]+=1
+    elif isinstance(x,dict):[walk(x.get(k),y.get(k),p+'.'+(str(k) if len(str(k))<14 and p.count('.')<2 else '*'),o) for k in set(x)|set(y)]
+    elif isinstance(x,list):
+      if len(x)!=len(y):o[p+f' length {len(x)} to {len(y)}']+=1
+      else:[walk(i,j,p+'[]',o) for i,j in zip(x,y)]
+    elif x!=y:o[p]+=1
+  for s in('rec','hot'):
+    o=C.Counter();walk(a['sports']['nba'].get(s),b['sports']['nba'].get(s),s,o);print('SQ',pre[1:] or 'ud',s,'differs in',dict(o.most_common(12)))
+  g=lambda d:{(r['date'],r['player'],r['market'],r['line']):r.get('res') for f in glob.glob(d+'/work'+pre+'/log/lines-*.csv') for r in csv.DictReader(open(f)) if r['sport']=='nba'};x,y=g(D['r9']),g(D['r10']);print('SQ',pre[1:] or 'ud','results',len(x),'changed',sum(bool(x[k]) and x[k]!=y.get(k) for k in x),'newly graded by r10',sum(not x[k] and bool(y.get(k)) for k in x),'only r9',sum(bool(x[k]) and not y.get(k) for k in x))
