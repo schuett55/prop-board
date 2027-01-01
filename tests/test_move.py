@@ -32,7 +32,7 @@ try:
   for nm,q in(('A',A),('B',B)):
     ev(q,"(S.v='record',draw(),1)");before=ls(q);ck(f'phone {nm}: the box shows under Record',q.is_visible('#mv'))
     q.click('#mvc');q.wait_for_function("document.getElementById('mvc').textContent=='Tap to copy'",timeout=60000);codes[nm]=ev(q,'MVC');ck(f'phone {nm}: copying changes nothing saved',ls(q)==before)
-    plain=base64.b64decode(codes[nm][4:]).decode();ck(f'phone {nm}: no passcode, name or slip can be read in the code',PASS not in plain and 'Man' not in plain and set(json.loads(plain))=={'v','iter','salt','iv','data'})
+    plain=base64.b64decode(codes[nm][4:]).decode();ck(f'phone {nm}: no passcode, name or slip can be read in the code',PASS not in plain and "O'Man" not in plain and 'points' not in plain and set(json.loads(plain))=={'v','iter','salt','iv','data'})
     o=json.loads(common.unlock(json.loads(plain)));ck(f'phone {nm}: passcode and alert address are not inside either',PASS not in json.dumps(o) and set(o)=={'t','v','s','slips','beta'} and 'endpoint' not in json.dumps(o))
   for nm,q,k in(('A',A,14),('B',B,5)):
     N=opn({});ck(f'new copy {nm} starts empty',ev(N,'MYS.length')==0);into(N,codes[nm]);N.wait_for_function("window.__ev&&document.getElementById('mvt').textContent.startsWith('Done')",timeout=60000)
