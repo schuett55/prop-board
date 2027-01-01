@@ -40,6 +40,12 @@ if __name__=='__main__':
     if send(path,'Pops & Props','Alerts are working on this phone. Tap to open Small early lines.','test','./?go=early&s=nfl')<n:sys.exit('At least one phone did not get it.')
   elif what=='good':  # the kickoff picks alert again, to one phone, to see if that kind shows up
     if not send(path,'Kickoff picks to review (test)',"This is the kind you missed at 6:53 PM. That game has started, so there's nothing to bet.",'good','./?go=good&b=ud&s=nfl',only=[int(sys.argv[3])]):sys.exit('That phone did not get it.')
+  elif what=='who':  # counts only: are two saved codes the same phone, and is phone 1 the code he made at 10:22 AM on Jan 1. Sends nothing
+    import hashlib
+    P=phones();E=[s['endpoint'] for _,s in P];print('WHO codes saved',len(P),'numbers',[n for n,_ in P],'| different phones',len(set(E)),'| doubles',len(E)-len(set(E)))
+    for n in range(1,5):
+      c=''.join(os.environ.get(f'ALERT_PHONE_{n}','').split())
+      if c:print('WHO phone',n,'is the 10:22 code:',hashlib.sha256(c.encode()).hexdigest()[:16]=='7ad4957980350cfa')
   elif what=='plain':  # nothing but a title and a line, with its own tag, so it can't quietly replace an older one
     import time
     if not send(path,'Pops & Props test','Plain test. If you see this one, tell Claude.',f'plain{int(time.time())}','./',only=[int(sys.argv[3])]):sys.exit('That phone did not get it.')
