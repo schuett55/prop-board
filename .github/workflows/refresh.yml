@@ -30,6 +30,7 @@ jobs:
             git fetch -q --depth 1 origin history
             mkdir -p history
             git show FETCH_HEAD:history.json > history/history.json
+            if git fetch -q --depth 1 origin nbabox; then git show FETCH_HEAD:nbabox.json > history/nbabox.json; fi
           else
             code=$?
             if [ "$code" != "2" ]; then exit 1; fi
