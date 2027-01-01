@@ -27,35 +27,39 @@ LEG=lambda l:tuple(str(l.get(k)) for k in('p','mk','l','s','t'));KEY=lambda r:js
 a=open(D['r9']+'/engine.py').read();b=open(D['r10']+'/engine.py').read();cut=lambda t:t[t.index('# --- pick slips'):t.index("DATA=dict(lv=LIVE")];x,y=cut(a).split('\n'),cut(b).split('\n');import difflib;dl=[l for l in difflib.unified_diff(x,y,lineterm='',n=0) if l[0] in'+-' and l[:3] not in('+++','---')]
 print('EX slip and record code, lines',len(x),len(y),'| lines that differ',len(dl));[print('EX   ',l[:150]) for l in dl[:8]]
 OLD_={p:{KEY(r):r for r in load(D['r9'],p)[0]['sports']['nba']['rows']} for p in('','/pp')};json.dump({('1' if p else ''):{k:dict(lg=r['lg'],rk=r.get('rk')) for k,r in v.items()} for p,v in OLD_.items()},open('/tmp/ov.json','w'))
-def slips(d,p):return {(s['size'],s.get('k'),s.get('ov')):s for s in load(d,p)[1] if s['sport']=='nba' and s['date']>='2027-01-01' and not s.get('res')}
-def variant(n,keys):  # Release 10 with only these inputs put back to what Release 9 had
-  d='/tmp/b_'+n;shutil.rmtree(d,ignore_errors=True);shutil.copytree(D['r10'],d,ignore=shutil.ignore_patterns('.git','work'));shutil.copy('/tmp/h.json',d+'/history/history.json');e=open(d+'/engine.py').read();m='# --- pick slips';assert e.count(m)==1
-  open(d+'/engine.py','w').write(e.replace(m,"_V=json.load(open('/tmp/ov.json'))['1' if PP else '']\nfor _r in rows['nba']:\n  _o=_V.get(json.dumps([_r.get(k) for k in('p','m','l','t','d')]))\n  if _o:_r.update({k:_o[k] for k in "+repr(keys)+"})\n"+m))
-  r=subprocess.run([sys.executable,'run.py'],cwd=d,capture_output=True,text=True);
-  if r.returncode:print('EX error',n,r.stderr[-300:]);sys.exit(1)
-  return d
-base={p:slips(D['r9'],p) for p in('','/pp')};T={'Release 10 as it is':D['r10'],'with the old last 10 games':variant('lg',['lg']),'with the old matchup rank':variant('rk',['rk']),'with both put back':variant('both',['lg','rk'])}
-for n,d in T.items():
-  for p in('','/pp'):
-    z=slips(d,p);c=[k for k in base[p] if k in z and sorted(map(LEG,base[p][k]['legs']))!=sorted(map(LEG,z[k]['legs']))];print('EX',n,'|',p[1:] or 'ud','| slips that differ from Release 9:',len(c),'of',len(base[p]),sorted(c,key=str))
-J={n:{KEY(r):r for r in load(D[n],'/pp')[0]['sports']['nba']['rows']} for n in('r9','r10')};BE=.5503
+from common import unlock
+def L2(n,p):return {(r['p'],r['m'],r['t']):r for r in load(D[n],p)[0]['sports']['nba']['rows']}
+H={n:{p:{json.dumps(k):dict(lg=r['lg'],rk=r.get('rk')) for k,r in L2(n,p).items()} for p in('','/pp')} for n in('r9','r10')}
+BD={os.path.basename(f)[:-5]:json.loads(unlock(json.load(open(f)))) for f in sorted(glob.glob('boards/*.json'))}
+INJ="""_V=json.load(open('/tmp/inj.json'))['1' if PP else '']
+_I={(r['p'],r['m']):(r['pid'],r['mk']) for r in rows['nba']}
+rows['nba']=[dict(r,pid=_I[r['p'],r['m']][0],mk=_I[r['p'],r['m']][1]) for r in _V['rows'] if (r['p'],r['m']) in _I];games['nba']=_V['games']
+"""
+def play(n,sets):  # one saved board's prices, with the history each release had
+  d='/tmp/b_play';shutil.rmtree(d,ignore_errors=True);shutil.copytree(D['r10'],d,ignore=shutil.ignore_patterns('.git','work'));h=json.load(open('/tmp/h.json'));shutil.copy('/tmp/h.json',d+'/history/history.json');J={}
+  for p,q in(('',BD[n]['sports']['nba']),('/pp',BD[n]['pp']['sports']['nba'])):
+    W=[]
+    for r in q['rows']:
+      r=dict(r)
+      for src,keys in sets:
+        o=H[src][p].get(json.dumps((r['p'],r['m'],r['t'])))
+        if o:r.update({k:o[k] for k in keys})
+      W.append(r)
+    J['1' if p else '']=dict(rows=W,games=q['games'])
+  json.dump(J,open('/tmp/inj.json','w'));e=open(d+'/engine.py').read();m='# --- pick slips';open(d+'/engine.py','w').write(e.replace(m,INJ+m))
+  r=subprocess.run([sys.executable,'run.py'],cwd=d,capture_output=True,text=True)
+  if r.returncode:print('EX error',n,r.stderr[-500:]);sys.exit(1)
+  return {p:{(s['size'],s.get('k'),s.get('ov')):s for s in load(d,p)[1] if s['sport']=='nba' and s['date']>='2027-01-01' and not s.get('res')} for p in('','/pp')},J
+dif=lambda a,b:[k for k in a if k in b and sorted(map(LEG,a[k]['legs']))!=sorted(map(LEG,b[k]['legs']))]
 def parts(r,s):
-  h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;e=0 if not r.get('rk') or r.get('tm') else (31-2*r['rk'])/29;e=min(0,e) if r.get('ns') else e;k=1 if s=='o' else -1;return dict(chance=round(r['f'] if s=='o' else 1-r['f'],3),form=round(.04*k*(h-.5),4),match=round(.037*k*e,4),games=len(r['lg']))
-z=slips(D['r10'],'/pp')
-n0=0
-for k in base['/pp']:
-  p,q=base['/pp'][k],z.get(k)
-  if not q:continue
-  A={LEG(l):l for l in p['legs']};B={LEG(l):l for l in q['legs']}
-  if set(A)==set(B):continue
-  n0+=1;print('EX slip',n0,'size',k[0]-300,'shuffle',k[1],'Overs only' if k[2] else 'Overs + unders','| chance',p['prob'],'to',q['prob'],'| legs swapped',len(set(A)-set(B)))
-  for w,S in(('out',[A[x] for x in A if x not in B]),('in',[B[x] for x in B if x not in A])):
-    for l in S:
-      f=lambda R:next((r for r in R.values() if (r['p'],r['m'],str(r['l']),r['t'])==(l['p'],l['m'],str(l['l']),l['t'])),None);o,t=f(J['r9']),f(J['r10']);print('EX   ',w,l['mk'],'| before',parts(o,l['s']) if o else None,'| after',parts(t,l['s']) if t else None)
-C_=C.Counter()
-for k in J['r9']:
-  if k in J['r10']:
-    o,t=parts(J['r9'][k],'o'),parts(J['r10'][k],'o')
-    if o!=t:C_['quarter or half' if any(w in k for w in('1Q','1H','quarter','half')) else 'full game',('form' if o['form']!=t['form'] else '')+(' matchup' if o['match']!=t['match'] else '')+('' if o['form']!=t['form'] or o['match']!=t['match'] else 'games count only')]+=1
-mx=max((abs(parts(J['r9'][k],'o')['form']-parts(J['r10'][k],'o')['form'])+abs(parts(J['r9'][k],'o')['match']-parts(J['r10'][k],'o')['match']) for k in J['r9'] if k in J['r10']),default=0)
-print('EX PrizePicks NBA lines whose ranking inputs moved',{' / '.join(k):v for k,v in C_.items()},'of',len(J['r9']),'| biggest move in the score',round(mx,4))
+  h=sum(v>r['l'] for v in r['lg'])/len(r['lg']) if r['lg'] else .5;e=0 if not r.get('rk') or r.get('tm') else (31-2*r['rk'])/29;e=min(0,e) if r.get('ns') else e;k=1 if s=='o' else -1;c=r['f'] if s=='o' else 1-r['f'];return dict(chance=round(c,4),over=f"{sum(v>r['l'] for v in r['lg'])} of {len(r['lg'])}",form=round(.04*k*(h-.5),4),rank=r.get('rk'),match=round(.037*k*e,4))
+for n in BD:
+  a,JA=play(n,[('r9',('lg','rk'))]);b,JB=play(n,[('r10',('lg','rk'))]);f,_=play(n,[('r10',('rk',)),('r9',('lg',))]);g,_=play(n,[('r10',('lg',)),('r9',('rk',))])
+  print('EX board',BD[n]['asof'][11:16],'UTC | R9 history against R10 history, same prices: ud',len(dif(a[''],b[''])),'pp',len(dif(a['/pp'],b['/pp'])),sorted(dif(a['/pp'],b['/pp']),key=str),'| last 10 games put back: pp',len(dif(a['/pp'],f['/pp'])),'ud',len(dif(a[''],f[''])),'| matchup rank put back: pp',len(dif(a['/pp'],g['/pp'])),'ud',len(dif(a[''],g[''])),'| slips',len(a['']),len(a['/pp']))
+  for p in('/pp',''):
+    X,Y=[{(r['p'],r['m'],str(r['l']),r['t']):r for r in J['1' if p else '']['rows']} for J in(JA,JB)]
+    for k in sorted(dif(a[p],b[p]),key=str):
+      P,Q=a[p][k],b[p][k];A={LEG(l):l for l in P['legs']};B={LEG(l):l for l in Q['legs']};print('EX   slip',p[1:] or 'ud','legs',k[0]-(600 if k[0]>600 else 300),'number',k[1],'box',k[2],'| chance',P['prob'],'to',Q['prob'])
+      for w,S in(('out',[A[x] for x in A if x not in B]),('in ',[B[x] for x in B if x not in A])):
+        for l in S:
+          q=(l['p'],l['m'],str(l['l']),l['t']);print('EX      ',w,l['mk'],l['s'],'| R9',parts(X[q],l['s']),'| R10',parts(Y[q],l['s']))
