@@ -2475,3 +2475,7 @@ Everything is in PLAN.md under "Step 4 result". SHORT: NBA chances honest; footb
 
 
 ## Prices in words and Prop of the Day states (Dec 31, 2026, his ask): guide() says what a slip must pay to break even FIRST, never a pass number under it. The Prop of the Day carries his card's price warning (starprice()), payout marked estimated. When there is no pick, gamesday() says which: old board, waiting on lines, none good enough, started, no games (sched.py keeps game times from the list already asked for, `sch` in the board). Record never calls a count "enough". tests/test_prices.py, test_podstatus.py.
+
+
+## Way back from Release 10 (Dec 31, 2026)
+Branch release9-safe: Release 9 plus two things in engine.py. The src column stays, and no NBA bet is graded while it is on. Football as always. Release 10 grades what waited when it is back. To use it: git commit-tree release9-safe^{tree} -p MAIN, then dev/ship.sh, then refresh.yml.
