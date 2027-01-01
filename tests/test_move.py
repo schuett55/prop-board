@@ -22,6 +22,12 @@ try:
     if not q.is_visible('#mvp'):ev(q,"(S.v='record',draw(),1)")
     q.evaluate("()=>{document.getElementById('mvt').textContent='-'}");q.click('#mvp');q.fill('#mvx',code);q.click('#mvo')
   A=phone('Ann',14,dict(sz=4,w=5,side=dict(nfl='b',nba='o'),lsort='p'));B=phone('Bob',5,dict(sz=3,w=10,side=dict(nfl='o',nba='o')))
+  # no board lines yet, early in the morning: no page may print a broken date (ChatGPT found one on Lines, Jan 1, 2027)
+  Z=opn({});tabs=ev(Z,"[...document.querySelectorAll('nav [data-v],[data-v]')].map(b=>b.dataset.v).filter((v,i,a)=>v&&a.indexOf(v)==i)")
+  for sp_ in('nfl','nba'):
+    for v in tabs:
+      ev(Z,f"(S.sp='{sp_}',S.both=false,S.v='{v}',sides(),draw(),1)");w=Z.evaluate("()=>document.body.innerText");ck(f'empty board, {sp_} {v}: no broken words',not any(x in w for x in('Invalid Date','undefined','NaN')),[w[max(0,w.find(x)-60):w.find(x)+40] for x in('Invalid Date','undefined','NaN') if x in w])
+  ev(Z,"(S.v='lines',draw(),1)");print('     Lines says:',Z.text_content('#li')[:200])
   codes={}
   for nm,q in(('A',A),('B',B)):
     ev(q,"(S.v='record',draw(),1)");before=ls(q);ck(f'phone {nm}: the box shows under Record',q.is_visible('#mv'))
