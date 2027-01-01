@@ -12,7 +12,7 @@ for c,q in R.items():
     for e in('.webp','.m.webp'):ck(f'{c} {k}{e}',os.path.getsize(f'{H}/cast/{d["n"]}{e}')>500 if os.path.exists(f'{H}/cast/{d["n"]}{e}') else False)
     ck(f'{c} {k} poses',8<=len(d['d'])<=16 and all(50<=x<=400 for x in d['d']) and len(d['g'])==len(d['d']));ck(f'{c} {k} carries no number','a' not in d and 's' not in d)
 b=s[s.index('function pose'):s.index('function wrap')];ck('nothing is written on the shirt','fillText' not in b and 'strokeText' not in b)
-ck('the number behind them stays',s.count('fillText')==1 and 'fillText(o.n' in s);ck('the number is still read out loud',", number ${esc(e.num||'')}" in p)
+ck('no background number',s.count('fillText')==0);ck('fallback has no jersey or background number', 'fillText(o.n' not in p);ck('the featured player number is still read out loud',"featured player number ${esc(e.num)}" in p)
 ck('win and loss only when graded',"e.res==='won'?'win':e.res==='lost'?'loss'" in p);ck('no outside address',not re.search(r'https?://',s));ck('old drawing as the fallback','window.PPCast?.wrap' in p and "state==3)return old(t)" in s)
 have={f for f in os.listdir(H+'/cast') if f.endswith('.webp')};used={d['n']+e for q in R.values() for d in q.values() for e in('.webp','.m.webp')};ck('no left over files',have==used)
 print('CAST TESTS',n,'failed',bad);sys.exit(bool(bad))

@@ -26,10 +26,9 @@ function pose(x,A,M,q,i,o,X,Y,k,tmp){const [bx,by,w,h]=q.b,sx=i%q.c*w,sy=Math.fl
  x.drawImage(tmp,0,0,cw,ch,dx,dy,cw,ch)}
 function wrap(cv,o,old){const q=choose(o);if(!q)return old;const x=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)'),tmp=BOARD||(BOARD=document.createElement('canvas')),dir=root.PPCastDir||'cast/',hold=HOLD[o.visualState]||900;
  let A=null,M=null,state=0,was=-1,ms=0,last=null;
- // the same spotlight and big faint number the card always had
- const stage=(W,H)=>{const g=x.createLinearGradient(0,0,0,H),c=/^#[0-9a-f]{6}$/i.test(o.glow||'')?o.glow:'#5b6660';g.addColorStop(0,c+'00');g.addColorStop(.55,c+'30');g.addColorStop(1,c+'66');x.fillStyle=g;x.beginPath();x.moveTo(W*.4,0);x.lineTo(W*.6,0);x.lineTo(W*.98,H*.95);x.lineTo(W*.02,H*.95);x.fill();
-  x.save();x.globalAlpha=.1;x.fillStyle='#fff';x.font=`700 ${H*.74}px "Barlow Condensed",Impact,sans-serif`;x.textAlign='center';x.fillText(o.n,W/2,H*.76);x.restore()};
- const draw=i=>{const W=cv.width,H=cv.height,mini=W<500,k=Math.min(H*(mini?.9:.855),W*1.12)/G,X=W*.5-G*k/2,Y=H*.965-G*k;x.clearRect(0,0,W,H);stage(W,H);x.save();x.imageSmoothingQuality='high';
+ // the spotlight without a background numeral
+ const stage=(W,H)=>{const g=x.createLinearGradient(0,0,0,H),c=/^#[0-9a-f]{6}$/i.test(o.glow||'')?o.glow:'#5b6660';g.addColorStop(0,c+'00');g.addColorStop(.55,c+'30');g.addColorStop(1,c+'66');x.fillStyle=g;x.beginPath();x.moveTo(W*.4,0);x.lineTo(W*.6,0);x.lineTo(W*.98,H*.95);x.lineTo(W*.02,H*.95);x.fill();};
+ const draw=i=>{const W=cv.width,H=cv.height,mini=W<500,k=Math.min(Math.min(H*(mini?.9:.855),W*1.12)/G,mini?W*.47/Math.max(1,Math.abs(q.b[0]-G/2),Math.abs(q.b[0]+q.b[2]-G/2)):Infinity),X=W*.5-G*k/2,Y=H*.965-G*k;x.clearRect(0,0,W,H);stage(W,H);x.save();x.imageSmoothingQuality='high';
   x.save();x.translate(X+q.g[i][0]*k,Y+(q.f-4)*k);x.scale((q.g[i][1]*.56+14)*k,14*k);const f=x.createRadialGradient(0,0,0,0,0,1);f.addColorStop(0,'#000a');f.addColorStop(.6,'#0005');f.addColorStop(1,'#0000');x.fillStyle=f;x.fillRect(-1,-1,2,2);x.restore();
   pose(x,A,M,q,i,o,X,Y,k,tmp);x.restore();was=i};
  const go=()=>{state=1;Promise.all([pic(dir+q.n+'.webp'),pic(dir+q.n+'.m.webp')]).then(([a,m])=>{if(!cv.isConnected){state=0;return}A=a;M=m;state=2;if(A.width&&M.width)draw(0)}).catch(()=>{state=3;if(cv.isConnected)old(calm.matches?.95:1)})};
