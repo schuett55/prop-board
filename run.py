@@ -1,9 +1,9 @@
 """Refreshes the prop board. No AI involved. Needs two secrets: PROPLINE_KEY and BOARD_PASS."""
-import os,sys,json,time,io,zipfile,shutil,subprocess,hashlib
+import gzip,os,sys,json,time,io,zipfile,shutil,subprocess,hashlib
 from datetime import datetime,timedelta,timezone
 from zoneinfo import ZoneInfo
 from common import BOOKS as BK,SP,LEFT,api,lock,unlock
-import nbastatus,sched
+import nbabox,nbastatus,sched
 BOOKS=BK+',prizepicks'  # PrizePicks comes in the same request
 HERE=os.path.dirname(os.path.abspath(__file__));STATE=os.path.join(HERE,'history','history.json')
 MK={'basketball_nba':'player_points,player_rebounds,player_assists,player_threes,player_steals,player_blocks,player_turnovers,player_points_rebounds_assists,player_points_rebounds,player_points_assists,player_rebounds_assists,player_blocks_steals',
@@ -16,10 +16,11 @@ if os.path.exists(STATE):
   except Exception:sys.exit('The saved history will not open with this BOARD_PASS. Put the old passcode back, or delete the "history" branch to start over.')
   z.extractall(W)
 WXF=W+'/log/wx.json';WX=json.load(open(WXF)) if os.path.exists(WXF) else {}  # weather is kept for 3 hours, 1 hour close to kickoff, to save requests
-ET=ZoneInfo('America/New_York');now=datetime.now(timezone.utc);today=now.astimezone(ET).date();files=[];early=0;down=0;games=0;notes={'games':{}};EVL={}
+ET=ZoneInfo('America/New_York');now=datetime.now(timezone.utc);today=now.astimezone(ET).date();files=[];early=0;down=0;games=0;notes={'games':{}};NBAEV=[];EVL={}
 for sport,sp in SP.items():
   ev=api(f'/sports/{sport}/events')
   if ev is None:down+=1;continue
+  if sp=='nba':NBAEV=ev
   EVL[sp]=ev
   use=[]
   for e in ev:
@@ -58,6 +59,15 @@ for sport,sp in SP.items():
 if down or games and not files:sys.exit('PropLine did not answer, most likely out of requests until 6 PM Central. The board that is up was left alone.')  # without this an empty board would go up
 print('quarter and half markets:',early);json.dump({k:v for k,v in WX.items() if now.timestamp()-v['at']<2*86400},open(WXF,'w'))
 json.dump(notes,open(W+'/notes.json','w'))
+# NBA box scores (nbabox.py): the games on file are kept in the saved history. Trouble here never stops the board, it goes up with the games it has
+NB=W+'/log/nbabox.json.gz';SEED=os.path.join(HERE,'history','nbabox.json')
+if os.path.exists(NB):BX=json.load(gzip.open(NB,'rt'))
+elif os.path.exists(SEED):BX=json.loads(gzip.decompress(unlock(json.load(open(SEED)))))  # the first run after the switch
+else:sys.exit('There are no NBA box scores on file, so the board was left as it was. Fill them in first (nbaseed.py).')
+try:print('NBA box scores:',nbabox.update(BX,NBAEV,api if LEFT[0] is None or LEFT[0]>300 else lambda *a,**k:None,now.timestamp()))
+except Exception as e:print('WARNING: NBA box scores not brought up to date:',repr(e)[:150])
+with gzip.GzipFile(NB,'wb',9,mtime=0) as f:f.write(json.dumps(BX,separators=(',',':'),sort_keys=True).encode())
+os.makedirs(W+'/cache',exist_ok=True);shutil.copy(NB,W+'/cache/nbabox.json.gz')
 r=subprocess.run([sys.executable,os.path.join(HERE,'engine.py'),W]+files)
 if r.returncode:sys.exit('The math step failed, so the board was left as it was.')
 data=open(W+'/data.js').read()[len('window.BOARD='):-1].encode()
