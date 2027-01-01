@@ -10,5 +10,5 @@ for sp in('nfl','nba'):
   Z=P
   for n,f in S:Z=[r for r in Z if f(r)];print('POD  ',sp,n,len(Z))
   Q=[r for r in P if r['n']>=3 and r['om'] and r['f']>=.6]
-  if Q:print('POD  ',sp,'the 60%+ overs: best worth %.3f'%max(r['f']*r['om']/BE for r in Q),'| paying under 1.25x',sum(r['om']*1.87<1.25 for r in Q),'| worth under .90',sum(r['f']*r['om']/BE<.9 for r in Q))
+  if Q:print('POD  ',sp,'the 60 percent overs: best worth %.3f'%max(r['f']*r['om']/BE for r in Q),'| paying under 1.25x',sum(r['om']*1.87<1.25 for r in Q),'| worth under .90',sum(r['f']*r['om']/BE<.9 for r in Q))
   Q=[r['f'] for r in P if r['n']>=3 and r['om']];print('POD  ',sp,'highest over chance %.1f'%(100*max(Q)) if Q else 'no lines')
