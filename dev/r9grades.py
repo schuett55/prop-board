@@ -29,3 +29,12 @@ for pre in('','pp/'):
     a,b=json.loads(A.read(f)),json.loads(B.read(f));fl=lambda o:o if isinstance(o,list) else [x for v in o.values() for x in (v if isinstance(v,list) else [v])]
     x=[json.dumps(s,sort_keys=True) for s in fl(a) if isinstance(s,dict) and s.get('res')];y=C.Counter(json.dumps(s,sort_keys=True) for s in fl(b) if isinstance(s,dict));m=sum(k not in y for k in x);print('GR',pre or 'ud',nm,'graded before',len(x),'changed or lost',m);bad+=m
 print('GR bad',bad)
+if len(sys.argv)>2:  # the last board before against the first after: open lines and slips
+  for pre in('','pp/'):
+    f=sorted(x for x in B.namelist() if x.startswith(pre+'log/lines-'))[-1];k=lambda r:tuple(r.get(c) for c in('date','sport','team','player','market','line'));a={k(r):r for r in rd(A,f) if not r.get('res')} if f in A.namelist() else {};b={k(r):r for r in rd(B,f) if not r.get('res')}
+    for sp in('nfl','nba'):
+      x={q for q in a if q[1]==sp};y={q for q in b if q[1]==sp};D=C.Counter(c for q in x&y for c in a[q] if a[q][c]!=b[q].get(c));print('CMP',pre or 'ud',sp,'open lines before',len(x),'after',len(y),'in both',len(x&y),'fields that moved',dict(D.most_common(9)))
+    s,t=[json.loads(z.read(pre+'log/slips.json')) for z in(A,B)];g=lambda S,sp:{(q['size'],q.get('k'),q.get('g'),q.get('ov')):[(l.get('p') or l.get('player'),l.get('m') or l.get('market'),l.get('l') or l.get('line'),l.get('s')) for l in q['legs']] for q in S if q['sport']==sp and q['date']>='2027-01-01'}
+    for sp in('nfl','nba'):
+      x,y=g(s,sp),g(t,sp);z=[q for q in x if q in y and x[q]!=y[q]];print('CMP',pre or 'ud',sp,'slips before',len(x),'after',len(y),'legs different',len(z),sorted(q[0] for q in z),'legs changed',sum(len(set(map(str,x[q]))-set(map(str,y[q]))) for q in z))
+  src=C.Counter((r.get('src') or 'none')[:8] for f in B.namelist() if 'log/lines-' in f for r in rd(B,f) if r.get('res') and r.get('date','')>='2026-12-31');print('CMP source of grades since Dec 31',dict(src))
