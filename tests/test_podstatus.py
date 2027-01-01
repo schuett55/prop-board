@@ -38,7 +38,7 @@ try:
     if then:q.clock.run_for(then) if isinstance(then,int) else (q.clock.set_fixed_time(then),E('tick()'))
     o=dict(t=' '.join(q.inner_text('#pd').split()),k=[E("gamesday('nfl').k"),E("gamesday('nba').k")],e=E('empty_()'),er=er,w=E("document.documentElement.scrollWidth"))
     if shot:q.screenshot(path=shot)
-    if 'right now' in o['t'] or 'No football today' in o['t'] or 'No NBA games today' in o['t'] or "isn't up yet" in o['t']:
+    if o.get('t') and q.evaluate("()=>!!document.querySelector('#pd .n_')&&!document.querySelector('#pd .k_')"):
       d_=E("new Date().toLocaleDateString('en-US',{timeZone:'America/Chicago',weekday:'long',month:'long',day:'numeric'})");ck('no pick: the card names today, Central time: '+d_,d_ in o['t'],o['t'][:300])
     E("S.pg='slip';draw(1)");o['m']=' '.join(q.inner_text('#bth' if both else '#legs').split())
     c.close();return o
