@@ -29,6 +29,19 @@ for c in('athlete_id_1','score_value','athlete_id_2'):
 x=b.copy();x.loc[x.athlete_display_name=='AA Manb','rebounds']=float('nan');W=world();run(W,x,p);ck('NBA one blank stat waits, his other stats count',(A(W,'AA Manb','player_rebounds'),A(W,'AA Manb','player_points'))==('','2.0'))
 W=world();run(W,b,p[p.type_text!='End Game']);ck('NBA no End Game: waits',A(W,'AA Mana','player_points')=='')
 x=b.copy();x['team_score']=x.team_score+2;W=world();run(W,x,p);ck('NBA points do not add up: waits',A(W,'AA Mana','player_points')=='')
+# --- the way back from Release 10: no NBA grading at all while it is on, whatever is or isn't on file. Old grades and their marks stay, football goes on
+import tempfile,os as os_
+def way(file,mark):
+  w=tempfile.mkdtemp();os_.makedirs(w+'/log')
+  if file!='none':open(w+'/log/nbabox.json.gz','w').write('x')
+  m=dict(src='propline/1 abc') if mark else {};R=[dict(sport='nba',date='2026-12-26',pid='a',market='m',team='AA',game='AA@BB',res='3.0',gv='2',**m)]+[dict(sport=s_,date=d_,pid='b',market='m',team='AA',game='AA@BB',res='') for s_ in('nba','nfl') for d_ in('2026-12-20','2026-12-28','2026-12-29')]
+  L_=lambda sp,**k:dict(sport=sp,date='2026-12-28',legs=[dict(pid='b',mk='m',t='AA',l=1.5,s='o',x=1),dict(pid='a',mk='m',t='AA',l=1.5,s='o',x=1,r='won',**m)],**k);S_=[L_('nba',res=''),L_('nba',res='lost',ret=0),L_('nfl',res='')]
+  G=dict(W=w,LOG=R,SL=S_,QL=[],TODAY='2026-12-29',pd=pd,BASE={2:3},actual=lambda *a_:'2.0',print=lambda *a_:None);exec(cut('held_=lambda','FLEX={3:'),G);return R,S_,m
+for f_ in('none','broken'):
+  for mk_ in(True,False):
+    r,z,m=way(f_,mk_);t_=f"WAY BACK, season file {f_}, {'with' if mk_ else 'no'} marks before: "
+    ck(t_+'no NBA line or leg is graded, old or new',[x['res'] for x in r[1:4]]==['']*3 and all(not x['legs'][0].get('r') for x in z[:2]) and z[0]['res']=='',(r,z));ck(t_+'saved NBA grades and marks stay',r[0]['res']=='3.0' and r[0].get('src')==m.get('src') and z[1]['res']=='lost' and all(x['legs'][1]['r']=='won' and x['legs'][1].get('src')==m.get('src') for x in z[:2]));ck(t_+'football is graded',[x['res'] for x in r[4:]]==['2.0']*3 and z[2]['res']=='won')
+ck('WAY BACK the source column is kept in the files',"'res','gv','src']" in SRC)
 # --- NFL
 def nfl():
   P=[];base=dict(game_id='g',game_date=D,home_team='HH',away_team='VV',home_score=7,away_score=0,total_home_score=7,total_away_score=0,qtr=1,two_point_attempt=0,pass_attempt=0,rush_attempt=0,sack=0,complete_pass=0,pass_touchdown=0,interception=0,posteam='HH',defteam='VV',td_team=None,desc='')
