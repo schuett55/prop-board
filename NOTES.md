@@ -2475,3 +2475,11 @@ Everything is in PLAN.md under "Step 4 result". SHORT: NBA chances honest; footb
 
 
 ## Prices in words and Prop of the Day states (Dec 31, 2026, his ask): guide() says what a slip must pay to break even FIRST, never a pass number under it. The Prop of the Day carries his card's price warning (starprice()), payout marked estimated. When there is no pick, gamesday() says which: old board, waiting on lines, none good enough, started, no games (sched.py keeps game times from the list already asked for, `sch` in the board). Record never calls a count "enough". tests/test_prices.py, test_podstatus.py.
+
+## Visual upgrade closeout, Jan 1, 2027 (shown only, no pick, chance, price or grade touched)
+- Live 4:07 PM: 2.0 page, 75 numberless clips for football, basketball and reactions. The other 90 clips (baseball, hockey, soccer, tennis, golf, MMA) are finished but kept out until those sports open.
+- Closeout patch. Prop of the day: his name, bet or picture opens his card. Same bet on the board: the usual card. Line moved, gone, game on or over: starsaved() builds it from what the pick saved (line, chance, price, books, last 10, result) and says so. Never another bet, and no dates or season when they were not saved. A real button sits over the picture because Safari did not open it from the drawing.
+- Words: 160 lines in QUIPS by person and scene; scene() must match choose() in cast/cast.js, test_pod.py compares 19,600 looks. nopick = games on but nothing good enough, none = no games.
+- PrizePicks with no sportsbook keeps .5 in the data and the math; the page never shows it. Underdog's own-price chance stays, and is no longer called the sportsbooks' chance.
+- 320 to 440 wide: narrow Prop of the day cards give up picture width, Slip comparison drops its icon at 350 and under. dev/livecheck_walk.py now looks for words on words and for stand-in chances.
+- All 165 clips looked at pose by pose with a loud shirt color. 15 locked ones fixed (Randy's shorts, shoulder, visor and rackets, Deb's racket). Left as drawn: Randy's hockey slap shot has sneakers and Dale handles the puck in boots, a stick tip is cut in one Dale pose, a golf shaft bends in two Randy poses. Redraw before hockey or golf opens.

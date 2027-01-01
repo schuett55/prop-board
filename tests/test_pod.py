@@ -37,7 +37,7 @@ try:
     ('last pick, did not play',board([],None,pick(res='void')),ON,'last',["didn't count, because he didn't play"],['He finished','undefined']),
     ('an under',board([],pick(s='u',f=.61)),ON,'cur',['Under 17.5 points','61%'],['39%','undefined'])):
     q,E=opn(B,now);tg='#pd [data-pds$="'+w+'"]';k=q.locator(tg+' b[role=button]');ck(nm+': his name is a button with the arrow',k.count()==1 and q.evaluate("s=>getComputedStyle(document.querySelector(s),'::after').borderRightWidth",tg+' b[role=button]')=='2px')
-    for way,go in(('name',lambda:k.tap()),('picture',lambda:q.locator('#pd .im[data-pds$="'+w+'"] canvas').tap()),('keyboard',lambda:(k.focus(),q.keyboard.press('Enter')))):
+    for way,go in(('name',lambda:k.tap()),('picture',lambda:(q.locator('#pd .im .pb_[data-pds$="'+w+'"]').scroll_into_view_if_needed(),(lambda z:q.touchscreen.tap(z['x']+z['width']*.5,z['y']+z['height']*.7))(q.locator('#pd .im:has(.pb_[data-pds$="'+w+'"]) canvas').bounding_box()))),('keyboard',lambda:(k.focus(),q.keyboard.press('Enter')))):
       go();x=text(q) if E("$('pcd').open") else '';ck(f'{nm}, {way}: the right card',E("$('pcd').open") and all(z in x for z in want) and not any(z in x for z in no),([z for z in want if z not in x],[z for z in no if z in x],x));shut(q) if x else 0
     if w=='cur':
       q.locator('#pd .w_').first.tap();ck(nm+': the prop line opens it too',E("$('pcd').open"));shut(q);z=q.locator('#pd button',has_text='See his games');ck(nm+': See his games',z.count()==1);z.tap();ck(nm+': and it opens',E("$('pcd').open"))

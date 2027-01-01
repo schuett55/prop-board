@@ -42,7 +42,7 @@ This file is what is true now. The story behind each line is in `NOTES.md`: sear
 - Test scripts sit next to it, rulecheck.yml runs one by name. Nothing in them reaches the app.
 - `nbapast.yml` by hand (`pull` uses requests): nbapast.py saves finished NBA games in the `nbapast` branch, nbastudy.py tests them. Underdog's NBA history also drops after about 30 days.
 - `scout.yml` (9:23 AM, 1:23, 5:23 PM, `research` branch): hockey, college basketball, esports. `esports.yml` and `sports.yml` by hand, own branches.
-- Blank, NaN or infinite box score cells are never 0: known(), real(), BLANK (tests/test_zeros.py).
+- Blank or NaN box score cells are never 0: known(), real(), BLANK (test_zeros.py).
 - `h2h.py` builds h2h.json.gz: run it each summer with the new last seasons, and fix the "last 5 seasons" wording if the span changes.
 - slips.json sizes: 2, 3, 4, 5 Best; 9, 94, 95 long shots; 103 to 105 Price + Hot; 203 to 205 Game + Players; 302 to 305 Shuffle (`k` which one, `ov` Overs only); 403 to 405 Game story; 603 to 605 NBA Overs + unders (`k` 0 main, 1 to 6 shuffles), only in rec.ou, main ones in injury alerts. Other NBA slips are Overs only.
 
@@ -59,7 +59,7 @@ This file is what is true now. The story behind each line is in `NOTES.md`: sear
 - run.py runs engine.py twice on the same prices: once as always, once with APP=pp into work/pp. The second board goes in board.json as `pp`, its slips, record and lines log in the history branch as pp/log. If it fails the Underdog board still goes up and the switch hides.
 - Page: APPS holds payouts and break-evens (same as PP in engine.py), book() loads one app's rows, swapbook() keeps changed slips, Your picks and wins apart (S.kept, S.bk). Live now always loads Underdog.
 - PrizePicks: standard picks only (standard() in engine.py), all at one price. Power 3, 6, 10, 20x for 2 to 5; Flex 3/1, 6/1.5, 10/2/.4 (PrizePicks' own help page, Dec 28, 2026). Picks that share a team or game can pay less, its page says so. Never copy a payout off a slip with a shared game into the table. Needs 55.0 a leg on 3, 56.2 on 4, 54.9 on 5, 5 Flex 54.3. No 2 legs there.
-- Not in the feed: game lines, football quarters and halves, what demons and goblins pay, live lines (not checked during a game yet). Demons only show in the long shots, with a fair price in place of a payout. No sportsbook on a number = 50%, marked as a guess.
+- Not in the feed: game lines, football quarters and halves, what demons and goblins pay, live lines (not checked during a game yet). Demons only show in the long shots, with a fair price in place of a payout. No sportsbook on a number = .5 stand-in, page says chance unavailable (nochc()).
 - PrizePicks payout cuts, read off his phone Dec 28, 2026: the SAME PLAYER twice is what cuts (Bey PRA + Bey points on a 5 pick: Power 12x of 20x, Flex 5/1.75/.4; a 6 pick with him twice 22.5x of 37.5x, Flex 13/1.75/.4). With Bey on once, the 5 pick paid the full 20x even with players from one Pelicans at Raptors game on it. 3 pick with two Pelicans: Power full 6x, Flex .75x on a miss, not 1x. Its page says teammates and same-game players can pay less, so keep "up to" with a pass-under number. Football same-game not seen yet.
 - Alerts: injuries cover both apps. A player only in a PrizePicks slip buzzes only the owner's phone, phone 1 (set in news.yml, PP_PHONES; the repo variable cannot be set from here). Line buzzes are Underdog only.
 
@@ -93,7 +93,7 @@ This file is what is true now. The story behind each line is in `NOTES.md`: sear
 - Every game with a favorite of 3 to 7 (`fv` on the game: favorite, by, total). Legs: the favorite's back with the highest carries line, his kicker's points, the other quarterback's attempts, all overs. No matchup, form or price rules on purpose. 4 legs = back + other quarterback from two games the same day, 5 = the 3 + that pair. 4 and 5 say "Still testing", payout never seen. Careful note over 47 points.
 - slips.json sizes 403 (one per game, `g`), 404, 405, `cut` in the payout. Own Record table, kept out of Best, Shuffle and Flex tables. In injury alerts as "Game story".
 
-**Prop of the day** (live Dec 29, 2026, his yes, Underdog only): stars() in engine.py, `star` per sport, log/star.json. HIS IDEA OF IT: a lock type pick to sprinkle in, chance first, price second. Likeliest over at 60%+ worth .90+, 1.25x+, 3+ books and no NBA regular at a 12+ spread. Locks 2 PM Central or 75 minutes before the first game, then changes only if he is ruled out. Page: #pd, first bubble. Uncle Rick and family (FAM, athlete(), act()) play out the bet: made up characters in team colors, never a likeness of a real player.
+**Prop of the day** (live Dec 29, 2026, his yes, Underdog only): stars() in engine.py, `star` per sport, log/star.json. HIS IDEA OF IT: a lock type pick to sprinkle in, chance first, price second. Likeliest over at 60%+ worth .90+, 1.25x+, 3+ books and no NBA regular at a 12+ spread. Locks 2 PM Central or 75 minutes before the first game, then changes only if he is ruled out. Page: #pd, first bubble. The family (cast/, 75 clips, old drawing as backup) acts it out, never a real player's likeness. QUIPS: words per person and scene. starsaved(): his card once the line is gone. tests/test_pod.py.
 
 **Others**
 - Price + Hot: overs worth .93+ cleared in 60%+ of his last 10 (8+ games), no TDs or team bets. One-game version fills up to 5 with looser picks marked "Fills the slip"; the graded one stays strict.
@@ -205,7 +205,7 @@ Full write-ups are in NOTES.md under "MOVED FROM CLAUDE.md, Dec 28, 2026": searc
 - Live now holds one game or several (live Dec 28, 2026, the owner's yes): S.lg is a list of games or 'half' (every game at halftime), chosen in a checklist (lgames_(), #lgk). Each live line knows its game (gid) and box score (H), use LG(d), never one global game. livebest() takes one per game first, so Underdog has less to cut. Any live player opens whyl(): after halftime and whole game, last 10.
 - Live now slip (livebest()): 3+ books at 40%+, then fewer books, then 25 to 40%, then just popped up, each marked. Leg cards: whyl(), lwhy(). `lv` and `lg` in the board carry each player's and game's pregame facts.
 - "Updated" is `at` in board.json. Refresh only looks for a newer board, it never starts one.
-- Under every bar of a player graph is the team he faced.
+- Each graph bar names the team faced.
 - History is this season only and counts games he played. "Careful" notes flag missed games and new teams and do not remove a pick.
 - Turned down, do not offer again: a boost helper, typing in Underdog's payout, a live slip tracker, a price on each line, cents, circles for teams, a flame for hot players, a floating message bubble, "hit all / miss one" chances under Flex, fantasy points unless they can be accurate.
 
