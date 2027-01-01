@@ -25,10 +25,19 @@ for(const e of R.querySelectorAll('b,span,p,h1,h2,h3,button,summary,td,th,small,
  let b=null,x=e,img=0;while(x){const q=getComputedStyle(x);if(q.backgroundImage!='none'||x.querySelector&&x!=e&&x.querySelector(':scope>canvas,:scope>.im')){img=1;break}const c=px(q.backgroundColor);if(c[3]>.95){b=c;break}if(c[3]>.05){img=1;break}x=x.parentElement}
  if(b&&!img){const f=px(s.color),a=lum(f)+.05,z=lum(b)+.05,k=Math.max(a,z)/Math.min(a,z),L=parseFloat(s.fontSize)>=18.66&&+s.fontWeight>=700||parseFloat(s.fontSize)>=24;if(f[3]>.9&&!e.closest(':disabled,[aria-disabled=true]')&&k<(L?3:4.5))o.dim.push(nm(e)+' '+k.toFixed(1))}}
 const T=(dlg||document.body).innerText;o.words=['Invalid Date','undefined','NaN','[object','null','Infinity'].filter(w=>new RegExp('(^|[^a-z])'+w.replace('[','\\\\[')+'([^a-z]|$)').test(T));return o}"""
+# words on top of other words, or cut off at an edge (Jan 1, 2027)
+OVER=r"""()=>{const out=[],R=document.querySelector('dialog[open]')||document.body,vis=e=>{const s=getComputedStyle(e);return e.offsetParent!==null&&s.visibility!='hidden'&&+s.opacity>.05&&!e.closest('details:not([open])>:not(summary)')&&!e.closest('[aria-hidden=true]')&&s.clipPath=='none'};
+const T=[];for(const e of R.querySelectorAll('b,span,small,p,h1,h2,h3,button,summary,td,th,div,i,em,label,strong,caption')){if(!vis(e)||e.closest('.bars'))continue;const own=[...e.childNodes].filter(n=>n.nodeType==3&&n.textContent.trim().length);if(!own.length)continue;for(const n of own){const q=document.createRange();q.selectNodeContents(n);for(const r of q.getClientRects())if(r.width>1)T.push({e,n,x:r.left,r:r.right,y:r.top,b:r.bottom,t:n.textContent.trim().slice(0,28)})}}
+const nm=e=>{const p=[];while(e&&e!=document.body&&p.length<3){p.unshift(e.tagName.toLowerCase()+(e.id?'#'+e.id:e.classList.length?'.'+e.classList[0]:''));if(e.id)break;e=e.parentElement}return p.join(' ')};
+const clip=e=>{for(let p=e.parentElement;p&&p!=document.body;p=p.parentElement){const s=getComputedStyle(p);if(/(auto|scroll)/.test(s.overflowX)&&p.scrollWidth>p.clientWidth+1)return null;if(s.position=='fixed')break;if(/hidden|clip/.test(s.overflowX))return p.getBoundingClientRect()}return{left:0,right:innerWidth}};
+for(const a of T){const c=clip(a.e);if(c&&(a.r>c.right+1||a.x<c.left-1)&&getComputedStyle(a.e).textOverflow!='ellipsis')out.push('CUT '+nm(a.e)+' | '+a.t)}
+T.sort((a,b)=>a.y-b.y);for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length&&T[j].y<T[i].b-3;j++){const a=T[i],b=T[j];if(a.n==b.n)continue;const w=Math.min(a.r,b.r)-Math.max(a.x,b.x),h=Math.min(a.b,b.b)-Math.max(a.y,b.y);if(w>1.5&&h>5){const fx=e=>{for(;e&&e!=document.body;e=e.parentElement)if(/fixed|sticky/.test(getComputedStyle(e).position))return e;return null};if(fx(a.e)!=fx(b.e))continue;out.push('OVER '+nm(a.e)+' x '+nm(b.e)+' | '+a.t+' / '+b.t)}}
+if(document.documentElement.scrollWidth>innerWidth+1)out.push('WIDE page '+document.documentElement.scrollWidth);return out}"""
+NOPR="""()=>{const r=document.querySelector('dialog[open]')||document.querySelector('main');let n=0,b=0;for(const e of r.querySelectorAll('details,.leg,#pcd')){if(!/chance unavailable/i.test(e.textContent)||!e.offsetParent)continue;n++;if(/\\b50%/.test(e.textContent)||e.querySelector('.cb'))b++}return [n,b]}"""
 try:
   with sync_playwright() as p:
     eng=os.environ.get('ENGINE','webkit');b=p.webkit.launch() if eng=='webkit' else p.chromium.launch(executable_path=os.environ.get('EXE') or None);print('WALK engine',eng,b.version,'| board from',at)
-    for nm,(w,h),dark in(('390 light',(390,844),0),('390 dark',(390,844),1),('320 light',(320,568),0),('440 dark',(440,956),1)):
+    for nm,(w,h),dark in(('390 light',(390,844),0),('390 dark',(390,844),1),('320 light',(320,568),0),('360 dark',(360,780),1),('440 dark',(440,956),1)):
       o=dict(p.devices['iPhone 15']);o.pop('default_browser_type',None);o.update(viewport=dict(width=w,height=h),color_scheme='dark' if dark else 'light',timezone_id='America/Chicago');c=b.new_context(**o);g=c.new_page();er=[]
       g.on('pageerror',lambda e:er.append(re.sub(r'https?://\S+','',str(e))[:140]));g.route('**/*',lambda r:r.continue_() if 'localhost:8975' in r.request.url or 'fonts.g' in r.request.url else r.abort());g.add_init_script(f"localStorage.setItem('propboard-pass',{json.dumps(os.environ['BOARD_PASS'])})");g.clock.install(time=at) if at else 0
       g.goto('http://localhost:8975/');g.wait_for_selector('#nav button',timeout=60000);g.clock.run_for(1500);E=lambda q:g.evaluate('c=>window.__ev(c)',q)
@@ -37,6 +46,9 @@ try:
         if v['wide']>1:bad('page wider than the phone',f'{where} {nm}')
         for k,z in(('small','tap area under 44'),('cut','words cut off'),('dim',f'hard to read, {m}'),('un','button with no name'),('old','button covered by something')):
           for x in set(v[k]):bad(z,x if k!='old' else x+' @'+where)
+        for x in set(g.evaluate(OVER)):bad('words on words or cut',re.sub(r'\|.*','',x))
+        q=g.evaluate(NOPR);N['no-price rows seen']+=q[0]
+        if q[1]:bad('stand-in chance shown',where)
         for x in v['words']:bad('bad word on screen: '+x,where)
         while er:bad('page error: '+er.pop(0),where)
       def tap(l,where):
@@ -69,6 +81,11 @@ try:
                 q=g.locator('#jp button').nth(j);bn=re.sub(r'[^A-Za-z +]','',q.inner_text()).strip()[:18]
                 if not tap(q,'bubble '+bn):continue
                 look(f'{ap} {sp} {bn}')
+                for z in range(g.locator('#pd:visible [data-pds] b[role=button]').count()):
+                  if tap(g.locator('#pd [data-pds] b[role=button]').nth(z),'Prop of the day name'):
+                    if g.locator('dialog#pcd[open]').count():N['prop of the day cards']+=1;look('prop of the day card')
+                    else:bad('prop of the day card did not open',f'{ap} {sp}')
+                  shut()
                 for s in g.locator('[data-v=picks]>section:not(.off) .seg button:visible').all()[:14]:
                   if s.is_visible() and s.is_enabled():tap(s,f'{ap} {sp} {bn} switch');
                 look(f'{ap} {sp} {bn} after switches')

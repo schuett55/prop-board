@@ -34,5 +34,5 @@ function wrap(cv,o,old){const q=choose(o);if(!q)return old;const x=cv.getContext
  const go=()=>{state=1;Promise.all([pic(dir+q.n+'.webp'),pic(dir+q.n+'.m.webp')]).then(([a,m])=>{if(!cv.isConnected){state=0;return}A=a;M=m;state=2;if(A.width&&M.width)draw(0)}).catch(()=>{state=3;if(cv.isConnected)old(calm.matches?.95:1)})};
  return t=>{if(state==3)return old(t);if(!seen(cv)&&state!=0){last=null;return}if(state==0){stage(cv.width,cv.height);go()}if(state==2&&!(A.width&&M.width)){A=M=null;was=-1;state=0;return}if(state!=2)return;if(calm.matches){if(was!=0)draw(0);return}
   const now=t*1000;if(last!=null)ms+=Math.min(100,Math.max(0,now-last));last=now;const i=at(q.d,hold,ms);if(i!=was)draw(i)}}
-root.PPCast={choose,at,wrap,pose,pic,reg:R};if(typeof module!='undefined')module.exports=root.PPCast;
+root.PPCast={key:o=>{const q=choose(o),C=R[o.ch]||{},a=o.visualState=='play'?(ALIAS[o.k]||o.k)+'/'+(o.vm||o.m):null;return !q?'':a&&C[a]==q?a:Object.keys(C).find(k=>C[k]==q)},choose,at,wrap,pose,pic,reg:R};if(typeof module!='undefined')module.exports=root.PPCast;
 })(typeof window=='undefined'?globalThis:window);
