@@ -334,7 +334,7 @@ try:
   with gzip.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'h2h.json.gz'),'rt') as f_:H2=json.load(f_)  # past seasons, built by h2h.py once a year
 except Exception as e:H2={};print('WARNING: no past seasons for H2H:',repr(e)[:120])
 def h2h(sp,pid,m,op,tm,D,V):  # every game against tonight's opponent, oldest first: [month/day, year, his team then if different, value]. Only for looking, never for picking
-  J=H2.get(sp) or {};K=J.get('m',[]);o=[]
+  J=(H2.get(sp) or {}) if sp=='nfl' else {};K=J.get('m',[]);o=[]  # NBA: only this season's games from PropLine, the ones on file (nbabox.py). The past seasons in h2h.json.gz came from a source we can't keep using
   for d,t,a,b,z in ((J.get('p') or {}).get(pid) or {}).get(op,[]):
     v={K[i]:x for i,x in z};use=v.get(m)
     if m in v and not real(use):continue
