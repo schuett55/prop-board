@@ -399,7 +399,7 @@ function czlocks(){const c=cz(),B=czbase(),o=[],say=[];for(const l of c.lk){let 
   if(o.length>=S.sz){say.push(`${lnm(l.p)} is unlocked. This size has no room for him.`);continue}
   if(!czjoin(o,x)){say.push(`${lnm(l.p)} is unlocked. `+(!czp()&&o.some(y=>y.d.g==x.d.g)?'A slip with a chance takes one player a game.':'He does not fit with the other locks.'));continue}o.push(x)}
  if(say.length){c.lk=o.map(x=>({id:x.d.id,s:x.s,p:x.d.p,m:x.d.m,g:x.d.g,d:x.d.d}));c.nt=say.join(' ')}return o}
-const czpay=()=>(S.fx&&FLEX[S.sz]?FLEX[S.sz][0]:BASE[S.sz]),PSTOP=[1.25,1.5,1.75,2,2.25,2.5,2.75,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,9,10,11,12,14,16,18,20,22,25,30,35,40,50,60];
+const czpay=()=>(S.fx&&FLEX[S.sz]?flexT(S.sz,S.sp=='nba')[0]:BASE[S.sz]),PSTOP=[1.25,1.5,1.75,2,2.25,2.5,2.75,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,9,10,11,12,14,16,18,20,22,25,30,35,40,50,60];
 // Every slip worth showing at once. by h: for each chance keep the ones that pay the most. by p: for each payout the likeliest. Three a step with different bet types, because two of one type is the most
 function czall(by){const c=cz(),F=czlocks(),U=c.us?myused():null;return czm('v',[by,czkey(),c.mn,c.us&&[...U].join(),F.map(x=>x.d.id+x.s).join(),c.k,S.fx?1:0].join('~'),()=>{
  const need=S.sz-F.length,G={},A=by=='h'?x=>-Math.log(fs(x.d,x.s)):x=>Math.log(mu(x.d,x.s)),C=by=='h'?x=>Math.log(mu(x.d,x.s)):x=>Math.log(fs(x.d,x.s)),NL=czbase().length,SM=NL<=30,Q=SM?.0005:.008;const rnd=x=>{let h=c.k*7919+13;for(const z of x.d.id+x.s)h=Math.imul(h^z.charCodeAt(0),16777619)>>>0;return(h>>>8)/16777216};  // the same player gets the same nudge each time, so a lock does not reshuffle the rest
@@ -435,8 +435,10 @@ const put=L=>{if(czon())Object.assign(cz(),{m:'a',lk:[],k:0,hd:null,nt:''});S.ow
 function four(L){if(L.length!=5||unp(L))return null;const i=L.reduce((a,x,j)=>fs(x.d,x.s)<fs(L[a].d,L[a].s)?j:a,0),R=L.filter((_,j)=>j!=i),a=worth(L,0,0),b=worth(R,0,0),c=worth(L,1,0);return a&&b&&!a.hit&&!anytied(L)&&new Set(R.map(x=>x.d.t)).size>1&&b.W>=1.03*Math.max(a.W,c?c.W:0)?{i,x:L[i],a,b,sg:shares(R.map(x=>x.d.g))||R.some(x=>x.d.tm),sa:shares(L.map(x=>x.d.g))||L.some(x=>x.d.tm)}:null}
 const form=(d,s)=>{const k=d.lg.length,h=d.lg.filter(x=>s=='o'?x>d.l:x<d.l).length;return k?`${h} of last ${k}`:'no recent games'};
 const bet=()=>{const x=parseFloat(S.bt);return x>0?x:0},boost=()=>{const x=parseFloat(S.bo);return x>0?Math.min(x,500)/100:0},usd=x=>'$'+x.toFixed(2).replace('.00','').replace(/\B(?=(\d{3})+(?!\d))/g,',');
+// A 4 leg Flex at Underdog's checkout paid 60% of Standard, twice on Jan 2, 2027, so 7.2x and not 6x. Basketball only: every leg has to be a pregame basketball pick. Football, PrizePicks, mixed slips and Live now keep FLEX as it is. engine.py stamps the slips it saves the same way, see FLEX4
+const FLEX4=7.2,flexT=(k,nba)=>FLEX[k]&&(k==4&&nba&&AP=='ud'?[FLEX4,...FLEX[k].slice(1)]:FLEX[k]),nba4=L=>L.length==4&&L.every(x=>{const [d,sp]=String(x.d.id).split('|');return sp=='nba'&&d!='live'&&!x.d.gid});
 // What an entry is worth per $1. A boost adds its % of the profit. On a Flex miss, legs over 1x add nothing and legs under 1x still cut it.
-function worth(L,fx,bo){const k=L.length,{p,hit}=odds(L),m=L.map(x=>mu(x.d,x.s)),T=fx?FLEX[k]:[BASE[k]||0];if(!k||!T||!T[0])return null;
+function worth(L,fx,bo){const k=L.length,{p,hit}=odds(L),m=L.map(x=>mu(x.d,x.s)),T=fx?flexT(k,nba4(L)):[BASE[k]||0];if(!k||!T||!T[0])return null;
  const full=T[0]*m.reduce((a,x)=>a*x,1),win=x=>x+Math.max(0,x-1)*bo;let miss=0,W=0,G=p*Math.max(0,full-1),pm=0,m2=0;
  if(fx)L.forEach((_,j)=>{const q=Math.max(0,odds(L.filter((_,i)=>i!=j)).p-p),y=T[1]*m.reduce((a,x,i)=>i==j?a:a*Math.min(1,x),1);pm+=q;W+=q*win(y);G+=q*Math.max(0,y-1);miss+=y*q});
  if(fx&&T[2]){let q=0;const O_=(...n)=>odds(L.filter((_,i)=>!n.includes(i))).p;for(let i=0;i<k;i++)for(let j=i+1;j<k;j++)q+=Math.max(0,O_(i,j)-O_(i)-O_(j)+p);m2=T[2];W+=q*m2}

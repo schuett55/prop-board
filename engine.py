@@ -430,12 +430,19 @@ for s in SL+QL:  # QL: the quiet test slips, see below
       for l in k:b*=l['x']
     s['res'],s['ret']=('won' if len(k)>1 else 'refund'),round(2*b*(s.get('cut',1) if len(k)>1 else 1),2)
 FLEX={3:(3,1),4:(6,1.5),5:(10,2,.4)} if PP else {3:(3.25,1.09),4:(6,1.4),5:(10,2.5)}  # all hit, one miss, and on PrizePicks two misses. Same as FLEX in index.html
+# A 4 leg basketball Flex at Underdog starts from 7.2 (60% of Standard at the checkout, twice on Jan 2, 2027). FLEX4_DAY: the first full day after the release, 'YYYY-MM-DD'. Empty = not released, nothing is stamped. stamp4() marks each new slip with what it was saved under, and a slip without the mark keeps 6 for good.
+# Only slips built with 4 legs. Whether a 5 leg Flex that loses a leg to a void or a push pays 6 or 7.2 has never been seen, so that stays at 6.
+FLEX4,FLEX4_DAY=7.2,''
+def stamp4(Q,day=None,pp=None):
+  day=FLEX4_DAY if day is None else day
+  for s in Q:
+    if day and not(PP if pp is None else pp) and s['sport']=='nba' and len(s['legs'])==4 and s['date']>=day and not s['res']:s.setdefault('fb',FLEX4)
 def flex(s):  # (legs missed, $2 back on Flex), or None until every leg is graded. Voids and pushes drop out, and a 2 leg slip has no Flex
   R=[l.get('r') for l in s['legs']]
   if not all(R):return None
   k=[l for l in s['legs'] if l['r']=='won'];x=R.count('lost');n=len(k)+x
   if not x:
-    b=FLEX[n][0] if n in FLEX else BASE.get(n,1)
+    b=(s.get('fb') or FLEX[4][0]) if n==4==len(s['legs']) else FLEX[n][0] if n in FLEX else BASE.get(n,1)
     if n>1:
       for l in k:b*=l['x']
     return 0,2*b
@@ -1276,7 +1283,7 @@ for r in LOG:
   except Exception as e:print('WARNING: live notes skipped one line:',type(e).__name__)
 DATA=dict(lv=LIVE,lg=LVG,asof=asof or '',sports={sp:dict(rows=[{k:v for k,v in r.items() if k not in('pid','mk')} for r in rows[sp]],games=games[sp],gl=GL[sp],swing=SWING[sp],swc=[{k:v for k,v in c.items() if k not in('pid','mk')} for c in swlist(SW[sp])],fits=FITS[sp],hot=HOT[sp],mix=MIX[sp],story=STORY[sp],rec=record(sp),**({'star':STAR[sp]} if sp in STAR else {})) for sp in rows})
 open(W+'/data.js','w').write('window.BOARD='+json.dumps(DATA,separators=(',',':')).replace('</','<\\/')+';')
-json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));PP or json.dump(STR,open(W+'/log/star.json','w'),separators=(',',':'));json.dump(QL,open(W+'/log/quiet.json','w'),separators=(',',':'));json.dump(OLDER,open(W+'/log/older.json','w'),separators=(',',':'));json.dump(CLV,open(W+'/log/clv.json','w'),separators=(',',':'))
+stamp4(SL);json.dump(SL,open(W+'/log/slips.json','w'),separators=(',',':'));PP or json.dump(STR,open(W+'/log/star.json','w'),separators=(',',':'));json.dump(QL,open(W+'/log/quiet.json','w'),separators=(',',':'));json.dump(OLDER,open(W+'/log/older.json','w'),separators=(',',':'));json.dump(CLV,open(W+'/log/clv.json','w'),separators=(',',':'))
 cols=['date','sport','game','team','opp','player','pid','market','line0','line','fair','books','om','um','hit10','rank','bump','sm','gs','lo','tp','cu','gdp','pos','res','gv','src'];by=collections.defaultdict(list)
 for r in LOG:by[r['date'][:7]].append(r)
 for m,R in by.items():pd.DataFrame(R).reindex(columns=cols).fillna('').to_csv(f'{W}/log/lines-{m}.csv',index=False)
