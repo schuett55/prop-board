@@ -220,5 +220,5 @@ Own projections (last, only if tested), injuries on the other defense, pass rush
 5. Game story: live. The twelve reasons are in the test copy. Needs payouts from Ravens at Bengals (Dec 31) and Sunday Jan 3.
 6. CUSTOMIZE: LIVE Dec 29: NBA, football beta (Record tab), not PrizePicks. PLAN.md. Tests: `nfl-beta-dev`, never merge. EVERY page change passes dev/trans.py, clock.py.
 7. Leads to finish testing: rushing under reasons, big play receivers and part time backs unders, tackles.
-Waiting on games: the quiet test, Record. Parked: PrizePicks easier numbers.
+Waiting on games: quiet test, Record.
 
