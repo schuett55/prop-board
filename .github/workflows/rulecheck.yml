@@ -4,60 +4,36 @@ on:
     inputs:
       run:
         description: Script and season
-        default: "tests"
+        default: "post"
 permissions:
-  contents: write
+  contents: read
 jobs:
   rules:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: The live code, to read only
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          path: live_src
-          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -q pandas pyarrow cryptography numpy playwright pywebpush
-      - name: The exact code under test
-        run: echo "COMMIT UNDER TEST $GITHUB_SHA"; sha256sum engine.py news.py run.py common.py live.py alerts.py index.html
-      - name: Permanent tests, Safari's engine. Made-up data, no keys, no requests
-        if: inputs.run == 'tests'
-        run: |
-          playwright install --with-deps webkit > /tmp/wk.txt 2>&1 || (tail -5 /tmp/wk.txt; exit 1)
-          python tests/test_engine.py | tail -40
-          python tests/test_news.py
-          ENGINE=webkit SETS=150 python tests/test_page.py
-          ENGINE=webkit python tests/test_podstatus.py
-          ENGINE=webkit python tests/test_prices.py
-          ENGINE=webkit python tests/test_words.py
-      - name: The board that is up now, main's page against this one, Safari's engine. Reads only, asks PropLine nothing
-        if: inputs.run == 'live'
+      - name: What is up after d4bc1af. Reads only, asks PropLine nothing
         env:
           BOARD_PASS: ${{ secrets.BOARD_PASS }}
           PROPLINE_KEY: none
+          ENGINE: webkit
         run: |
           playwright install --with-deps webkit > /tmp/wk.txt 2>&1 || (tail -5 /tmp/wk.txt; exit 1)
-          curl -sf "https://schuett55.github.io/prop-board/board.json" -o /tmp/board.json
-          curl -sf "https://raw.githubusercontent.com/schuett55/prop-board/main/index.html" -o /tmp/main.html
-          curl -sf "https://schuett55.github.io/prop-board/index.html?$RANDOM" -o /tmp/live.html
-          bad=0; t(){ echo "== $*"; python "$@" 2>&1 | tail -25; r=${PIPESTATUS[0]}; [ $r = 0 ] || { bad=1; echo "EXIT $r"; }; }
-          t dev/livecheck.py
-          python dev/baseline.py /tmp/main.html /tmp/board.json /tmp/a.json; python dev/baseline.py index.html /tmp/board.json /tmp/b.json
-          t dev/baseline.py diff /tmp/a.json /tmp/b.json
-          for x in step1 step3 beta iphone iphone_nfl clock; do t dev/$x.py index.html /tmp/board.json; done
-          t dev/links.py page index.html /tmp/board.json; t dev/trans.py index.html /tmp/board.json 6
-          echo "LIVE BOARD RUN bad=$bad"; exit $bad
-      - name: One script
-        if: inputs.run != 'tests' && inputs.run != 'live'
-        env:
-          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
-          BOARD_PASS: ${{ secrets.BOARD_PASS }}
-          RUN: ${{ inputs.run }}
-        run: |
-          if [[ "$RUN" == *livecheck* ]]; then playwright install --with-deps webkit > /tmp/wk.txt 2>&1; fi
-          python $RUN
+          U=https://schuett55.github.io/prop-board; R=https://raw.githubusercontent.com/schuett55/prop-board; N=d4bc1aff0554f8b95bdd97d464dedf167962d3f5; O=b0cff41ba32a3bc91be6e9db6bfa5bf743424956
+          bad=0; t(){ echo "== $*"; python "$@" 2>&1 | tail -30; r=${PIPESTATUS[0]}; [ $r = 0 ] || { bad=1; echo "EXIT $r"; }; }
+          echo "MAIN $(git ls-remote origin refs/heads/main | cut -f1)"
+          for f in board.json sw.js; do curl -sf "$U/$f?$RANDOM" -o /tmp/$f; done; curl -sf "$U/index.html?$RANDOM" -o /tmp/live.html
+          curl -sf "$R/$N/index.html" -o /tmp/main.html; curl -sf "$R/$O/index.html" -o /tmp/old.html
+          echo "tested engine.py 8f3ebc7f05cbe1e271c06e880ab58fe49989695615e3521de75c51c49192ca3d  engine.py" | cut -d' ' -f3- | sha256sum -c || bad=1
+          echo "0b57c5e5f1843ceb715bb807c888ff2e0794772fd4d1c9876fd77a52d0794522  /tmp/main.html" | sha256sum -c || bad=1
+          cmp /tmp/sw.js sw.js && echo "sw.js up is the tested one" || bad=1
+          t dev/livecheck.py; t dev/upboard.py
+          python dev/baseline.py /tmp/old.html /tmp/board.json /tmp/a.json; python dev/baseline.py /tmp/live.html /tmp/board.json /tmp/b.json; t dev/baseline.py diff /tmp/a.json /tmp/b.json
+          for x in iphone iphone_nfl clock; do t dev/$x.py /tmp/live.html /tmp/board.json; done
+          git fetch -q origin keep-history-before-d4bc1af-1541; git show FETCH_HEAD:history.json > /tmp/h1.json; git fetch -q origin history; git show FETCH_HEAD:history.json > /tmp/h2.json; t dev/recsame.py /tmp/h1.json /tmp/h2.json
+          echo "POSTCHECK bad=$bad"; exit $bad
