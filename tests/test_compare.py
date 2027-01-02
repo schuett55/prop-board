@@ -18,7 +18,7 @@ B_='''  import math,random,json as J
     if not fx:return p,full,1/p,p*full,0,0
     pm=back=0
     for i in range(z):
-      a=math.prod(q[:i]+q[i+1:])*(1-q[i]);y=FL[z][1]*math.prod(min(1,x) for k,x in enumerate(m) if k!=i);pm+=a;back+=a*y
+      a=math.prod(q[:i]+q[i+1:])*(1-q[i]);y=FL[z][1]*math.prod(x for k,x in enumerate(m) if k!=i);pm+=a;back+=a*y
     return p,full,(1-back)/p,p*full+back,pm,back/pm
   RD="JSON.stringify(cmpset(%s).map(t=>({sd:t.sd,C:t.C.map(c=>c.w?{z:c.z,L:c.L.map(x=>[x.d.f,x.s,mu(x.d,x.s)]),g:c.L.map(x=>x.d.g),w:[c.w.p,c.w.full,c.w.need,c.w.W,c.w.pm,c.w.miss],lo:c.lo}:{z:c.z,no:c.no||0})})))"
   def go(q,E):
