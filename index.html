@@ -300,7 +300,7 @@ const B0=BOARD||{sports:{nfl:{rows:[],games:[],rec:null},nba:{rows:[],games:[],r
 const modal=D=>{D.tabIndex=-1;D.showModal();D.focus()}; // focus the sheet, or iPhone draws a ring around its first button
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),pc=x=>Math.round(x*100)+'%';
 // Two apps, one page (Dec 28, 2026). AP is the one showing, S.ap the one picked. PrizePicks payouts are its help center's standard ones; BE is what a pick needs there. Same numbers in engine.py
-const APPS={ud:{n:'Underdog',s:'Standard',BE:.5373,B:{1:0,2:3.5,3:6.5,4:12,5:20,6:0},F:{3:[3.25,1.09],4:[6,1.4],5:[10,2.5]}},pp:{n:'PrizePicks',s:'Power',BE:.55,B:{1:0,2:3,3:6,4:10,5:20,6:0},F:{3:[3,1],4:[6,1.5],5:[10,2,.4]}}};
+const APPS={ud:{n:'Underdog',s:'Standard',BE:.5373,B:{1:0,2:3.5,3:6.5,4:12,5:20,6:0},F:{3:[3.25,1.09],4:[7.2,1.4],5:[10,2.5]}},pp:{n:'PrizePicks',s:'Power',BE:.55,B:{1:0,2:3,3:6,4:10,5:20,6:0},F:{3:[3,1],4:[6,1.5],5:[10,2,.4]}}};
 let AP='',AN,STD,BE,BASE,FLEX;const all={},FT={};
 // PrizePicks with no sportsbook on the number: the 50% in the data is only a stand-in, so the page never shows it as a chance. Picks, order and math still use it (Jan 1, 2027)
 const nochc=d=>AP=='pp'&&!d.n&&!d.tm,chtx=(d,s)=>nochc(d)?'--':pc(fs(d,s)),chsay=(d,s)=>nochc(d)?'Chance unavailable':pc(fs(d,s))+' chance',chbar=(d,s)=>nochc(d)?'':cb(fs(d,s)),NOBK="No sportsbook has this number, so there's no chance to show.";
