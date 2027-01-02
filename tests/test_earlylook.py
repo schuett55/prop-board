@@ -62,9 +62,25 @@ t2=DAY+86400+1800+320;w=World(t2-3600,{'g1':t2});w.go(2,lambda t:None);ck('first
 w=World(t2-3600,{'g1':t2});w.go(2,lambda t:(5000,DAY+86400-60));ck('first hour, only a reading from before the reset: no request',w.n==0,w.n)
 w=World(t2-3600,{'g1':t2});w.go(2,lambda t:(1600,t-30));ck('first hour, under the reserve: no request',w.n==0,w.n);w=World(t2-3600,{'g1':t2});w.go(2,lambda t:(4900,t-30));ck('first hour with a fresh reading: allowed',w.n==1,w.n)
 B_=lambda book,age,left=4000:E.balance(book,S0,(left,S0-age));at_=lambda x:dict(t=S0-x)
-ck('every try since the reading comes off, failed or not',B_([at_(500),at_(300),at_(200),at_(5000)],600)==B_([],600)-3);ck('what the app may use comes off too, more with an older reading',B_([],0)==4000-E.SLACK and abs(B_([],7200)-(4000-E.SLACK-2*E.PERHOUR))<1e-6)
+ck('every try since the reading comes off, failed or not',B_([at_(500),at_(300),at_(200),at_(5000)],600)==B_([],600)-3);ck('what the app may use comes off too, more with an older reading',B_([],0)==4000-E.SLACK and abs(B_([],7200)-(4000-E.SLACK-E.drift(S0-7200,S0)))<1e-6)
 for nm,x in(('nothing',None),('a word',('4000',S0)),('not a number',(float('nan'),S0)),('from the future',(4000,S0+600)),('no time',(4000,None))):ck('a reading that is '+nm+' is not one',E.balance([],S0,x) is None and E.allowed([],S0,x)==(False,'requests left not known'))
-w=World(S0,{'g1':tip},fail={1:'500'},left=9999);x=S0-60;w.go(2,lambda t:(E.RESERVE+E.SLACK+1+E.PERHOUR*(tip+E.AIM['cutoff']-x)/3600+.001,x));ck('one request left above the reserve and it fails: no second try',w.n==1,w.n)
+from zoneinfo import ZoneInfo as Z_;from datetime import datetime
+import random
+c_=lambda h,m=0,d=3,s=0.:datetime(2027,1,d,h,m,tzinfo=Z_('America/Chicago')).timestamp()+s
+near=lambda x,y:abs(x-y)<1e-6
+ck('1 to 8 AM Central counts 60 an hour, every other hour 400',near(E.drift(c_(8),c_(23)),15*400) and near(E.drift(c_(1),c_(8)),7*60) and near(E.drift(c_(0),c_(2)),460) and E.NIGHT==60 and E.PERHOUR==400)
+ck('across 8 AM with part minutes: to the second (ChatGPT, Jan 1, 2027)',near(E.drift(c_(7,59,3,37.25),c_(8,0,3,41.5)),(22.75*60+41.5*400)/3600),E.drift(c_(7,59,3,37.25),c_(8,0,3,41.5)))
+ck('across 1 AM with part minutes: to the second',near(E.drift(c_(0,59,3,12.4),c_(1,0,3,50.9)),(47.6*400+50.9*60)/3600))
+ck('exactly on 1 AM and 8 AM, and no time at all',near(E.drift(c_(8),c_(8,0,3,1)),400/3600) and near(E.drift(c_(0,59,3,59),c_(1)),400/3600) and E.drift(c_(1),c_(1))==0 and E.drift(c_(8),c_(7))==0)
+def slow(a,b):  # the same sum, a tenth of a second at a time, each step by the clock on the wall
+  n=round((b-a)*10);return sum((60 if 1<=datetime.fromtimestamp(a+(k+.5)/10,Z_('America/Chicago')).hour<8 else 400) for k in range(n))/36000
+R_=random.Random(7);P_=[(c_(h,0,d)-R_.uniform(0,90),c_(h,0,d)+R_.uniform(0,90)) for d in(3,4) for h in(1,8) for _ in range(6)]
+ck('24 random spans over both edges against a slow sum by the clock: never lower',all(abs(E.drift(a,b)-slow(a,b))<.03 for a,b in P_),max(abs(E.drift(a,b)-slow(a,b)) for a,b in P_))
+ck('split anywhere, the parts make the whole',all(near(E.drift(a,b),E.drift(a,m)+E.drift(m,b)) for a,b in((c_(21,57,2),c_(9,3,4)),) for m in [R_.uniform(a,b) for _ in range(200)]))
+ck('only January 3 and 4: any other night counts in full',near(E.drift(c_(1,0,2),c_(8,0,2)),2800) and near(E.drift(c_(1,0,5),c_(8,0,5)),2800) and near(E.drift(c_(1,0,11),c_(8,0,11)),2800))
+ck('a reading from 10 PM with 4,200 left is good for a 4 AM look, one with 3,000 left is not',E.allowed([],c_(3,59),(4200,c_(21,57,2)))[0] and not E.allowed([],c_(3,59),(3000,c_(21,57,2)))[0])
+ck('nothing else moved: slack 700, reserve 1,500, 20 in all. What is left not known means no',(E.SLACK,E.RESERVE,E.TRIALCAP,E.DAYCAP)==(700,1500,20,24) and E.allowed([],c_(4),None)==(False,'requests left not known') and not E.allowed([dict(t=c_(3)) for _ in range(20)],c_(4),(4900,c_(3,58)))[0])
+w=World(S0,{'g1':tip},fail={1:'500'},left=9999);x=S0-60;w.go(2,lambda t:(E.RESERVE+E.SLACK+1+E.drift(x,tip+E.AIM['cutoff'])+.001,x));ck('one request left above the reserve and it fails: no second try',w.n==1,w.n)
 for nm,sec,kind in(('cutoff',500,0),('closing',200,1)):
   w=World(S0 if not kind else tip-900,{'g1':tip});o_=w.claim
   def slowclaim(c,w=w,o_=o_,sec=sec):w.t+=sec;return o_(c)

@@ -5,7 +5,7 @@ python earlylook.py trial check   everything but the request
 python earlylook.py report        counts only"""
 import collections,gzip,hashlib,json,math,os,re,subprocess,sys,tempfile,time,urllib.request,urllib.parse
 from datetime import datetime,timezone
-DAYCAP=24;STUDYCAP=1000;RESERVE=1500;ALREADY=1;TRIALCAP=20;SLACK=700;PERHOUR=400  # ALREADY: the feasibility request. SLACK and PERHOUR: what the app may use at the same time, from its own logs Dec 26 to 31
+DAYCAP=24;STUDYCAP=1000;RESERVE=1500;ALREADY=1;TRIALCAP=20;SLACK=700;PERHOUR=400;NIGHT=60  # ALREADY: the feasibility request. SLACK and PERHOUR: what the app may use at the same time, from its own logs Dec 26 to 31
 H12=12*3600;WIN=dict(cutoff=(-H12-300,-H12+300),closing=(-420,-180));AIM=dict(cutoff=-H12-60,closing=-320);FRESH=300;SKEW=2;CLOCK=5;MOVED=300
 MK='player_points,player_rebounds,player_assists,player_threes,player_steals,player_blocks,player_turnovers,player_points_rebounds_assists,player_points_rebounds,player_points_assists,player_rebounds_assists,player_blocks_steals'
 BOOKS='underdog,pinnacle,fanduel,draftkings,betmgm,betrivers,fanatics,bovada,betonlineag,novig,hardrock,thescorebet';SAME={'ballybet':'betrivers','unibet':'betrivers','betparx':'betrivers','lowvig':'betonlineag'}
@@ -71,9 +71,12 @@ def plan(S,now,until,done=()):  # done: (kind, tip) of every look already saved 
       if now<t+z-5 and t+a<until and (k,t) not in done:L[k,t][i]=t
   return [dict(kind=k,tip=t,at=t+AIM[k],last=t+WIN[k][1],first=t+WIN[k][0],games=g) for (k,t),g in sorted(L.items(),key=lambda x:x[0][1]+AIM[x[0][0]])]
 day=lambda t:datetime.fromtimestamp(t,timezone.utc).strftime('%Y-%m-%d')  # PropLine's day: it starts at midnight UTC
+NIGHTS=[(datetime.fromisoformat(f'2027-01-0{d}T01:00:00-06:00').timestamp(),datetime.fromisoformat(f'2027-01-0{d}T08:00:00-06:00').timestamp()) for d in(3,4)]  # approved Jan 1, 2027 for the trial of January 3 and 4 only: 1 to 8 AM Central those two mornings. Any other night counts in full
+def drift(a,b):  # the most the app may have used between two moments, to the second: the full rate, and the night rate only for the part inside those hours. Over seven nights, 10 PM to the first morning board, it used 297 at most
+  n=sum(max(0.,min(b,y)-max(a,x)) for x,y in NIGHTS);return (PERHOUR*(max(0.,b-a)-n)+NIGHT*n)/3600
 def balance(book,now,left):  # what is surely left, or None. The last reading, less EVERY request tried since, failed ones too, less what the app may have used. A reading from before the reset is no reading
   if not left or not real(left[0]) or type(left[1]) not in(int,float) or not 0<left[1]<4e9 or day(left[1])!=day(now) or left[1]>now+CLOCK:return None
-  return left[0]-sum(c['t']>=left[1]-60 for c in book)-SLACK-PERHOUR*max(0,now-left[1])/3600
+  return left[0]-sum(c['t']>=left[1]-60 for c in book)-SLACK-drift(left[1],now)
 def allowed(book,now,left):  # may one more request be made? left: (requests left, when read) or None. Not known means no, right after the reset too
   n=sum(day(c['t'])==day(now) for c in book)
   if n>=DAYCAP:return False,f'day cap of {DAYCAP} reached'
