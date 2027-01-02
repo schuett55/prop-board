@@ -34,6 +34,7 @@ jobs:
           cmp /tmp/sw.js sw.js && echo "sw.js up is the tested one" || bad=1
           t dev/livecheck.py; t dev/upboard.py
           python dev/baseline.py /tmp/old.html /tmp/board.json /tmp/a.json; python dev/baseline.py /tmp/live.html /tmp/board.json /tmp/b.json; t dev/baseline.py diff /tmp/a.json /tmp/b.json
-          for x in iphone iphone_nfl clock; do t dev/$x.py /tmp/live.html /tmp/board.json; done
+          t dev/artup.py; for x in iphone iphone_nfl clock step1 beta; do t dev/$x.py /tmp/live.html /tmp/board.json; done
           git fetch -q origin keep-history-before-d4bc1af-1541; git show FETCH_HEAD:history.json > /tmp/h1.json; git fetch -q origin history; git show FETCH_HEAD:history.json > /tmp/h2.json; t dev/recsame.py /tmp/h1.json /tmp/h2.json
+          for x in alerts news nbastatus pod engine flex4; do [ -f tests/test_$x.py ] && { echo "== tests/test_$x.py"; python tests/test_$x.py > /tmp/t.txt 2>&1; r=$?; tail -1 /tmp/t.txt | cut -c1-200; [ $r = 0 ] || { bad=1; echo "EXIT $r"; grep -iE "^(fail|bad)" /tmp/t.txt | head -5; }; }; done
           echo "POSTCHECK bad=$bad"; exit $bad
