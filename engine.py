@@ -430,6 +430,7 @@ for s in SL+QL:  # QL: the quiet test slips, see below
       for l in k:b*=l['x']
     s['res'],s['ret']=('won' if len(k)>1 else 'refund'),round(2*b*(s.get('cut',1) if len(k)>1 else 1),2)
 FLEX={3:(3,1),4:(6,1.5),5:(10,2,.4)} if PP else {3:(3.25,1.09),4:(6,1.4),5:(10,2.5)}  # all hit, one miss, and on PrizePicks two misses. Same as FLEX in index.html
+MISS='2027-01-02'  # from this day a Flex miss pays the legs that won in full, as the checkout showed. Slips from before it stay as Record showed them
 def flex(s):  # (legs missed, $2 back on Flex), or None until every leg is graded. Voids and pushes drop out, and a 2 leg slip has no Flex
   R=[l.get('r') for l in s['legs']]
   if not all(R):return None
@@ -441,7 +442,7 @@ def flex(s):  # (legs missed, $2 back on Flex), or None until every leg is grade
     return 0,2*b
   if n not in FLEX or x>=len(FLEX[n]):return x,0
   b=FLEX[n][x]
-  for l in k:b*=min(1,l['x'])
+  for l in k:b*=l['x'] if s['date']>=MISS else min(1,l['x'])
   return x,2*b
 # --- what a slip's money means (Dec 30, 2026, outside audit 20). None of these slips was ever placed, so all of it is simulated. s['ret'] is never changed.
 # full: every pick from its own game at Underdog's listed prices, which matched the checkout five times out of five. shared: two picks in one game, Underdog cut those by 0 to 42% (payouts.csv), so a win is a range. guess: a game bet, or a pick with no listed price
