@@ -557,7 +557,7 @@ const swpick=()=>{const V=Object.fromEntries([3,4,5].map(z=>[z,swbase(z)])),ok=z
 // Touchdowns that fill the saved spots. Same as tdleg() in engine.py
 const tdl=c=>!!c.say&&!!c.ud&&c.x*1.87>=1.995&&c.x*1.87<=2.605&&c.why.some(w=>w.startsWith('Scored in'));
 // NBA: minutes going up is said as a plain number, without a check mark. Overs on those players hit no more often than others (nbastudy.py, Dec 28, 2026). Words only: the order and the picks are the engine's, and they still count it
-const mfact=w=>{const m=/^Playing more lately: (\d+) minutes, up from (\d+)$/.exec(w);return m?`Minutes a game: ${m[1]} in his last 3, ${m[2]} over his last 10`:''};
+const mfact=w=>{const m=/^Playing more lately: (\d+) minutes, up from (\d+)$/.exec(w);return m?`Minutes a game: ${m[1]} in his last 3, ${m[2]} over his last 10. It hasn't helped in our tests, but it still plays a small part in which legs get picked.`:''};
 function swswap(i){const {z,W}=swpick(),L=[...W.legs],o=L[i],rest=L.filter((_,j)=>j!=i),day_=o.d,C=(DATA[S.sp].swc||[]).filter(c=>swok(c)&&(gm()?c.g==gm():c.d==day_)),at=C.findIndex(c=>c.p==o.p&&c.m==o.m),fit=c=>c.p!=o.p&&!rest.some(q=>q.p==c.p||tied(wrap(q),wrap(c)))&&rest.filter(q=>q.m==c.m).length<2&&!(/^1[QH] /.test(c.m)&&rest.filter(q=>/^1[QH] /.test(q.m)).length>1)&&new Set([...rest,c].map(q=>q.t)).size>1;
  const R=[...C.slice(at+1),...C.slice(0,at+1)],n=tdl(o)&&R.filter(tdl).find(fit)||R.find(fit);if(!n)return false;L[i]=n;SWP[swkey(z)]=L;swing();return true}
 // The top of each slip's page: its size, chance and payout.
