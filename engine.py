@@ -571,7 +571,8 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
       if sp=='nfl' and mk in RUNS and rk and rk>=25:continue
       if rk and rk<=8 and not ns:why.append(f"{op} allows the {'' if rk==1 else ['','2nd ','3rd ','4th ','5th ','6th ','7th ','8th '][rk-1]}most{' TDs' if td else ''} to his position")
       a,b10=st.mean(use[-3:]),st.mean(use[-10:])
-      if b10 and a>=1.1*b10:why.append(f"Playing more lately: {round(a)}{' minutes' if sp=='nba' else '% of snaps'}, up from {round(b10)}")
+      up_=b10 and a>=1.1*b10;fact=f'Minutes a game: {round(a)} in his last 3, {round(b10)} over his last 10' if up_ and sp=='nba' else ''  # NBA: a plain fact, not a reason. Overs on players whose minutes went up hit no more often than others (nbastudy.py, 4,490 lines, Dec 28, 2026)
+      if up_ and sp!='nba':why.append(f'Playing more lately: {round(a)}% of snaps, up from {round(b10)}')
       if sp=='nfl' and not ea and mk in('player_rush_attempts','player_rush_yds','player_anytime_td') and pos=='RB' and fav(tm)>=4:why.append(f'{tm} is favored by {fav(tm):g}, which usually means more runs')
       bu=BU.get((pid,mb));gone=[i['p'] for i in inj if i['t']==tm and i['s']=='out']
       if bu and gone and bu[0]>=.8 and bu[1]>=.08*bu[0] and sum(bu)>=.9*pt:why.append(f"More work with {' and '.join(gone[:2])} out: usually {bu[0]:.1f}, now about {sum(bu):.1f}{' for the game' if ea else ''}")
@@ -581,7 +582,7 @@ def swing(sp,A,H,g,date,ALT,U,TB,TMN,out,qs,gn,NEW,BU,inj):
       if sp=='nba' and hs is not None and gap_<=4.5 and mins>=28:why.append('Close game expected, so he should play his full minutes')
       if sp=='nba' and tot and tot>=236 and mk in('player_points','player_threes','player_points_rebounds_assists','player_points_rebounds','player_points_assists'):why.append(f'High-scoring game expected, {tot:g} points')
       if not own or ea and len(b)<3 and len(why)<2:continue  # always at least one real reason about the player; the more there are, the higher he ranks
-      c=dict(p=FULL.get((sp,pid),k),pid=pid,t=tm,o=op,m=lab,mk=mk,l=pt,s='o',f=round(f,3),n=len(b),g=g,d=date,why=why,rk=rk,x=om or round(TPAY/f,2),ud=int(bool(om)),**({'say':'Anytime TD'} if td else {}),**({'ns':1} if ns else {}))
+      c=dict(p=FULL.get((sp,pid),k),pid=pid,t=tm,o=op,m=lab,mk=mk,l=pt,s='o',f=round(f,3),n=len(b),g=g,d=date,why=why,rk=rk,x=om or round(TPAY/f,2),ud=int(bool(om)),**({'say':'Anytime TD'} if td else {}),**({'ns':1} if ns else {}),**({'fact':fact} if fact else {}))
       form=h>=(4 if td else len(L)/2);n_=30 if sp=='nba' else 32
       tier=0 if rk and n_+1-rk<=8 else 1 if not rk or rk>8 or ns else 3 if form else 2  # tough matchup, average, good, good and he has hit it lately
       sc_=(tier,len(why),f*om/BE if om else .9,h/len(L))  # matchup first, then most reasons, then the better price. Tested Dec 25, 2026, see CLAUDE.md
