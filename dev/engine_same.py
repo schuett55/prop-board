@@ -14,7 +14,7 @@ G={(n,a):(x,y) for n,a,x,y in o}
 for app in('','pp'):
   (x,sx),(y,sy)=G['a',app],G['b',app];
   def bare(o):return {k:bare(v) for k,v in o.items() if k not in('fa','cor')} if isinstance(o,dict) else [bare(v) for v in o] if isinstance(o,list) else o
-  Y0=y;x,y=bare(x),bare(y);st=lambda S:[{k:([{a:b for a,b in l.items() if a!='fa'} for l in v] if k=='legs' else v) for k,v in s.items() if k not in('un','cv')} for s in S];print(app or 'ud','board identical',x==y,'| slips identical but the mark',st(sx)==st(sy),len(sy),'| marked',sum(bool(s.get('un')) for s in sy),'| rows',{k:len(v['rows']) for k,v in y['sports'].items()})
+  Y0=y;x,y=bare(x),bare(y);st=lambda S:[{k:([{a:b for a,b in l.items() if a!='fa'} for l in v] if k=='legs' else v) for k,v in s.items() if k not in('un','cv','ev')} for s in S];print(app or 'ud','board identical',x==y,'| slips identical but the mark',st(sx)==st(sy),len(sy),'| marked',sum(bool(s.get('un')) for s in sy),'| rows',{k:len(v['rows']) for k,v in y['sports'].items()})
   if x!=y:
     for sp in y['sports']:
       for k in y['sports'][sp]:

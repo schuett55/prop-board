@@ -13,6 +13,11 @@ for(const app of ['ud','pp']){if(app=='pp'&&!B0.pp)continue;book(app);S.ap=app;S
 }}return O}'''
 baseline.JS=JS;baseline.OUT=lambda A:A
 board='/tmp/board.json';FILE=sys.argv[1] if len(sys.argv)>1 else '';open(board,'wb').write(open(FILE,'rb').read() if FILE else urllib.request.urlopen('https://schuett55.github.io/prop-board/board.json',timeout=90).read())  # FILE: an older board saved on this machine
+PREVIEW=os.environ.get('FLEX4_PREVIEW','')  # a day: the board COPY this test uses gets the switch put in. The real board and the live page never see it
+if PREVIEW:
+  from common import lock,unlock
+  o=json.load(open(board));b=json.loads(unlock(o));b['flex4']=dict(v=1,pay=7.2,start=PREVIEW,stop='');json.dump(dict(lock(json.dumps(b).encode()),**{k:o[k] for k in('ver','at') if k in o}),open(board,'w'))
+print('FX switch',PREVIEW or 'as on the board')
 g=lambda *a:subprocess.check_output(['git',*a],text=True)
 OLDPAGE=sys.argv[2] if len(sys.argv)>2 else ''  # main's page as a file, for a run without the repository
 if not OLDPAGE:subprocess.check_call(['git','fetch','-q','--depth','1','origin','+main:refs/x/main']);OLDPAGE='/tmp/main.html';open(OLDPAGE,'w').write(g('show','refs/x/main:index.html'))
