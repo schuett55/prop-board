@@ -12,7 +12,7 @@ B_='''  import math,random,json as J
           f=round(g.uniform(.44,.58),3);v=g.uniform(.88,.985)+lift;w=g.uniform(.88,.985)+lift;r=row(f'{FIRST[(i*6+j)%15]} {LAST[(i*4+j*3)%15]}',TMS[i],TT[i],m=m);r.update(id_=n,f=f,om=round(v*.5373/f,3),um=round(w*.5373/(1-f),3),d='2026-12-31',gi=i,rk=g.randint(1,30),lg=[g.randint(2,9) for _ in range(10)]);r.pop('id_');R.append(r);n+=1
       if team:x=row(TMS[i].split('@')[0],TMS[i],TT[i],True);x.update(f=.6,om=.99,um=None,d='2026-12-31');R.append(x)
     return board(M,sport(),sport([gm(k,t) for k,t in zip(TMS[:games],TT)],R,star('2026-12-31')))
-  ST={3:6.5,4:12,5:20};FL={3:(3.25,1.09),4:(6,1.4),5:(10,2.5)}
+  ST={3:6.5,4:12,5:20};FL={3:(3.25,1.09),4:(7.2,1.4),5:(10,2.5)}
   def mine(L,z,fx,dn=0):  # the same numbers, worked out here
     q=[(f if s=='o' else 1-f)-dn for f,s,_ in L];m=[x for *_,x in L];p=math.prod(q);full=(FL[z][0] if fx else ST[z])*math.prod(m)
     if not fx:return p,full,1/p,p*full,0,0

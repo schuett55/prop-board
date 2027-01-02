@@ -12,7 +12,7 @@ for(const app of ['ud','pp']){if(app=='pp'&&!B0.pp)continue;book(app);S.ap=app;S
  if(app=='ud')for(const z of [3,4,5])for(const by of ['h','p']){S.sz=z;S.fx='1';S.own={};OM={};CZM={};const c=cz();Object.assign(c,CZ0(),{m:by});if(!czon())continue;const V=czall(by),st=czstops(by,V),R={};for(const t of st){c[by]=t;CZM.f=null;const F=czfind();R[t]={L:F.L.map(id),w:N(F.L.length?worth(F.L,1,0):null)}}O[['custom',sp,z,by].join('|')]=R;c.m='a';S.fx=''}
 }}return O}'''
 baseline.JS=JS;baseline.OUT=lambda A:A
-board='/tmp/board.json';open(board,'wb').write(urllib.request.urlopen('https://schuett55.github.io/prop-board/board.json',timeout=90).read())
+board='/tmp/board.json';FILE=sys.argv[1] if len(sys.argv)>1 else '';open(board,'wb').write(open(FILE,'rb').read() if FILE else urllib.request.urlopen('https://schuett55.github.io/prop-board/board.json',timeout=90).read())  # FILE: an older board saved on this machine
 g=lambda *a:subprocess.check_output(['git',*a],text=True)
 subprocess.check_call(['git','fetch','-q','--depth','1','origin','+main:refs/x/main','+flex4-base:refs/x/base','+miss-rule:refs/x/miss'])
 R={}
@@ -27,7 +27,7 @@ M=R['main'];print('FX entries',len(M))
 def pct(v):return f'{100*v:+.1f}%'
 for n in('base','miss','both'):
   X=R[n];assert set(k for k in X if k[:4]=='slip')==set(k for k in M if k[:4]=='slip')
-  S=[k for k in M if k.startswith('slip')];print(f'\nFX == {n} ==');print('FX app slips whose picks or order changed',sum(M[k]['L']!=X[k]['L'] for k in S),'of',len(S),'| Standard numbers changed',sum(M[k]['s']!=X[k]['s'] for k in S),'| PrizePicks Flex changed',sum(M[k]['f']!=X[k]['f'] for k in S if '|pp|' in k))
+  S=[k for k in M if k.startswith('slip')];print(f'\nFX == {n} ==');print('FX app slips whose picks or order changed',sum(M[k]['L']!=X[k]['L'] for k in S),'of',len(S),'| Standard numbers changed',sum(M[k]['s']!=X[k]['s'] for k in S),'| PrizePicks Flex changed',sum(any(M[k]['f'][x]!=X[k]['f'][x] for x in('full','miss','W','need')) for k in S if '|pp|' in k and M[k]['f']))
   for z in '345':
     q=[k for k in S if k.split('|')[1]=='ud' and k.split('|')[4]==z and not M[k]['q'] and M[k]['f']]
     if not q:continue
@@ -36,6 +36,7 @@ for n in('base','miss','both'):
   w=[k for k in S if 'say' in M[k]];print('FX words on the main slip that changed: Standard',sum(M[k]['say']!=X[k]['say'] for k in w),'Flex',sum(M[k]['say1']!=X[k]['say1'] for k in w),'of',len(w),'| "better deal" flips',sum((re.search(r'(\w+) is the better deal',M[k][s][2]) or [0,0])[1]!=(re.search(r'(\w+) is the better deal',X[k][s][2]) or [0,0])[1] for k in w for s in('say','say1')))
   for k in sorted(x for x in M if x.startswith('custom')):
     A,B=M[k],X.get(k,{});same=set(A)&set(B);print('FX',k,f'stops {len(A)} -> {len(B)}, shared {len(same)}, same stop but other picks {sum(A[t]["L"]!=B[t]["L"] for t in same)}',(f"top of the payout slider {max(map(float,A)):g}x -> {max(map(float,B)):g}x" if k.endswith('|p') and A and B else ''))
+if FILE:print('FX done');sys.exit()
 # the saved slips
 from common import unlock
 subprocess.check_call(['git','fetch','-q','--depth','1','origin','history']);z=zipfile.ZipFile(io.BytesIO(unlock(json.loads(g('show','FETCH_HEAD:history.json')))));sl=json.loads(z.read('log/slips.json'));sl=sl if isinstance(sl,list) else [x for v in sl.values() for x in v]
@@ -49,7 +50,7 @@ def fl(s,b4,full):
     if l['r']=='won':b*=l['x'] if full or not x else min(1,l['x'])
   return 2*b
 print('\nFX == saved slips, every leg won or lost, $2 each, simulated ==')
-main=[s for s in sl if s.get('size') in(3,4,5) and len(s['legs'])==s['size'] and s['res']]
+main=[dict(s,size=len(s['legs'])) for s in sl if s.get('size') in(3,4,5,303,304,305,302,603,604,605,103,104,105) and len(s['legs']) in(3,4,5) and s['res']];print('FX main slips, shuffles and Price + Hot together; one good leg can sit in many of them')
 for sp in('nfl','nba'):
   for n in(3,4,5):
     q=[s for s in main if s['sport']==sp and s['size']==n and fl(s,6,0) is not None];c=[s for s in q if len({l.get('g') or l['t'] for l in s['legs']})==n]
