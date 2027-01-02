@@ -20,8 +20,11 @@ def eng(pp=False,start='',stop=''):
 def sl(r,sp='nba',d=DAY,x=None,**k):return dict(dict(date=d,sport=sp,res='',legs=[dict(r=a,x=b) for a,b in zip(r.split(),x or [1]*9)]),**k)
 w='won ';back=lambda W,s:(lambda v:None if v is None else round(v[1],6))(W['flex'](s));G=dict(fb=7.2,fv=1)
 # --- the switch
-W=eng();ok('as shipped: no start day, so the board carries no switch',W['F4V']=={1:dict(pay=7.2,start='',stop='')} and W['flex4_board']() is None)
-q=sl(w*4);W['stamp4']([q]);ok('as shipped: nothing is stamped',not {'fb','fv'}&set(q));ok('as shipped: the page stays at 6, and the slider too',(lambda r:(r[0]['full'],r[1]))(pages([dict(legs=N4,sw=OFF)])[0])==(6,6))
+SHIP=re.search(r"F4V=\{1:dict\(pay=7\.2,start='([^']*)',stop='([^']*)'\)\}",E);ok('the file has one switch, with a real start day or none, and no stop day',bool(SHIP) and (SHIP[1]=='' or bool(re.fullmatch(r'20\d\d-\d\d-\d\d',SHIP[1]))) and SHIP[2]=='');print('     start day in the file:',SHIP[1] or 'none')
+if SHIP[1]:
+  import datetime as dt;dd=lambda n:(dt.date.fromisoformat(SHIP[1])+dt.timedelta(n)).isoformat();W=eng(start=SHIP[1]);a,b=sl(w*4,d=dd(-1)),sl(w*4,d=dd(0));W['stamp4']([a,b]);ok('the day before it: no stamp and 6, page and Record. On it: 7.2, both',('fb' not in a,b.get('fb'),back(W,a),back(W,b))==(True,7.2,12,14.4) and [full(B(*['nba']*4,d=dd(n)),sw=W['flex4_board']()) for n in(-1,0)]==[6,7.2])
+W=eng();ok('with no start day the board carries no switch',W['flex4_board']() is None)
+q=sl(w*4);W['stamp4']([q]);ok('no start day: nothing is stamped',not {'fb','fv'}&set(q));ok('no start day: the page stays at 6, and the slider too',(lambda r:(r[0]['full'],r[1]))(pages([dict(legs=N4,sw=OFF)])[0])==(6,6))
 W=eng(start=DAY);ok('started: the board carries the version, the payout and the days',W['flex4_board']()==ON);ok('started: the PrizePicks run carries none',eng(True,DAY)['flex4_board']() is None)
 BADSW=[dict(ON,v=2),dict(ON,pay=9.9),dict(ON,pay='7.2'),dict(ON,start=''),dict(ON,start=None),dict(ON,start='soon'),dict(ON,stop=None),dict(ON,stop='later'),{},None,'yes',7.2,dict(v='__proto__',pay=7.2,start=DAY,stop='')]
 ok('a switch this page does not know keeps it at 6',all(r[0]['full']==6 and r[1]==6 for r in pages([dict(legs=N4,sw=s) for s in BADSW])))

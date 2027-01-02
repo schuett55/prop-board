@@ -434,7 +434,7 @@ FLEX={3:(3,1),4:(6,1.5),5:(10,2,.4)} if PP else {3:(3.25,1.09),4:(6,1.4),5:(10,2
 # F4V is the one switch, for Record and for the page: the page only reads it from the board (flex4_board), so neither can start without the other.
 # start: the first full day after the release, 'YYYY-MM-DD'. Empty = not released. stop: to roll back, set the first day without it. NEVER delete a version or put the older engine back: slips saved under it still need it here to be read.
 # Each new slip is stamped with its payout and version (fb, fv). A slip without a stamp is read at 6 for good. Only slips built with 4 legs: what Underdog pays when a 5 leg Flex loses a leg to a void or a push has never been seen, so that stays at 6.
-F4V={1:dict(pay=7.2,start='',stop='')}
+F4V={1:dict(pay=7.2,start='2027-01-03',stop='')}
 isday=lambda x:isinstance(x,str) and bool(re.fullmatch(r'\d{4}-\d\d-\d\d',x))
 def f4live(v,day):V=F4V.get(v) or {};return isday(V.get('start')) and isday(day) and day>=V['start'] and (not V['stop'] or day<V['stop'])
 def f4fit(s):return not PP and s.get('sport')=='nba' and len(s.get('legs') or [])==4
